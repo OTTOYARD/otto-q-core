@@ -40,7 +40,10 @@
 --   V2 at the apply: dial 0 none; 20 C dry held_open; 5 C dry working; 20 C rain working; the snapshot agrees.
 --   Read after the apply: md5(prosrc) of public.ottoq_twin_snapshot 31a20cddc7b182408d011831609585cb (was
 --   1fb122c51b98d756fee5691092e8d8a4); hall_doors is 1 at the twin depot; on the depot's newest run the answer is
---   held_open (11.5 C, dry). Not yet checked on a live demo run or drawn by the yard.
+--   held_open (11.5 C, dry).
+--   CHECKED ON A DEMO RUN 2026-11-30 (aeb8bb35, busy_day, started by an operator start, stopped after the check): read
+--   at 20:00:03 UTC (2:00 PM CT), tick 12, the live snapshot's hall_doors was {mode working, reason cold, temp_c 9.6,
+--   precip dry}, and the yard (ottoyarddepot-sim PR 184) read working and drew cars charging behind doors that were down.
 --
 -- ROLLBACK: EXECUTE the `definition` in ottoq_schema_snapshots WHERE label = '0850_pre'; DROP FUNCTION
 --   public.ottoq_hall_doors(uuid); DELETE FROM public.ottoq_policy_params WHERE param_key LIKE 'hall_doors%'; DELETE
