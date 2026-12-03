@@ -28,6 +28,24 @@ correct, no caller at link 1).
 
 ---
 
+## PARKED 2026-12-03 — THREE BUILDS CHASE CHOSE TO COME BACK TO
+
+Chase, 2026-12-03: *"Okay lets come back to these remaining items, so remember it for when we might want to
+tackle next."* They are what was left open after the charging halls (ottoyarddepot-sim #184, #185) and the arrival
+inspection arch (#185; otto-q-core 0850-0852, #291). None is started. Pick from here when Chase names the next build.
+
+| # | build | what exists today | what is open, and the first step | rules that gate it |
+|---|---|---|---|---|
+| A | **The arch's readings become a car's measured needs** | The arch does the perimeter walkaround as a machine's step (`0851`, dial `arrival_arch`, 1 at the twin depot) and the step leaves its record (`0852`). Its cameras cover all 6 fleet vehicles (ottoyarddepot-sim `arrivalArchCoverage.test.ts`). | The tread, underbody and body readings are still drawn by the twin at arrival, not read from the arch (ottoyarddepot-sim `docs/ROBOT-VISION.md` section 8, step 3). First step: list every arrival draw that stands in for an arch reading, and which need each one raises (a worn tread is `tire_replacement` since `0842`). | Rule 15 first: a reading that raises service-bay work must not raise more than the bound. Rule 9: a need found is required before the car leaves. |
+| B | **What a hall door costs a car, and what OTTO-Q does about a stuck one** | `0850` says whether the doors work (dials `hall_doors`, `hall_doors_work_below_c`); the twin draws each door up in 4 s and down in 5 s (`hallDoorGate.ts`). No decision reads it. | No door costs a car any time in a visit, and doors never fault (`docs/CHARGE-HALL.md` section 7). First step: decide with Chase whether a door's time belongs in the visit at all (4-5 s against minutes of charge), then model a stuck door as its stall's way in and out being blocked: no car is seated there while it is stuck, and a car already inside finishes its charge and waits to leave. | Rule 9: a stuck door never ends a charge short; a car bound for that stall is re-seated. Rule 13: no ceiling. |
+| C | **The canopy safety controller in the CAD** | The field map exists in the twin: each car's charger side guarded by its riser scanner, its far side by a cabinet-back or row-end scanner, 60 fields per the 30-post build, 24 of them crossing cabinets (ottoyarddepot-sim `canopyGuard.canopySafetyFields`). Chase kept all 60 scanners (2026-12-01). The cabinet-back scanner and its cable are in the charge arm's CAD. | The controller in each canopy's board, and its link to each cabinet's safety controller, are drawn in no CAD (ottoyarddepot-sim #185, "Not verified"). First step: put the controller in the canopy board's site model (`siteCanopy.ts`) and give each crossing stop a line in the cable schedule, as `siteArch.ts` did for the arch. | It decides nothing in the twin; it is what the controller is configured with. |
+
+**Not on this list, on purpose:** a service record for the 38 walkaround legs done before `0852`. `0852` §1 decided
+against it: those runs are over, and a record signed now for a leg done then would say something that did not happen
+when it says. (It was offered as an open item on 2026-12-01 by mistake, and corrected here.)
+
+---
+
 ## OVERNIGHT 2026-09-19 → 20 — WHAT LANDED, AND THE THREE DECISIONS THAT ARE YOURS
 
 Chase, 2026-09-19 ~11:30 PM CT: *"Just keep building and testing in the background
