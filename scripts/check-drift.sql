@@ -892,7 +892,7 @@ repo_manifest(version, name, file) AS (
     ('20261130183150'::text, '0850_the_twin_says_whether_the_charging_halls_doors_work_or_stand_open'::text, '0850_the_twin_says_whether_the_charging_halls_doors_work_or_stand_open.sql'::text),
     ('20261201195635'::text, '0851_the_arrival_arch_does_the_walkaround_as_the_car_drives_through'::text, '0851_the_arrival_arch_does_the_walkaround_as_the_car_drives_through.sql'::text),
     ('20261201201109'::text, '0852_a_perimeter_walkaround_leaves_its_service_detail_record'::text, '0852_a_perimeter_walkaround_leaves_its_service_detail_record.sql'::text),
-    ('PENDING'::text, '0855_the_gate_arches_confirm_each_car_in_and_out_and_each_visit_leaves_a_custody_record'::text, '0855_the_gate_arches_confirm_each_car_in_and_out_and_each_visit_leaves_a_custody_record.sql'::text)
+    ('20261204044253'::text, '0855_the_gate_arches_confirm_each_car_in_and_out_and_each_visit_leaves_a_custody_record'::text, '0855_the_gate_arches_confirm_each_car_in_and_out_and_each_visit_leaves_a_custody_record.sql'::text)
 -- <<< END GENERATED MANIFEST
 ),
 

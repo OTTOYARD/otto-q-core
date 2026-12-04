@@ -1,4 +1,4 @@
--- migration-version: PENDING
+-- migration-version: 20261204044253
 -- migration-name:    0855_the_gate_arches_confirm_each_car_in_and_out_and_each_visit_leaves_a_custody_record
 --
 -- 0855  **An arch at the depot's way in and its way out: each pass confirms the car, reads it, leaves a signed record,
@@ -78,6 +78,17 @@
 --
 -- §5 CLASSIFICATION. forces_recert TRUE: at the twin depot a run now writes gate passes and their events, so the events
 --   atom of a canon there would differ. forces_dial_restart FALSE. Nothing acts on either while testing is off (rule 12).
+--
+-- APPLIED 2026-12-04 at 04:42:53 UTC (10:42 PM CT on 2026-12-03), ledger 20261204044253, through apply_migration, on the
+--   fourth send. The first failed inside its own transaction at V2 (text[] || 'literal' reads the literal as an array;
+--   the four alert appends became array_append), after V2 had already passed its in pass, clear out pass and custody
+--   pairing; the second and third stopped on the database server's confirmation prompt, which got no answer, and
+--   applied nothing. No run was live. The ledger holds this whole file byte for byte as committed before this note and
+--   the version line (md5 3c6836ff5e6ae1878adccf4b69ed8f2d). At the apply, on run a8138998 (its last clock 2026-12-03
+--   15:25:41 UTC): V2 a Waymo car's in pass at 81% and out pass at 100% paired into one custody record, 30.0 minutes,
+--   identity by plate both ways, contract_met; the same car going out at 40% raised gate.departed_with_open_work with
+--   charge_short first; its owner's board read in 1, out 2, open work 1, and another owner's read nothing. V3 240
+--   (car, readiness) pairs, 0 disagreeing with ottoq_departure_clear, 188 not clear at that run's end.
 --
 -- ROLLBACK: DROP TRIGGER trg_ottoq_gate_pass_twin ON public.vehicles; DROP FUNCTION public.ottoq_gate_pass_twin_trg(),
 --   public.ottoq_gate_board(uuid,uuid,uuid,integer), public.ottoq_record_gate_pass(uuid,text,timestamptz,uuid,jsonb,text,
