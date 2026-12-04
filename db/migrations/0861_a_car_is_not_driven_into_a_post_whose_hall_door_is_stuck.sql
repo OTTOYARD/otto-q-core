@@ -1,4 +1,4 @@
--- migration-version: PENDING
+-- migration-version: 20261204082718
 -- migration-name:    0861_a_car_is_not_driven_into_a_post_whose_hall_door_is_stuck
 --
 -- 0861  **A command sent before a charging-hall door stuck shut does not drive its car into that post. The confirm
@@ -52,6 +52,17 @@
 --
 -- §6 CLASSIFICATION. forces_recert TRUE: at the twin depot a command into a stuck post is now refused, so a canon there
 --   would differ. forces_dial_restart FALSE. Nothing acts on either while testing is off (rule 12).
+--
+-- APPLIED 2026-12-04 at 08:27:18 UTC (2:27 AM CT), ledger 20261204082718, through apply_migration, on the first send,
+--   with no run live anywhere (demo run ab630894 was stopped at 08:23:04 UTC). The ledger holds this whole file byte for
+--   byte as committed before this note and the version line, without its final newline (md5
+--   26832557c0b1af7eb8abe6bafd43e7a9). One dry run came first, rolled back, and passed. V1 passed. V2 on the twin
+--   depot's newest finished run, rolled back: post A (NASH-DCFC-STALL-01) stuck empty, made 'maintenance' and
+--   'Unavailable'; post C (NASH-DCFC-STALL-03) stuck with car Z inside, left as it was. begin_charge into A was refused
+--   (resource_faulted, hall_door_stuck), the car was not in A, and A stayed 'maintenance' with no car; begin_charge into
+--   the free post B was executed and its car was in B; begin_charge for Z into C was executed and Z was still in C. The
+--   probe left nothing behind. Pre-image 0861_pre (1 function); the patched body's prosrc md5 is
+--   86e27c5b5a70c20e4b6b53793ec22808.
 --
 -- ROLLBACK: EXECUTE each `definition` in ottoq_schema_snapshots WHERE label = '0861_pre'; DELETE FROM
 --   public.ottoq_cert_lineage WHERE name LIKE '0861_%'.
