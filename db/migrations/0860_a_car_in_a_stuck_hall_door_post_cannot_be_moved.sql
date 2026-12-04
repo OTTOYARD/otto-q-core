@@ -75,6 +75,14 @@
 --   was not held (false) and was seated at a staging stall; the tick 31 minutes on cleared 1 door, B was not held after
 --   it, and the release then freed B's tether. The probe left nothing behind. Pre-image 0860_pre (3 functions).
 --
+-- CHECKED ON A DEMO RUN (run ab630894, busy_day at 8x, started 2026-12-04 08:11:35 UTC, stopped 08:23:04 UTC). The door
+--   of NASH-DCFC-STALL-01 was stuck by the scenario injector at sim 11:54:13 with car 5fe5fe42 inside at 94%. Its charge
+--   ran to 100% (12:03:07) and its demate tether ended at 12:03:32. From then until the repair (12:24:13, depot_tech)
+--   the car was held in the post, with the stall naming it: 0 dispatches, 0 arm.move_refused and 0 interlock errors, so
+--   no mover tried to take it. After the repair its tether was released and it went to staging NASH-STG-S019 (it still
+--   owed an exterior wash and a readiness check), and car 4b179b26 was seated in STALL-01 at 12:24:44. On the same run an
+--   empty-post stick (STALL-18, sim 12:30:47) found a different gap, fixed by 0861.
+--
 -- ROLLBACK: EXECUTE each `definition` in ottoq_schema_snapshots WHERE label = '0860_pre'; DELETE FROM
 --   public.ottoq_cert_lineage WHERE name LIKE '0860_%'.
 

@@ -64,7 +64,25 @@ The table above is the list as it was parked; this is where each item stands.
   health is not read, because in the twin it never moves (G559). Rule 15: in the twin the tread and body readings come
   from the same car state the visit was derived from, and the underbody reads 'not_modeled', so the arch adds no
   service-bay work there.
-- **B, C: not started.**
+- **C: BUILT.** The canopy safety controller stands in each canopy's board in the site model
+  (ottoyarddepot-sim `siteGuard.ts`, 87e02f4): a safety link to each cabinet (`CHG-SLK`) and a stop cable to each clean
+  arm (`CLN-SST`) are in the arms' cable schedules, and each of the 60 fields has a stop path traced cable by cable
+  (`docs/OTTO-ROBOTICS-CAD.md` finding 29). The robot facts both cockpits show (a person near the car stops the clean
+  arm) were copied to OTTO-PULSE (28904db) and OrchestrAV (648c7ae).
+- **B: BUILT.** Decided under the delegation, and Chase can reverse it: a door's 4-5 s is not a visit step (`0859` §0).
+  `0859` (ledger 20261204074309, 1:43 AM CT 12-04), dial `hall_door_faults`, on at the twin depot: while the doors work
+  the twin draws stuck doors (0.05 per 1,000 door-hours, freed after 30 minutes; both ASSUMPTIONS pending `R-24`). A
+  stuck post takes no car: if it is empty its charger goes Unavailable, a car reserved to it is replanned and its
+  bookings are released. A car inside completes its charge and waits until the door is freed. `0860` (ledger
+  20261204080828, 2:08 AM CT) makes that wait hold for every mover, after demo run 0a09b750 showed the dispatcher
+  sending such a car out with the door still stuck: `ottoq_vehicle_is_tethered` answers yes for the car, the interlock
+  trigger refuses the move, and the dispatcher asks first. Checked on demo run ab630894: a car held in stuck STALL-01
+  for 21 minutes after its charge ended, with no mover trying to take it, then released at the repair. On the same run
+  an empty-post stick showed a command issued just before the stick still seating its car in the stuck post at the next
+  confirm (the shield refused the charge, so none was cut). `0861` (ledger 20261204082718, 2:27 AM CT) closes that: the
+  confirm step refuses a command into a stuck post for any car but the one inside it. The renderer shows a stuck door
+  (ottoyarddepot-sim bb6bbb1, `docs/CHARGE-HALL.md` section 7). Not modeled: a faster repair for a car with an
+  emergency inside a stuck post.
 
 **Not on this list, on purpose:** a service record for the 38 walkaround legs done before `0852`. `0852` §1 decided
 against it: those runs are over, and a record signed now for a leg done then would say something that did not happen
