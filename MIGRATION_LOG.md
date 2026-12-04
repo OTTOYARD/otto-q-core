@@ -945,7 +945,7 @@ no `supabase_migrations` row for the file — see task G18 and Section E of
 | [0852](db/migrations/0852_a_perimeter_walkaround_leaves_its_service_detail_record.sql) | `20261201201109` | yes — ledger | **A perimeter walkaround that finishes leaves its service detail record, as every other service does.** |
 | [0855](db/migrations/0855_the_gate_arches_confirm_each_car_in_and_out_and_each_visit_leaves_a_custody_record.sql) | `20261204044253` | yes — ledger | **An arch at the depot's way in and its way out: each pass confirms the car, reads it, leaves a signed record, |
 | [0856](db/migrations/0856_a_visit_still_open_has_no_verdict_and_a_car_on_site_before_the_run_still_leaves_a_custody_record.sql) | `20261204050253` | yes — ledger | **A visit still open has no verdict, and a car that was on site before the run began still leaves a custody |
-| [0857](db/migrations/0857_the_gate_arch_reads_a_cars_soil_where_the_engine_does_from_the_runs_wear_ledger.sql) | `PENDING` | no — pending | **The gate arch reads a car's soil where the engine does: from the run's wear ledger, not the need profile's |
+| [0857](db/migrations/0857_the_gate_arch_reads_a_cars_soil_where_the_engine_does_from_the_runs_wear_ledger.sql) | `20261204050950` | yes — ledger | **The gate arch reads a car's soil where the engine does: from the run's wear ledger, not the need profile's |
 
 663 migrations indexed.
 

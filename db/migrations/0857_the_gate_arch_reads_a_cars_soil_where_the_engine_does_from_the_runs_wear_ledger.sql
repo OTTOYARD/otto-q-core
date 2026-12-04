@@ -1,4 +1,4 @@
--- migration-version: PENDING
+-- migration-version: 20261204050950
 -- migration-name:    0857_the_gate_arch_reads_a_cars_soil_where_the_engine_does_from_the_runs_wear_ledger
 --
 -- 0857  **The gate arch reads a car's soil where the engine does: from the run's wear ledger, not the need profile's
@@ -33,6 +33,13 @@
 --
 -- §5 CLASSIFICATION. forces_recert FALSE: no event, decision or atom changes (the events atom digests event type,
 --   entity and clock; a gate pass's readings are in no atom). forces_dial_restart FALSE.
+--
+-- APPLIED 2026-12-04 at 05:09:50 UTC (11:09 PM CT on 2026-12-03), ledger 20261204050950, through apply_migration, on the
+--   first send, while demo run 79734636 was live. The ledger holds this whole file byte for byte as committed before this
+--   note and the version line, without its final newline (md5 45c66a1300193d2405440d88a43d56c0). Checks at the apply, on
+--   79734636: V1 all 116 cars at the twin depot read soil from the run's wear ledger; 84 of them had a profile level more
+--   than 0.2 away from it, so 84 of 116 cars would have shown wrong soil at an arch. V2 all 116 fall back to the need
+--   profile on a run with no wear rows. The run's first 21 passes (to 05:09:57 UTC) carry the profile's soil.
 --
 -- ROLLBACK: re-run 0855's CREATE FUNCTION public.ottoq_gate_reading as CREATE OR REPLACE; DELETE FROM
 --   public.ottoq_cert_lineage WHERE name LIKE '0857_%'.
