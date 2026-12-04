@@ -1,4 +1,4 @@
--- migration-version: PENDING
+-- migration-version: 20261204033341
 -- migration-name:    0854_the_light_poles_stand_clear_of_every_car_and_outside_the_halls
 --
 -- 0854  **The twin depot's eleven light poles stand where the site plan puts them: on footings no recorded car drives
@@ -83,6 +83,20 @@
 --   On either side of the twin's pull request: the twin draws its poles from its own site plan, not from this table, and
 --   the cockpits draw structures from ottoq_twin_depot_layout. With no run live at the twin depot and no pair or recert
 --   runner in flight (P0): nothing in a run reads these rows, but engine migrations are applied between runs.
+--
+-- APPLIED 2026-12-04 at 03:33:41 UTC (9:33 PM CT on 2026-12-03), ledger 20261204033341, through apply_migration, on the
+--   first send. No run was live and no pair or recert runner was in flight (read at 03:32:07 UTC). A dry run ending in a
+--   forced raise came first and passed every premise and check, with all 11 poles at the seed's values and lineage
+--   false/false. The ledger holds this whole file as committed before this note and the version line (commit 9c7a8490,
+--   md5 e899e1c7b4a70f8a4c8e27d06c2bb87c) byte for byte except the file's final newline: the ledger's md5,
+--   52e7dc54f875f05a2189d1dda31f0983, is the committed file's without it. Read after the apply (03:33:52 UTC): all 11
+--   rows at the table's new origin, latitude and longitude, each 2.1978 x 2.1978 ft; ottoq_twin_depot_layout serves 11 of
+--   11 at that place and size; stall-overlap failures 0 and fence failures 0, as before (V4); no event filed as
+--   migration_script/0854; 35 structures at the twin depot, as before; the other depots' 22 lighting_pole rows unchanged
+--   (V3 compared their md5); ottoq_cert_lineage forces_recert false, forces_dial_restart false.
+--   NOT CHECKED ON A DEMO RUN, and why: no function a run calls reads ottoq_site_structures (§3, P2 at apply time), so a
+--   run cannot show this change working. The twin's replay of its five recorded captures against the footings as solids
+--   is the check (ottoyarddepot-sim src/engine/structureClearance.replay.test.ts: no car body inside any footing).
 
 BEGIN;
 

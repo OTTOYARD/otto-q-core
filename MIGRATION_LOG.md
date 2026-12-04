@@ -944,7 +944,7 @@ no `supabase_migrations` row for the file — see task G18 and Section E of
 | [0851](db/migrations/0851_the_arrival_arch_does_the_walkaround_as_the_car_drives_through.sql) | `20261201195635` | yes — ledger | **With the arrival inspection arch, the arch does a car's perimeter walkaround as the car drives through the |
 | [0852](db/migrations/0852_a_perimeter_walkaround_leaves_its_service_detail_record.sql) | `20261201201109` | yes — ledger | **A perimeter walkaround that finishes leaves its service detail record, as every other service does.** |
 | [0853](db/migrations/0853_the_charging_canopies_stand_twice_as_far_apart_and_the_database_says_so.sql) | `20261204001054` | yes — ledger | **Canopies A and B stand further west at the twin depot, so the charging halls are more than twice as far |
-| [0854](db/migrations/0854_the_light_poles_stand_clear_of_every_car_and_outside_the_halls.sql) | `PENDING` | no — pending | **The twin depot's eleven light poles stand where the site plan puts them: on footings no recorded car drives |
+| [0854](db/migrations/0854_the_light_poles_stand_clear_of_every_car_and_outside_the_halls.sql) | `20261204033341` | yes — ledger | **The twin depot's eleven light poles stand where the site plan puts them: on footings no recorded car drives |
 
 662 migrations indexed.
 
