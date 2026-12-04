@@ -894,7 +894,8 @@ repo_manifest(version, name, file) AS (
     ('20261201201109'::text, '0852_a_perimeter_walkaround_leaves_its_service_detail_record'::text, '0852_a_perimeter_walkaround_leaves_its_service_detail_record.sql'::text),
     ('20261204044253'::text, '0855_the_gate_arches_confirm_each_car_in_and_out_and_each_visit_leaves_a_custody_record'::text, '0855_the_gate_arches_confirm_each_car_in_and_out_and_each_visit_leaves_a_custody_record.sql'::text),
     ('20261204050253'::text, '0856_a_visit_still_open_has_no_verdict_and_a_car_on_site_before_the_run_still_leaves_a_custody_record'::text, '0856_a_visit_still_open_has_no_verdict_and_a_car_on_site_before_the_run_still_leaves_a_custody_record.sql'::text),
-    ('20261204050950'::text, '0857_the_gate_arch_reads_a_cars_soil_where_the_engine_does_from_the_runs_wear_ledger'::text, '0857_the_gate_arch_reads_a_cars_soil_where_the_engine_does_from_the_runs_wear_ledger.sql'::text)
+    ('20261204050950'::text, '0857_the_gate_arch_reads_a_cars_soil_where_the_engine_does_from_the_runs_wear_ledger'::text, '0857_the_gate_arch_reads_a_cars_soil_where_the_engine_does_from_the_runs_wear_ledger.sql'::text),
+    ('PENDING'::text, '0858_an_arrival_arch_reading_adds_the_needs_it_finds_to_the_cars_visit'::text, '0858_an_arrival_arch_reading_adds_the_needs_it_finds_to_the_cars_visit.sql'::text)
 -- <<< END GENERATED MANIFEST
 ),
 
