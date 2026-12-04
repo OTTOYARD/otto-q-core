@@ -60,7 +60,7 @@ The table above is the list as it was parked; this is where each item stands.
 - **A: BUILT.** `0858` (ledger 20261204063930, 12:39 AM CT 12-04), dial `arch_measured_needs`, on at the twin depot: an
   arrival pass adds to the car's open visit, as required work, each need its reading finds (tread under 3.0 mm, soil at
   or over 0.35 or 0.75, a finding under the car), marked with the pass that found it. Body damage only marks a cosmetic
-  repair already there (which damage must be repaired before a car leaves is the owner's call; put to Chase). Sensor
+  repair already there (which damage must be repaired before a car leaves is the owner's call; Chase confirmed this on 2026-12-04). Sensor
   health is not read, because in the twin it never moves (G559). Rule 15: in the twin the tread and body readings come
   from the same car state the visit was derived from, and the underbody reads 'not_modeled', so the arch adds no
   service-bay work there.
@@ -69,7 +69,8 @@ The table above is the list as it was parked; this is where each item stands.
   arm (`CLN-SST`) are in the arms' cable schedules, and each of the 60 fields has a stop path traced cable by cable
   (`docs/OTTO-ROBOTICS-CAD.md` finding 29). The robot facts both cockpits show (a person near the car stops the clean
   arm) were copied to OTTO-PULSE (28904db) and OrchestrAV (648c7ae).
-- **B: BUILT.** Decided under the delegation, and Chase can reverse it: a door's 4-5 s is not a visit step (`0859` §0).
+- **B: BUILT.** Decided under the delegation and confirmed by Chase on 2026-12-04: a door's 4-5 s is not a visit step
+  (`0859` §0). Chase also accepted on 2026-12-04 that a finished car waits in a stuck post for the repair.
   `0859` (ledger 20261204074309, 1:43 AM CT 12-04), dial `hall_door_faults`, on at the twin depot: while the doors work
   the twin draws stuck doors (0.05 per 1,000 door-hours, freed after 30 minutes; both ASSUMPTIONS pending `R-24`). A
   stuck post takes no car: if it is empty its charger goes Unavailable, a car reserved to it is replanned and its
