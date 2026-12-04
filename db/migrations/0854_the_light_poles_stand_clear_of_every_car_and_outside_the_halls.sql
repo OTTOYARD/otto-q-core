@@ -97,6 +97,13 @@
 --   NOT CHECKED ON A DEMO RUN, and why: no function a run calls reads ottoq_site_structures (§3, P2 at apply time), so a
 --   run cannot show this change working. The twin's replay of its five recorded captures against the footings as solids
 --   is the check (ottoyarddepot-sim src/engine/structureClearance.replay.test.ts: no car body inside any footing).
+--
+-- CORRECTION 2026-12-04, to §1 (left as applied, because the ledger holds it): cars drove through THREE footings, not
+--   four, and canopy B's end-cap was not one of them. Replayed at the old places on the twin's branch, the three west
+--   poles' footings were crossed by 0.40, 0.56 and 0.63 plan units (0.19, 0.27, 0.30 m; LIGHT-01, 02, 03), each by a
+--   west-column back-out's tail at its cusp. No moving car came within 3.62 units (1.73 m) of an end-cap footing at y
+--   165.3. The end-caps' fault was the halls alone: footing in the south wall, pole under the roof. The four came from
+--   reading a scan of candidate places (canopy B's footing is crossed from y 169 south) as the old place.
 
 BEGIN;
 
