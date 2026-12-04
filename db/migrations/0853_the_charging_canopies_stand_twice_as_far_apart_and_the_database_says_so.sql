@@ -104,6 +104,13 @@
 --   version line (md5 d384990ddc5b39bf552739230f7fa5fc). Read after the apply: DCFC-01 85.5586, DCFC-06 107.5369,
 --   DCFC-11 187.6009, DCFC-16 209.5792, DCFC-21 288.8583 (canopy C, unmoved); CANOPY-03 and LIGHT-09 unmoved;
 --   ottoq_cert_lineage forces_recert true, forces_dial_restart true.
+--
+-- CHECKED ON A DEMO RUN 2026-12-03 (a8138998, busy_day, operator start at 8:00 CT sim, 1x; started 6:31 PM CT,
+--   stopped 7:57 PM CT, at sim 9:25 CT, 574 ticks, times read from the run row): all 30 fast chargers held a car at
+--   6:34 PM CT, those of canopies A and B at their new x; 25 of 59 legs read during the run went to canopy A and B
+--   stalls, all at the new x and none at the old; stall-overlap failures 0 and fence failures 0 at 7:13 PM and again at
+--   7:57 PM CT; tick 124 at 6:49 PM CT with no failure. The twin's renderer played the run with the halls at their new
+--   place (live shots, ottoyarddepot-sim docs/CHARGE-HALL.md section 8).
 
 BEGIN;
 
