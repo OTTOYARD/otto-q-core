@@ -90,6 +90,17 @@
 --   charge_short first; its owner's board read in 1, out 2, open work 1, and another owner's read nothing. V3 240
 --   (car, readiness) pairs, 0 disagreeing with ottoq_departure_clear, 188 not clear at that run's end.
 --
+-- CHECKED ON A DEMO RUN 2026-12-04, with 0856 and 0857 applied part way through (79734636, busy_day, the twin depot;
+--   started 10:44 PM CT on 2026-12-03, stopped 12:24 AM CT, at sim 9:35 AM CT, times read from the run row, the
+--   passes and the stop's own now()). 117 passes by the arches, 57 in and 60 out, of 101 cars. All 60 cars that went
+--   out read 99% or more at the exit arch (4 at 99%, the G244 tolerance), and none raised gate.departed_with_open_work.
+--   5 visits closed both ways, each 51 to 90 minutes, each left at 100% with contract_met; their services in the order
+--   done, e.g. inspect, interior_tidy, charge_dcfc, wash, inspect (the readiness check is `inspect` too, so a repeat is
+--   real). 52 visits were still open at the stop, none with a verdict (0856). No body damage appeared in custody and no
+--   car arrived without a plan. gate.identity_unconfirmed 16 times, for the 14 cars that passed with no plate on record:
+--   the arch knew them by the car's own data alone. Both owners' cockpits read this board while it ran (field-ops#41,
+--   ottoyard-OTTO-Q#46).
+--
 -- ROLLBACK: DROP TRIGGER trg_ottoq_gate_pass_twin ON public.vehicles; DROP FUNCTION public.ottoq_gate_pass_twin_trg(),
 --   public.ottoq_gate_board(uuid,uuid,uuid,integer), public.ottoq_record_gate_pass(uuid,text,timestamptz,uuid,jsonb,text,
 --   uuid,text), public.ottoq_gate_reading(uuid,uuid), public.ottoq_departure_open_items(uuid,uuid,timestamptz,boolean),

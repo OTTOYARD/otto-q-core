@@ -41,6 +41,12 @@
 --   than 0.2 away from it, so 84 of 116 cars would have shown wrong soil at an arch. V2 all 116 fall back to the need
 --   profile on a run with no wear rows. The run's first 21 passes (to 05:09:57 UTC) carry the profile's soil.
 --
+-- CHECKED ON A DEMO RUN, the same run to its stop at 12:24 AM CT (see 0855): 50 of its 60 exit passes carry
+--   exterior_soil_from 'wear_ledger', the 10 before this file none. All 5 visits that closed both ways came in before
+--   this file, so their soil in is the profile's and their soil out the ledger's, and soil in against soil out says
+--   nothing on them; the cockpits mark such a reading out of date. The ledger's soil_index is an unrounded numeric
+--   (e.g. 0.0383851087715294789...), and the reading carries it as stored; both cockpits round it to a whole percent.
+--
 -- ROLLBACK: re-run 0855's CREATE FUNCTION public.ottoq_gate_reading as CREATE OR REPLACE; DELETE FROM
 --   public.ottoq_cert_lineage WHERE name LIKE '0857_%'.
 
