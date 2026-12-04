@@ -32,7 +32,7 @@ correct, no caller at link 1).
 
 Chase, 2026-12-03: *"Okay lets come back to these remaining items, so remember it for when we might want to
 tackle next."* They are what was left open after the charging halls (ottoyarddepot-sim #184, #185) and the arrival
-inspection arch (#185; otto-q-core 0850-0852, #291), and D is one Chase added the same day. None is started. Pick
+inspection arch (#185; otto-q-core 0850-0852, #291), and D is one Chase added the same day. (See the status below the table.) Pick
 from here when Chase names the next build.
 
 Chase, 2026-12-03, on D: *"There needs to be arches at the entrance and exit of the depot that confirm arrival and
@@ -47,6 +47,24 @@ So just save that as well, and we will build when we've got time."*
 | B | **What a hall door costs a car, and what OTTO-Q does about a stuck one** | `0850` says whether the doors work (dials `hall_doors`, `hall_doors_work_below_c`); the twin draws each door up in 4 s and down in 5 s (`hallDoorGate.ts`). No decision reads it. | No door costs a car any time in a visit, and doors never fault (`docs/CHARGE-HALL.md` section 7). First step: decide with Chase whether a door's time belongs in the visit at all (4-5 s against minutes of charge), then model a stuck door as its stall's way in and out being blocked: no car is seated there while it is stuck, and a car already inside finishes its charge and waits to leave. | Rule 9: a stuck door never ends a charge short; a car bound for that stall is re-seated. Rule 13: no ceiling. |
 | C | **The canopy safety controller in the CAD** | The field map exists in the twin: each car's charger side guarded by its riser scanner, its far side by a cabinet-back or row-end scanner, 60 fields per the 30-post build, 24 of them crossing cabinets (ottoyarddepot-sim `canopyGuard.canopySafetyFields`). Chase kept all 60 scanners (2026-12-01). The cabinet-back scanner and its cable are in the charge arm's CAD. | The controller in each canopy's board, and its link to each cabinet's safety controller, are drawn in no CAD (ottoyarddepot-sim #185, "Not verified"). First step: put the controller in the canopy board's site model (`siteCanopy.ts`) and give each crossing stop a line in the cable schedule, as `siteArch.ts` did for the arch. | It decides nothing in the twin; it is what the controller is configured with. |
 | D | **An arch at the way in and the way out: each car's arrival and departure confirmed, read, sent to OTTO-Q and shown to the operators** | The way in has its arch (ottoyarddepot-sim `sitePlan.ARRIVAL_ARCH` at the east gate, `INGRESS`): drawn, its cameras' coverage checked on all 6 fleet vehicles, its power and network run from canopy board C measured (`siteArch.ts`). OTTO-Q knows a car at the gate (`vehicle.arrived_at_gate`) and records a car that left with work open (`vehicle.departed_with_open_work`); its departure test (`ottoq_departure_clear`, `0543`) decides who may leave. | The way out (the west gate, `EGRESS`) has no arch. Nothing physical confirms that a car came in or went out: arrival is the twin's event and departure is the engine's decision, not a reading. No arch reading reaches OTTO-Q as its own record, and neither cockpit shows one: OrchestrAV (ottoyard-OTTO-Q, the owner's view, that owner's cars only) and OTTO-PULSE (ottoyard-field-ops, the depot crew's view, every owner). First step: write the design before any code: what each arch reads (identity, plate, charge port side, damage, tread, underbody), what record each pass leaves in OTTO-Q (arrival confirmed; departure confirmed, and checked against the departure test), what each cockpit shows and to whom, and the exit arch's place, supply and network, as `siteArch.ts` did for the way in. | Rule 9: the exit arch confirms, it does not decide: a car that reaches it with work open is a defect to show at once, never a car to wave through. Rule 14: OrchestrAV shows an owner only its own cars. Rule 15 and A: a reading that raises a need goes through A's bound. Rule 8: the twin depot only. |
+
+**STATUS 2026-12-04 (Chase, the evening of 2026-12-03 CT: "okay just start. Idenfify all gaps and proceed").**
+The table above is the list as it was parked; this is where each item stands.
+
+- **D: BUILT.** `0855` (each pass in and out is a signed record with what the arch read; each visit leaves a custody
+  record; the exit arch checks the departure test and raises `gate.departed_with_open_work`), `0856` (a visit still open
+  has no verdict; a car on site before the run still gets a custody record), `0857` (the arch reads soil where the engine
+  does, from the run's wear ledger). Exit arch at the west gate in the twin (ottoyarddepot-sim #188). Both cockpits show
+  the board (OTTO-PULSE ottoyard-field-ops #41, every owner; OrchestrAV ottoyard-OTTO-Q #46, one owner). Checked on demo
+  run 79734636: 117 passes of 101 cars, all 60 exits at 99% or more, none with work open.
+- **A: BUILT.** `0858` (ledger 20261204063930, 12:39 AM CT 12-04), dial `arch_measured_needs`, on at the twin depot: an
+  arrival pass adds to the car's open visit, as required work, each need its reading finds (tread under 3.0 mm, soil at
+  or over 0.35 or 0.75, a finding under the car), marked with the pass that found it. Body damage only marks a cosmetic
+  repair already there (which damage must be repaired before a car leaves is the owner's call; put to Chase). Sensor
+  health is not read, because in the twin it never moves (G559). Rule 15: in the twin the tread and body readings come
+  from the same car state the visit was derived from, and the underbody reads 'not_modeled', so the arch adds no
+  service-bay work there.
+- **B, C: not started.**
 
 **Not on this list, on purpose:** a service record for the 38 walkaround legs done before `0852`. `0852` §1 decided
 against it: those runs are over, and a record signed now for a leg done then would say something that did not happen
