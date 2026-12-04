@@ -1,4 +1,4 @@
--- migration-version: PENDING
+-- migration-version: 20261204050253
 -- migration-name:    0856_a_visit_still_open_has_no_verdict_and_a_car_on_site_before_the_run_still_leaves_a_custody_record
 --
 -- 0856  **A visit still open has no verdict, and a car that was on site before the run began still leaves a custody
@@ -39,6 +39,13 @@
 --
 -- §5 CLASSIFICATION. forces_recert FALSE: a view and a read-only function; no engine write, event or atom changes.
 --   forces_dial_restart FALSE.
+--
+-- APPLIED 2026-12-04 at 05:02:53 UTC (11:02 PM CT on 2026-12-03), ledger 20261204050253, through apply_migration, on the
+--   first send, while demo run 79734636 was live (the file changes a view and a read-only function and has no live-run
+--   guard). The ledger holds this whole file byte for byte as committed before this note and the version line, without
+--   its final newline (md5 2d73fa6bcee66a23dd8afc6250ef1bdd). Checks at the apply, over every gate pass in the table (all
+--   on that run): 7 arrival passes and 6 exit passes, each in exactly one custody record; 7 visits open, none with a
+--   verdict; 6 closed, all 6 begun before the run, all returned_ready; the board listed all 13 records.
 --
 -- ROLLBACK: re-run 0855's CREATE VIEW public.ottoq_visit_custody (after DROP VIEW public.ottoq_visit_custody) and its
 --   CREATE FUNCTION public.ottoq_gate_board as CREATE OR REPLACE; DELETE FROM public.ottoq_cert_lineage WHERE name LIKE

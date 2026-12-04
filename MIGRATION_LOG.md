@@ -944,7 +944,7 @@ no `supabase_migrations` row for the file — see task G18 and Section E of
 | [0851](db/migrations/0851_the_arrival_arch_does_the_walkaround_as_the_car_drives_through.sql) | `20261201195635` | yes — ledger | **With the arrival inspection arch, the arch does a car's perimeter walkaround as the car drives through the |
 | [0852](db/migrations/0852_a_perimeter_walkaround_leaves_its_service_detail_record.sql) | `20261201201109` | yes — ledger | **A perimeter walkaround that finishes leaves its service detail record, as every other service does.** |
 | [0855](db/migrations/0855_the_gate_arches_confirm_each_car_in_and_out_and_each_visit_leaves_a_custody_record.sql) | `20261204044253` | yes — ledger | **An arch at the depot's way in and its way out: each pass confirms the car, reads it, leaves a signed record, |
-| [0856](db/migrations/0856_a_visit_still_open_has_no_verdict_and_a_car_on_site_before_the_run_still_leaves_a_custody_record.sql) | `PENDING` | no — pending | **A visit still open has no verdict, and a car that was on site before the run began still leaves a custody |
+| [0856](db/migrations/0856_a_visit_still_open_has_no_verdict_and_a_car_on_site_before_the_run_still_leaves_a_custody_record.sql) | `20261204050253` | yes — ledger | **A visit still open has no verdict, and a car that was on site before the run began still leaves a custody |
 
 662 migrations indexed.
 
