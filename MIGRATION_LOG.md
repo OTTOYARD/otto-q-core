@@ -943,7 +943,7 @@ no `supabase_migrations` row for the file — see task G18 and Section E of
 | [0850](db/migrations/0850_the_twin_says_whether_the_charging_halls_doors_work_or_stand_open.sql) | `20261130183150` | yes — ledger | **The twin says whether the charging halls' stall doors work or stand open, from its own weather.** |
 | [0851](db/migrations/0851_the_arrival_arch_does_the_walkaround_as_the_car_drives_through.sql) | `20261201195635` | yes — ledger | **With the arrival inspection arch, the arch does a car's perimeter walkaround as the car drives through the |
 | [0852](db/migrations/0852_a_perimeter_walkaround_leaves_its_service_detail_record.sql) | `20261201201109` | yes — ledger | **A perimeter walkaround that finishes leaves its service detail record, as every other service does.** |
-| [0853](db/migrations/0853_the_charging_canopies_stand_twice_as_far_apart_and_the_database_says_so.sql) | `PENDING` | no — pending | **Canopies A and B stand further west at the twin depot, so the charging halls are more than twice as far |
+| [0853](db/migrations/0853_the_charging_canopies_stand_twice_as_far_apart_and_the_database_says_so.sql) | `20261204001054` | yes — ledger | **Canopies A and B stand further west at the twin depot, so the charging halls are more than twice as far |
 
 661 migrations indexed.
 

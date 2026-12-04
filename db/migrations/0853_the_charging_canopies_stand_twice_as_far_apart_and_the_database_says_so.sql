@@ -1,4 +1,4 @@
--- migration-version: PENDING
+-- migration-version: 20261204001054
 -- migration-name:    0853_the_charging_canopies_stand_twice_as_far_apart_and_the_database_says_so
 --
 -- 0853  **Canopies A and B stand further west at the twin depot, so the charging halls are more than twice as far
@@ -94,6 +94,16 @@
 --   (b) With NO run live at the twin depot, no pair or recert runner in flight, and no build-out applied (P0). A live run
 --       would see its leg lengths change from one tick to the next, and an applied build-out's restore would put back
 --       the positions it found.
+--
+-- APPLIED 2026-12-04 at 00:10:54 UTC (6:10 PM CT on 2026-12-03), ledger 20261204001054, through apply_migration, on the
+--   first send. No run was live and no pair or build-out was in flight. A dry run ending in a forced raise came first and
+--   passed every premise and check: 20 stalls updated, 20 stall.state_changed events filed under no run as
+--   migration_script/0853, 4 of 4 structures at their new x, 56 build-out entries in 7 build-outs on canopy B's new
+--   columns, ottoq_twin_depot_layout serving CANOPY-01 at x_ft 72.9995 and DCFC-01 at x 85.5586, stall-overlap failures
+--   0 -> 0, fence failures 0 -> 0. The ledger holds this whole file byte for byte as committed before this note and the
+--   version line (md5 d384990ddc5b39bf552739230f7fa5fc). Read after the apply: DCFC-01 85.5586, DCFC-06 107.5369,
+--   DCFC-11 187.6009, DCFC-16 209.5792, DCFC-21 288.8583 (canopy C, unmoved); CANOPY-03 and LIGHT-09 unmoved;
+--   ottoq_cert_lineage forces_recert true, forces_dial_restart true.
 
 BEGIN;
 
