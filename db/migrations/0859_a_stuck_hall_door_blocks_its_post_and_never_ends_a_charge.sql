@@ -1,4 +1,4 @@
--- migration-version: PENDING
+-- migration-version: 20261204074309
 -- migration-name:    0859_a_stuck_hall_door_blocks_its_post_and_never_ends_a_charge
 --
 -- 0859  **A charging hall's stall door can stick shut. While it is stuck, no car is seated at that post, a car on its
@@ -94,6 +94,22 @@
 -- §6 CLASSIFICATION. forces_recert TRUE: at the twin depot a tick now draws stuck doors and the calendar, the candidate
 --   source and the tether release read them, so a canon there would differ. forces_dial_restart FALSE. Nothing acts on
 --   either while testing is off (rule 12).
+--
+-- APPLIED 2026-12-04 at 07:43:09 UTC (1:43 AM CT), ledger 20261204074309, through apply_migration, on the second send,
+--   with no run live at the twin depot. The first send failed in the patch loop (a PL/pgSQL variable named `fn` was
+--   ambiguous with the patch table's column) and rolled back whole; the variable is `v_fn` now. The ledger holds this
+--   whole file byte for byte as committed before this note and the version line, without its final newline (md5
+--   8195b15f0d6e7fe0ede50c86f374c5ed). V1 passed for all five patched functions. V2 on the twin depot's newest finished
+--   run, rolled back: STALL-01, empty with a car reserved to it, stuck; its charger went 'Unavailable', the stall
+--   'maintenance', the reserved car was requeued to another fast-charger post ('requeued_same_class'), and another car's
+--   held booking was released ('hall_door_stuck'); the calendar refused a new car there and the candidate source left it
+--   out. STALL-02, with a car inside whose demate tether had ended, stuck; its charger stayed 'Available' and the car was
+--   not released. The tick 31 minutes on freed both doors, put STALL-01 back to 'available' with its charger 'Available',
+--   released the car in STALL-02, and the calendar took a new booking on STALL-01. With the dial at 0 a stick was refused
+--   ('hall_door_faults_off'). With the doors working and the rate at 1,000,000, the tick stuck 30 of 30 posts; with the
+--   doors standing open it stuck none and freed all 30 at their repair. Two hall_door.stuck and two hall_door.cleared
+--   events. The probe left nothing behind. hall_door_faults is 1 at the twin depot under 'Chase (delegated to Claude
+--   Code: 0859)'.
 --
 -- ROLLBACK: EXECUTE each `definition` in ottoq_schema_snapshots WHERE label = '0859_pre'; DROP FUNCTION
 --   public.ottoq_hall_doors_tick(uuid,timestamptz,timestamptz), public.ottoq_hall_door_clear(uuid,text,timestamptz),
