@@ -512,6 +512,23 @@ When information is missing:
      8x). Section (5) now takes one only when its own heuristic would admit the car at that tick. On the same seed and
      window the next run seated three cars, each owing its bay work, against six. **A full line hides its defects: when a
      fix empties a line, read every car that still enters it.**
+   - **A TIRE REPLACEMENT NEEDS ITS WHEEL SET IN THE BAY'S WALL (`0862`, `0863`; `db/checks/0503`, G563), 2026-12-04.**
+     Chase, 2026-12-03, on OTTO-TIRE: no rack to return removed tires to, no storage of used and new tires for the arms
+     to select from. The machine was redesigned in the twin (2 arms and a wheel wall at each side of each service bay),
+     and OTTO-Q now keeps the walls' stock: `public.ottoq_wheel_walls` (the twin depot's 2 bays, 3 new sets and 3 worn
+     sets each, what is installed) and `public.ottoq_wheel_sets` (a set of 4 wheels for a NAMED car and its owner:
+     ordered, on site, in a wall, fitted; the wheels that come off are a worn set in the same bay). A trigger on
+     `vehicle_need_profile` keeps the sets with the tread. **A car whose replacement is due is sent to a service bay
+     only when its own set is in a wall, and to the bay whose wall holds it** (an arm reaches only its own bay's walls);
+     until then it waits in parking and does not leave (rule 9; `ottoq_departure_clear` already holds it), and it makes
+     one trip for all its service-bay work. Read `public.ottoq_wheel_wall_board` and `public.ottoq_wheel_sets_waiting`.
+     Assumptions, Chase's to set: sets are ordered under 3.5 mm of tread; a car that starts a run due has its set on
+     site; no supplier lead time, wear rate or collection of worn sets is modeled. The rotation needs no stock.
+     **And the rule from the build: a gate on a resource goes on every door that books it, the door that holds it ahead
+     as well as the doors that send a car.** I named the planner's forward hold in `0862` and gated only where a hold is
+     honoured; the first demo run (`a0002d98`) showed the planner holding NASH-SVC-02 for a car whose set was in
+     NASH-SVC-01's wall. `0863` gates `ottoq.ottoq_find_and_book_stall` and `ottoq.ottoq_book_workflow_legs` too.
+     **The census is one query: every function that calls the booker.**
 
 ---
 

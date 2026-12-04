@@ -1,4 +1,4 @@
--- migration-version: PENDING
+-- migration-version: 20261204221916
 -- migration-name:    0862_otto_q_reads_the_wheel_walls_stock_before_it_seats_a_tire_replacement
 --
 -- 0862  **OTTO-Q keeps a record of the wheel sets in each service bay's wheel wall, and reads it before it sends a car
@@ -86,6 +86,14 @@
 --
 -- §4 CLASSIFICATION. forces_recert TRUE: the bay a due car is seated in follows its set, and a car with no set is not
 --   seated. forces_dial_restart FALSE.
+--
+-- APPLIED 2026-12-04 at 22:19:16 UTC (4:19 PM CT), ledger 20261204221916, through apply_migration, on the first send,
+--   after one dry run of the same statements that ended in a raised exception (so nothing was kept). The ledger's stored
+--   statement is this file as it was committed with `migration-version: PENDING` (md5 9ba00633c5cc12da98ff18abb4d928ad).
+--   V3 at the apply, on run 755d4db2 at sim 11:31:42: before the patch the tick seated the due car in NASH-SVC-02 with
+--   its set only ordered; after, it sent nothing and the car was not departure-clear; with the set in NASH-SVC-01's wall
+--   it booked NASH-SVC-01, and in NASH-SVC-02's wall NASH-SVC-02; each time the wear reset marked the set fitted and left
+--   a worn set in that wall. The twin depot then held 10 sets: 1 in NASH-SVC-01's wall, 9 ordered.
 --
 -- ROLLBACK: for each function, EXECUTE the `definition` in ottoq_schema_snapshots WHERE label = '0862_pre'. DROP the two
 --   triggers on vehicle_need_profile, the two views, the functions this file creates and the two tables. DELETE FROM

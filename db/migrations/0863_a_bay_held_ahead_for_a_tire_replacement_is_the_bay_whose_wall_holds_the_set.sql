@@ -1,4 +1,4 @@
--- migration-version: PENDING
+-- migration-version: 20261204222700
 -- migration-name:    0863_a_bay_held_ahead_for_a_tire_replacement_is_the_bay_whose_wall_holds_the_set
 --
 -- 0863  **A service bay that the planner holds ahead for a car is the bay whose wheel wall holds the car's set, no bay is
@@ -35,6 +35,10 @@
 --      NASH-SVC-02's wall NASH-SVC-02; when the set is then put back to 'ordered' the hold is released.
 --
 -- CLASSIFICATION. forces_recert TRUE: which bay is held ahead, and whether one is, changes. forces_dial_restart FALSE.
+--
+-- APPLIED 2026-12-04 at 22:27:00 UTC (4:27 PM CT), ledger 20261204222700, through apply_migration, on the first send.
+--   The ledger's stored statement is this file as it was committed with `migration-version: PENDING`
+--   (md5 4707eedfb7b61821d3230185e7e6c334). V1 and V2 passed at the apply, on run a0002d98.
 --
 -- ROLLBACK: for each function, EXECUTE the `definition` in ottoq_schema_snapshots WHERE label = '0863_pre'. DROP TRIGGER
 --   ottoq_wheel_sets_holds_follow ON public.ottoq_wheel_sets; DROP the two functions this file creates. DELETE FROM
