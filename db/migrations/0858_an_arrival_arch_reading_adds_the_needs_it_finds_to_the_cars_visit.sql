@@ -1,4 +1,4 @@
--- migration-version: PENDING
+-- migration-version: 20261204063930
 -- migration-name:    0858_an_arrival_arch_reading_adds_the_needs_it_finds_to_the_cars_visit
 --
 -- 0858  **What the arrival arch reads becomes what the car needs: a worn set of tires, dirty sensor covers, a dirty car
@@ -62,6 +62,15 @@
 -- §5 CLASSIFICATION. forces_recert TRUE: at the twin depot an arrival pass now writes onto the visit (steps marked, and
 --   steps added when the car's soil has crossed a threshold on its way home), so a canon there would differ.
 --   forces_dial_restart FALSE. Nothing acts on either while testing is off (rule 12).
+--
+-- APPLIED 2026-12-04 at 06:39:30 UTC (12:39 AM CT), ledger 20261204063930, through apply_migration, on the first send,
+--   with no run live at the twin depot. The ledger holds this whole file byte for byte as committed before this note and
+--   the version line, without its final newline (md5 0b52fc80ae8783336ae54d448b639d78). public.ottoq_record_gate_pass
+--   now has prosrc md5 b6828ebe36d6d3f1ee4bde35db205524. V1 and V2 passed. V3 on the twin depot's newest finished run: the
+--   visit held 3 steps, no tire job and no sensor clean. With the dial at 0 it was unchanged. At 1 the pass added a
+--   required tire job (12 min, service bay, tread 2.5) and a required sensor clean (5 min, at the car, soil 0.500), each
+--   measured_by the pass, and 2 gate.need_found events. A second pass added nothing; an exit pass added nothing. The probe
+--   left nothing behind. arch_measured_needs is 1 at the twin depot under 'Chase (delegated to Claude Code: 0858)'.
 --
 -- ROLLBACK: EXECUTE the `definition` in ottoq_schema_snapshots WHERE label = '0858_pre'; DROP FUNCTION
 --   public.ottoq_arch_raise_needs(uuid), public.ottoq_arch_found_needs(jsonb,uuid), public.ottoq_arch_measured_needs(uuid);
