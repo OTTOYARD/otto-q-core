@@ -529,6 +529,9 @@ When information is missing:
      honoured; the first demo run (`a0002d98`) showed the planner holding NASH-SVC-02 for a car whose set was in
      NASH-SVC-01's wall. `0863` gates `ottoq.ottoq_find_and_book_stall` and `ottoq.ottoq_book_workflow_legs` too.
      **The census is one query: every function that calls the booker.**
+     **Open (G564):** on the second run (`1723c09e`) a car waited about 44 sim-minutes for the bay whose wall held its
+     set while the other bay stood free, because a car with no tire job had been seated in the bay it needed. One car,
+     one run; the seat of a car with no tire job does not yet pass over a bay a waiting set needs.
 
 ---
 

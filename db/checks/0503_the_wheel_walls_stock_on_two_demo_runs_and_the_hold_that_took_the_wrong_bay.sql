@@ -2,7 +2,7 @@
 --        was held back waited in parking with a service bay free, and was seated in the bay whose wall held its set one
 --        tick after the set arrived. The run also found the planner holding the other bay ahead; 0863 fixed that, and on
 --        the second run the bay held ahead at the start was the bay whose wall held the set.**
---        Production database, 2026-12-04 22:13 UTC to @@END_UTC@@ UTC (4:13 PM to @@END_CT@@ CT). Rule 8: the twin depot.
+--        Production database, 2026-12-04 22:13 UTC to 22:39 UTC (4:13 PM to 4:39 PM CT). Rule 8: the twin depot.
 --        Rule 12: two demo runs started to see the two changes working, read, and stopped; no pair, no sweep. One seed
 --        each: readings, not ranges. (The number 0503 and the finding G563 leave a gap on purpose: another branch has
 --        applied 0853 to 0861 today and its check files are not all pushed.)
@@ -43,7 +43,8 @@
 --
 -- ══ (3) THE SECOND RUN: 1723c09e-fe8d-4621-832f-4ff8a425f8da (checks 0863) ══
 --
---   Started the same way at 22:27:04 UTC. Seed 5918587147850092119. @@RUN2_STOP@@
+--   Started the same way at 22:27:04 UTC. Seed 5918587147850092119. Stopped through
+--   public.ottoq_sim_stop_and_reset at 22:39:04 UTC, after 157 ticks, at sim 15:33:56 (start 14:00:00).
 --   - THE DRAW. 11 sets: 9 ordered, and 2 on site for the 2 cars that were due (54aeb4ca and a24e3f67, both 2.9 mm),
 --     loaded one into each wall: 54aeb4ca's in NASH-SVC-01, a24e3f67's in NASH-SVC-02.
 --   - THE HOLD AHEAD. At sim 14:00:07 the planner held NASH-SVC-01 from 14:43 to 14:55 for 54aeb4ca's tire_replacement:
@@ -52,7 +53,16 @@
 --   - THE FIRST CAR. 54aeb4ca finished its charge at its post and was seated in NASH-SVC-01 at sim 14:10:51 (the hold,
 --     moved up). At sim 14:22:51 its tread read 8.0 mm; the set read fitted, from NASH-SVC-01's wall, in NASH-SVC-01;
 --     a worn set was in NASH-SVC-01's floor tier; the car was staged to leave (need_deploy).
-@@RUN2_SECOND@@
+--   - THE SECOND CAR, AND WHAT IT COST (G564, open). a24e3f67 finished its charge by sim 14:35 (read then at 100%,
+--     need_service). NASH-SVC-02, the bay whose wall held its set, was in use by another car's 45-minute service
+--     (44444820, service_due, sim 14:33:19 to 15:18:19). The car waited in parking, and NASH-SVC-01 had no car from
+--     sim 14:22:51 to the run's stop. At sim 15:19:01, 42 seconds after NASH-SVC-02 was free, OTTO-Q sent it:
+--     enter_service, tire_replacement, NASH-SVC-02. At sim 15:31:01 its tread read 8.0 mm, the set read fitted from
+--     NASH-SVC-02's wall in NASH-SVC-02, a worn set was in that floor tier, and the car was staged to leave (ready).
+--     So the car waited about 44 sim-minutes for its wall's bay with the other bay free. That is the rule working: an
+--     arm cannot reach the other bay's wall. The wait came from where the other car was seated: it owed no tire job
+--     and could have used either bay. Not built: a car with no tire job takes the bay that no car in the line needs
+--     for its set. One car, one run.
 --
 -- ══ (4) NOT VERIFIED, AND OPEN ═════════════════════════════════════════════════════
 --
