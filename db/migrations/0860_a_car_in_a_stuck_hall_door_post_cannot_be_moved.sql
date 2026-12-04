@@ -1,4 +1,4 @@
--- migration-version: PENDING
+-- migration-version: 20261204080828
 -- migration-name:    0860_a_car_in_a_stuck_hall_door_post_cannot_be_moved
 --
 -- 0860  **A car in a charging-hall post whose door is stuck shut cannot be moved by any mover: not by the dispatcher,
@@ -62,6 +62,18 @@
 -- §6 CLASSIFICATION. forces_recert TRUE: at the twin depot the dispatcher and every mover now hold a car in a stuck
 --   post, and a live tether's dispatch is a recorded refusal instead of a raise, so a canon there would differ.
 --   forces_dial_restart FALSE. Nothing acts on either while testing is off (rule 12).
+--
+-- APPLIED 2026-12-04 at 08:08:28 UTC (2:08 AM CT), ledger 20261204080828, through apply_migration, on the first send,
+--   with no run live anywhere. The ledger holds this whole file byte for byte as committed before this note and the
+--   version line, without its final newline (md5 4c2dc45525dced006e5cde2dce0619fb). Two dry runs came first, rolled
+--   back: the first returned NULL for car C, so is_tethered is now total (§5). V1 passed for all three patched functions.
+--   V2 on the twin depot's newest finished run, rolled back, with NASH-DCFC-STALL-02 as post S2: a live tether held and
+--   no tether did not; car B was not held before the stick and was held after (ask out true, ask into S2 false); the
+--   dispatcher returned NULL, B stayed in S2 in the same state, with 1 arm.move_refused by twin_dispatcher, 0 departure
+--   refusals and 0 dispatch rows; a direct write raised "arm interlock: vehicle ... is in stall ..., whose
+--   charging-hall door is stuck shut ... It leaves when the door is freed."; car C, out with an ended tether naming S2,
+--   was not held (false) and was seated at a staging stall; the tick 31 minutes on cleared 1 door, B was not held after
+--   it, and the release then freed B's tether. The probe left nothing behind. Pre-image 0860_pre (3 functions).
 --
 -- ROLLBACK: EXECUTE each `definition` in ottoq_schema_snapshots WHERE label = '0860_pre'; DELETE FROM
 --   public.ottoq_cert_lineage WHERE name LIKE '0860_%'.
