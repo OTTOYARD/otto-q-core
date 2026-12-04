@@ -72,6 +72,12 @@
 --   measured_by the pass, and 2 gate.need_found events. A second pass added nothing; an exit pass added nothing. The probe
 --   left nothing behind. arch_measured_needs is 1 at the twin depot under 'Chase (delegated to Claude Code: 0858)'.
 --
+-- CHECKED ON A DEMO RUN (run 04e545fa, busy_day, 2026-12-04). 9 arrival passes. One added a required sensor clean, at
+--   soil 0.171, marked with its pass, and it was done in 5 minutes. No pass added a tire job or a wash. Read the soil
+--   threshold as the run's own sensor_soil_threshold, not as 0.35: 0.35 is the catalog default the header names, and
+--   busy_day sets 0.12, so 0.171 is over it. The function reads the dial through public.ottoq_policy_get, as
+--   ottoq.ottoq_observe_asset does, so the arch and the engine use the same threshold on every run.
+--
 -- ROLLBACK: EXECUTE the `definition` in ottoq_schema_snapshots WHERE label = '0858_pre'; DROP FUNCTION
 --   public.ottoq_arch_raise_needs(uuid), public.ottoq_arch_found_needs(jsonb,uuid), public.ottoq_arch_measured_needs(uuid);
 --   DELETE FROM public.ottoq_event_types_catalog WHERE introduced_in = '0858'; DELETE FROM public.ottoq_policy_params
