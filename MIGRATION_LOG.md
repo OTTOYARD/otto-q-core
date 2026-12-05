@@ -264,7 +264,7 @@
 
 <!-- >>> BEGIN GENERATED INDEX — do not edit by hand; run scripts/gen-migration-index.py -->
 
-## Index, 0134–0852 — GENERATED, not a log
+## Index, 0134–0861 — GENERATED, not a log
 
 The rows above this marker are hand-written narrative. They run to 0133 (2026-08-31) and then
 resume for 0216, 0217, 0218, 0223, 0224, 0225, 0226, 0227, 0228, 0229, 0230, 0231, 0335, 0431, 0432, 0433, 0434, 0435, 0436, 0437, 0438, 0439, 0440, 0442, 0443, 0444, 0445, 0446, 0447, 0448, 0449, 0450, 0559, 0560, 0561, 0564, 0565, 0566, 0567, 0568, 0569, 0570, 0571, 0572, 0573, 0574, 0575, 0576, 0577, 0578, 0579, 0580, 0581, 0582, 0590, 0591, 0592, 0593, 0600, 0601, 0603, 0604, 0605, 0606, 0607, 0608, 0609, 0610, 0611, 0612, 0613, 0614, 0615, 0616, 0617, 0618, 0619, 0620, 0621, 0622, 0623, 0624, 0625, 0626, 0627, 0628, 0629, 0630, 0631, 0632, 0633, 0634, 0635, 0636, 0637, 0638, 0639, 0640, 0641, 0642, 0643, 0644, 0647, 0648, 0649, 0650, 0651, 0652, 0653, 0654, 0655, 0656, 0657, 0658, 0659, 0690, 0691, 0692, 0693, 0694, 0695, 0696, 0698, 0699, 0701, 0714, 0720, 0738, 0749, 0755, 0759, 0760, 0761, 0762, 0763, 0764, 0765, 0766, 0767, 0768, 0769, 0780, 0781, 0782, 0783, 0784, 0785, 0791, 0792, 0793, 0794, 0795, 0796, 0797, 0798, 0799, 0800, 0801, 0802, 0803, 0804, 0805, 0806, 0807, 0808, 0809, 0814, 0815 — which are indexed below as well as logged above; the log row is
@@ -943,7 +943,14 @@ no `supabase_migrations` row for the file — see task G18 and Section E of
 | [0850](db/migrations/0850_the_twin_says_whether_the_charging_halls_doors_work_or_stand_open.sql) | `20261130183150` | yes — ledger | **The twin says whether the charging halls' stall doors work or stand open, from its own weather.** |
 | [0851](db/migrations/0851_the_arrival_arch_does_the_walkaround_as_the_car_drives_through.sql) | `20261201195635` | yes — ledger | **With the arrival inspection arch, the arch does a car's perimeter walkaround as the car drives through the |
 | [0852](db/migrations/0852_a_perimeter_walkaround_leaves_its_service_detail_record.sql) | `20261201201109` | yes — ledger | **A perimeter walkaround that finishes leaves its service detail record, as every other service does.** |
+| [0855](db/migrations/0855_the_gate_arches_confirm_each_car_in_and_out_and_each_visit_leaves_a_custody_record.sql) | `20261204044253` | yes — ledger | **An arch at the depot's way in and its way out: each pass confirms the car, reads it, leaves a signed record, |
+| [0856](db/migrations/0856_a_visit_still_open_has_no_verdict_and_a_car_on_site_before_the_run_still_leaves_a_custody_record.sql) | `20261204050253` | yes — ledger | **A visit still open has no verdict, and a car that was on site before the run began still leaves a custody |
+| [0857](db/migrations/0857_the_gate_arch_reads_a_cars_soil_where_the_engine_does_from_the_runs_wear_ledger.sql) | `20261204050950` | yes — ledger | **The gate arch reads a car's soil where the engine does: from the run's wear ledger, not the need profile's |
+| [0858](db/migrations/0858_an_arrival_arch_reading_adds_the_needs_it_finds_to_the_cars_visit.sql) | `20261204063930` | yes — ledger | **What the arrival arch reads becomes what the car needs: a worn set of tires, dirty sensor covers, a dirty car |
+| [0859](db/migrations/0859_a_stuck_hall_door_blocks_its_post_and_never_ends_a_charge.sql) | `20261204074309` | yes — ledger | **A charging hall's stall door can stick shut. While it is stuck, no car is seated at that post, a car on its |
+| [0860](db/migrations/0860_a_car_in_a_stuck_hall_door_post_cannot_be_moved.sql) | `20261204080828` | yes — ledger | **A car in a charging-hall post whose door is stuck shut cannot be moved by any mover: not by the dispatcher, |
+| [0861](db/migrations/0861_a_car_is_not_driven_into_a_post_whose_hall_door_is_stuck.sql) | `20261204082718` | yes — ledger | **A command sent before a charging-hall door stuck shut does not drive its car into that post. The confirm |
 
-660 migrations indexed.
+667 migrations indexed.
 
 <!-- <<< END GENERATED INDEX -->

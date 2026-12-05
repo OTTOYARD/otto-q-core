@@ -891,7 +891,14 @@ repo_manifest(version, name, file) AS (
     ('20261123030919'::text, '0849_a_demo_run_opens_on_a_yard_already_at_work_and_otto_q_decides_before_the_first_frame'::text, '0849_a_demo_run_opens_on_a_yard_already_at_work_and_otto_q_decides_before_the_first_frame.sql'::text),
     ('20261130183150'::text, '0850_the_twin_says_whether_the_charging_halls_doors_work_or_stand_open'::text, '0850_the_twin_says_whether_the_charging_halls_doors_work_or_stand_open.sql'::text),
     ('20261201195635'::text, '0851_the_arrival_arch_does_the_walkaround_as_the_car_drives_through'::text, '0851_the_arrival_arch_does_the_walkaround_as_the_car_drives_through.sql'::text),
-    ('20261201201109'::text, '0852_a_perimeter_walkaround_leaves_its_service_detail_record'::text, '0852_a_perimeter_walkaround_leaves_its_service_detail_record.sql'::text)
+    ('20261201201109'::text, '0852_a_perimeter_walkaround_leaves_its_service_detail_record'::text, '0852_a_perimeter_walkaround_leaves_its_service_detail_record.sql'::text),
+    ('20261204044253'::text, '0855_the_gate_arches_confirm_each_car_in_and_out_and_each_visit_leaves_a_custody_record'::text, '0855_the_gate_arches_confirm_each_car_in_and_out_and_each_visit_leaves_a_custody_record.sql'::text),
+    ('20261204050253'::text, '0856_a_visit_still_open_has_no_verdict_and_a_car_on_site_before_the_run_still_leaves_a_custody_record'::text, '0856_a_visit_still_open_has_no_verdict_and_a_car_on_site_before_the_run_still_leaves_a_custody_record.sql'::text),
+    ('20261204050950'::text, '0857_the_gate_arch_reads_a_cars_soil_where_the_engine_does_from_the_runs_wear_ledger'::text, '0857_the_gate_arch_reads_a_cars_soil_where_the_engine_does_from_the_runs_wear_ledger.sql'::text),
+    ('20261204063930'::text, '0858_an_arrival_arch_reading_adds_the_needs_it_finds_to_the_cars_visit'::text, '0858_an_arrival_arch_reading_adds_the_needs_it_finds_to_the_cars_visit.sql'::text),
+    ('20261204074309'::text, '0859_a_stuck_hall_door_blocks_its_post_and_never_ends_a_charge'::text, '0859_a_stuck_hall_door_blocks_its_post_and_never_ends_a_charge.sql'::text),
+    ('20261204080828'::text, '0860_a_car_in_a_stuck_hall_door_post_cannot_be_moved'::text, '0860_a_car_in_a_stuck_hall_door_post_cannot_be_moved.sql'::text),
+    ('20261204082718'::text, '0861_a_car_is_not_driven_into_a_post_whose_hall_door_is_stuck'::text, '0861_a_car_is_not_driven_into_a_post_whose_hall_door_is_stuck.sql'::text)
 -- <<< END GENERATED MANIFEST
 ),
 
