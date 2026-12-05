@@ -892,6 +892,8 @@ repo_manifest(version, name, file) AS (
     ('20261130183150'::text, '0850_the_twin_says_whether_the_charging_halls_doors_work_or_stand_open'::text, '0850_the_twin_says_whether_the_charging_halls_doors_work_or_stand_open.sql'::text),
     ('20261201195635'::text, '0851_the_arrival_arch_does_the_walkaround_as_the_car_drives_through'::text, '0851_the_arrival_arch_does_the_walkaround_as_the_car_drives_through.sql'::text),
     ('20261201201109'::text, '0852_a_perimeter_walkaround_leaves_its_service_detail_record'::text, '0852_a_perimeter_walkaround_leaves_its_service_detail_record.sql'::text),
+    ('20261204001054'::text, '0853_the_charging_canopies_stand_twice_as_far_apart_and_the_database_says_so'::text, '0853_the_charging_canopies_stand_twice_as_far_apart_and_the_database_says_so.sql'::text),
+    ('20261204033341'::text, '0854_the_light_poles_stand_clear_of_every_car_and_outside_the_halls'::text, '0854_the_light_poles_stand_clear_of_every_car_and_outside_the_halls.sql'::text),
     ('20261204044253'::text, '0855_the_gate_arches_confirm_each_car_in_and_out_and_each_visit_leaves_a_custody_record'::text, '0855_the_gate_arches_confirm_each_car_in_and_out_and_each_visit_leaves_a_custody_record.sql'::text),
     ('20261204050253'::text, '0856_a_visit_still_open_has_no_verdict_and_a_car_on_site_before_the_run_still_leaves_a_custody_record'::text, '0856_a_visit_still_open_has_no_verdict_and_a_car_on_site_before_the_run_still_leaves_a_custody_record.sql'::text),
     ('20261204050950'::text, '0857_the_gate_arch_reads_a_cars_soil_where_the_engine_does_from_the_runs_wear_ledger'::text, '0857_the_gate_arch_reads_a_cars_soil_where_the_engine_does_from_the_runs_wear_ledger.sql'::text),
