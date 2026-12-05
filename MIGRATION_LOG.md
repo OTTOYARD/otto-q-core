@@ -943,6 +943,8 @@ no `supabase_migrations` row for the file — see task G18 and Section E of
 | [0850](db/migrations/0850_the_twin_says_whether_the_charging_halls_doors_work_or_stand_open.sql) | `20261130183150` | yes — ledger | **The twin says whether the charging halls' stall doors work or stand open, from its own weather.** |
 | [0851](db/migrations/0851_the_arrival_arch_does_the_walkaround_as_the_car_drives_through.sql) | `20261201195635` | yes — ledger | **With the arrival inspection arch, the arch does a car's perimeter walkaround as the car drives through the |
 | [0852](db/migrations/0852_a_perimeter_walkaround_leaves_its_service_detail_record.sql) | `20261201201109` | yes — ledger | **A perimeter walkaround that finishes leaves its service detail record, as every other service does.** |
+| [0853](db/migrations/0853_the_charging_canopies_stand_twice_as_far_apart_and_the_database_says_so.sql) | `20261204001054` | yes — ledger | **Canopies A and B stand further west at the twin depot, so the charging halls are more than twice as far |
+| [0854](db/migrations/0854_the_light_poles_stand_clear_of_every_car_and_outside_the_halls.sql) | `20261204033341` | yes — ledger | **The twin depot's eleven light poles stand where the site plan puts them: on footings no recorded car drives |
 | [0855](db/migrations/0855_the_gate_arches_confirm_each_car_in_and_out_and_each_visit_leaves_a_custody_record.sql) | `20261204044253` | yes — ledger | **An arch at the depot's way in and its way out: each pass confirms the car, reads it, leaves a signed record, |
 | [0856](db/migrations/0856_a_visit_still_open_has_no_verdict_and_a_car_on_site_before_the_run_still_leaves_a_custody_record.sql) | `20261204050253` | yes — ledger | **A visit still open has no verdict, and a car that was on site before the run began still leaves a custody |
 | [0857](db/migrations/0857_the_gate_arch_reads_a_cars_soil_where_the_engine_does_from_the_runs_wear_ledger.sql) | `20261204050950` | yes — ledger | **The gate arch reads a car's soil where the engine does: from the run's wear ledger, not the need profile's |
@@ -951,6 +953,6 @@ no `supabase_migrations` row for the file — see task G18 and Section E of
 | [0860](db/migrations/0860_a_car_in_a_stuck_hall_door_post_cannot_be_moved.sql) | `20261204080828` | yes — ledger | **A car in a charging-hall post whose door is stuck shut cannot be moved by any mover: not by the dispatcher, |
 | [0861](db/migrations/0861_a_car_is_not_driven_into_a_post_whose_hall_door_is_stuck.sql) | `20261204082718` | yes — ledger | **A command sent before a charging-hall door stuck shut does not drive its car into that post. The confirm |
 
-667 migrations indexed.
+669 migrations indexed.
 
 <!-- <<< END GENERATED INDEX -->
