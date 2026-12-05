@@ -900,7 +900,10 @@ repo_manifest(version, name, file) AS (
     ('20261204063930'::text, '0858_an_arrival_arch_reading_adds_the_needs_it_finds_to_the_cars_visit'::text, '0858_an_arrival_arch_reading_adds_the_needs_it_finds_to_the_cars_visit.sql'::text),
     ('20261204074309'::text, '0859_a_stuck_hall_door_blocks_its_post_and_never_ends_a_charge'::text, '0859_a_stuck_hall_door_blocks_its_post_and_never_ends_a_charge.sql'::text),
     ('20261204080828'::text, '0860_a_car_in_a_stuck_hall_door_post_cannot_be_moved'::text, '0860_a_car_in_a_stuck_hall_door_post_cannot_be_moved.sql'::text),
-    ('20261204082718'::text, '0861_a_car_is_not_driven_into_a_post_whose_hall_door_is_stuck'::text, '0861_a_car_is_not_driven_into_a_post_whose_hall_door_is_stuck.sql'::text)
+    ('20261204082718'::text, '0861_a_car_is_not_driven_into_a_post_whose_hall_door_is_stuck'::text, '0861_a_car_is_not_driven_into_a_post_whose_hall_door_is_stuck.sql'::text),
+    ('20261204221916'::text, '0862_otto_q_reads_the_wheel_walls_stock_before_it_seats_a_tire_replacement'::text, '0862_otto_q_reads_the_wheel_walls_stock_before_it_seats_a_tire_replacement.sql'::text),
+    ('20261204222700'::text, '0863_a_bay_held_ahead_for_a_tire_replacement_is_the_bay_whose_wall_holds_the_set'::text, '0863_a_bay_held_ahead_for_a_tire_replacement_is_the_bay_whose_wall_holds_the_set.sql'::text),
+    ('20261205014648'::text, '0864_the_twin_snapshot_carries_each_wheel_walls_sets_and_the_cell_each_stands_in'::text, '0864_the_twin_snapshot_carries_each_wheel_walls_sets_and_the_cell_each_stands_in.sql'::text)
 -- <<< END GENERATED MANIFEST
 ),
 
