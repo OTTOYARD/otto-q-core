@@ -1,4 +1,4 @@
--- migration-version: PENDING
+-- migration-version: 20261205014648
 -- migration-name:    0864_the_twin_snapshot_carries_each_wheel_walls_sets_and_the_cell_each_stands_in
 --
 -- 0864  **Each wheel set in a wall has a numbered cell, and the twin's snapshot carries each wall's sets, so the yard
@@ -42,6 +42,15 @@
 --   `wheel_walls` is the function's answer and names those sets in those cells.
 --
 -- §4 CLASSIFICATION. forces_recert FALSE (no decision reads it). forces_dial_restart FALSE.
+--
+-- APPLIED 2026-12-05 at 01:46:48 UTC (7:46 PM CT on 2026-12-04), ledger 20261205014648, through apply_migration, on the
+--   first send, with no dry run before it (the file is one transaction, so a failed check would have written nothing).
+--   No run was live. The ledger holds this whole file byte for byte as committed before this note and the version
+--   line (md5 6cc6051a3027735247f1833c9ddcacb7). V3 at the apply: 3 sets in read cells 0, 1, 2; the fitted set read no
+--   cell and the other 2 kept 0 and 2; its worn set read cell 0; the fourth set took cell 1; the snapshot agreed.
+--   Read after the apply: md5(prosrc) of public.ottoq_twin_snapshot b7f5d12fad1d617700fdb7632b29db4e (was
+--   31a20cddc7b182408d011831609585cb); the 2 worn sets left in the walls by run 1723c09e each read cell 0.
+--   CHECKED ON A DEMO RUN: db/checks/0504.
 --
 -- ROLLBACK: EXECUTE the `definition` rows in ottoq_schema_snapshots WHERE label = '0864_pre' (the snapshot function
 --   and the board view); DROP TRIGGER ottoq_wheel_sets_take_cell ON public.ottoq_wheel_sets; DROP FUNCTION

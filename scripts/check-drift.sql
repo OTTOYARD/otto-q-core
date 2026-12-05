@@ -893,7 +893,8 @@ repo_manifest(version, name, file) AS (
     ('20261201195635'::text, '0851_the_arrival_arch_does_the_walkaround_as_the_car_drives_through'::text, '0851_the_arrival_arch_does_the_walkaround_as_the_car_drives_through.sql'::text),
     ('20261201201109'::text, '0852_a_perimeter_walkaround_leaves_its_service_detail_record'::text, '0852_a_perimeter_walkaround_leaves_its_service_detail_record.sql'::text),
     ('20261204221916'::text, '0862_otto_q_reads_the_wheel_walls_stock_before_it_seats_a_tire_replacement'::text, '0862_otto_q_reads_the_wheel_walls_stock_before_it_seats_a_tire_replacement.sql'::text),
-    ('20261204222700'::text, '0863_a_bay_held_ahead_for_a_tire_replacement_is_the_bay_whose_wall_holds_the_set'::text, '0863_a_bay_held_ahead_for_a_tire_replacement_is_the_bay_whose_wall_holds_the_set.sql'::text)
+    ('20261204222700'::text, '0863_a_bay_held_ahead_for_a_tire_replacement_is_the_bay_whose_wall_holds_the_set'::text, '0863_a_bay_held_ahead_for_a_tire_replacement_is_the_bay_whose_wall_holds_the_set.sql'::text),
+    ('20261205014648'::text, '0864_the_twin_snapshot_carries_each_wheel_walls_sets_and_the_cell_each_stands_in'::text, '0864_the_twin_snapshot_carries_each_wheel_walls_sets_and_the_cell_each_stands_in.sql'::text)
 -- <<< END GENERATED MANIFEST
 ),
 
