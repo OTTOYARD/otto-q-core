@@ -529,6 +529,11 @@ When information is missing:
      honoured; the first demo run (`a0002d98`) showed the planner holding NASH-SVC-02 for a car whose set was in
      NASH-SVC-01's wall. `0863` gates `ottoq.ottoq_find_and_book_stall` and `ottoq.ottoq_book_workflow_legs` too.
      **The census is one query: every function that calls the booker.**
+     **THE YARD DRAWS THE WALLS' REAL STOCK (`0864`, `db/checks/0504`; ottoyarddepot-sim PR 190), 2026-12-04 evening.**
+     Each set in a wall has a numbered cell (`ottoq_wheel_sets.wall_cell`: the lowest free cell of its kind, kept while
+     it stays), and the twin's snapshot carries `wheel_walls` (`public.ottoq_wheel_walls_state`). No decision reads
+     either. On run `9948d286` the yard read the same sets in the same cells as the engine before and after a
+     replacement; the replacement itself was not filmed in the yard.
      **Open (G564):** on the second run (`1723c09e`) a car waited about 44 sim-minutes for the bay whose wall held its
      set while the other bay stood free, because a car with no tire job had been seated in the bay it needed. One car,
      one run; the seat of a car with no tire job does not yet pass over a bay a waiting set needs.
