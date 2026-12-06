@@ -1,4 +1,4 @@
--- migration-version: PENDING
+-- migration-version: 20261206060109
 -- migration-name:    0868_work_under_way_takes_the_place_of_the_new_visits_own_atom_and_the_car_stays_on_its_post
 --
 -- 0868  **When a car is given a new visit, work under way on the visit it replaces takes the place of the new visit's
@@ -42,6 +42,17 @@
 --        has no tidy. After: the tidy is the arm's, in progress, carried, not required.
 --
 -- §3 CLASSIFICATION. forces_recert TRUE: a new visit's atoms change. forces_dial_restart FALSE.
+--
+-- APPLIED 2026-12-06 at 06:01:09 UTC (12:01 AM CT), ledger 20261206060109, through apply_migration, on the first send.
+--   No run was live. A dry run of the same statements, ending in a raise that rolled everything back, ran first, on run
+--   83430562's clock. Before the patches: X's new visit had its own deep clean, pending, the pickup carried, and the
+--   tether sweep released X from its post; Y's new visit had its own tidy, pending; W's had none. After: X's one deep
+--   clean is the arm's, in progress, with its end (sim 15:26:44) and post, carried and required, the pickup carried,
+--   the inspection the new visit's own (pending), and X kept on its post; Y's tidy is the arm's, carried and required;
+--   W's tidy is the arm's, carried, not required. The ledger's statement has md5 b8e8135aacafe714dcb11802ee4c84c3,
+--   which is this file from its second line without its last newline. ottoq.ottoq_derive_visit_needs: prosrc md5
+--   75a13cf9c08c7585e9800482e105e5ac before, 87279530412c25f0d1cc3dbbe91a322c after (definition md5
+--   1658c2f721fd3ecca8bb68cff6f6e939 before, 5be390ee0bb5a73ffa67ad2d101982bf after).
 --
 -- ROLLBACK: EXECUTE the `definition` in ottoq_schema_snapshots WHERE label = '0868_pre'; DELETE FROM
 --   public.ottoq_cert_lineage WHERE name LIKE '0868_%'.

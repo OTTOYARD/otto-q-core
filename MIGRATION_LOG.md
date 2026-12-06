@@ -957,7 +957,7 @@ no `supabase_migrations` row for the file — see task G18 and Section E of
 | [0864](db/migrations/0864_the_twin_snapshot_carries_each_wheel_walls_sets_and_the_cell_each_stands_in.sql) | `20261205014648` | yes — ledger | **Each wheel set in a wall has a numbered cell, and the twin's snapshot carries each wall's sets, so the yard |
 | [0866](db/migrations/0866_no_car_leaves_with_work_the_needs_card_found_and_the_work_goes_onto_its_visit.sql) | `20261206051547` | yes — ledger | **A car does not leave the depot while its needs card grades a service must-do that no open visit carries, and |
 | [0867](db/migrations/0867_one_cabin_one_worker_the_arm_runs_one_program_and_no_technician_works_beside_it.sql) | `20261206054033` | yes — ledger | **The cleaning arm runs one program at a time in a car's cabin, and no technician works in that cabin while the |
-| [0868](db/migrations/0868_work_under_way_takes_the_place_of_the_new_visits_own_atom_and_the_car_stays_on_its_post.sql) | `PENDING` | no — pending | **When a car is given a new visit, work under way on the visit it replaces takes the place of the new visit's |
+| [0868](db/migrations/0868_work_under_way_takes_the_place_of_the_new_visits_own_atom_and_the_car_stays_on_its_post.sql) | `20261206060109` | yes — ledger | **When a car is given a new visit, work under way on the visit it replaces takes the place of the new visit's |
 
 675 migrations indexed.
 
