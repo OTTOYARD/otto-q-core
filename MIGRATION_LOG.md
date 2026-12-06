@@ -955,7 +955,7 @@ no `supabase_migrations` row for the file — see task G18 and Section E of
 | [0862](db/migrations/0862_otto_q_reads_the_wheel_walls_stock_before_it_seats_a_tire_replacement.sql) | `20261204221916` | yes — ledger | **OTTO-Q keeps a record of the wheel sets in each service bay's wheel wall, and reads it before it sends a car |
 | [0863](db/migrations/0863_a_bay_held_ahead_for_a_tire_replacement_is_the_bay_whose_wall_holds_the_set.sql) | `20261204222700` | yes — ledger | **A service bay that the planner holds ahead for a car is the bay whose wheel wall holds the car's set, no bay is |
 | [0864](db/migrations/0864_the_twin_snapshot_carries_each_wheel_walls_sets_and_the_cell_each_stands_in.sql) | `20261205014648` | yes — ledger | **Each wheel set in a wall has a numbered cell, and the twin's snapshot carries each wall's sets, so the yard |
-| [0865](db/migrations/0865_a_free_service_bay_no_waiting_wheel_set_needs_is_offered_first.sql) | `PENDING` | no — pending | **When more than one service bay is free, the bay whose wheel wall holds no due car's set is offered first.** |
+| [0865](db/migrations/0865_a_free_service_bay_no_waiting_wheel_set_needs_is_offered_first.sql) | `20261206165143` | yes — ledger | **When more than one service bay is free, the bay whose wheel wall holds no due car's set is offered first.** |
 
 673 migrations indexed.
 

@@ -537,6 +537,14 @@ When information is missing:
      **Open (G564):** on the second run (`1723c09e`) a car waited about 44 sim-minutes for the bay whose wall held its
      set while the other bay stood free, because a car with no tire job had been seated in the bay it needed. One car,
      one run; the seat of a car with no tire job does not yet pass over a bay a waiting set needs.
+     **G564 IS FIXED FOR THE CASE IT NAMED (`0865`, `db/checks/0505`), 2026-12-06.** Among free service bays, the one
+     whose wheel wall holds no due car's set is offered first (`ottoq.ottoq_stall_free_between`, by
+     `public.ottoq_wheel_wall_sets_due_at`). An order, not a gate: no bay is kept empty and no car is refused one.
+     On run `b7f4f22f` a car with no tire job took NASH-SVC-01 with the due set in NASH-SVC-02's wall, and the due
+     car was seated one tick after it was ready. **Not changed, and Chase's:** on run `d18e75f2` the due car's bay
+     was the only free bay and was taken while that car still charged (it then waited 24.5 sim-minutes). To change
+     that a bay is kept empty while a ready car waits (rule 14). **And the rule from the build: read which case a
+     wait is before fixing it.** I had filed d18e75f2's wait as G564 again; its bookings showed the other bay in use.
 
 ---
 
