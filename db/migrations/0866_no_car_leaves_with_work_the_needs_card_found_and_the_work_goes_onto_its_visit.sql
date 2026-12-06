@@ -1,4 +1,4 @@
--- migration-version: PENDING
+-- migration-version: 20261206051547
 -- migration-name:    0866_no_car_leaves_with_work_the_needs_card_found_and_the_work_goes_onto_its_visit
 --
 -- 0866  **A car does not leave the depot while its needs card grades a service must-do that no open visit carries, and
@@ -67,6 +67,23 @@
 --     M7 a second recheck writes nothing more: one atom per service, one needs_card_work visit for A.
 --
 -- §3 CLASSIFICATION. forces_recert TRUE: departures, visits and dwell change. forces_dial_restart FALSE.
+--
+-- APPLIED 2026-12-06 at 05:15:47 UTC (11:15 PM CT on 2026-12-05), ledger 20261206051547, through apply_migration, on the
+--   first send. No run was live. A dry run of the same statements, ending in a raise that rolled everything back, ran
+--   first, on run d18e75f2's clock. Before the patches A to E were clear to leave, the recheck moved nothing, F's visit
+--   held only its charge, and departure_open_items agreed with departure_clear on every car. After: A to D held and E
+--   clear; the helper agreed with the needs card on all 116 cars (32 services owed with the probe's cars counted:
+--   18 software updates, 7 exterior washes, 6 item retrievals, 1 fault repair; 0 brake-only); A stayed staged with its
+--   update on one needs_card_work visit, B went to need_deploy with a wash, C to need_service with a fault repair, D
+--   stayed staged with an item retrieval on its own visit and no second visit, E as it was, F's visit took the update
+--   and meta.card_work; the starter put A's update and D's retrieval under way; a second recheck wrote nothing more.
+--   The apply's own V2a and V2b passed. The ledger holds this whole file byte for byte as committed before this note
+--   (md5 0ba972bf0d3f6e939b1df50837561b92). Read after the apply, md5(prosrc):
+--   public.ottoq_departure_clear 01df6c1d11252c490dc184f7ffe4c946 (was 55eb702247598a5c68353c42c7279cd0),
+--   public.ottoq_departure_open_items febdbdd33e9d9ba19ec815237f081e9f (was 590c488e178f37fe7288c66c015ed0b1),
+--   twin.ottoq_sim_departure_recheck 0c0b2cf76c96e72153c9292a91bc995e (was ec37116e43fd821d81e8cf567efd0101), and the
+--   new public.ottoq_card_work_owed 987840f2f440d515e69a0784b82593fc (postgres, service_role, authenticated) and
+--   public.ottoq_card_work_mark 0392ab0fac8fa417082c194b9c8b9437 (postgres, service_role).
 --
 -- ROLLBACK: EXECUTE each `definition` in ottoq_schema_snapshots WHERE label = '0866_pre'; DROP FUNCTION
 --   public.ottoq_card_work_mark(uuid, uuid, uuid, timestamptz, boolean); DROP FUNCTION
