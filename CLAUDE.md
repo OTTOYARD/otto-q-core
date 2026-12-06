@@ -488,8 +488,12 @@ When information is missing:
      card alone, and `ottoq_departure_clear` cleared a charged car with a worn set. The departure test, the departure
      recheck, the service flow's need gate and the decide tick now read one rule, `public.ottoq_tire_job_owed` (the card's
      own must-do rule), and the car is seated before it leaves. Neither check run reached that path: their worn car began
-     at 89% and its charge held it. **The pattern is general and only the tire jobs are closed:** any must-do the card
-     raises for a car with no visit is invisible to the departure test (G554).
+     at 89% and its charge held it. **The pattern was general, and `0866` closed the rest (G554, 2026-12-06):** the card
+     and the visit are two sources that disagree, so a car with a visit could leave owing work too; on run d18e75f2, 17
+     cars left owing an overdue software update and 5 with a lost item inside. The departure test now reads the card's
+     own must-do rule for its other seven services (`public.ottoq_card_work_owed`), and that work is put on the car's
+     visit so the visit machinery does it. On run 818f096f every car that left had its card work done first
+     (`db/checks/0505`). **When a test reads one record of what a car needs, read every other record that says it.**
      **And a car in a service bay now says why (`0846`):** the snapshot's seat carries the needs card's reason for each
      service of its work, and the needs card's booking names its need instead of `service_due`. Chase found both bays
      "parked" on run `52dfc2d3` with no reason on the cars' cards; they held a fault repair and a calibration, technician
