@@ -259,6 +259,17 @@ When information is missing:
      gives it, never ahead of immediate dispatch or the 90-minute floor (`cabin_stop_in_charge_line`). Both dials are 1 at
      the twin depot. First run (`cce21ff2`): 0 cabin stops, 46 cleans during a charge, against 10 and 31 two runs before.
      Three seeds, not pairs. **The second dial was not exercised on that run: no car waited for a stop.**
+   - **A NEED IS A NEED ONCE IT IS DUE, AND A NEWER SOFTWARE VERSION IS A NEED — Chase, 2026-12-06, received before
+     10:59:57 AM CT:** *"if a car/vehicle/asset has a need, it should never leave a depot without it being addressed
+     first. OTTO-Q should idenify and orchestrate that."* It answered G565: 12 cars had left run 818f096f on an older
+     version, because the needs card made an update required only two versions behind. Built by `0869`: every service
+     the card grades due is required before the car leaves (a wash, a deep clean, maintenance on its km, calibration on
+     its hours), not only once overdue or critical, and a software update is required whenever the car is behind its
+     target version. 0866's machinery puts the work on the car's visit and holds it until the work is done. Two signals
+     stay out, because no service in the twin clears them, and a hold for them would never end: sensor health (G559)
+     and brake wear under critical (G556). On its first run (`428bff0d`, `db/checks/0508`) 50 cars left and none with a
+     need open. **The wash line is where it shows (G568):** the line has no wait floor, so a car whose wash is only due
+     waited 87 minutes at the stop while 31 dirtier cars were washed; 0747's order, with its 90-minute floor, is off.
 
 **10. OTTO-Q DOES NOT EXPERIMENT IN PRODUCTION. HYPOTHESES AND TESTS BELONG TO THE RESEARCH WING, IN THE TWIN — added 2026-09-27 in Chase's words.**
 
