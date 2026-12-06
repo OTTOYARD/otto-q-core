@@ -270,6 +270,10 @@ When information is missing:
      and brake wear under critical (G556). On its first run (`428bff0d`, `db/checks/0508`) 50 cars left and none with a
      need open. **The wash line is where it shows (G568):** the line has no wait floor, so a car whose wash is only due
      waited 87 minutes at the stop while 31 dirtier cars were washed; 0747's order, with its 90-minute floor, is off.
+     **Switched on the same day (Chase, "yes, switch on the wash-line order"):** `bay_order_uptime_first` = 1 at the
+     twin depot, 12:46 PM CT, under his name. On demo run `6d12fa35` (`db/checks/0510`) the longest seated wash wait was
+     31 minutes against 73, on the same full bays and the same 31 washes; no car reached the floor. The bays are full,
+     and the order shares the wait out. It adds no washes.
 
 **10. OTTO-Q DOES NOT EXPERIMENT IN PRODUCTION. HYPOTHESES AND TESTS BELONG TO THE RESEARCH WING, IN THE TWIN — added 2026-09-27 in Chase's words.**
 
