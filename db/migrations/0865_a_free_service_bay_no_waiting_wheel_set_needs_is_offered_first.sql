@@ -1,4 +1,4 @@
--- migration-version: PENDING
+-- migration-version: 20261206165143
 -- migration-name:    0865_a_free_service_bay_no_waiting_wheel_set_needs_is_offered_first
 --
 -- 0865  **When more than one service bay is free, the bay whose wheel wall holds no due car's set is offered first.**
@@ -37,6 +37,11 @@
 --      bay that no set needs; and the order of every other stall type is what it was before this file.
 --
 -- CLASSIFICATION. forces_recert TRUE: which service bay a car is given can change. forces_dial_restart FALSE.
+--
+-- APPLIED 2026-12-06 at 16:51:43 UTC (10:51 AM CT), ledger 20261206165143, through apply_migration. Two earlier sends
+--   that day timed out on the connector's confirmation and changed nothing. The
+--   ledger's stored statement is this file as it was committed with `migration-version: PENDING`
+--   (md5 070d78701c27a3238006e43545116e26). V1 and V2 passed at the apply. Demo run: db/checks/0505.
 --
 -- ROLLBACK: EXECUTE the `definition` in ottoq_schema_snapshots WHERE label = '0865_pre'. DROP FUNCTION
 --   public.ottoq_wheel_wall_sets_due_at(uuid). DELETE FROM public.ottoq_cert_lineage WHERE name LIKE '0865_%'.
