@@ -1,4 +1,4 @@
--- migration-version: PENDING
+-- migration-version: 20261206054033
 -- migration-name:    0867_one_cabin_one_worker_the_arm_runs_one_program_and_no_technician_works_beside_it
 --
 -- 0867  **The cleaning arm runs one program at a time in a car's cabin, and no technician works in that cabin while the
@@ -49,6 +49,16 @@
 --        the deep clean, ending together (0815 unchanged).
 --
 -- §3 CLASSIFICATION. forces_recert TRUE: when cabin work starts and ends changes. forces_dial_restart FALSE.
+--
+-- APPLIED 2026-12-06 at 05:40:33 UTC (11:40 PM CT on 2026-12-05), ledger 20261206054033, through apply_migration, on the
+--   first send. No run was live. A dry run of the same statements, ending in a raise that rolled everything back, ran
+--   first, on run 818f096f's clock. Before the patches: X's tidy and pickup started by technicians beside the arm's deep
+--   clean, Y's deep clean started by the arm beside a technician's pickup, W's deep clean and tidy started together.
+--   After: X's tidy on the arm with the deep clean (same post, same end), X's pickup waiting, X's update started; Y's
+--   deep clean waiting; W unchanged. The ledger's statement has md5 e8fdb521f299270937f5cdb630f1ffad, which is this
+--   file from its second line without its last newline. public.ottoq_start_concurrent_atoms: prosrc md5
+--   945eb1352d036d62aeabcd34526b0df5 before, e8ceaafbbe193a5a66abac7c6f44a16d after (definition md5
+--   a18ecf17fb0903ab11a5a7c5d9e85a9c before, d8857995c015a34087b86d000d262cbd after).
 --
 -- ROLLBACK: EXECUTE the `definition` in ottoq_schema_snapshots WHERE label = '0867_pre'; DELETE FROM
 --   public.ottoq_cert_lineage WHERE name LIKE '0867_%'.

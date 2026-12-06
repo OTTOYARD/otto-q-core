@@ -956,7 +956,7 @@ no `supabase_migrations` row for the file — see task G18 and Section E of
 | [0863](db/migrations/0863_a_bay_held_ahead_for_a_tire_replacement_is_the_bay_whose_wall_holds_the_set.sql) | `20261204222700` | yes — ledger | **A service bay that the planner holds ahead for a car is the bay whose wheel wall holds the car's set, no bay is |
 | [0864](db/migrations/0864_the_twin_snapshot_carries_each_wheel_walls_sets_and_the_cell_each_stands_in.sql) | `20261205014648` | yes — ledger | **Each wheel set in a wall has a numbered cell, and the twin's snapshot carries each wall's sets, so the yard |
 | [0866](db/migrations/0866_no_car_leaves_with_work_the_needs_card_found_and_the_work_goes_onto_its_visit.sql) | `20261206051547` | yes — ledger | **A car does not leave the depot while its needs card grades a service must-do that no open visit carries, and |
-| [0867](db/migrations/0867_one_cabin_one_worker_the_arm_runs_one_program_and_no_technician_works_beside_it.sql) | `PENDING` | no — pending | **The cleaning arm runs one program at a time in a car's cabin, and no technician works in that cabin while the |
+| [0867](db/migrations/0867_one_cabin_one_worker_the_arm_runs_one_program_and_no_technician_works_beside_it.sql) | `20261206054033` | yes — ledger | **The cleaning arm runs one program at a time in a car's cabin, and no technician works in that cabin while the |
 
 674 migrations indexed.
 
