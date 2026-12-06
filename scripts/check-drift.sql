@@ -904,7 +904,8 @@ repo_manifest(version, name, file) AS (
     ('20261204221916'::text, '0862_otto_q_reads_the_wheel_walls_stock_before_it_seats_a_tire_replacement'::text, '0862_otto_q_reads_the_wheel_walls_stock_before_it_seats_a_tire_replacement.sql'::text),
     ('20261204222700'::text, '0863_a_bay_held_ahead_for_a_tire_replacement_is_the_bay_whose_wall_holds_the_set'::text, '0863_a_bay_held_ahead_for_a_tire_replacement_is_the_bay_whose_wall_holds_the_set.sql'::text),
     ('20261205014648'::text, '0864_the_twin_snapshot_carries_each_wheel_walls_sets_and_the_cell_each_stands_in'::text, '0864_the_twin_snapshot_carries_each_wheel_walls_sets_and_the_cell_each_stands_in.sql'::text),
-    ('20261206051547'::text, '0866_no_car_leaves_with_work_the_needs_card_found_and_the_work_goes_onto_its_visit'::text, '0866_no_car_leaves_with_work_the_needs_card_found_and_the_work_goes_onto_its_visit.sql'::text)
+    ('20261206051547'::text, '0866_no_car_leaves_with_work_the_needs_card_found_and_the_work_goes_onto_its_visit'::text, '0866_no_car_leaves_with_work_the_needs_card_found_and_the_work_goes_onto_its_visit.sql'::text),
+    ('PENDING'::text, '0867_one_cabin_one_worker_the_arm_runs_one_program_and_no_technician_works_beside_it'::text, '0867_one_cabin_one_worker_the_arm_runs_one_program_and_no_technician_works_beside_it.sql'::text)
 -- <<< END GENERATED MANIFEST
 ),
 
