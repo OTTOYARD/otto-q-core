@@ -959,7 +959,7 @@ no `supabase_migrations` row for the file — see task G18 and Section E of
 | [0866](db/migrations/0866_no_car_leaves_with_work_the_needs_card_found_and_the_work_goes_onto_its_visit.sql) | `20261206051547` | yes — ledger | **A car does not leave the depot while its needs card grades a service must-do that no open visit carries, and |
 | [0867](db/migrations/0867_one_cabin_one_worker_the_arm_runs_one_program_and_no_technician_works_beside_it.sql) | `20261206054033` | yes — ledger | **The cleaning arm runs one program at a time in a car's cabin, and no technician works in that cabin while the |
 | [0868](db/migrations/0868_work_under_way_takes_the_place_of_the_new_visits_own_atom_and_the_car_stays_on_its_post.sql) | `20261206060109` | yes — ledger | **When a car is given a new visit, work under way on the visit it replaces takes the place of the new visit's |
-| [0869](db/migrations/0869_a_car_leaves_only_when_every_need_it_has_is_met_and_a_newer_software_version_is_a_need.sql) | `PENDING` | no — pending | **A car does not leave the depot with a need the needs card has found: a service is must-do once it is due, |
+| [0869](db/migrations/0869_a_car_leaves_only_when_every_need_it_has_is_met_and_a_newer_software_version_is_a_need.sql) | `20261206172304` | yes — ledger | **A car does not leave the depot with a need the needs card has found: a service is must-do once it is due, |
 
 677 migrations indexed.
 

@@ -1,4 +1,4 @@
--- migration-version: PENDING
+-- migration-version: 20261206172304
 -- migration-name:    0869_a_car_leaves_only_when_every_need_it_has_is_met_and_a_newer_software_version_is_a_need
 --
 -- 0869  **A car does not leave the depot with a need the needs card has found: a service is must-do once it is due,
@@ -78,6 +78,17 @@
 --     M6 the card's graded columns, as a digest over the untouched fleet, are the same before and after.
 --
 -- §3 CLASSIFICATION. forces_recert TRUE: departures, visits, dwell and bay seats change. forces_dial_restart FALSE.
+--
+-- APPLIED 2026-12-06 at 17:23:04 UTC (11:23 AM CT), ledger 20261206172304, through apply_migration, on the first send.
+--   No run was live. A dry run of the same statements, ending in a raise that rolled everything back, ran first, on run
+--   b7f4f22f's clock. M0 on the fleet as it stood, must-do and owed by service, before -> after: exterior_wash 12 -> 34,
+--   interior_deep_clean 13 -> 15, mechanical_pm 0 -> 1, software_update 4 -> 31, sensor_calibration 0 -> 0 (the 22, 2,
+--   1 and 27 the WHY names). The probe: before, A to I clear and J held; after, A to E and J held, F to I clear, each of
+--   A to E owed its one service and given it on its visit by the recheck (A's update in place; B and C to need_deploy;
+--   D and E to need_service), F's calibration and G's maintenance on deferrable_now, H's maintenance on must_do_now
+--   (brake wear critical, owed nothing the helper counts, as before); the helper and the card agreed on all 116 cars
+--   (1 brake-only maintenance set aside); K's update promoted and L's not; the twin observer read K behind and L not;
+--   the graded columns' digest unchanged (cd46c0e7). The ledger's statements hash to the file's md5 (1b28901a).
 --
 -- ROLLBACK: EXECUTE each `definition` in ottoq_schema_snapshots WHERE label = '0869_pre' AND object_kind IN ('function',
 --   'view'); restore must_do_at from the 'table_row' snapshot (a jsonb array of {svc, must_do_at, notes}); DELETE FROM
