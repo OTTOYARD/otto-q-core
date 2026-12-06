@@ -53,8 +53,14 @@
 --
 -- ══ (4) WHAT IS STILL OPEN ═════════════════════════════════════════════════════════
 --
---   - G567 (unchanged): a service done on the replaced visit is derived again on the new one and done again. On this
---     run the new visits still carry their own charge and readiness atoms, as before.
+--   - G567, RE-READ AND MOSTLY RETRACTED (06:25 UTC). 0506 §4 counted a service done on a replaced visit and done
+--     again on the next one, and read every such replacement as the end-of-charge one. Split by whether the car was
+--     dispatched between the two visits' arrivals (12 runs since 2026-12-02 05:00 UTC), 190 of those followed a NEW
+--     stay: the car left, came back, and its arrival derivation asked for a fresh inspection (119), tidy (60), triage
+--     check (5), sensor clean (3), deep clean (2) and remote diagnostics (1). That is correct. Inside one stay: 5 deep
+--     cleans derived again and 3 done again. Not built: visits stay open across a departure (288 of 488 replaced
+--     visits did), so a "done" carry needs a stay boundary, and 3 cases on 12 runs do not earn one. Before naming work
+--     "done again", split by the stay.
 --   - The superseded visit keeps its stale copy of the atom, in progress, after the new visit carries it. Nothing that
 --     starts, holds or releases work reads a superseded visit, so it holds nothing. A reader that counts arm programs
 --     must count distinct (car, service, start) across visits, as (5) does.
