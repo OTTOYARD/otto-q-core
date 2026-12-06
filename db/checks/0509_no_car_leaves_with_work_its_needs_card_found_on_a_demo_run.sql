@@ -1,4 +1,4 @@
--- 0505  **No car left the depot with work its needs card graded must-do (0866): on a demo run every car the card found
+-- 0509  **No car left the depot with work its needs card graded must-do (0866): on a demo run every car the card found
 --        owing a wash, a lost-item pickup or an overdue software update had it done before it left.**
 --        Production database, 2026-12-06 05:15 UTC to 05:30 UTC (11:15 PM to 11:30 PM CT on 2026-12-05). Rule 8: the
 --        twin depot. Rule 12: one demo run started to see the change working, read, and stopped; no pair, no sweep. One

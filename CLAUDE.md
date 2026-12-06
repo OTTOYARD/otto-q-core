@@ -504,7 +504,7 @@ When information is missing:
      cars left owing an overdue software update and 5 with a lost item inside. The departure test now reads the card's
      own must-do rule for its other seven services (`public.ottoq_card_work_owed`), and that work is put on the car's
      visit so the visit machinery does it. On run 818f096f every car that left had its card work done first
-     (`db/checks/0505`). **When a test reads one record of what a car needs, read every other record that says it.**
+     (`db/checks/0509`). **When a test reads one record of what a car needs, read every other record that says it.**
      **And a car in a service bay now says why (`0846`):** the snapshot's seat carries the needs card's reason for each
      service of its work, and the needs card's booking names its need instead of `service_due`. Chase found both bays
      "parked" on run `52dfc2d3` with no reason on the cars' cards; they held a fault repair and a calibration, technician
