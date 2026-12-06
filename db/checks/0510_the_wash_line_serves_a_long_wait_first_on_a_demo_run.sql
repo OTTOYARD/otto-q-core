@@ -19,8 +19,9 @@
 -- ══ (2) THE RUN: 6d12fa35-0a3a-4b74-a841-f76d88edb4be ══════════════════════════════
 --
 --   Started as the cockpit starts one: public.ottoq_operator_start_run('busy_day', NULL, 'operator_demo', NULL) at
---   18:46:52 UTC, then public.ottoq_set_playback(run, 'live', 8). Seed 1564750965356061400. Stopped through
---   public.ottoq_sim_stop_and_reset at 18:57:57 UTC, at sim 15:26 (start 14:00). Compared with 428bff0d (0508), the
+--   18:46:52 UTC, then public.ottoq_set_playback(run, 'live', 8). Seed 1564750965356061505 (ottoq_sim_runs.random_seed;
+--   corrected 2026-12-06 at 19:29 UTC from 1564750965356061400, which was the stop function's answer, rounded as a JSON
+--   number). Stopped through public.ottoq_sim_stop_and_reset at 18:57:57 UTC, at sim 15:26 (start 14:00). Compared with 428bff0d (0508), the
 --   first run after 0869 with the order off (same scenario, another seed), over each run's first 84 sim-minutes:
 --
 --                                                            428bff0d (off)      6d12fa35 (on)

@@ -556,6 +556,15 @@ When information is missing:
      **Open (G564):** on the second run (`1723c09e`) a car waited about 44 sim-minutes for the bay whose wall held its
      set while the other bay stood free, because a car with no tire job had been seated in the bay it needed. One car,
      one run; the seat of a car with no tire job does not yet pass over a bay a waiting set needs.
+   - **BRAKES ARE A TECHNICIAN'S JOB IN THE SERVICE BAY, WITH THE TIRE ROBOT'S ARMS PARKED — Chase, 2026-12-06:**
+     *"Brakes will take place by a technician with the robotic arms out of the way for now."* Built by `0870` (G556): a
+     maintenance visit renews the brakes when they are 65% worn or more (wear goes back to 0), and that car's seat is 90
+     minutes longer (an assumption, from 30 to 60 minutes an axle; Chase's to set). Brakes at 80% make maintenance a
+     must-do, so the car does not leave (rule 9); until `0870`, a car at 83% was cleared to leave. It adds no visits:
+     the brake job rides on the car's own maintenance seat. The snapshot's bay seat carries `brakes`, the car card says
+     a technician renews them, and the tire machine stays home on a seat with no tire job. **Not yet seen on a demo run**
+     (`db/checks/0511`): nothing raises brake wear during a run, so the twin reaches the job only for a car drawn with
+     its maintenance due and brakes at 65% or more. A wear rate is open, and Chase's.
 
 ---
 
