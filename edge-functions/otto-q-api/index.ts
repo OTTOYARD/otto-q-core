@@ -10,6 +10,7 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.43.0";
 import { serve } from "https://deno.land/std@0.208.0/http/server.ts";
+import { decideLegacyRequest, refusalFor } from "./write_guard.ts";
 
 // ---------------------------------------------------------------------------
 // Supabase client (service role — full database access)
@@ -3847,14 +3848,19 @@ serve(async (req: Request) => {
     }
   }
 
-  // ── G394: no write without a credential ──
-  // Every route but a read writes with the service role, so a write needs a minted source key (above) or the
-  // service key itself. Four weeks of logs (2026-09-12 to 10-10) show apps calling GET routes only.
-  if (method !== "GET" && method !== "HEAD" && !authenticatedSource) {
-    const bearer = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
-    if (bearer !== supabaseServiceKey) {
-      return err("UNAUTHORIZED", "a write needs X-OTTO-Q-API-Key or the service key", 401);
-    }
+  // ── G394: who may change what (write_guard.ts holds the rules and their reasons) ──
+  // Runs before every route. Reads stay open except the key inventory; a source key writes only the notification
+  // ingest it was minted for; every other write needs the service key, compared in constant time.
+  const guard = await decideLegacyRequest({
+    method,
+    path,
+    sourceKeyValid: authenticatedSource !== null,
+    authorization: req.headers.get("Authorization"),
+    serviceKey: supabaseServiceKey,
+  });
+  if (!guard.allow) {
+    const r = refusalFor(guard);
+    return err(r.code, r.message, r.status);
   }
 
   try {

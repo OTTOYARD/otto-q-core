@@ -42,6 +42,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { normalizeSolverDirective } from "../_shared/agent_solver_chain.ts";
+import { bearerToken, timingSafeEqualText } from "../_shared/blackbox_auth.ts";
 import {
   assignmentRequest,
   FALLBACK_ASSIGNMENT_ENGINE,
@@ -88,7 +89,8 @@ Deno.serve(async (req) => {
   if (!supabaseUrl || !serviceKey) {
     return json({ ok: false, error: "Supabase service configuration is unavailable" }, 500);
   }
-  if (req.headers.get("authorization") !== `Bearer ${serviceKey}`) {
+  // Constant-time: a plain string compare leaks how many leading characters of the service key a guess got right.
+  if (!(await timingSafeEqualText(bearerToken(req.headers.get("authorization")) ?? "", serviceKey))) {
     return json({ ok: false, error: "internal service role required" }, 401);
   }
 
