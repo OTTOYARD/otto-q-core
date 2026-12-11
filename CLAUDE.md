@@ -259,6 +259,21 @@ When information is missing:
      gives it, never ahead of immediate dispatch or the 90-minute floor (`cabin_stop_in_charge_line`). Both dials are 1 at
      the twin depot. First run (`cce21ff2`): 0 cabin stops, 46 cleans during a charge, against 10 and 31 two runs before.
      Three seeds, not pairs. **The second dial was not exercised on that run: no car waited for a stop.**
+   - **A NEED IS A NEED ONCE IT IS DUE, AND A NEWER SOFTWARE VERSION IS A NEED — Chase, 2026-12-06, received before
+     10:59:57 AM CT:** *"if a car/vehicle/asset has a need, it should never leave a depot without it being addressed
+     first. OTTO-Q should idenify and orchestrate that."* It answered G565: 12 cars had left run 818f096f on an older
+     version, because the needs card made an update required only two versions behind. Built by `0869`: every service
+     the card grades due is required before the car leaves (a wash, a deep clean, maintenance on its km, calibration on
+     its hours), not only once overdue or critical, and a software update is required whenever the car is behind its
+     target version. 0866's machinery puts the work on the car's visit and holds it until the work is done. Two signals
+     stay out, because no service in the twin clears them, and a hold for them would never end: sensor health (G559)
+     and brake wear under critical (G556). On its first run (`428bff0d`, `db/checks/0508`) 50 cars left and none with a
+     need open. **The wash line is where it shows (G568):** the line has no wait floor, so a car whose wash is only due
+     waited 87 minutes at the stop while 31 dirtier cars were washed; 0747's order, with its 90-minute floor, is off.
+     **Switched on the same day (Chase, "yes, switch on the wash-line order"):** `bay_order_uptime_first` = 1 at the
+     twin depot, 12:46 PM CT, under his name. On demo run `6d12fa35` (`db/checks/0510`) the longest seated wash wait was
+     31 minutes against 73, on the same full bays and the same 31 washes; no car reached the floor. The bays are full,
+     and the order shares the wait out. It adds no washes.
 
 **10. OTTO-Q DOES NOT EXPERIMENT IN PRODUCTION. HYPOTHESES AND TESTS BELONG TO THE RESEARCH WING, IN THE TWIN — added 2026-09-27 in Chase's words.**
 
@@ -488,8 +503,12 @@ When information is missing:
      card alone, and `ottoq_departure_clear` cleared a charged car with a worn set. The departure test, the departure
      recheck, the service flow's need gate and the decide tick now read one rule, `public.ottoq_tire_job_owed` (the card's
      own must-do rule), and the car is seated before it leaves. Neither check run reached that path: their worn car began
-     at 89% and its charge held it. **The pattern is general and only the tire jobs are closed:** any must-do the card
-     raises for a car with no visit is invisible to the departure test (G554).
+     at 89% and its charge held it. **The pattern was general, and `0866` closed the rest (G554, 2026-12-06):** the card
+     and the visit are two sources that disagree, so a car with a visit could leave owing work too; on run d18e75f2, 17
+     cars left owing an overdue software update and 5 with a lost item inside. The departure test now reads the card's
+     own must-do rule for its other seven services (`public.ottoq_card_work_owed`), and that work is put on the car's
+     visit so the visit machinery does it. On run 818f096f every car that left had its card work done first
+     (`db/checks/0509`). **When a test reads one record of what a car needs, read every other record that says it.**
      **And a car in a service bay now says why (`0846`):** the snapshot's seat carries the needs card's reason for each
      service of its work, and the needs card's booking names its need instead of `service_due`. Chase found both bays
      "parked" on run `52dfc2d3` with no reason on the cars' cards; they held a fault repair and a calibration, technician
@@ -537,6 +556,23 @@ When information is missing:
      **Open (G564):** on the second run (`1723c09e`) a car waited about 44 sim-minutes for the bay whose wall held its
      set while the other bay stood free, because a car with no tire job had been seated in the bay it needed. One car,
      one run; the seat of a car with no tire job does not yet pass over a bay a waiting set needs.
+     **G564 IS FIXED FOR THE CASE IT NAMED (`0865`, `db/checks/0505`), 2026-12-06.** Among free service bays, the one
+     whose wheel wall holds no due car's set is offered first (`ottoq.ottoq_stall_free_between`, by
+     `public.ottoq_wheel_wall_sets_due_at`). An order, not a gate: no bay is kept empty and no car is refused one.
+     On run `b7f4f22f` a car with no tire job took NASH-SVC-01 with the due set in NASH-SVC-02's wall, and the due
+     car was seated one tick after it was ready. **Not changed, and Chase's:** on run `d18e75f2` the due car's bay
+     was the only free bay and was taken while that car still charged (it then waited 24.5 sim-minutes). To change
+     that a bay is kept empty while a ready car waits (rule 14). **And the rule from the build: read which case a
+     wait is before fixing it.** I had filed d18e75f2's wait as G564 again; its bookings showed the other bay in use.
+   - **BRAKES ARE A TECHNICIAN'S JOB IN THE SERVICE BAY, WITH THE TIRE ROBOT'S ARMS PARKED — Chase, 2026-12-06:**
+     *"Brakes will take place by a technician with the robotic arms out of the way for now."* Built by `0870` (G556): a
+     maintenance visit renews the brakes when they are 65% worn or more (wear goes back to 0), and that car's seat is 90
+     minutes longer (an assumption, from 30 to 60 minutes an axle; Chase's to set). Brakes at 80% make maintenance a
+     must-do, so the car does not leave (rule 9); until `0870`, a car at 83% was cleared to leave. It adds no visits:
+     the brake job rides on the car's own maintenance seat. The snapshot's bay seat carries `brakes`, the car card says
+     a technician renews them, and the tire machine stays home on a seat with no tire job. **Not yet seen on a demo run**
+     (`db/checks/0511`): nothing raises brake wear during a run, so the twin reaches the job only for a car drawn with
+     its maintenance due and brakes at 65% or more. A wear rate is open, and Chase's.
 
 ---
 

@@ -904,7 +904,12 @@ repo_manifest(version, name, file) AS (
     ('20261204221916'::text, '0862_otto_q_reads_the_wheel_walls_stock_before_it_seats_a_tire_replacement'::text, '0862_otto_q_reads_the_wheel_walls_stock_before_it_seats_a_tire_replacement.sql'::text),
     ('20261204222700'::text, '0863_a_bay_held_ahead_for_a_tire_replacement_is_the_bay_whose_wall_holds_the_set'::text, '0863_a_bay_held_ahead_for_a_tire_replacement_is_the_bay_whose_wall_holds_the_set.sql'::text),
     ('20261205014648'::text, '0864_the_twin_snapshot_carries_each_wheel_walls_sets_and_the_cell_each_stands_in'::text, '0864_the_twin_snapshot_carries_each_wheel_walls_sets_and_the_cell_each_stands_in.sql'::text),
-    ('PENDING'::text, '0865_a_free_service_bay_no_waiting_wheel_set_needs_is_offered_first'::text, '0865_a_free_service_bay_no_waiting_wheel_set_needs_is_offered_first.sql'::text)
+    ('20261206165143'::text, '0865_a_free_service_bay_no_waiting_wheel_set_needs_is_offered_first'::text, '0865_a_free_service_bay_no_waiting_wheel_set_needs_is_offered_first.sql'::text),
+    ('20261206051547'::text, '0866_no_car_leaves_with_work_the_needs_card_found_and_the_work_goes_onto_its_visit'::text, '0866_no_car_leaves_with_work_the_needs_card_found_and_the_work_goes_onto_its_visit.sql'::text),
+    ('20261206054033'::text, '0867_one_cabin_one_worker_the_arm_runs_one_program_and_no_technician_works_beside_it'::text, '0867_one_cabin_one_worker_the_arm_runs_one_program_and_no_technician_works_beside_it.sql'::text),
+    ('20261206060109'::text, '0868_work_under_way_takes_the_place_of_the_new_visits_own_atom_and_the_car_stays_on_its_post'::text, '0868_work_under_way_takes_the_place_of_the_new_visits_own_atom_and_the_car_stays_on_its_post.sql'::text),
+    ('20261206172304'::text, '0869_a_car_leaves_only_when_every_need_it_has_is_met_and_a_newer_software_version_is_a_need'::text, '0869_a_car_leaves_only_when_every_need_it_has_is_met_and_a_newer_software_version_is_a_need.sql'::text),
+    ('20261206191317'::text, '0870_a_technician_renews_worn_brakes_on_a_maintenance_visit_with_the_tire_robot_parked'::text, '0870_a_technician_renews_worn_brakes_on_a_maintenance_visit_with_the_tire_robot_parked.sql'::text)
 -- <<< END GENERATED MANIFEST
 ),
 
