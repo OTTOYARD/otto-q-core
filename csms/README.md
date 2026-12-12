@@ -14,7 +14,7 @@ names."* Chase, 2026-10-09: host it on AWS.
 | `csms_relay.py`, `test_csms_relay.py` | the live bridge's loop through `ottoq-csms-relay` (0697), and its battery against a fake relay and a real back end |
 | `charging_policy.py`, `test_charging_policy.py` | the depot rules, pure Python with no network: station passwords, vehicle tokens, the safe default limit, plan leases, transaction message order and the check of a plan against what the car says it needs (17 tests) |
 | `test_csms_depot.py` | the same rules end to end, a back end and stations over a real WebSocket (6 tests) |
-| `site_cap.py`, `test_site_cap.py` | the utility's cap carried to the chargers, pure Python: the safe default that steps with the utility's events, a new plan held to what the other plugs leave, and plans already sent cut in proportion when a new event lowers the cap (15 tests) |
+| `site_cap.py`, `test_site_cap.py` | the utility's cap carried to the chargers, pure Python: the safe default that steps with the utility's events, a new plan held to what the other plugs leave, and plans already sent cut in proportion when a new event lowers the cap (14 tests) |
 | `test_csms_site_cap.py` | the cap end to end: two stations over a real WebSocket, events from the real OpenADR 3 client in `grid/` (2 tests) |
 
 Both sides use [`ocpp`](https://github.com/mobilityhouse/ocpp) 2.1.0 (MIT, released 2025-07-16), which validates
