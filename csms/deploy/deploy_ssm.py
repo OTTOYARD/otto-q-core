@@ -37,7 +37,7 @@ REGION = "us-east-1"
 RELAY = "https://gxdrcyphqjzjsuhxuqtg.supabase.co/functions/v1/ottoq-csms-relay"
 HERE = os.path.dirname(os.path.abspath(__file__))
 CSMS = os.path.dirname(HERE)
-SHIP = ["csms_server.py", "charging_policy.py", "station_sim.py", "charger_bridge.py", "csms_relay.py", "csms_service.py", "Dockerfile"]
+SHIP = ["csms_server.py", "charging_policy.py", "site_cap.py", "station_sim.py", "charger_bridge.py", "csms_relay.py", "csms_service.py", "Dockerfile"]
 
 
 def tarball() -> bytes:
