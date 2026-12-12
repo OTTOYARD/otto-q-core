@@ -60,9 +60,11 @@ FORBIDDEN_IMPORTS = re.compile(
     #: live URL). A kernel module importing it would have a connection.
     #: `csms` and the WebSocket and OCPP libraries are on it for the same reason:
     #: the charger back end is a NETWORK service by design (csms/README.md).
+    #: `grid` is on it because the OpenADR 3 client is a NETWORK client by design (grid/README.md):
+    #: the kernel gets the utility's limit as data, never the connection that fetched it.
     #: `lab` is on it because the research wing's lab measures the engine from outside
     #: (docs/FRONTIER_PLAN_2026-11-03.md): its results are recommendations a person ships (rule 10).
-    r"httpx|urllib\.request|twin|load|bridge|csms|websockets|ocpp|lab)\b", re.M)
+    r"httpx|urllib\.request|twin|load|bridge|csms|websockets|ocpp|lab|grid)\b", re.M)
 
 #: Identifiers of the production world. A kernel file that names them has been
 #: told which world it lives in.
@@ -161,6 +163,11 @@ NON_KERNEL_PACKAGES = {
                "post-cell supervisor and its trace monitor. It reads evidence and decides nothing "
                "at a depot; a result is a recommendation a person ships (CLAUDE.md rule 10), so "
                "FORBIDDEN_IMPORTS bans `import lab` from the kernel.",
+    "grid":    "OTTO-Q's OpenADR 3 client for the utility (grid/README.md): it polls a VTN over "
+               "HTTPS and turns the utility's events into an import-limit timeline. It translates "
+               "a signal the utility already decided and decides nothing at a depot; it is a "
+               "NETWORK client by design, so FORBIDDEN_IMPORTS bans `import grid` from the kernel "
+               "and the kernel receives the timeline as input data.",
 }
 
 
