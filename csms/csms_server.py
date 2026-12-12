@@ -12,6 +12,12 @@ type, payload), so a bridge can write it there. Messages are validated against t
 
 OTTO-Q never commands a vehicle (contract rule 7): charging is controlled only here, at the charger, and power reaches
 a site only as a forward schedule.
+
+The decisions a real depot needs (charging_policy.py): which stations may connect (security profile 1, Basic auth),
+which vehicles may charge (registered ISO 15118 / MAC tokens, one identity on one plug), what a station does when this
+back end goes quiet (a boot-time TxDefaultProfile at the site-safe share and every plan sent as a lease that expires),
+whether a transaction's record is whole enough to bill (seqNo ledger), and whether a plan gets a car what it told the
+charger it needs (NotifyEVChargingNeeds). Each is off until configured, so the twin's open prototype runs as before.
 """
 from __future__ import annotations
 
@@ -22,9 +28,17 @@ from collections import deque
 from dataclasses import dataclass, field
 from typing import Any
 
-from ocpp.routing import on
+from http import HTTPStatus
+
+from ocpp.routing import after, on
 from ocpp.v201 import ChargePoint, call, call_result, datatypes, enums
 from websockets.asyncio.server import ServerConnection, serve
+from websockets.http11 import Request
+
+from charging_policy import (  # noqa: E402  (csms/ is on sys.path when this runs, as in the tests)
+    DEFAULT_LEASE_S, EvNeeds, IdTokenPolicy, LeaseNotYet, SeqLedger, StationCredentials, check_plan, lease,
+    safe_default_profile, station_offline,
+)
 
 SUBPROTOCOL = "ocpp2.0.1"
 HEARTBEAT_INTERVAL_S = 30
@@ -36,12 +50,13 @@ def _now_iso() -> str:
 
 
 def charge_plan_to_profile(plan: dict[str, Any], *, profile_id: int, transaction_id: str | None,
-                           stack_level: int = 0) -> datatypes.ChargingProfileType:
+                           stack_level: int = 0, duration_s: int | None = None) -> datatypes.ChargingProfileType:
     """Map a contract ``directive.charge.plan`` onto an OCPP 2.0.1 ``ChargingProfile``, one to one (rule 7).
 
     ``charging_schedule.start_schedule`` -> ``startSchedule``, ``charging_rate_unit`` -> ``chargingRateUnit``,
     ``periods[].start_period_s`` -> ``chargingSchedulePeriod[].startPeriod``, ``limit`` -> ``limit``,
-    ``number_phases`` -> ``numberPhases``; purpose ``TxProfile``, kind ``Absolute``.
+    ``number_phases`` -> ``numberPhases``; purpose ``TxProfile``, kind ``Absolute``. ``duration_s`` (a lease, see
+    charging_policy.lease) becomes the schedule's ``duration``, after which the profile no longer applies.
     """
     sched = plan["charging_schedule"]
     periods = [
@@ -68,8 +83,26 @@ def charge_plan_to_profile(plan: dict[str, Any], *, profile_id: int, transaction
                 start_schedule=sched["start_schedule"],
                 charging_rate_unit=enums.ChargingRateUnitEnumType(sched["charging_rate_unit"]),
                 charging_schedule_period=periods,
+                duration=int(duration_s) if duration_s is not None else None,
             )
         ],
+    )
+
+
+def default_profile_to_ocpp(profile: dict[str, Any]) -> datatypes.ChargingProfileType:
+    """charging_policy.safe_default_profile (wire shape) -> the library's dataclass."""
+    sched = profile["chargingSchedule"][0]
+    return datatypes.ChargingProfileType(
+        id=profile["id"],
+        stack_level=profile["stackLevel"],
+        charging_profile_purpose=enums.ChargingProfilePurposeEnumType(profile["chargingProfilePurpose"]),
+        charging_profile_kind=enums.ChargingProfileKindEnumType(profile["chargingProfileKind"]),
+        charging_schedule=[datatypes.ChargingScheduleType(
+            id=sched["id"],
+            charging_rate_unit=enums.ChargingRateUnitEnumType(sched["chargingRateUnit"]),
+            charging_schedule_period=[datatypes.ChargingSchedulePeriodType(start_period=p["startPeriod"], limit=p["limit"])
+                                      for p in sched["chargingSchedulePeriod"]],
+        )],
     )
 
 
@@ -81,6 +114,10 @@ class StationState:
     connectors: dict[tuple[int, int], str] = field(default_factory=dict)   # (evse, connector) -> status
     transactions: dict[str, dict[str, Any]] = field(default_factory=dict)  # transaction id -> latest state
     last_seq_no: dict[str, int] = field(default_factory=dict)              # transaction id -> last seqNo seen
+    last_heard: dt.datetime | None = None                                   # any frame from the station
+    ev_needs: dict[int, EvNeeds] = field(default_factory=dict)             # evse id -> what the car last asked for
+    leases: dict[int, dict[str, Any]] = field(default_factory=dict)        # evse id -> the plan in force and its end
+    default_profile_status: str | None = None                              # the boot-time TxDefaultProfile's answer
 
 
 class StationHandler(ChargePoint):
@@ -93,6 +130,7 @@ class StationHandler(ChargePoint):
 
     async def route_message(self, raw_msg):  # keep every inbound frame, as the bridge will store it
         self.csms._record(self.id, "cs_to_csms", raw_msg)
+        self.state.last_heard = self.csms.clock()
         return await super().route_message(raw_msg)
 
     async def _send(self, message):  # and every outbound one
@@ -105,6 +143,16 @@ class StationHandler(ChargePoint):
         return call_result.BootNotification(current_time=_now_iso(), interval=HEARTBEAT_INTERVAL_S,
                                             status=enums.RegistrationStatusEnumType.accepted)
 
+    @after(enums.Action.boot_notification)
+    async def after_boot_notification(self, **kwargs):
+        """The safe default goes on every station at every boot: a station that rebooted forgot nothing it should keep."""
+        if self.csms.site_import_limit_w:
+            try:   # runs as its own task (the library's after-hook), so a failure is logged here or nowhere
+                await self.csms.install_safe_default(self.id)
+            except Exception as exc:  # noqa: BLE001
+                self.state.default_profile_status = "Failed"
+                log.error("station %s: safe default profile not installed: %s", self.id, exc)
+
     @on(enums.Action.heartbeat)
     async def on_heartbeat(self, **kwargs):
         return call_result.Heartbeat(current_time=_now_iso())
@@ -116,8 +164,18 @@ class StationHandler(ChargePoint):
 
     @on(enums.Action.authorize)
     async def on_authorize(self, id_token, **kwargs):
-        return call_result.Authorize(
-            id_token_info=datatypes.IdTokenInfoType(status=enums.AuthorizationStatusEnumType.accepted))
+        status = self.csms.tokens.decide(id_token, station_id=self.id)
+        return call_result.Authorize(id_token_info=datatypes.IdTokenInfoType(status=enums.AuthorizationStatusEnumType(status)))
+
+    @on(enums.Action.notify_ev_charging_needs)
+    async def on_notify_ev_charging_needs(self, charging_needs, evse_id, **kwargs):
+        """ISO 15118's departure time and energy request, relayed by the station (OCPP 2.0.1 use case K15)."""
+        try:
+            self.state.ev_needs[evse_id] = EvNeeds.from_payload(charging_needs, received_at=self.csms.clock())
+        except (TypeError, ValueError):
+            return call_result.NotifyEVChargingNeeds(status=enums.NotifyEVChargingNeedsStatusEnumType.rejected)
+        # Accepted means a schedule follows: OTTO-Q's planner sends it as a SetChargingProfile, checked by check_needs.
+        return call_result.NotifyEVChargingNeeds(status=enums.NotifyEVChargingNeedsStatusEnumType.accepted)
 
     @on(enums.Action.meter_values)
     async def on_meter_values(self, evse_id, meter_value, **kwargs):
@@ -126,13 +184,18 @@ class StationHandler(ChargePoint):
     @on(enums.Action.transaction_event)
     async def on_transaction_event(self, event_type, timestamp, trigger_reason, seq_no, transaction_info, **kwargs):
         tx_id = transaction_info["transaction_id"]
-        last = self.state.last_seq_no.get(tx_id)
-        if last is not None and seq_no <= last:
-            log.warning("station %s transaction %s: seqNo %s after %s", self.id, tx_id, seq_no, last)
-        self.state.last_seq_no[tx_id] = seq_no
+        ledger_key = f"{self.id}/{tx_id}"
+        seen = self.csms.ledger.observe(ledger_key, seq_no, str(event_type), offline=bool(kwargs.get("offline")))
+        if seen != "new":
+            log.warning("station %s transaction %s: seqNo %s arrived %s", self.id, tx_id, seq_no, seen)
+        if seen == "repeat":   # a resend after a lost answer: answer it again, count nothing twice
+            return call_result.TransactionEvent()
+        self.state.last_seq_no[tx_id] = max(seq_no, self.state.last_seq_no.get(tx_id, -1))
         if tx_id not in self.state.transactions and len(self.state.transactions) >= self.csms.keep_transactions:
-            self.state.transactions.pop(next(iter(self.state.transactions)))   # the oldest goes
+            gone = next(iter(self.state.transactions))                          # the oldest goes
+            self.state.transactions.pop(gone)
             self.state.last_seq_no = {k: v for k, v in self.state.last_seq_no.items() if k in self.state.transactions}
+            self.csms.ledger.txs.pop(f"{self.id}/{gone}", None)
         tx = self.state.transactions.setdefault(tx_id, {"events": 0, "seq_nos": [], "first_event_type": event_type})
         tx.update(event_type=event_type, trigger_reason=trigger_reason, timestamp=timestamp,
                   charging_state=transaction_info.get("charging_state"),
@@ -145,28 +208,62 @@ class StationHandler(ChargePoint):
                     tx["energy_wh"] = sv["value"]
                 elif sv.get("measurand") == "Power.Active.Import":
                     tx["power_w"] = sv["value"]
-        if event_type == enums.TransactionEventEnumType.started:
+        evse_id = (kwargs.get("evse") or {}).get("id")
+        if event_type == enums.TransactionEventEnumType.ended:
+            self.csms.tokens.ended(tx_id)
+            if evse_id is not None:
+                self.state.leases.pop(evse_id, None)
+        id_token = kwargs.get("id_token")
+        if id_token:
+            status = self.csms.tokens.decide(id_token, station_id=self.id, evse_id=evse_id)
+            if status == "Accepted" and event_type != enums.TransactionEventEnumType.ended:
+                self.csms.tokens.started(id_token, self.id, evse_id, tx_id)
             return call_result.TransactionEvent(
-                id_token_info=datatypes.IdTokenInfoType(status=enums.AuthorizationStatusEnumType.accepted))
+                id_token_info=datatypes.IdTokenInfoType(status=enums.AuthorizationStatusEnumType(status)))
         return call_result.TransactionEvent()
 
 
 class CSMS:
     """The back end: the stations it holds, and everything it was told and said."""
 
-    def __init__(self, log_frames: int | None = None, keep_transactions: int = 5000):
+    def __init__(self, log_frames: int | None = None, keep_transactions: int = 5000, *,
+                 credentials: StationCredentials | None = None, tokens: IdTokenPolicy | None = None,
+                 site_import_limit_w: float | None = None, evse_count: int | None = None,
+                 lease_s: int | None = None, clock=None):
         # a long-running back end keeps the last log_frames frames and keep_transactions transactions per station; the
         # bridge reports every frame's outcome upstream, so nothing is lost by forgetting here (None keeps all, for tests)
         self.stations: dict[str, StationState] = {}
         self.handlers: dict[str, StationHandler] = {}
         self.log: deque[dict[str, Any]] = deque(maxlen=log_frames)
         self.keep_transactions = keep_transactions
-        self._next_profile_id = 1
+        self._next_profile_id = 1000          # plans; the boot-time default holds id 1
         self._server = None
+        # Off until configured, so the twin's prototype runs as it did: no credentials = open mode (logged), no token
+        # table = accept any token but a blocked one, no site limit = no default profile, lease_s=None = no lease
+        # (a live site sets lease_s=DEFAULT_LEASE_S, 15 min).
+        self.credentials = credentials or StationCredentials()
+        self.tokens = tokens or IdTokenPolicy(open_mode=True)
+        self.site_import_limit_w = site_import_limit_w
+        self.evse_count = evse_count
+        self.lease_s = lease_s
+        self.ledger = SeqLedger()
+        self.clock = clock or (lambda: dt.datetime.now(dt.timezone.utc))
+        self.refused: list[dict[str, Any]] = []   # handshakes refused, with the reason, never the credential
 
     def _record(self, station_id: str, direction: str, raw: Any) -> None:
         self.log.append({"station_id": station_id, "direction": direction, "frame": raw if isinstance(raw, str) else str(raw),
                          "at": _now_iso()})
+
+    def _authenticate(self, connection: ServerConnection, request: Request):
+        """OCPP 2.0.1 security profile 1: Basic auth on the upgrade, user name = station id. None lets it through."""
+        station_id = (request.path or "/").strip("/")
+        ok, reason = self.credentials.check(station_id, request.headers.get("Authorization"))
+        if ok:
+            return None
+        self.refused.append({"station_id": station_id, "reason": reason, "at": _now_iso()})
+        response = connection.respond(HTTPStatus.UNAUTHORIZED, "station credentials required\n")
+        response.headers["WWW-Authenticate"] = 'Basic realm="ottoq-csms", charset="UTF-8"'
+        return response
 
     async def _on_connect(self, connection: ServerConnection) -> None:
         station_id = (connection.request.path or "/").strip("/")
@@ -184,7 +281,10 @@ class CSMS:
                 del self.handlers[station_id]
 
     async def start(self, host: str = "127.0.0.1", port: int = 0) -> int:
-        self._server = await serve(self._on_connect, host, port, subprotocols=[SUBPROTOCOL])
+        if self.credentials.open_mode:
+            log.warning("no station credentials configured: any station that knows the address may connect")
+        self._server = await serve(self._on_connect, host, port, subprotocols=[SUBPROTOCOL],
+                                   process_request=self._authenticate)
         return self._server.sockets[0].getsockname()[1]
 
     async def stop(self) -> None:
@@ -195,10 +295,50 @@ class CSMS:
     async def set_charging_profile(self, station_id: str, evse_id: int, plan: dict[str, Any],
                                    transaction_id: str | None) -> str:
         """Send OTTO-Q's charge plan to a station as a SetChargingProfile; return the station's status."""
-        profile = charge_plan_to_profile(plan, profile_id=self._next_profile_id, transaction_id=transaction_id)
+        duration_s, sched = None, plan["charging_schedule"]
+        if self.lease_s:
+            try:
+                sched = lease(plan, now=self.clock(), lease_s=self.lease_s)
+            except LeaseNotYet:
+                return "Held"   # starts after its lease would end; the planner sends it again nearer its start
+            duration_s = sched["duration_s"]
+        profile = charge_plan_to_profile({**plan, "charging_schedule": sched}, profile_id=self._next_profile_id,
+                                         transaction_id=transaction_id, duration_s=duration_s)
         self._next_profile_id += 1
         result = await self.handlers[station_id].call(call.SetChargingProfile(evse_id=evse_id, charging_profile=profile))
+        if result.status == "Accepted":
+            self.stations[station_id].leases[evse_id] = {"plan": plan, "schedule": sched,
+                                                         "lease_ends_at": sched.get("lease_ends_at")}
         return result.status
+
+    async def install_safe_default(self, station_id: str) -> str:
+        """Send the TxDefaultProfile (EVSE 0 = every EVSE on the station) at the site-safe per-EVSE share."""
+        evse_count = self.evse_count or max(1, len(self.stations))
+        profile = safe_default_profile(self.site_import_limit_w, evse_count)
+        result = await self.handlers[station_id].call(
+            call.SetChargingProfile(evse_id=0, charging_profile=default_profile_to_ocpp(profile)))
+        self.stations[station_id].default_profile_status = result.status
+        if result.status != "Accepted":
+            log.warning("station %s refused the safe default profile (%s)", station_id, result.status)
+        return result.status
+
+    def check_needs(self, station_id: str, evse_id: int, plan: dict[str, Any], station_max_w: float) -> dict[str, Any]:
+        """Does this plan get the car on (station, evse) what it asked for over ISO 15118? See charging_policy.check_plan."""
+        needs = self.stations[station_id].ev_needs.get(evse_id)
+        if needs is None:
+            return {"verdict": "unknown", "reason": "the car has sent no charging needs"}
+        return check_plan(plan["charging_schedule"], needs, station_max_w=station_max_w, now=self.clock())
+
+    def health(self, heartbeat_s: int = HEARTBEAT_INTERVAL_S) -> dict[str, Any]:
+        """Per station: offline or not, whether its safe default is on, and transactions not yet billable."""
+        now = self.clock()
+        out = {}
+        for sid, st in self.stations.items():
+            unsettled = [tx for tx in st.transactions if not self.ledger.report(f"{sid}/{tx}")["settleable"]]
+            out[sid] = {"offline": station_offline(st.last_heard, now=now, heartbeat_s=heartbeat_s),
+                        "safe_default": st.default_profile_status, "unsettled_transactions": unsettled,
+                        "leases": {e: l.get("lease_ends_at") for e, l in st.leases.items()}}
+        return out
 
     def message_types(self) -> list[tuple[str, str]]:
         """(direction, action) for every CALL frame in the log, the shape ottoq_ocpp_messages keeps."""

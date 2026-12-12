@@ -12,6 +12,8 @@ names."* Chase, 2026-10-09: host it on AWS.
 | `charger_bridge.py` | the bridge: the twin's charger rows (`ottoq_ocpp_messages`, in `message_seq` order) said by one station per charger, as that charger, to the back end; every row ends `accepted`, `not_2_0_1` (refused by the station, never sent) or `csms_error` (a CALLERROR or an answer that is not 2.0.1) |
 | `test_charger_bridge.py` | the bridge's battery, in CI's pytest step; `tests/test_twin_ocpp201_sql.py` also sends a charge built by 0694's own SQL helpers through it |
 | `csms_relay.py`, `test_csms_relay.py` | the live bridge's loop through `ottoq-csms-relay` (0697), and its battery against a fake relay and a real back end |
+| `charging_policy.py`, `test_charging_policy.py` | the depot rules, pure Python with no network: station passwords, vehicle tokens, the safe default limit, plan leases, transaction message order and the check of a plan against what the car says it needs (17 tests) |
+| `test_csms_depot.py` | the same rules end to end, a back end and stations over a real WebSocket (6 tests) |
 
 Both sides use [`ocpp`](https://github.com/mobilityhouse/ocpp) 2.1.0 (MIT, released 2025-07-16), which validates
 every frame against the OCPP 2.0.1 JSON schemas in both directions, and [`websockets`](https://pypi.org/project/websockets/)
@@ -25,6 +27,38 @@ stop charge-session steps. Read 2026-10-10: every row says `ocpp_version = '2.0.
 **`StopTransaction` (32,691)**. The last two are OCPP 1.6 messages; 2.0.1 has no such actions. A charging session in
 2.0.1 is one transaction told as `TransactionEvent` with `eventType` Started, Updated and Ended, a `seqNo` that counts
 up from 0, and the meter values inside it. A charge-point operator reading that log would see a 1.6 back end.
+
+## Depot rules (2026-12-11)
+
+Everything below is off until it is configured, so the existing battery and the bridge behave as before.
+
+- **Station login (security profile 1).** `CSMS(credentials=StationCredentials(...))` refuses a WebSocket upgrade
+  without HTTP Basic auth whose user is the station id and whose password matches a PBKDF2 hash (200,000 rounds,
+  passwords of 16 characters or more). Refusals answer 401 and are kept in `csms.refused`. Profile 1 sends the password
+  in the clear, so it is for a private network or a TLS terminator in front; profiles 2 and 3 (TLS, client
+  certificates) are the step before any real charger.
+- **Vehicle tokens.** `IdTokenPolicy` answers Authorize and TransactionEvent: a registered token (an eMAID or the car's
+  MAC address for Plug and Charge) is Accepted, a blocked one Blocked, an unknown one Unknown, and a token already in a
+  live transaction ConcurrentTx.
+- **Safe state.** When `site_import_limit_w` and `evse_count` are set, every station is sent a `TxDefaultProfile` right
+  after it boots: the site's import limit shared evenly across its EVSEs. If OTTO-Q goes quiet, that is what the
+  station falls back to.
+- **Plan leases.** With `lease_s` set, a charge plan is sent with a schedule `duration` of at most that many seconds
+  (and never past the plan's own `expires_at`), so a station that stops hearing from OTTO-Q drops to the safe default
+  instead of holding the last plan forever. A plan whose start is still in the future is held, not sent.
+- **What the car needs (ISO 15118).** `NotifyEVChargingNeeds` is accepted and kept; `csms.check_needs(station, evse,
+  plan)` says whether the plan meets the car's energy request by its departure time, how short it falls in Wh, and
+  whether the lease is what limits it.
+- **Message order.** Each transaction's `seqNo` is kept: a repeat is acknowledged and counted once, a gap is listed as
+  missing, and a transaction is settleable only when it has Started, Ended and no gaps. `csms.health()` lists each
+  station's last frame, offline flag (no frame for 2.5 heartbeats), default-profile answer and leases.
+
+**Not verified.** That a real station falls back to its `TxDefaultProfile` when a `TxProfile`'s `duration` ends is how
+OCPP 2.0.1 describes the two purposes (the default is always valid, a transaction profile overrules it while it is in
+force; [ampcontrol, read 2026-12-11](https://www.ampcontrol.io/post/difference-between-txprofiles-and-txdefaultprofiles-in-ocpp),
+[Open Charge Alliance, new in OCPP 2.0.1](https://www.openchargealliance.org/wp-content/uploads/2024/01/new_in_ocpp_201-v10.pdf)),
+but it has to be checked on each charger model, the ABB Terra HP 350 first. The simulated station in `station_sim.py`
+behaves that way by design.
 
 ## The mapping a charge plan takes (contract rule 7)
 
@@ -45,8 +79,9 @@ at the charger; OTTO-Q never commands a car.
    `public.ottoq_charge_time_v2_params_cut`, takes a reading's charge from either shape, so the charge clock fits the
    same (0694's V1 compares a fit before and after) and needs no evidence regime or recertification. Every shape is
    validated against the 2.0.1 schemas in CI (`tests/test_twin_ocpp201_sql.py`).
-2. **The bridge. First part built (`charger_bridge.py`, 2026-10-10).** One station per twin charger (45 at the twin depot: 35
-   ChargePoint CT4000 of 19.2 kW, 10 ABB Terra HP 350), each booted once with its own vendor, model and firmware from
+2. **The bridge. First part built (`charger_bridge.py`, 2026-10-10).** One station per twin charger (read 2026-12-11: 30 active
+   ABB Terra HP 350 at 350 kW; the 15 ChargePoint CT4000 rows of 19.2 kW are all decommissioned, since the depots now
+   use fast chargers only), each booted once with its own vendor, model and firmware from
    `ottoq_ocpp_chargers`, says the twin's rows to the back end over a real WebSocket. A row goes out exactly as the twin
    wrote it: the library's own `call()` rebuilds a payload from snake_case and would rename the twin's `customData`
    keys, so the bridge sends the frame itself, validated against the 2.0.1 schemas before it leaves and the answer when
