@@ -19,6 +19,15 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 const AWS_URL = Deno.env.get("OTTOQ_INTEL_URL");
 const AWS_TOKEN = Deno.env.get("OTTOQ_INTEL_TOKEN");
 const BRIDGE_TOKEN = Deno.env.get("OTTOQ_BRIDGE_TOKEN");
+// Constant-time token check (same algorithm as _shared/blackbox_auth.ts timingSafeEqualText, inlined so this bridge
+// deploys as one file). A plain !== returns at the first wrong character, which leaks the token a character at a time.
+const enc = new TextEncoder();
+async function sameSecret(presented: string, secret: string): Promise<boolean> {
+  const [a, b] = await Promise.all([presented, secret].map(async (t) => new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(t)))));
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
+  return (diff | (secret.length === 0 ? 1 : 0)) === 0;
+}
 const j = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json" } });
 
 Deno.serve(async (req) => {
@@ -28,12 +37,13 @@ Deno.serve(async (req) => {
   if (!BRIDGE_TOKEN || !AWS_TOKEN || !AWS_URL) {
     return j({ error: "bridge not configured: set OTTOQ_INTEL_URL, OTTOQ_INTEL_TOKEN and OTTOQ_BRIDGE_TOKEN" }, 500);
   }
-  if (req.headers.get("x-bridge-token") !== BRIDGE_TOKEN) return j({ error: "unauthorized" }, 401);
+  if (!(await sameSecret(req.headers.get("x-bridge-token") ?? "", BRIDGE_TOKEN))) return j({ error: "unauthorized" }, 401);
   const url = new URL(req.url);
   try {
     if (url.searchParams.get("probe") === "1" || req.method === "GET") {
       const h = await fetch(`${AWS_URL}/health`);
-      return j({ bridge: "ok", aws_url: AWS_URL, aws_health: await h.json() });
+      // The upstream address stays out of the reply: a probe proves the bridge works, it does not map the network.
+      return j({ bridge: "ok", aws_health: await h.json() });
     }
     const body = await req.json();
     const r = await fetch(`${AWS_URL}/optimize/energy`, {
@@ -43,6 +53,6 @@ Deno.serve(async (req) => {
     });
     return new Response(await r.text(), { status: r.status, headers: { "Content-Type": "application/json" } });
   } catch (e) {
-    return j({ error: e instanceof Error ? e.message : "bridge_fetch_failed", aws_url: AWS_URL }, 502);
+    return j({ error: e instanceof Error ? e.message : "bridge_fetch_failed" }, 502);
   }
 });

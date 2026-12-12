@@ -69,10 +69,16 @@ const err  = (message: string, status = 400, details?: unknown) =>
 // ---------------------------------------------------------------------------
 // Auth: require service-role bearer
 // ---------------------------------------------------------------------------
-function authOk(req: Request): boolean {
+// Constant time, so it is safe to switch on: a plain === stops at the first wrong character. Same algorithm as
+// _shared/blackbox_auth.ts timingSafeEqualText; an unset or empty key never matches.
+async function authOk(req: Request): Promise<boolean> {
   const auth = req.headers.get("authorization") || "";
   const token = auth.replace(/^Bearer\s+/i, "").trim();
-  return token === SERVICE_KEY;
+  const enc = new TextEncoder();
+  const [a, b] = await Promise.all([token, SERVICE_KEY ?? ""].map(async (t) => new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(t)))));
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
+  return (diff | ((SERVICE_KEY ?? "").length === 0 ? 1 : 0)) === 0;
 }
 
 // ---------------------------------------------------------------------------
@@ -598,7 +604,7 @@ serve(async (req: Request) => {
   // ⚠️ HARDENING TODO (before any public/self-serve exposure): re-enable the
   // mutation gate below and move reads behind Supabase Auth with an operator role.
   //   const isMutation = method === "POST" || method === "PUT" || ...;
-  //   if (isMutation && !authOk(req)) return err("unauthorized", 401);
+  //   if (isMutation && !(await authOk(req))) return err("unauthorized", 401);
   void authOk;  // referenced so the helper isn't flagged unused
 
   // GET /scenarios
