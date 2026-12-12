@@ -97,6 +97,9 @@ class SimStation(ChargePoint):
         tx = self.tx.get(evse_id)
         if default and tx is not None:
             sched = default["charging_schedule"][0]
+            if sched.get("start_schedule"):   # Absolute: the default steps with the clock (the utility's events)
+                elapsed = (at - _parse(sched["start_schedule"])).total_seconds()
+                return self._period_limit(sched, elapsed) if elapsed >= 0 else self.max_w
             return self._period_limit(sched, (at - tx.started_at).total_seconds())
         return self.max_w
 

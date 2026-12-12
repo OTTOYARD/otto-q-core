@@ -20,7 +20,9 @@ own contracted maximum. `limit_at(t)` gives one value. `prices()` and `alerts()`
 
 That limit is the number the charger back end's safe default needs (`csms/`, `site_import_limit_w`: shared evenly
 across the EVSEs and sent as each station's `TxDefaultProfile`), and the cap the planner has to fit every charge
-plan under. Wiring it into both is the next step and is not in this change.
+plan under. The charger back end now takes it (`csms/site_cap.py`, 2026-12-12): the safe default steps with the
+events, and every plan is held to what the cap leaves. The planner (OTTO-Q's solver) does not see the cap yet; it
+learns of a cut from the back end's report on each plan, after the fact.
 
 ## How events are read
 
