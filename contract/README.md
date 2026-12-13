@@ -14,7 +14,7 @@ that serves it, `ottoq-depot-v2` (database half: migrations 0650 to 0652), besid
 |---|---|---|
 | operator to and from OTTO-Q | this contract: CloudEvents 1.0.2 envelope, JSON Schema 2020-12 payloads, COVESA VSS 6.0 signal names | 0.1, served by `ottoq-depot-v2` |
 | OTTO-Q to a charger | OCPP 2.0.1 | the twin's chargers are modeled as 2.0.1; real `TransactionEvent` and `SetChargingProfile` in step 5 |
-| OTTO-Q to the utility | OpenADR 3 | client built and tested against a fake utility server (`grid/`), not connected |
+| OTTO-Q to the utility | OpenADR 3 | client built and tested against a fake utility server (`grid/`); its cap reaches the charger back end's safe default and plans in tests (`csms/site_cap.py`); not connected to a utility |
 | who is talking | interim: platform-issued source keys (migration 0649). Target: mutual TLS with OAuth client credentials and certificate-bound tokens (RFC 8705) | interim live on `ottoq-ingest` and `ottoq-depot-v2` |
 
 This contract replaces, for operator traffic, the twin's internal channel

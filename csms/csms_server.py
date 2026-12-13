@@ -39,6 +39,7 @@ from charging_policy import (  # noqa: E402  (csms/ is on sys.path when this run
     DEFAULT_LEASE_S, EvNeeds, IdTokenPolicy, LeaseNotYet, SeqLedger, StationCredentials, check_plan, lease,
     safe_default_profile, station_offline,
 )
+from site_cap import Cap, CapError, clip_to_headroom, default_profile_for_cap, shed  # noqa: E402
 
 SUBPROTOCOL = "ocpp2.0.1"
 HEARTBEAT_INTERVAL_S = 30
@@ -99,6 +100,7 @@ def default_profile_to_ocpp(profile: dict[str, Any]) -> datatypes.ChargingProfil
         charging_profile_kind=enums.ChargingProfileKindEnumType(profile["chargingProfileKind"]),
         charging_schedule=[datatypes.ChargingScheduleType(
             id=sched["id"],
+            start_schedule=sched.get("startSchedule"),   # set when the default steps with the utility's events
             charging_rate_unit=enums.ChargingRateUnitEnumType(sched["chargingRateUnit"]),
             charging_schedule_period=[datatypes.ChargingSchedulePeriodType(start_period=p["startPeriod"], limit=p["limit"])
                                       for p in sched["chargingSchedulePeriod"]],
@@ -146,7 +148,7 @@ class StationHandler(ChargePoint):
     @after(enums.Action.boot_notification)
     async def after_boot_notification(self, **kwargs):
         """The safe default goes on every station at every boot: a station that rebooted forgot nothing it should keep."""
-        if self.csms.site_import_limit_w:
+        if self.csms.site_import_limit_w or self.csms.site_cap is not None:
             try:   # runs as its own task (the library's after-hook), so a failure is logged here or nowhere
                 await self.csms.install_safe_default(self.id)
             except Exception as exc:  # noqa: BLE001
@@ -229,7 +231,7 @@ class CSMS:
     def __init__(self, log_frames: int | None = None, keep_transactions: int = 5000, *,
                  credentials: StationCredentials | None = None, tokens: IdTokenPolicy | None = None,
                  site_import_limit_w: float | None = None, evse_count: int | None = None,
-                 lease_s: int | None = None, clock=None):
+                 lease_s: int | None = None, site_cap: Cap | None = None, clock=None):
         # a long-running back end keeps the last log_frames frames and keep_transactions transactions per station; the
         # bridge reports every frame's outcome upstream, so nothing is lost by forgetting here (None keeps all, for tests)
         self.stations: dict[str, StationState] = {}
@@ -246,6 +248,9 @@ class CSMS:
         self.site_import_limit_w = site_import_limit_w
         self.evse_count = evse_count
         self.lease_s = lease_s
+        # the utility's cap over time (site_cap.Cap, from grid/openadr3_ven.py); None = the fixed site_import_limit_w
+        self.site_cap = site_cap
+        self.last_clip: dict[str, Any] | None = None   # what clip_to_headroom said about the last plan sent
         self.ledger = SeqLedger()
         self.clock = clock or (lambda: dt.datetime.now(dt.timezone.utc))
         self.refused: list[dict[str, Any]] = []   # handshakes refused, with the reason, never the credential
@@ -302,19 +307,69 @@ class CSMS:
             except LeaseNotYet:
                 return "Held"   # starts after its lease would end; the planner sends it again nearer its start
             duration_s = sched["duration_s"]
+        self.last_clip = None
+        if self.site_cap is not None:   # the plan gets what the cap leaves after the plans on every other plug
+            others = [l["schedule"] for sid, st in self.stations.items() for e, l in st.leases.items()
+                      if (sid, e) != (station_id, evse_id)]
+            try:
+                sched, self.last_clip = clip_to_headroom(sched, self.site_cap, others)
+            except CapError as exc:
+                log.warning("plan for %s/%s held: %s", station_id, evse_id, exc)
+                return "Held"
         profile = charge_plan_to_profile({**plan, "charging_schedule": sched}, profile_id=self._next_profile_id,
                                          transaction_id=transaction_id, duration_s=duration_s)
         self._next_profile_id += 1
         result = await self.handlers[station_id].call(call.SetChargingProfile(evse_id=evse_id, charging_profile=profile))
         if result.status == "Accepted":
             self.stations[station_id].leases[evse_id] = {"plan": plan, "schedule": sched,
-                                                         "lease_ends_at": sched.get("lease_ends_at")}
+                                                         "lease_ends_at": sched.get("lease_ends_at"),
+                                                         "transaction_id": transaction_id, "cap": self.last_clip}
         return result.status
+
+    async def apply_site_cap(self, cap: Cap) -> dict[str, Any]:
+        """The utility's cap changed: every station's safe default steps with it, and plans in force that now add up
+        past it are cut in proportion and sent again with the same lease end. Returns each station's answer."""
+        self.site_cap = cap
+        defaults = {}
+        for station_id in list(self.handlers):
+            try:
+                defaults[station_id] = await self.install_safe_default(station_id)
+            except Exception as exc:  # noqa: BLE001 - one station's failure must not stop the others
+                defaults[station_id] = "Failed"
+                log.error("station %s: safe default not updated for the new cap: %s", station_id, exc)
+        leased = {(sid, e): l["schedule"] for sid, st in self.stations.items() for e, l in st.leases.items()}
+        resent: dict[str, str] = {}
+        for (sid, evse_id), sched in shed(cap, leased).items():
+            lease_entry = self.stations[sid].leases[evse_id]
+            key = f"{sid}/{evse_id}"
+            if sid not in self.handlers:
+                resent[key] = "Offline"   # its lease runs out on its own and it falls back to the new default
+                continue
+            profile = charge_plan_to_profile({**lease_entry["plan"], "charging_schedule": sched},
+                                             profile_id=self._next_profile_id,
+                                             transaction_id=lease_entry.get("transaction_id"),
+                                             duration_s=sched.get("duration_s"))
+            self._next_profile_id += 1
+            try:
+                result = await self.handlers[sid].call(call.SetChargingProfile(evse_id=evse_id, charging_profile=profile))
+                resent[key] = result.status
+            except Exception as exc:  # noqa: BLE001
+                resent[key] = "Failed"
+                log.error("station %s evse %s: cut plan not sent: %s", sid, evse_id, exc)
+                continue
+            if result.status == "Accepted":
+                lease_entry["schedule"] = sched
+            else:
+                log.warning("station %s evse %s refused the cut plan (%s)", sid, evse_id, result.status)
+        return {"defaults": defaults, "resent": resent}
 
     async def install_safe_default(self, station_id: str) -> str:
         """Send the TxDefaultProfile (EVSE 0 = every EVSE on the station) at the site-safe per-EVSE share."""
         evse_count = self.evse_count or max(1, len(self.stations))
-        profile = safe_default_profile(self.site_import_limit_w, evse_count)
+        if self.site_cap is not None:
+            profile = default_profile_for_cap(self.site_cap, evse_count, now=self.clock())
+        else:
+            profile = safe_default_profile(self.site_import_limit_w, evse_count)
         result = await self.handlers[station_id].call(
             call.SetChargingProfile(evse_id=0, charging_profile=default_profile_to_ocpp(profile)))
         self.stations[station_id].default_profile_status = result.status

@@ -14,6 +14,8 @@ names."* Chase, 2026-10-09: host it on AWS.
 | `csms_relay.py`, `test_csms_relay.py` | the live bridge's loop through `ottoq-csms-relay` (0697), and its battery against a fake relay and a real back end |
 | `charging_policy.py`, `test_charging_policy.py` | the depot rules, pure Python with no network: station passwords, vehicle tokens, the safe default limit, plan leases, transaction message order and the check of a plan against what the car says it needs (17 tests) |
 | `test_csms_depot.py` | the same rules end to end, a back end and stations over a real WebSocket (6 tests) |
+| `site_cap.py`, `test_site_cap.py` | the utility's cap carried to the chargers, pure Python: the safe default that steps with the utility's events, a new plan held to what the other plugs leave, and plans already sent cut in proportion when a new event lowers the cap (14 tests) |
+| `test_csms_site_cap.py` | the cap end to end: two stations over a real WebSocket, events from the real OpenADR 3 client in `grid/` (2 tests) |
 
 Both sides use [`ocpp`](https://github.com/mobilityhouse/ocpp) 2.1.0 (MIT, released 2025-07-16), which validates
 every frame against the OCPP 2.0.1 JSON schemas in both directions, and [`websockets`](https://pypi.org/project/websockets/)
@@ -52,6 +54,30 @@ Everything below is off until it is configured, so the existing battery and the 
 - **Message order.** Each transaction's `seqNo` is kept: a repeat is acknowledged and counted once, a gap is listed as
   missing, and a transaction is settleable only when it has Started, Ended and no gaps. `csms.health()` lists each
   station's last frame, offline flag (no frame for 2.5 heartbeats), default-profile answer and leases.
+
+## The utility's cap (2026-12-12)
+
+`grid/openadr3_ven.py` turns the utility's OpenADR 3 capacity events into the site's import limit over time. Give that
+timeline to the back end as `CSMS(site_cap=Cap.from_import_limits(ven.import_limits()))`, and again with
+`await csms.apply_site_cap(cap)` after each poll that changes it. Off until set, like the rest.
+
+- **The safe default follows the cap.** Each station's `TxDefaultProfile` becomes an `Absolute` schedule whose periods
+  step with the events: the per-EVSE share before, during and after each one. A station that loses its link before an
+  event still steps down when the event starts. With no event in sight it stays the plain `Relative` share. A station
+  holds a limited number of periods (`ChargingScheduleMaxPeriods`, 24 assumed; read each model's value before a live
+  site), so extra periods are merged at the lower limit, never the higher.
+- **A new plan gets what is left.** Every interval of a plan is held to the cap less what the plans already leased on
+  the other plugs take there. `csms.last_clip` says whether it was cut, by how much at most, and how much energy the
+  lease lost, so the planner learns at once that a car will get less than it asked.
+- **A new event cuts plans already sent.** Where the plans in force add up past the new cap, each is scaled by cap over
+  total and sent again with the same lease end. A station that is offline is left to its lease, which runs out onto the
+  new default.
+- Times are checked to the second: where an event boundary falls inside a second, that whole second gets the lower
+  limit. Schedules in amps are refused rather than converted with a guessed voltage.
+
+**Not verified.** That a station follows an `Absolute` `TxDefaultProfile` with several periods, and how many it holds,
+is per charger model, like the fallback below. The cap only covers the chargers: other loads behind the same meter
+(lights, compressors, a car wash) are not counted, so a live site needs its other load measured or reserved first.
 
 **Not verified.** That a real station falls back to its `TxDefaultProfile` when a `TxProfile`'s `duration` ends is how
 OCPP 2.0.1 describes the two purposes (the default is always valid, a transaction profile overrules it while it is in
