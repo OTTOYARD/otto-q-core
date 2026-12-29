@@ -1,0 +1,6050 @@
+{
+"mild weekday, 20 C": {
+"rules": {
+"target": 90.0,
+"look_ahead_h": 24.0,
+"ahead_max_battery": 35.0
+},
+"largest": 725,
+"rows": [
+{
+"visits_a_car": 1.58,
+"wait_mean": 0.12,
+"wait_p95": 0.5,
+"wait_max": 6.5,
+"within_30_pct": 100.0,
+"within_10_pct": 100.0,
+"wash_wait_mean": 0.2,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 39.67,
+"gate_to_ready_p95": 74.5,
+"ready_to_leaving_mean": 298.43,
+"posts_charging": 3.52,
+"posts_held": 0.57,
+"riders_served_pct": 97.72,
+"riders_served_8am_10pm_pct": 99.2,
+"miles_a_car": 143.68,
+"kwh_a_car": 64.4,
+"waiting_pct": 0.01,
+"most_inside": 93.5,
+"charged_to_mean": 90.0,
+"charges": 157.0,
+"never_plugged": 0.0,
+"hours_working_a_car": 13.29,
+"line_max": 2.5,
+"longest_any_seed": 10.0,
+"fleet": 100,
+"why": {
+"fewer riders at night": [
+107.5,
+59.0
+],
+"ahead of a rush": [
+43.5,
+14.0
+],
+"sensor clean": [
+3.5,
+57.6
+],
+"rider's report": [
+2.2,
+67.2
+],
+"fault": [
+1.5,
+57.3
+]
+},
+"arrivals_by_hour": [
+37.2,
+21.5,
+10.2,
+0.0,
+0.0,
+0.2,
+0.2,
+0.5,
+0.5,
+0.8,
+0.8,
+0.0,
+0.5,
+1.2,
+1.2,
+1.8,
+2.5,
+3.5,
+4.2,
+5.0,
+9.8,
+10.0,
+17.2,
+29.2
+],
+"pass": true
+},
+{
+"visits_a_car": 1.08,
+"wait_mean": 1.07,
+"wait_p95": 6.25,
+"wait_max": 10.5,
+"within_30_pct": 100.0,
+"within_10_pct": 99.75,
+"wash_wait_mean": 0.15,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 52.55,
+"gate_to_ready_p95": 79.75,
+"ready_to_leaving_mean": 370.75,
+"posts_charging": 6.62,
+"posts_held": 0.77,
+"riders_served_pct": 98.45,
+"riders_served_8am_10pm_pct": 99.05,
+"miles_a_car": 144.95,
+"kwh_a_car": 65.23,
+"waiting_pct": 0.05,
+"most_inside": 148.0,
+"charged_to_mean": 90.0,
+"charges": 215.75,
+"never_plugged": 0.0,
+"hours_working_a_car": 13.46,
+"line_max": 4.5,
+"longest_any_seed": 11.0,
+"fleet": 200,
+"why": {
+"ahead of a rush": [
+105.8,
+13.8
+],
+"fewer riders at night": [
+89.0,
+37.9
+],
+"daily check-in": [
+7.8,
+16.4
+],
+"sensor clean": [
+7.0,
+56.1
+],
+"rider's report": [
+3.5,
+60.6
+],
+"battery": [
+1.8,
+10.7
+],
+"fault": [
+1.0,
+60.7
+]
+},
+"arrivals_by_hour": [
+39.8,
+0.5,
+0.5,
+0.5,
+0.5,
+2.0,
+3.8,
+4.8,
+6.0,
+2.5,
+5.5,
+3.0,
+3.8,
+4.8,
+5.2,
+6.8,
+5.0,
+5.2,
+6.2,
+6.5,
+12.8,
+22.5,
+29.8,
+38.0
+],
+"pass": true
+},
+{
+"visits_a_car": 0.99,
+"wait_mean": 0.63,
+"wait_p95": 5.42,
+"wait_max": 11.0,
+"within_30_pct": 100.0,
+"within_10_pct": 99.68,
+"wash_wait_mean": 0.06,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 56.38,
+"gate_to_ready_p95": 80.5,
+"ready_to_leaving_mean": 347.03,
+"posts_charging": 9.88,
+"posts_held": 1.02,
+"riders_served_pct": 98.52,
+"riders_served_8am_10pm_pct": 98.48,
+"miles_a_car": 144.98,
+"kwh_a_car": 65.83,
+"waiting_pct": 0.03,
+"most_inside": 148.0,
+"charged_to_mean": 90.0,
+"charges": 295.5,
+"never_plugged": 0.0,
+"hours_working_a_car": 13.49,
+"line_max": 4.92,
+"longest_any_seed": 18.0,
+"fleet": 300,
+"why": {
+"ahead of a rush": [
+170.0,
+13.6
+],
+"fewer riders at night": [
+50.2,
+31.3
+],
+"daily check-in": [
+49.3,
+19.6
+],
+"sensor clean": [
+9.2,
+55.8
+],
+"battery": [
+8.7,
+10.3
+],
+"rider's report": [
+6.3,
+53.2
+],
+"fault": [
+2.0,
+49.5
+]
+},
+"arrivals_by_hour": [
+13.1,
+3.6,
+2.6,
+1.9,
+3.7,
+2.8,
+4.9,
+9.4,
+14.9,
+13.8,
+13.8,
+8.9,
+8.8,
+9.8,
+10.1,
+10.2,
+12.2,
+11.4,
+13.8,
+13.0,
+18.4,
+24.9,
+34.2,
+35.4
+],
+"pass": true
+},
+{
+"visits_a_car": 1.0,
+"wait_mean": 0.36,
+"wait_p95": 3.25,
+"wait_max": 10.42,
+"within_30_pct": 100.0,
+"within_10_pct": 99.76,
+"wash_wait_mean": 0.11,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 56.5,
+"gate_to_ready_p95": 80.0,
+"ready_to_leaving_mean": 292.74,
+"posts_charging": 13.46,
+"posts_held": 1.39,
+"riders_served_pct": 98.63,
+"riders_served_8am_10pm_pct": 98.24,
+"miles_a_car": 145.31,
+"kwh_a_car": 66.49,
+"waiting_pct": 0.02,
+"most_inside": 148.0,
+"charged_to_mean": 90.0,
+"charges": 399.42,
+"never_plugged": 0.0,
+"hours_working_a_car": 13.52,
+"line_max": 5.33,
+"longest_any_seed": 13.0,
+"fleet": 400,
+"why": {
+"ahead of a rush": [
+249.8,
+13.6
+],
+"daily check-in": [
+79.8,
+21.2
+],
+"fewer riders at night": [
+32.1,
+30.9
+],
+"sensor clean": [
+13.0,
+56.6
+],
+"battery": [
+12.8,
+10.6
+],
+"rider's report": [
+10.0,
+50.6
+],
+"fault": [
+2.5,
+55.0
+]
+},
+"arrivals_by_hour": [
+10.8,
+6.2,
+4.7,
+5.8,
+7.2,
+7.2,
+9.6,
+13.7,
+20.9,
+24.6,
+19.2,
+18.5,
+18.7,
+20.2,
+15.9,
+15.0,
+15.4,
+15.7,
+22.3,
+16.5,
+19.2,
+28.3,
+37.2,
+27.1
+],
+"pass": true
+},
+{
+"visits_a_car": 1.0,
+"wait_mean": 0.18,
+"wait_p95": 0.5,
+"wait_max": 7.75,
+"within_30_pct": 100.0,
+"within_10_pct": 100.0,
+"wash_wait_mean": 0.15,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 57.0,
+"gate_to_ready_p95": 80.0,
+"ready_to_leaving_mean": 251.45,
+"posts_charging": 16.9,
+"posts_held": 1.78,
+"riders_served_pct": 99.0,
+"riders_served_8am_10pm_pct": 98.7,
+"miles_a_car": 145.78,
+"kwh_a_car": 67.07,
+"waiting_pct": 0.01,
+"most_inside": 148.0,
+"charged_to_mean": 90.0,
+"charges": 498.5,
+"never_plugged": 0.0,
+"hours_working_a_car": 13.57,
+"line_max": 2.25,
+"longest_any_seed": 9.0,
+"fleet": 500,
+"why": {
+"ahead of a rush": [
+334.0,
+13.5
+],
+"daily check-in": [
+109.2,
+22.9
+],
+"battery": [
+17.2,
+10.9
+],
+"sensor clean": [
+15.8,
+54.8
+],
+"rider's report": [
+11.2,
+56.1
+],
+"fewer riders at night": [
+6.5,
+16.3
+],
+"fault": [
+5.0,
+55.5
+]
+},
+"arrivals_by_hour": [
+13.8,
+10.2,
+8.0,
+7.2,
+8.0,
+10.5,
+12.5,
+23.0,
+22.5,
+33.0,
+26.2,
+32.0,
+29.5,
+26.0,
+21.5,
+18.5,
+15.2,
+22.5,
+30.5,
+22.0,
+27.2,
+31.8,
+26.5,
+20.8
+],
+"pass": true
+},
+{
+"visits_a_car": 1.01,
+"wait_mean": 0.8,
+"wait_p95": 6.25,
+"wait_max": 14.25,
+"within_30_pct": 100.0,
+"within_10_pct": 99.75,
+"wash_wait_mean": 0.2,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 57.52,
+"gate_to_ready_p95": 80.5,
+"ready_to_leaving_mean": 189.12,
+"posts_charging": 20.65,
+"posts_held": 2.1,
+"riders_served_pct": 99.12,
+"riders_served_8am_10pm_pct": 98.85,
+"miles_a_car": 146.27,
+"kwh_a_car": 67.67,
+"waiting_pct": 0.03,
+"most_inside": 148.0,
+"charged_to_mean": 90.0,
+"charges": 604.25,
+"never_plugged": 0.0,
+"hours_working_a_car": 13.59,
+"line_max": 4.5,
+"longest_any_seed": 16.0,
+"fleet": 600,
+"why": {
+"ahead of a rush": [
+342.5,
+13.9
+],
+"daily check-in": [
+134.8,
+24.0
+],
+"battery": [
+95.8,
+10.6
+],
+"rider's report": [
+17.8,
+49.1
+],
+"sensor clean": [
+8.5,
+51.1
+],
+"fault": [
+5.8,
+51.8
+]
+},
+"arrivals_by_hour": [
+16.2,
+13.5,
+11.0,
+9.5,
+10.8,
+17.2,
+19.8,
+25.5,
+30.2,
+31.8,
+33.8,
+29.2,
+31.0,
+29.0,
+30.2,
+29.0,
+30.5,
+29.2,
+32.2,
+30.5,
+29.0,
+31.5,
+30.0,
+24.2
+],
+"pass": true
+},
+{
+"visits_a_car": 1.01,
+"wait_mean": 1.33,
+"wait_p95": 7.67,
+"wait_max": 14.17,
+"within_30_pct": 100.0,
+"within_10_pct": 98.77,
+"wash_wait_mean": 0.2,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 57.23,
+"gate_to_ready_p95": 79.83,
+"ready_to_leaving_mean": 143.23,
+"posts_charging": 23.2,
+"posts_held": 2.39,
+"riders_served_pct": 99.47,
+"riders_served_8am_10pm_pct": 99.3,
+"miles_a_car": 146.83,
+"kwh_a_car": 68.16,
+"waiting_pct": 0.06,
+"most_inside": 147.83,
+"charged_to_mean": 90.0,
+"charges": 683.67,
+"never_plugged": 0.0,
+"hours_working_a_car": 13.64,
+"line_max": 5.42,
+"longest_any_seed": 20.0,
+"fleet": 675,
+"why": {
+"ahead of a rush": [
+297.6,
+17.3
+],
+"battery": [
+206.8,
+9.8
+],
+"daily check-in": [
+151.8,
+25.1
+],
+"rider's report": [
+16.8,
+52.4
+],
+"sensor clean": [
+6.7,
+55.6
+],
+"fault": [
+5.1,
+55.1
+]
+},
+"arrivals_by_hour": [
+30.7,
+26.5,
+14.7,
+14.8,
+16.0,
+21.9,
+22.9,
+31.3,
+33.3,
+33.8,
+31.9,
+33.5,
+30.2,
+30.5,
+28.8,
+30.4,
+31.8,
+31.1,
+31.3,
+32.4,
+31.4,
+32.5,
+32.7,
+30.3
+],
+"pass": true
+},
+{
+"visits_a_car": 1.03,
+"wait_mean": 1.68,
+"wait_p95": 9.42,
+"wait_max": 18.92,
+"within_30_pct": 99.99,
+"within_10_pct": 96.72,
+"wash_wait_mean": 0.25,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 57.24,
+"gate_to_ready_p95": 80.83,
+"ready_to_leaving_mean": 129.12,
+"posts_charging": 24.22,
+"posts_held": 2.52,
+"riders_served_pct": 99.52,
+"riders_served_8am_10pm_pct": 99.38,
+"miles_a_car": 147.02,
+"kwh_a_car": 68.31,
+"waiting_pct": 0.08,
+"most_inside": 147.25,
+"charged_to_mean": 90.0,
+"charges": 721.17,
+"never_plugged": 0.0,
+"hours_working_a_car": 13.65,
+"line_max": 8.83,
+"longest_any_seed": 31.0,
+"fleet": 700,
+"why": {
+"ahead of a rush": [
+340.7,
+19.5
+],
+"battery": [
+198.6,
+9.3
+],
+"daily check-in": [
+155.9,
+25.6
+],
+"rider's report": [
+15.6,
+51.9
+],
+"fault": [
+6.6,
+54.0
+],
+"sensor clean": [
+4.5,
+52.9
+]
+},
+"arrivals_by_hour": [
+27.5,
+30.0,
+22.0,
+13.2,
+22.2,
+26.7,
+31.8,
+31.9,
+35.0,
+34.2,
+32.9,
+32.0,
+31.5,
+30.2,
+32.8,
+30.5,
+31.2,
+31.8,
+30.8,
+32.3,
+32.1,
+31.7,
+32.9,
+34.8
+],
+"pass": true
+},
+{
+"visits_a_car": 1.04,
+"wait_mean": 4.58,
+"wait_p95": 31.83,
+"wait_max": 45.08,
+"within_30_pct": 95.04,
+"within_10_pct": 88.48,
+"wash_wait_mean": 0.24,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 60.01,
+"gate_to_ready_p95": 90.75,
+"ready_to_leaving_mean": 114.67,
+"posts_charging": 25.16,
+"posts_held": 2.63,
+"riders_served_pct": 99.6,
+"riders_served_8am_10pm_pct": 99.5,
+"miles_a_car": 147.14,
+"kwh_a_car": 68.42,
+"waiting_pct": 0.28,
+"most_inside": 147.42,
+"charged_to_mean": 90.0,
+"charges": 751.92,
+"never_plugged": 0.0,
+"hours_working_a_car": 13.66,
+"line_max": 23.17,
+"longest_any_seed": 69.0,
+"fleet": 725,
+"why": {
+"ahead of a rush": [
+344.2,
+20.1
+],
+"battery": [
+223.6,
+8.8
+],
+"daily check-in": [
+158.8,
+25.7
+],
+"rider's report": [
+16.5,
+53.7
+],
+"fault": [
+6.7,
+55.2
+],
+"sensor clean": [
+2.6,
+50.2
+]
+},
+"arrivals_by_hour": [
+28.5,
+19.9,
+28.5,
+23.9,
+24.5,
+31.3,
+34.8,
+31.6,
+33.2,
+36.8,
+33.5,
+31.3,
+32.1,
+30.2,
+32.1,
+31.3,
+31.5,
+31.3,
+31.7,
+31.4,
+32.2,
+32.3,
+36.2,
+42.2
+],
+"pass": true
+},
+{
+"visits_a_car": 1.02,
+"wait_mean": 7.73,
+"wait_p95": 51.33,
+"wait_max": 65.17,
+"within_30_pct": 89.17,
+"within_10_pct": 83.43,
+"wash_wait_mean": 0.18,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 63.46,
+"gate_to_ready_p95": 107.5,
+"ready_to_leaving_mean": 105.01,
+"posts_charging": 25.8,
+"posts_held": 2.69,
+"riders_served_pct": 99.6,
+"riders_served_8am_10pm_pct": 99.5,
+"miles_a_car": 147.09,
+"kwh_a_car": 68.47,
+"waiting_pct": 0.48,
+"most_inside": 147.67,
+"charged_to_mean": 90.0,
+"charges": 764.17,
+"never_plugged": 0.0,
+"hours_working_a_car": 13.67,
+"line_max": 32.5,
+"longest_any_seed": 90.0,
+"fleet": 750,
+"why": {
+"ahead of a rush": [
+296.6,
+20.4
+],
+"battery": [
+283.5,
+8.7
+],
+"daily check-in": [
+160.2,
+25.6
+],
+"rider's report": [
+17.8,
+52.7
+],
+"fault": [
+6.8,
+55.6
+]
+},
+"arrivals_by_hour": [
+33.5,
+16.0,
+19.2,
+31.9,
+31.4,
+31.8,
+32.2,
+32.7,
+33.4,
+36.1,
+32.5,
+32.2,
+31.8,
+33.5,
+30.5,
+33.1,
+29.2,
+30.6,
+32.1,
+34.0,
+33.2,
+33.7,
+39.9,
+40.4
+],
+"pass": false
+},
+{
+"visits_a_car": 0.92,
+"wait_mean": 55.5,
+"wait_p95": 149.75,
+"wait_max": 173.0,
+"within_30_pct": 43.08,
+"within_10_pct": 31.12,
+"wash_wait_mean": 0.08,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 114.03,
+"gate_to_ready_p95": 213.5,
+"ready_to_leaving_mean": 144.85,
+"posts_charging": 26.6,
+"posts_held": 2.6,
+"riders_served_pct": 99.68,
+"riders_served_8am_10pm_pct": 99.57,
+"miles_a_car": 146.72,
+"kwh_a_car": 68.42,
+"waiting_pct": 3.43,
+"most_inside": 147.75,
+"charged_to_mean": 90.0,
+"charges": 738.25,
+"never_plugged": 6.5,
+"hours_working_a_car": 13.68,
+"line_max": 82.25,
+"longest_any_seed": 215.0,
+"fleet": 800,
+"why": {
+"battery": [
+603.0,
+8.3
+],
+"daily check-in": [
+110.8,
+15.2
+],
+"rider's report": [
+14.0,
+42.8
+],
+"fault": [
+7.5,
+55.2
+],
+"ahead of a rush": [
+3.0,
+13.2
+]
+},
+"arrivals_by_hour": [
+46.0,
+14.8,
+13.5,
+17.8,
+18.5,
+22.0,
+28.2,
+28.5,
+28.8,
+33.8,
+31.5,
+29.8,
+30.5,
+32.5,
+35.2,
+38.8,
+36.0,
+42.2,
+30.8,
+36.5,
+33.0,
+34.0,
+36.8,
+39.0
+],
+"pass": false
+}
+]
+},
+"July weekday, 27 C": {
+"rules": {
+"air_mean": 27.1,
+"target": 90.0,
+"look_ahead_h": 24.0,
+"ahead_max_battery": 35.0
+},
+"largest": 575,
+"rows": [
+{
+"visits_a_car": 1.79,
+"wait_mean": 0.2,
+"wait_p95": 0.5,
+"wait_max": 10.25,
+"within_30_pct": 100.0,
+"within_10_pct": 99.88,
+"wash_wait_mean": 0.1,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 38.98,
+"gate_to_ready_p95": 78.5,
+"ready_to_leaving_mean": 287.98,
+"posts_charging": 4.0,
+"posts_held": 0.6,
+"riders_served_pct": 97.0,
+"riders_served_8am_10pm_pct": 98.43,
+"miles_a_car": 143.57,
+"kwh_a_car": 70.45,
+"waiting_pct": 0.01,
+"most_inside": 92.25,
+"charged_to_mean": 90.0,
+"charges": 173.75,
+"never_plugged": 0.0,
+"hours_working_a_car": 13.19,
+"line_max": 2.75,
+"longest_any_seed": 15.0,
+"fleet": 100,
+"why": {
+"fewer riders at night": [
+117.8,
+63.9
+],
+"ahead of a rush": [
+54.5,
+13.9
+],
+"sensor clean": [
+3.8,
+56.6
+],
+"rider's report": [
+1.5,
+66.6
+],
+"fault": [
+1.2,
+63.9
+]
+},
+"arrivals_by_hour": [
+39.5,
+23.8,
+8.0,
+0.0,
+0.0,
+0.2,
+0.2,
+0.0,
+0.5,
+0.8,
+0.8,
+0.5,
+0.5,
+1.2,
+2.2,
+3.2,
+4.2,
+5.8,
+13.2,
+7.2,
+8.8,
+7.5,
+17.0,
+33.5
+],
+"pass": true
+},
+{
+"visits_a_car": 1.23,
+"wait_mean": 0.53,
+"wait_p95": 4.5,
+"wait_max": 11.5,
+"within_30_pct": 100.0,
+"within_10_pct": 99.8,
+"wash_wait_mean": 0.1,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 54.1,
+"gate_to_ready_p95": 87.75,
+"ready_to_leaving_mean": 389.27,
+"posts_charging": 7.88,
+"posts_held": 0.88,
+"riders_served_pct": 98.05,
+"riders_served_8am_10pm_pct": 98.25,
+"miles_a_car": 144.62,
+"kwh_a_car": 71.12,
+"waiting_pct": 0.04,
+"most_inside": 148.0,
+"charged_to_mean": 90.0,
+"charges": 245.25,
+"never_plugged": 0.0,
+"hours_working_a_car": 13.4,
+"line_max": 5.0,
+"longest_any_seed": 17.0,
+"fleet": 200,
+"why": {
+"ahead of a rush": [
+123.8,
+13.9
+],
+"fewer riders at night": [
+107.0,
+42.2
+],
+"sensor clean": [
+6.5,
+53.4
+],
+"rider's report": [
+4.8,
+53.1
+],
+"fault": [
+2.5,
+51.4
+],
+"daily check-in": [
+1.2,
+13.8
+]
+},
+"arrivals_by_hour": [
+40.8,
+0.0,
+0.2,
+0.0,
+0.0,
+0.2,
+1.0,
+3.0,
+5.5,
+6.5,
+6.2,
+4.5,
+5.0,
+4.0,
+9.0,
+4.5,
+10.0,
+10.5,
+17.8,
+19.2,
+16.0,
+11.2,
+31.0,
+39.5
+],
+"pass": true
+},
+{
+"visits_a_car": 1.08,
+"wait_mean": 0.45,
+"wait_p95": 3.75,
+"wait_max": 10.67,
+"within_30_pct": 100.0,
+"within_10_pct": 99.77,
+"wash_wait_mean": 0.12,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 59.83,
+"gate_to_ready_p95": 89.42,
+"ready_to_leaving_mean": 361.7,
+"posts_charging": 11.66,
+"posts_held": 1.13,
+"riders_served_pct": 98.13,
+"riders_served_8am_10pm_pct": 98.01,
+"miles_a_car": 144.89,
+"kwh_a_car": 71.92,
+"waiting_pct": 0.03,
+"most_inside": 148.0,
+"charged_to_mean": 90.0,
+"charges": 324.58,
+"never_plugged": 0.0,
+"hours_working_a_car": 13.44,
+"line_max": 5.33,
+"longest_any_seed": 14.0,
+"fleet": 300,
+"why": {
+"ahead of a rush": [
+212.2,
+13.8
+],
+"fewer riders at night": [
+65.7,
+31.9
+],
+"daily check-in": [
+27.6,
+16.7
+],
+"sensor clean": [
+10.8,
+51.9
+],
+"rider's report": [
+4.0,
+50.1
+],
+"fault": [
+2.3,
+57.8
+],
+"battery": [
+2.2,
+11.6
+]
+},
+"arrivals_by_hour": [
+2.5,
+1.5,
+1.8,
+1.5,
+1.3,
+3.5,
+5.8,
+10.8,
+13.4,
+15.9,
+18.3,
+16.5,
+15.2,
+13.1,
+11.0,
+9.7,
+8.7,
+15.1,
+21.2,
+25.0,
+20.8,
+17.6,
+38.7,
+36.0
+],
+"pass": true
+},
+{
+"visits_a_car": 1.09,
+"wait_mean": 0.39,
+"wait_p95": 3.17,
+"wait_max": 9.75,
+"within_30_pct": 100.0,
+"within_10_pct": 99.92,
+"wash_wait_mean": 0.18,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 61.7,
+"gate_to_ready_p95": 88.83,
+"ready_to_leaving_mean": 288.3,
+"posts_charging": 16.06,
+"posts_held": 1.51,
+"riders_served_pct": 98.24,
+"riders_served_8am_10pm_pct": 97.75,
+"miles_a_car": 145.25,
+"kwh_a_car": 72.6,
+"waiting_pct": 0.02,
+"most_inside": 148.0,
+"charged_to_mean": 90.0,
+"charges": 433.92,
+"never_plugged": 0.0,
+"hours_working_a_car": 13.47,
+"line_max": 5.08,
+"longest_any_seed": 12.0,
+"fleet": 400,
+"why": {
+"ahead of a rush": [
+318.2,
+14.3
+],
+"daily check-in": [
+52.5,
+17.7
+],
+"fewer riders at night": [
+30.5,
+29.9
+],
+"sensor clean": [
+11.8,
+52.1
+],
+"battery": [
+9.9,
+11.2
+],
+"rider's report": [
+7.6,
+54.4
+],
+"fault": [
+4.0,
+48.3
+]
+},
+"arrivals_by_hour": [
+8.0,
+5.8,
+3.6,
+4.4,
+5.2,
+9.0,
+10.8,
+19.8,
+25.0,
+25.9,
+24.0,
+25.5,
+25.9,
+23.7,
+15.9,
+12.0,
+13.4,
+19.5,
+26.8,
+28.4,
+26.8,
+23.1,
+40.5,
+11.6
+],
+"pass": true
+},
+{
+"visits_a_car": 1.08,
+"wait_mean": 0.68,
+"wait_p95": 5.5,
+"wait_max": 10.5,
+"within_30_pct": 100.0,
+"within_10_pct": 99.85,
+"wash_wait_mean": 0.25,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 61.5,
+"gate_to_ready_p95": 86.75,
+"ready_to_leaving_mean": 214.2,
+"posts_charging": 20.1,
+"posts_held": 1.9,
+"riders_served_pct": 98.68,
+"riders_served_8am_10pm_pct": 98.3,
+"miles_a_car": 145.88,
+"kwh_a_car": 73.38,
+"waiting_pct": 0.03,
+"most_inside": 148.0,
+"charged_to_mean": 90.0,
+"charges": 538.25,
+"never_plugged": 0.0,
+"hours_working_a_car": 13.53,
+"line_max": 4.0,
+"longest_any_seed": 13.0,
+"fleet": 500,
+"why": {
+"ahead of a rush": [
+377.0,
+16.5
+],
+"battery": [
+69.0,
+10.6
+],
+"daily check-in": [
+63.2,
+19.1
+],
+"rider's report": [
+11.0,
+54.0
+],
+"sensor clean": [
+8.5,
+47.0
+],
+"fault": [
+6.2,
+56.7
+],
+"fewer riders at night": [
+3.5,
+16.7
+]
+},
+"arrivals_by_hour": [
+10.8,
+6.2,
+4.5,
+8.0,
+9.2,
+14.0,
+27.8,
+26.0,
+30.8,
+30.5,
+29.2,
+30.0,
+25.2,
+26.8,
+26.5,
+25.0,
+26.8,
+27.5,
+25.8,
+27.5,
+32.0,
+27.8,
+25.8,
+15.0
+],
+"pass": true
+},
+{
+"visits_a_car": 1.08,
+"wait_mean": 1.14,
+"wait_p95": 6.67,
+"wait_max": 16.25,
+"within_30_pct": 99.97,
+"within_10_pct": 99.2,
+"wash_wait_mean": 0.19,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 61.96,
+"gate_to_ready_p95": 87.75,
+"ready_to_leaving_mean": 200.05,
+"posts_charging": 21.12,
+"posts_held": 1.99,
+"riders_served_pct": 98.83,
+"riders_served_8am_10pm_pct": 98.49,
+"miles_a_car": 146.09,
+"kwh_a_car": 73.53,
+"waiting_pct": 0.05,
+"most_inside": 148.0,
+"charged_to_mean": 90.0,
+"charges": 564.42,
+"never_plugged": 0.0,
+"hours_working_a_car": 13.55,
+"line_max": 4.92,
+"longest_any_seed": 40.0,
+"fleet": 525,
+"why": {
+"ahead of a rush": [
+321.2,
+17.4
+],
+"battery": [
+148.1,
+9.8
+],
+"daily check-in": [
+71.6,
+19.3
+],
+"rider's report": [
+13.2,
+51.4
+],
+"sensor clean": [
+6.3,
+52.3
+],
+"fault": [
+4.2,
+52.2
+],
+"fewer riders at night": [
+0.3,
+11.8
+]
+},
+"arrivals_by_hour": [
+9.5,
+7.8,
+7.3,
+6.2,
+8.2,
+18.8,
+28.6,
+29.2,
+31.7,
+30.7,
+28.4,
+27.9,
+25.8,
+25.7,
+25.8,
+26.3,
+27.8,
+25.8,
+24.7,
+31.4,
+31.6,
+30.3,
+28.8,
+26.6
+],
+"pass": true
+},
+{
+"visits_a_car": 1.08,
+"wait_mean": 2.38,
+"wait_p95": 12.58,
+"wait_max": 22.5,
+"within_30_pct": 99.67,
+"within_10_pct": 94.46,
+"wash_wait_mean": 0.14,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 63.37,
+"gate_to_ready_p95": 89.17,
+"ready_to_leaving_mean": 193.18,
+"posts_charging": 22.14,
+"posts_held": 2.09,
+"riders_served_pct": 98.89,
+"riders_served_8am_10pm_pct": 98.58,
+"miles_a_car": 146.2,
+"kwh_a_car": 73.67,
+"waiting_pct": 0.13,
+"most_inside": 148.0,
+"charged_to_mean": 90.0,
+"charges": 592.92,
+"never_plugged": 0.0,
+"hours_working_a_car": 13.56,
+"line_max": 9.17,
+"longest_any_seed": 36.0,
+"fleet": 550,
+"why": {
+"ahead of a rush": [
+313.8,
+18.4
+],
+"battery": [
+183.0,
+9.1
+],
+"daily check-in": [
+74.1,
+19.9
+],
+"rider's report": [
+11.8,
+53.1
+],
+"sensor clean": [
+5.7,
+48.4
+],
+"fault": [
+5.2,
+54.9
+]
+},
+"arrivals_by_hour": [
+16.8,
+7.7,
+6.3,
+8.2,
+11.8,
+26.8,
+30.7,
+31.1,
+30.2,
+31.0,
+27.6,
+28.2,
+26.1,
+26.3,
+27.3,
+26.5,
+24.8,
+28.2,
+25.9,
+31.8,
+32.8,
+31.8,
+27.8,
+28.0
+],
+"pass": true
+},
+{
+"visits_a_car": 1.09,
+"wait_mean": 4.66,
+"wait_p95": 24.92,
+"wait_max": 35.0,
+"within_30_pct": 97.47,
+"within_10_pct": 83.51,
+"wash_wait_mean": 0.12,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 65.06,
+"gate_to_ready_p95": 94.25,
+"ready_to_leaving_mean": 173.43,
+"posts_charging": 23.12,
+"posts_held": 2.19,
+"riders_served_pct": 99.0,
+"riders_served_8am_10pm_pct": 98.7,
+"miles_a_car": 146.27,
+"kwh_a_car": 73.79,
+"waiting_pct": 0.3,
+"most_inside": 148.0,
+"charged_to_mean": 90.0,
+"charges": 626.33,
+"never_plugged": 0.0,
+"hours_working_a_car": 13.57,
+"line_max": 17.25,
+"longest_any_seed": 47.0,
+"fleet": 575,
+"why": {
+"ahead of a rush": [
+326.7,
+19.4
+],
+"battery": [
+202.4,
+8.5
+],
+"daily check-in": [
+72.5,
+20.4
+],
+"rider's report": [
+14.2,
+56.9
+],
+"sensor clean": [
+5.8,
+51.7
+],
+"fault": [
+5.7,
+54.3
+]
+},
+"arrivals_by_hour": [
+23.2,
+8.8,
+8.8,
+10.7,
+20.5,
+31.2,
+31.0,
+30.1,
+31.5,
+31.0,
+27.7,
+28.0,
+26.5,
+25.5,
+28.0,
+27.1,
+25.6,
+26.3,
+28.2,
+36.0,
+36.5,
+31.2,
+28.3,
+25.7
+],
+"pass": true
+},
+{
+"visits_a_car": 1.1,
+"wait_mean": 8.92,
+"wait_p95": 49.0,
+"wait_max": 61.83,
+"within_30_pct": 86.85,
+"within_10_pct": 77.84,
+"wash_wait_mean": 0.1,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 69.13,
+"gate_to_ready_p95": 110.67,
+"ready_to_leaving_mean": 156.34,
+"posts_charging": 24.2,
+"posts_held": 2.31,
+"riders_served_pct": 99.1,
+"riders_served_8am_10pm_pct": 98.85,
+"miles_a_car": 146.52,
+"kwh_a_car": 73.99,
+"waiting_pct": 0.62,
+"most_inside": 147.92,
+"charged_to_mean": 90.0,
+"charges": 660.08,
+"never_plugged": 0.0,
+"hours_working_a_car": 13.59,
+"line_max": 31.42,
+"longest_any_seed": 80.0,
+"fleet": 600,
+"why": {
+"ahead of a rush": [
+347.7,
+20.7
+],
+"battery": [
+216.8,
+8.2
+],
+"daily check-in": [
+71.9,
+20.7
+],
+"rider's report": [
+14.1,
+52.9
+],
+"fault": [
+6.2,
+51.2
+],
+"sensor clean": [
+3.8,
+53.1
+]
+},
+"arrivals_by_hour": [
+18.2,
+16.3,
+8.6,
+17.2,
+29.6,
+32.8,
+30.6,
+30.7,
+30.6,
+31.2,
+29.6,
+27.2,
+26.8,
+27.8,
+27.8,
+26.6,
+25.7,
+26.8,
+29.3,
+35.9,
+41.2,
+37.8,
+30.6,
+21.5
+],
+"pass": false
+},
+{
+"visits_a_car": 0.99,
+"wait_mean": 98.45,
+"wait_p95": 239.75,
+"wait_max": 252.0,
+"within_30_pct": 41.1,
+"within_10_pct": 34.48,
+"wash_wait_mean": 0.08,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 163.85,
+"gate_to_ready_p95": 300.75,
+"ready_to_leaving_mean": 130.93,
+"posts_charging": 26.55,
+"posts_held": 2.4,
+"riders_served_pct": 98.78,
+"riders_served_8am_10pm_pct": 98.42,
+"miles_a_car": 145.52,
+"kwh_a_car": 73.85,
+"waiting_pct": 6.62,
+"most_inside": 156.25,
+"charged_to_mean": 90.0,
+"charges": 690.25,
+"never_plugged": 0.0,
+"hours_working_a_car": 13.55,
+"line_max": 125.0,
+"longest_any_seed": 270.0,
+"fleet": 700,
+"why": {
+"battery": [
+504.0,
+7.8
+],
+"ahead of a rush": [
+97.0,
+17.4
+],
+"daily check-in": [
+65.0,
+18.4
+],
+"rider's report": [
+18.2,
+54.9
+],
+"fault": [
+7.2,
+49.5
+]
+},
+"arrivals_by_hour": [
+16.2,
+8.5,
+7.5,
+9.5,
+10.8,
+21.5,
+30.8,
+32.0,
+30.5,
+30.0,
+27.8,
+29.2,
+29.5,
+33.2,
+35.8,
+42.8,
+48.8,
+36.2,
+41.0,
+40.0,
+34.5,
+41.8,
+31.2,
+22.5
+],
+"pass": false
+}
+]
+},
+"heat wave, 32 C": {
+"rules": {
+"air_mean": 32.0,
+"target": 90.0,
+"look_ahead_h": 24.0,
+"ahead_max_battery": 35.0
+},
+"largest": 450,
+"rows": [
+{
+"visits_a_car": 2.09,
+"wait_mean": 0.15,
+"wait_p95": 1.0,
+"wait_max": 7.75,
+"within_30_pct": 100.0,
+"within_10_pct": 99.88,
+"wash_wait_mean": 0.05,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 41.73,
+"gate_to_ready_p95": 96.25,
+"ready_to_leaving_mean": 238.03,
+"posts_charging": 5.07,
+"posts_held": 0.7,
+"riders_served_pct": 95.78,
+"riders_served_8am_10pm_pct": 97.38,
+"miles_a_car": 143.05,
+"kwh_a_car": 80.55,
+"waiting_pct": 0.02,
+"most_inside": 92.5,
+"charged_to_mean": 90.0,
+"charges": 203.75,
+"never_plugged": 0.0,
+"hours_working_a_car": 13.03,
+"line_max": 3.0,
+"longest_any_seed": 12.0,
+"fleet": 100,
+"why": {
+"fewer riders at night": [
+139.2,
+65.1
+],
+"ahead of a rush": [
+63.2,
+14.8
+],
+"sensor clean": [
+4.2,
+67.7
+],
+"rider's report": [
+1.5,
+44.2
+],
+"fault": [
+1.0,
+59.1
+]
+},
+"arrivals_by_hour": [
+43.0,
+22.5,
+10.0,
+0.2,
+0.0,
+0.0,
+0.0,
+1.0,
+0.0,
+0.8,
+0.5,
+0.8,
+1.0,
+3.0,
+2.5,
+8.0,
+13.2,
+12.2,
+10.8,
+6.5,
+4.5,
+3.5,
+30.8,
+34.5
+],
+"pass": true
+},
+{
+"visits_a_car": 1.39,
+"wait_mean": 1.0,
+"wait_p95": 6.0,
+"wait_max": 12.5,
+"within_30_pct": 100.0,
+"within_10_pct": 99.7,
+"wash_wait_mean": 0.12,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 60.02,
+"gate_to_ready_p95": 99.5,
+"ready_to_leaving_mean": 337.08,
+"posts_charging": 10.0,
+"posts_held": 0.98,
+"riders_served_pct": 97.2,
+"riders_served_8am_10pm_pct": 97.32,
+"miles_a_car": 144.45,
+"kwh_a_car": 81.47,
+"waiting_pct": 0.08,
+"most_inside": 148.0,
+"charged_to_mean": 90.0,
+"charges": 278.0,
+"never_plugged": 0.0,
+"hours_working_a_car": 13.28,
+"line_max": 6.0,
+"longest_any_seed": 15.0,
+"fleet": 200,
+"why": {
+"ahead of a rush": [
+147.2,
+15.2
+],
+"fewer riders at night": [
+117.8,
+40.9
+],
+"sensor clean": [
+6.8,
+56.9
+],
+"rider's report": [
+4.8,
+55.3
+],
+"fault": [
+1.2,
+70.8
+],
+"battery": [
+0.8,
+10.3
+]
+},
+"arrivals_by_hour": [
+39.5,
+0.0,
+0.2,
+0.2,
+1.2,
+1.2,
+1.5,
+8.8,
+5.8,
+9.0,
+5.5,
+4.0,
+7.2,
+6.2,
+9.8,
+13.2,
+20.8,
+21.5,
+22.0,
+12.5,
+5.5,
+3.0,
+36.0,
+43.8
+],
+"pass": true
+},
+{
+"visits_a_car": 1.25,
+"wait_mean": 0.87,
+"wait_p95": 6.17,
+"wait_max": 14.0,
+"within_30_pct": 100.0,
+"within_10_pct": 99.2,
+"wash_wait_mean": 0.07,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 65.35,
+"gate_to_ready_p95": 99.08,
+"ready_to_leaving_mean": 303.07,
+"posts_charging": 14.92,
+"posts_held": 1.3,
+"riders_served_pct": 97.77,
+"riders_served_8am_10pm_pct": 97.42,
+"miles_a_car": 145.13,
+"kwh_a_car": 82.52,
+"waiting_pct": 0.06,
+"most_inside": 148.0,
+"charged_to_mean": 90.0,
+"charges": 376.08,
+"never_plugged": 0.0,
+"hours_working_a_car": 13.39,
+"line_max": 6.5,
+"longest_any_seed": 20.0,
+"fleet": 300,
+"why": {
+"ahead of a rush": [
+271.9,
+15.1
+],
+"fewer riders at night": [
+78.4,
+33.1
+],
+"sensor clean": [
+8.5,
+54.9
+],
+"rider's report": [
+7.1,
+54.4
+],
+"battery": [
+6.8,
+10.6
+],
+"fault": [
+2.4,
+51.8
+],
+"daily check-in": [
+1.2,
+14.6
+]
+},
+"arrivals_by_hour": [
+13.0,
+2.9,
+2.5,
+3.2,
+3.2,
+6.1,
+10.0,
+14.6,
+19.0,
+21.2,
+19.3,
+14.3,
+13.4,
+14.1,
+16.7,
+14.8,
+22.7,
+24.5,
+22.4,
+21.8,
+11.7,
+8.2,
+37.6,
+39.2
+],
+"pass": true
+},
+{
+"visits_a_car": 1.22,
+"wait_mean": 0.8,
+"wait_p95": 6.17,
+"wait_max": 12.67,
+"within_30_pct": 100.0,
+"within_10_pct": 99.56,
+"wash_wait_mean": 0.12,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 66.74,
+"gate_to_ready_p95": 96.0,
+"ready_to_leaving_mean": 239.32,
+"posts_charging": 19.88,
+"posts_held": 1.7,
+"riders_served_pct": 98.01,
+"riders_served_8am_10pm_pct": 97.42,
+"miles_a_car": 145.54,
+"kwh_a_car": 83.2,
+"waiting_pct": 0.04,
+"most_inside": 148.0,
+"charged_to_mean": 90.0,
+"charges": 487.08,
+"never_plugged": 0.0,
+"hours_working_a_car": 13.43,
+"line_max": 5.0,
+"longest_any_seed": 17.0,
+"fleet": 400,
+"why": {
+"ahead of a rush": [
+386.0,
+17.1
+],
+"fewer riders at night": [
+49.2,
+26.8
+],
+"battery": [
+32.8,
+10.6
+],
+"rider's report": [
+7.2,
+47.7
+],
+"sensor clean": [
+6.4,
+48.6
+],
+"fault": [
+3.1,
+48.0
+],
+"daily check-in": [
+3.0,
+14.8
+]
+},
+"arrivals_by_hour": [
+9.1,
+6.0,
+4.6,
+5.2,
+7.3,
+15.8,
+22.8,
+25.3,
+26.8,
+25.9,
+25.6,
+23.9,
+22.6,
+23.9,
+23.0,
+23.8,
+25.2,
+23.1,
+23.1,
+28.5,
+20.0,
+13.1,
+35.8,
+27.2
+],
+"pass": true
+},
+{
+"visits_a_car": 1.2,
+"wait_mean": 1.13,
+"wait_p95": 7.5,
+"wait_max": 17.0,
+"within_30_pct": 100.0,
+"within_10_pct": 98.45,
+"wash_wait_mean": 0.15,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 67.73,
+"gate_to_ready_p95": 97.25,
+"ready_to_leaving_mean": 236.05,
+"posts_charging": 20.9,
+"posts_held": 1.79,
+"riders_served_pct": 98.17,
+"riders_served_8am_10pm_pct": 97.62,
+"miles_a_car": 145.45,
+"kwh_a_car": 83.22,
+"waiting_pct": 0.06,
+"most_inside": 148.0,
+"charged_to_mean": 90.0,
+"charges": 508.17,
+"never_plugged": 0.0,
+"hours_working_a_car": 13.45,
+"line_max": 5.58,
+"longest_any_seed": 26.0,
+"fleet": 425,
+"why": {
+"ahead of a rush": [
+368.0,
+16.9
+],
+"battery": [
+90.0,
+9.7
+],
+"fewer riders at night": [
+29.8,
+22.2
+],
+"rider's report": [
+7.4,
+48.6
+],
+"sensor clean": [
+6.7,
+45.3
+],
+"fault": [
+3.8,
+45.4
+],
+"daily check-in": [
+2.8,
+15.3
+]
+},
+"arrivals_by_hour": [
+9.9,
+5.5,
+5.6,
+4.3,
+10.2,
+22.2,
+24.7,
+26.2,
+28.1,
+27.8,
+25.6,
+23.1,
+25.3,
+26.2,
+21.5,
+23.3,
+23.8,
+23.5,
+24.5,
+29.1,
+26.5,
+20.6,
+35.0,
+15.8
+],
+"pass": true
+},
+{
+"visits_a_car": 1.19,
+"wait_mean": 4.37,
+"wait_p95": 27.83,
+"wait_max": 39.33,
+"within_30_pct": 95.87,
+"within_10_pct": 87.34,
+"wash_wait_mean": 0.13,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 70.34,
+"gate_to_ready_p95": 103.5,
+"ready_to_leaving_mean": 225.15,
+"posts_charging": 21.99,
+"posts_held": 1.9,
+"riders_served_pct": 98.26,
+"riders_served_8am_10pm_pct": 97.75,
+"miles_a_car": 145.6,
+"kwh_a_car": 83.44,
+"waiting_pct": 0.31,
+"most_inside": 148.0,
+"charged_to_mean": 90.0,
+"charges": 535.67,
+"never_plugged": 0.0,
+"hours_working_a_car": 13.47,
+"line_max": 16.83,
+"longest_any_seed": 63.0,
+"fleet": 450,
+"why": {
+"ahead of a rush": [
+338.0,
+17.7
+],
+"battery": [
+151.6,
+8.8
+],
+"fewer riders at night": [
+22.8,
+28.2
+],
+"rider's report": [
+10.1,
+53.9
+],
+"sensor clean": [
+5.1,
+49.3
+],
+"fault": [
+4.7,
+53.0
+],
+"daily check-in": [
+4.0,
+14.6
+]
+},
+"arrivals_by_hour": [
+13.8,
+6.8,
+4.1,
+6.5,
+12.7,
+23.3,
+25.2,
+28.8,
+28.7,
+27.2,
+27.2,
+23.7,
+23.9,
+24.0,
+23.2,
+23.2,
+22.7,
+24.3,
+31.3,
+33.6,
+23.3,
+21.7,
+34.8,
+22.4
+],
+"pass": true
+},
+{
+"visits_a_car": 1.19,
+"wait_mean": 8.81,
+"wait_p95": 50.58,
+"wait_max": 64.17,
+"within_30_pct": 87.68,
+"within_10_pct": 79.73,
+"wash_wait_mean": 0.12,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 74.81,
+"gate_to_ready_p95": 119.5,
+"ready_to_leaving_mean": 219.01,
+"posts_charging": 23.05,
+"posts_held": 2.0,
+"riders_served_pct": 98.47,
+"riders_served_8am_10pm_pct": 98.0,
+"miles_a_car": 145.86,
+"kwh_a_car": 83.71,
+"waiting_pct": 0.67,
+"most_inside": 148.0,
+"charged_to_mean": 90.0,
+"charges": 565.75,
+"never_plugged": 0.0,
+"hours_working_a_car": 13.5,
+"line_max": 29.75,
+"longest_any_seed": 103.0,
+"fleet": 475,
+"why": {
+"ahead of a rush": [
+331.2,
+18.7
+],
+"battery": [
+188.8,
+8.4
+],
+"fewer riders at night": [
+22.1,
+28.7
+],
+"rider's report": [
+11.3,
+50.8
+],
+"daily check-in": [
+4.8,
+14.2
+],
+"fault": [
+4.2,
+51.4
+],
+"sensor clean": [
+3.8,
+47.0
+]
+},
+"arrivals_by_hour": [
+17.7,
+9.5,
+6.2,
+9.2,
+15.5,
+27.6,
+28.8,
+29.2,
+28.2,
+26.9,
+25.8,
+24.7,
+24.8,
+24.8,
+23.5,
+23.8,
+23.2,
+26.2,
+39.2,
+35.4,
+22.9,
+16.2,
+29.5,
+27.6
+],
+"pass": false
+},
+{
+"visits_a_car": 1.2,
+"wait_mean": 14.87,
+"wait_p95": 82.17,
+"wait_max": 98.0,
+"within_30_pct": 81.29,
+"within_10_pct": 74.48,
+"wash_wait_mean": 0.09,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 81.05,
+"gate_to_ready_p95": 142.58,
+"ready_to_leaving_mean": 211.67,
+"posts_charging": 24.26,
+"posts_held": 2.1,
+"riders_served_pct": 98.57,
+"riders_served_8am_10pm_pct": 98.14,
+"miles_a_car": 145.97,
+"kwh_a_car": 83.9,
+"waiting_pct": 1.18,
+"most_inside": 148.0,
+"charged_to_mean": 90.0,
+"charges": 599.33,
+"never_plugged": 0.0,
+"hours_working_a_car": 13.51,
+"line_max": 45.17,
+"longest_any_seed": 122.0,
+"fleet": 500,
+"why": {
+"ahead of a rush": [
+344.8,
+19.2
+],
+"battery": [
+220.1,
+8.2
+],
+"rider's report": [
+11.3,
+49.6
+],
+"fewer riders at night": [
+10.6,
+25.5
+],
+"daily check-in": [
+6.2,
+13.5
+],
+"fault": [
+3.8,
+49.9
+],
+"sensor clean": [
+2.8,
+49.4
+]
+},
+"arrivals_by_hour": [
+24.3,
+12.8,
+7.7,
+15.6,
+22.3,
+32.5,
+30.2,
+27.8,
+30.0,
+28.1,
+25.5,
+25.6,
+24.3,
+23.9,
+23.9,
+23.2,
+24.2,
+27.0,
+48.1,
+40.0,
+20.6,
+17.8,
+18.8,
+25.7
+],
+"pass": false
+},
+{
+"visits_a_car": 1.06,
+"wait_mean": 166.88,
+"wait_p95": 324.75,
+"wait_max": 337.0,
+"within_30_pct": 19.43,
+"within_10_pct": 13.82,
+"wash_wait_mean": 0.0,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 238.62,
+"gate_to_ready_p95": 385.25,
+"ready_to_leaving_mean": 112.65,
+"posts_charging": 26.92,
+"posts_held": 2.2,
+"riders_served_pct": 95.4,
+"riders_served_8am_10pm_pct": 94.02,
+"miles_a_car": 140.93,
+"kwh_a_car": 81.5,
+"waiting_pct": 12.16,
+"most_inside": 195.5,
+"charged_to_mean": 90.0,
+"charges": 636.75,
+"never_plugged": 2.75,
+"hours_working_a_car": 13.08,
+"line_max": 163.75,
+"longest_any_seed": 345.0,
+"fleet": 600,
+"why": {
+"battery": [
+613.5,
+7.7
+],
+"rider's report": [
+15.0,
+53.0
+],
+"fault": [
+6.2,
+51.0
+],
+"daily check-in": [
+2.0,
+11.7
+],
+"ahead of a rush": [
+0.5,
+11.2
+]
+},
+"arrivals_by_hour": [
+14.0,
+10.0,
+6.0,
+6.5,
+8.0,
+14.0,
+27.5,
+22.2,
+31.8,
+33.2,
+31.2,
+27.5,
+31.5,
+36.0,
+32.5,
+37.8,
+43.8,
+43.8,
+49.0,
+38.8,
+27.5,
+23.2,
+21.0,
+20.5
+],
+"pass": false
+}
+]
+},
+"January weekday, 4 C": {
+"rules": {
+"air_mean": 4.2,
+"plan_burn_kw": 9.0,
+"target": 90.0,
+"look_ahead_h": 24.0,
+"ahead_max_battery": 35.0
+},
+"largest": 475,
+"rows": [
+{
+"visits_a_car": 1.71,
+"wait_mean": 0.4,
+"wait_p95": 2.75,
+"wait_max": 11.25,
+"within_30_pct": 100.0,
+"within_10_pct": 99.55,
+"wash_wait_mean": 0.03,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 60.33,
+"gate_to_ready_p95": 99.25,
+"ready_to_leaving_mean": 285.75,
+"posts_charging": 6.28,
+"posts_held": 0.6,
+"riders_served_pct": 97.15,
+"riders_served_8am_10pm_pct": 98.15,
+"miles_a_car": 144.1,
+"kwh_a_car": 88.65,
+"waiting_pct": 0.04,
+"most_inside": 93.25,
+"charged_to_mean": 90.0,
+"charges": 170.75,
+"never_plugged": 0.0,
+"hours_working_a_car": 13.22,
+"line_max": 3.0,
+"longest_any_seed": 16.0,
+"fleet": 100,
+"why": {
+"fewer riders at night": [
+100.2,
+48.5
+],
+"ahead of a rush": [
+64.2,
+15.6
+],
+"rider's report": [
+2.8,
+65.1
+],
+"sensor clean": [
+1.5,
+51.6
+],
+"fault": [
+1.5,
+65.3
+],
+"battery": [
+0.5,
+13.2
+]
+},
+"arrivals_by_hour": [
+28.2,
+20.0,
+8.8,
+0.0,
+0.0,
+0.0,
+0.2,
+0.0,
+0.8,
+1.2,
+2.8,
+1.8,
+2.5,
+2.2,
+2.8,
+3.2,
+7.2,
+7.0,
+9.5,
+11.5,
+9.2,
+5.5,
+22.8,
+23.5
+],
+"pass": true
+},
+{
+"visits_a_car": 1.42,
+"wait_mean": 1.2,
+"wait_p95": 7.0,
+"wait_max": 13.0,
+"within_30_pct": 100.0,
+"within_10_pct": 98.58,
+"wash_wait_mean": 0.03,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 68.97,
+"gate_to_ready_p95": 107.75,
+"ready_to_leaving_mean": 315.93,
+"posts_charging": 11.98,
+"posts_held": 1.0,
+"riders_served_pct": 98.02,
+"riders_served_8am_10pm_pct": 98.05,
+"miles_a_car": 145.9,
+"kwh_a_car": 90.57,
+"waiting_pct": 0.09,
+"most_inside": 148.0,
+"charged_to_mean": 90.0,
+"charges": 282.75,
+"never_plugged": 0.0,
+"hours_working_a_car": 13.4,
+"line_max": 5.25,
+"longest_any_seed": 15.0,
+"fleet": 200,
+"why": {
+"ahead of a rush": [
+172.2,
+15.4
+],
+"fewer riders at night": [
+88.0,
+33.4
+],
+"battery": [
+9.8,
+9.9
+],
+"rider's report": [
+6.0,
+50.9
+],
+"sensor clean": [
+5.8,
+58.8
+],
+"fault": [
+1.2,
+44.3
+]
+},
+"arrivals_by_hour": [
+24.0,
+25.8,
+6.5,
+5.2,
+7.2,
+12.8,
+5.0,
+4.0,
+5.5,
+4.0,
+3.0,
+4.8,
+4.8,
+5.5,
+7.2,
+6.8,
+10.5,
+14.5,
+22.0,
+22.5,
+16.0,
+12.2,
+26.0,
+27.2
+],
+"pass": true
+},
+{
+"visits_a_car": 1.33,
+"wait_mean": 0.97,
+"wait_p95": 7.33,
+"wait_max": 19.5,
+"within_30_pct": 100.0,
+"within_10_pct": 97.48,
+"wash_wait_mean": 0.04,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 68.36,
+"gate_to_ready_p95": 110.42,
+"ready_to_leaving_mean": 275.27,
+"posts_charging": 17.02,
+"posts_held": 1.4,
+"riders_served_pct": 97.98,
+"riders_served_8am_10pm_pct": 97.73,
+"miles_a_car": 145.69,
+"kwh_a_car": 90.9,
+"waiting_pct": 0.07,
+"most_inside": 148.0,
+"charged_to_mean": 90.0,
+"charges": 399.42,
+"never_plugged": 0.0,
+"hours_working_a_car": 13.42,
+"line_max": 5.58,
+"longest_any_seed": 26.0,
+"fleet": 300,
+"why": {
+"ahead of a rush": [
+312.3,
+16.0
+],
+"fewer riders at night": [
+47.1,
+30.5
+],
+"battery": [
+24.2,
+10.4
+],
+"sensor clean": [
+8.4,
+54.3
+],
+"rider's report": [
+5.4,
+58.9
+],
+"fault": [
+2.4,
+49.5
+],
+"daily check-in": [
+0.1,
+15.3
+]
+},
+"arrivals_by_hour": [
+19.5,
+15.6,
+8.2,
+8.5,
+14.9,
+17.8,
+20.2,
+17.2,
+10.5,
+10.3,
+8.3,
+7.8,
+8.6,
+9.2,
+10.8,
+12.8,
+19.2,
+27.0,
+32.1,
+26.2,
+22.6,
+22.4,
+25.7,
+24.8
+],
+"pass": true
+},
+{
+"visits_a_car": 1.34,
+"wait_mean": 1.01,
+"wait_p95": 7.17,
+"wait_max": 17.83,
+"within_30_pct": 100.0,
+"within_10_pct": 98.45,
+"wash_wait_mean": 0.08,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 67.37,
+"gate_to_ready_p95": 110.92,
+"ready_to_leaving_mean": 207.63,
+"posts_charging": 22.52,
+"posts_held": 1.89,
+"riders_served_pct": 98.04,
+"riders_served_8am_10pm_pct": 97.46,
+"miles_a_car": 146.04,
+"kwh_a_car": 91.62,
+"waiting_pct": 0.06,
+"most_inside": 146.67,
+"charged_to_mean": 90.0,
+"charges": 536.75,
+"never_plugged": 0.0,
+"hours_working_a_car": 13.44,
+"line_max": 5.42,
+"longest_any_seed": 25.0,
+"fleet": 400,
+"why": {
+"ahead of a rush": [
+424.8,
+17.8
+],
+"battery": [
+69.6,
+11.0
+],
+"fewer riders at night": [
+26.8,
+31.5
+],
+"rider's report": [
+7.4,
+54.2
+],
+"sensor clean": [
+4.8,
+55.4
+],
+"fault": [
+3.2,
+49.8
+],
+"daily check-in": [
+0.4,
+13.4
+]
+},
+"arrivals_by_hour": [
+21.0,
+19.0,
+19.9,
+16.3,
+20.2,
+19.4,
+22.8,
+26.5,
+24.2,
+19.2,
+13.9,
+11.8,
+13.1,
+13.5,
+22.3,
+28.4,
+31.8,
+34.2,
+34.1,
+28.6,
+26.5,
+23.2,
+23.8,
+23.2
+],
+"pass": true
+},
+{
+"visits_a_car": 1.34,
+"wait_mean": 1.41,
+"wait_p95": 7.75,
+"wait_max": 20.67,
+"within_30_pct": 99.98,
+"within_10_pct": 97.72,
+"wash_wait_mean": 0.06,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 67.43,
+"gate_to_ready_p95": 112.17,
+"ready_to_leaving_mean": 195.56,
+"posts_charging": 23.81,
+"posts_held": 1.99,
+"riders_served_pct": 98.01,
+"riders_served_8am_10pm_pct": 97.41,
+"miles_a_car": 145.94,
+"kwh_a_car": 91.7,
+"waiting_pct": 0.09,
+"most_inside": 146.92,
+"charged_to_mean": 90.0,
+"charges": 567.5,
+"never_plugged": 0.0,
+"hours_working_a_car": 13.43,
+"line_max": 6.5,
+"longest_any_seed": 31.0,
+"fleet": 425,
+"why": {
+"ahead of a rush": [
+385.1,
+18.7
+],
+"battery": [
+144.6,
+10.8
+],
+"fewer riders at night": [
+22.3,
+30.4
+],
+"rider's report": [
+8.9,
+53.6
+],
+"fault": [
+3.4,
+53.1
+],
+"sensor clean": [
+2.8,
+55.5
+],
+"daily check-in": [
+0.8,
+13.4
+]
+},
+"arrivals_by_hour": [
+20.8,
+19.3,
+20.4,
+19.5,
+20.2,
+20.6,
+22.1,
+28.1,
+27.4,
+24.4,
+15.6,
+12.9,
+13.6,
+18.4,
+28.8,
+30.7,
+32.7,
+33.4,
+33.7,
+29.0,
+26.4,
+23.1,
+24.2,
+22.4
+],
+"pass": true
+},
+{
+"visits_a_car": 1.34,
+"wait_mean": 1.58,
+"wait_p95": 8.08,
+"wait_max": 17.25,
+"within_30_pct": 100.0,
+"within_10_pct": 97.53,
+"wash_wait_mean": 0.06,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 67.08,
+"gate_to_ready_p95": 111.83,
+"ready_to_leaving_mean": 185.27,
+"posts_charging": 24.99,
+"posts_held": 2.1,
+"riders_served_pct": 97.96,
+"riders_served_8am_10pm_pct": 97.38,
+"miles_a_car": 145.93,
+"kwh_a_car": 91.71,
+"waiting_pct": 0.1,
+"most_inside": 146.75,
+"charged_to_mean": 90.0,
+"charges": 600.42,
+"never_plugged": 0.0,
+"hours_working_a_car": 13.42,
+"line_max": 5.83,
+"longest_any_seed": 25.0,
+"fleet": 450,
+"why": {
+"ahead of a rush": [
+368.8,
+19.6
+],
+"battery": [
+195.0,
+10.6
+],
+"fewer riders at night": [
+20.2,
+30.6
+],
+"rider's report": [
+10.0,
+54.4
+],
+"fault": [
+3.8,
+50.1
+],
+"sensor clean": [
+1.8,
+58.3
+],
+"daily check-in": [
+1.0,
+14.7
+]
+},
+"arrivals_by_hour": [
+23.5,
+20.1,
+20.0,
+20.2,
+20.2,
+19.5,
+23.1,
+26.9,
+28.0,
+28.7,
+25.3,
+17.4,
+14.8,
+23.0,
+30.8,
+33.8,
+32.5,
+34.1,
+33.1,
+29.4,
+24.8,
+24.8,
+25.4,
+21.3
+],
+"pass": true
+},
+{
+"visits_a_car": 1.32,
+"wait_mean": 4.48,
+"wait_p95": 23.08,
+"wait_max": 35.92,
+"within_30_pct": 97.31,
+"within_10_pct": 86.31,
+"wash_wait_mean": 0.07,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 69.87,
+"gate_to_ready_p95": 114.67,
+"ready_to_leaving_mean": 165.95,
+"posts_charging": 26.18,
+"posts_held": 2.19,
+"riders_served_pct": 98.28,
+"riders_served_8am_10pm_pct": 97.78,
+"miles_a_car": 146.35,
+"kwh_a_car": 92.01,
+"waiting_pct": 0.34,
+"most_inside": 146.92,
+"charged_to_mean": 90.0,
+"charges": 629.42,
+"never_plugged": 0.0,
+"hours_working_a_car": 13.47,
+"line_max": 15.33,
+"longest_any_seed": 63.0,
+"fleet": 475,
+"why": {
+"ahead of a rush": [
+317.8,
+21.4
+],
+"battery": [
+278.8,
+9.8
+],
+"fewer riders at night": [
+18.1,
+29.4
+],
+"rider's report": [
+9.9,
+50.6
+],
+"fault": [
+4.4,
+55.8
+],
+"daily check-in": [
+0.5,
+13.0
+],
+"sensor clean": [
+0.2,
+47.5
+]
+},
+"arrivals_by_hour": [
+24.0,
+20.0,
+19.5,
+20.1,
+18.5,
+20.8,
+23.0,
+31.3,
+33.5,
+25.0,
+22.2,
+26.1,
+25.5,
+28.1,
+31.7,
+35.2,
+33.2,
+32.8,
+34.0,
+29.2,
+26.2,
+23.2,
+25.0,
+21.8
+],
+"pass": true
+},
+{
+"visits_a_car": 1.23,
+"wait_mean": 33.72,
+"wait_p95": 97.25,
+"wait_max": 114.83,
+"within_30_pct": 55.37,
+"within_10_pct": 42.76,
+"wash_wait_mean": 0.05,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 102.18,
+"gate_to_ready_p95": 192.33,
+"ready_to_leaving_mean": 148.25,
+"posts_charging": 26.8,
+"posts_held": 2.17,
+"riders_served_pct": 98.59,
+"riders_served_8am_10pm_pct": 98.17,
+"miles_a_car": 146.3,
+"kwh_a_car": 91.97,
+"waiting_pct": 2.78,
+"most_inside": 147.75,
+"charged_to_mean": 90.0,
+"charges": 613.33,
+"never_plugged": 0.75,
+"hours_working_a_car": 13.52,
+"line_max": 40.92,
+"longest_any_seed": 149.0,
+"fleet": 500,
+"why": {
+"battery": [
+500.8,
+9.1
+],
+"ahead of a rush": [
+96.2,
+15.4
+],
+"rider's report": [
+11.4,
+47.8
+],
+"fault": [
+3.7,
+49.6
+],
+"daily check-in": [
+1.2,
+14.4
+]
+},
+"arrivals_by_hour": [
+24.6,
+15.9,
+11.2,
+10.0,
+14.9,
+23.4,
+27.5,
+35.0,
+33.8,
+28.9,
+18.4,
+20.7,
+23.0,
+25.1,
+27.7,
+27.9,
+28.4,
+31.4,
+32.5,
+30.6,
+36.4,
+35.0,
+26.2,
+24.9
+],
+"pass": false
+}
+]
+},
+"cold snap, -5 C": {
+"rules": {
+"air_mean": -5.0,
+"plan_burn_kw": 11.0,
+"target": 90.0,
+"look_ahead_h": 24.0,
+"ahead_max_battery": 35.0
+},
+"largest": 25,
+"rows": [
+{
+"visits_a_car": 1.96,
+"wait_mean": 0.0,
+"wait_p95": 0.0,
+"wait_max": 0.0,
+"within_30_pct": 100.0,
+"within_10_pct": 100.0,
+"wash_wait_mean": 0.0,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 101.57,
+"gate_to_ready_p95": 194.08,
+"ready_to_leaving_mean": 210.14,
+"posts_charging": 3.21,
+"posts_held": 0.19,
+"riders_served_pct": 96.02,
+"riders_served_8am_10pm_pct": 97.05,
+"miles_a_car": 139.62,
+"kwh_a_car": 117.74,
+"waiting_pct": 0.0,
+"most_inside": 22.5,
+"charged_to_mean": 90.0,
+"charges": 49.08,
+"never_plugged": 0.0,
+"hours_working_a_car": 12.71,
+"line_max": 0.0,
+"longest_any_seed": 0.0,
+"fleet": 25,
+"why": {
+"ahead of a rush": [
+30.8,
+17.3
+],
+"fewer riders at night": [
+17.2,
+47.6
+],
+"sensor clean": [
+0.7,
+43.1
+],
+"fault": [
+0.3,
+73.2
+]
+},
+"arrivals_by_hour": [
+9.4,
+3.1,
+0.3,
+0.0,
+0.0,
+0.5,
+0.5,
+0.4,
+0.8,
+0.2,
+0.6,
+1.1,
+1.0,
+2.2,
+2.0,
+2.7,
+3.2,
+2.0,
+1.8,
+1.3,
+2.4,
+2.7,
+5.2,
+5.7
+],
+"pass": true
+},
+{
+"visits_a_car": 2.06,
+"wait_mean": 0.06,
+"wait_p95": 0.08,
+"wait_max": 3.08,
+"within_30_pct": 100.0,
+"within_10_pct": 100.0,
+"wash_wait_mean": 0.0,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 99.23,
+"gate_to_ready_p95": 185.0,
+"ready_to_leaving_mean": 193.67,
+"posts_charging": 6.63,
+"posts_held": 0.38,
+"riders_served_pct": 96.0,
+"riders_served_8am_10pm_pct": 96.75,
+"miles_a_car": 142.35,
+"kwh_a_car": 120.18,
+"waiting_pct": 0.01,
+"most_inside": 46.08,
+"charged_to_mean": 90.0,
+"charges": 102.83,
+"never_plugged": 0.0,
+"hours_working_a_car": 12.98,
+"line_max": 0.75,
+"longest_any_seed": 7.0,
+"fleet": 50,
+"why": {
+"ahead of a rush": [
+61.6,
+17.3
+],
+"fewer riders at night": [
+38.0,
+47.5
+],
+"sensor clean": [
+1.8,
+59.4
+],
+"rider's report": [
+1.0,
+43.2
+],
+"fault": [
+0.3,
+48.2
+],
+"battery": [
+0.2,
+15.1
+]
+},
+"arrivals_by_hour": [
+12.8,
+9.2,
+3.2,
+0.0,
+0.0,
+0.2,
+1.3,
+1.7,
+0.7,
+1.5,
+1.0,
+2.6,
+3.0,
+3.2,
+4.6,
+4.8,
+4.6,
+5.7,
+2.8,
+3.8,
+5.4,
+6.6,
+10.2,
+14.1
+],
+"pass": false
+},
+{
+"visits_a_car": 1.95,
+"wait_mean": 0.88,
+"wait_p95": 5.42,
+"wait_max": 19.58,
+"within_30_pct": 99.83,
+"within_10_pct": 98.29,
+"wash_wait_mean": 0.0,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 104.83,
+"gate_to_ready_p95": 191.42,
+"ready_to_leaving_mean": 202.09,
+"posts_charging": 9.99,
+"posts_held": 0.5,
+"riders_served_pct": 96.38,
+"riders_served_8am_10pm_pct": 96.84,
+"miles_a_car": 144.18,
+"kwh_a_car": 121.95,
+"waiting_pct": 0.1,
+"most_inside": 69.0,
+"charged_to_mean": 90.0,
+"charges": 146.0,
+"never_plugged": 0.0,
+"hours_working_a_car": 13.12,
+"line_max": 3.17,
+"longest_any_seed": 33.0,
+"fleet": 75,
+"why": {
+"ahead of a rush": [
+98.4,
+17.8
+],
+"fewer riders at night": [
+40.4,
+40.9
+],
+"battery": [
+3.2,
+10.7
+],
+"sensor clean": [
+2.4,
+55.9
+],
+"rider's report": [
+1.2,
+57.0
+],
+"fault": [
+0.5,
+44.9
+]
+},
+"arrivals_by_hour": [
+12.7,
+10.8,
+6.4,
+0.5,
+1.5,
+1.4,
+1.2,
+1.8,
+1.4,
+2.1,
+2.2,
+3.8,
+4.3,
+5.5,
+6.7,
+8.2,
+8.4,
+4.9,
+4.0,
+5.2,
+10.4,
+11.9,
+13.5,
+17.2
+],
+"pass": false
+},
+{
+"visits_a_car": 1.89,
+"wait_mean": 2.57,
+"wait_p95": 16.67,
+"wait_max": 33.17,
+"within_30_pct": 99.13,
+"within_10_pct": 91.78,
+"wash_wait_mean": 0.0,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 106.02,
+"gate_to_ready_p95": 194.5,
+"ready_to_leaving_mean": 199.91,
+"posts_charging": 13.28,
+"posts_held": 0.69,
+"riders_served_pct": 96.5,
+"riders_served_8am_10pm_pct": 96.62,
+"miles_a_car": 144.48,
+"kwh_a_car": 122.51,
+"waiting_pct": 0.3,
+"most_inside": 92.42,
+"charged_to_mean": 90.0,
+"charges": 189.42,
+"never_plugged": 0.0,
+"hours_working_a_car": 13.12,
+"line_max": 5.5,
+"longest_any_seed": 49.0,
+"fleet": 100,
+"why": {
+"ahead of a rush": [
+126.5,
+18.6
+],
+"fewer riders at night": [
+42.5,
+41.0
+],
+"battery": [
+15.8,
+9.6
+],
+"sensor clean": [
+2.5,
+54.3
+],
+"rider's report": [
+1.9,
+54.6
+],
+"fault": [
+0.3,
+42.5
+]
+},
+"arrivals_by_hour": [
+15.2,
+12.7,
+11.1,
+4.0,
+1.5,
+0.8,
+1.4,
+0.8,
+2.6,
+2.7,
+2.2,
+6.0,
+5.8,
+7.8,
+8.1,
+10.6,
+10.8,
+7.4,
+6.8,
+8.6,
+14.7,
+15.6,
+17.9,
+14.7
+],
+"pass": false
+},
+{
+"visits_a_car": 1.8,
+"wait_mean": 23.48,
+"wait_p95": 111.5,
+"wait_max": 132.25,
+"within_30_pct": 73.78,
+"within_10_pct": 67.42,
+"wash_wait_mean": 0.03,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 105.85,
+"gate_to_ready_p95": 225.75,
+"ready_to_leaving_mean": 167.03,
+"posts_charging": 23.6,
+"posts_held": 1.3,
+"riders_served_pct": 96.28,
+"riders_served_8am_10pm_pct": 95.9,
+"miles_a_car": 144.5,
+"kwh_a_car": 122.92,
+"waiting_pct": 3.36,
+"most_inside": 147.25,
+"charged_to_mean": 90.0,
+"charges": 360.25,
+"never_plugged": 13.75,
+"hours_working_a_car": 13.16,
+"line_max": 27.0,
+"longest_any_seed": 153.0,
+"fleet": 200,
+"why": {
+"ahead of a rush": [
+218.0,
+22.7
+],
+"battery": [
+118.8,
+8.7
+],
+"fewer riders at night": [
+14.0,
+33.2
+],
+"sensor clean": [
+3.8,
+51.2
+],
+"rider's report": [
+3.8,
+47.3
+],
+"fault": [
+2.0,
+61.4
+]
+},
+"arrivals_by_hour": [
+21.8,
+11.8,
+9.5,
+9.8,
+12.0,
+12.0,
+11.5,
+7.5,
+5.5,
+7.2,
+3.8,
+6.5,
+11.2,
+22.0,
+22.0,
+23.5,
+19.0,
+19.2,
+23.8,
+23.2,
+21.8,
+18.0,
+17.0,
+20.8
+],
+"pass": false
+},
+{
+"visits_a_car": 1.39,
+"wait_mean": 260.64,
+"wait_p95": 401.5,
+"wait_max": 423.17,
+"within_30_pct": 2.13,
+"within_10_pct": 0.62,
+"wash_wait_mean": 0.0,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 354.05,
+"gate_to_ready_p95": 485.5,
+"ready_to_leaving_mean": 8.63,
+"posts_charging": 27.82,
+"posts_held": 1.47,
+"riders_served_pct": 83.1,
+"riders_served_8am_10pm_pct": 79.99,
+"miles_a_car": 124.29,
+"kwh_a_car": 107.83,
+"waiting_pct": 30.85,
+"most_inside": 169.08,
+"charged_to_mean": 90.0,
+"charges": 418.33,
+"never_plugged": 110.33,
+"hours_working_a_car": 11.38,
+"line_max": 138.17,
+"longest_any_seed": 439.0,
+"fleet": 300,
+"why": {
+"battery": [
+411.5,
+9.0
+],
+"rider's report": [
+4.2,
+50.0
+],
+"fault": [
+2.6,
+51.4
+]
+},
+"arrivals_by_hour": [
+29.1,
+15.6,
+12.7,
+7.9,
+11.0,
+16.1,
+23.3,
+21.8,
+16.0,
+13.4,
+11.3,
+9.8,
+14.2,
+16.3,
+12.8,
+12.6,
+12.0,
+11.7,
+18.8,
+22.1,
+26.4,
+27.4,
+30.2,
+25.8
+],
+"pass": false
+},
+{
+"visits_a_car": 1.04,
+"wait_mean": 484.66,
+"wait_p95": 691.58,
+"wait_max": 716.17,
+"within_30_pct": 2.13,
+"within_10_pct": 0.74,
+"wash_wait_mean": 0.0,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 766.72,
+"gate_to_ready_p95": 834.67,
+"ready_to_leaving_mean": 2.01,
+"posts_charging": 27.85,
+"posts_held": 1.48,
+"riders_served_pct": 62.12,
+"riders_served_8am_10pm_pct": 57.53,
+"miles_a_car": 92.76,
+"kwh_a_car": 81.55,
+"waiting_pct": 51.49,
+"most_inside": 284.58,
+"charged_to_mean": 90.0,
+"charges": 417.5,
+"never_plugged": 238.5,
+"hours_working_a_car": 8.52,
+"line_max": 253.92,
+"longest_any_seed": 734.0,
+"fleet": 400,
+"why": {
+"battery": [
+409.7,
+9.0
+],
+"rider's report": [
+5.9,
+53.3
+],
+"fault": [
+2.0,
+59.1
+]
+},
+"arrivals_by_hour": [
+34.2,
+19.3,
+11.8,
+9.6,
+11.0,
+16.3,
+16.2,
+15.8,
+14.9,
+12.2,
+14.0,
+12.1,
+13.7,
+8.3,
+8.1,
+11.0,
+13.2,
+13.6,
+18.5,
+17.9,
+26.1,
+27.4,
+33.1,
+39.0
+],
+"pass": false
+}
+]
+},
+"mild Friday": {
+"rules": {
+"demand": "friday",
+"target": 90.0,
+"look_ahead_h": 24.0,
+"ahead_max_battery": 35.0
+},
+"largest": 625,
+"rows": [
+{
+"visits_a_car": 2.0,
+"wait_mean": 0.23,
+"wait_p95": 1.25,
+"wait_max": 6.25,
+"within_30_pct": 100.0,
+"within_10_pct": 100.0,
+"wash_wait_mean": 0.05,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 39.6,
+"gate_to_ready_p95": 73.5,
+"ready_to_leaving_mean": 263.7,
+"posts_charging": 4.5,
+"posts_held": 0.7,
+"riders_served_pct": 96.7,
+"riders_served_8am_10pm_pct": 98.32,
+"miles_a_car": 178.0,
+"kwh_a_car": 80.92,
+"waiting_pct": 0.03,
+"most_inside": 81.75,
+"charged_to_mean": 90.0,
+"charges": 199.5,
+"never_plugged": 0.0,
+"hours_working_a_car": 16.44,
+"line_max": 3.5,
+"longest_any_seed": 7.0,
+"fleet": 100,
+"why": {
+"fewer riders at night": [
+135.5,
+60.5
+],
+"ahead of a rush": [
+58.8,
+13.7
+],
+"sensor clean": [
+3.5,
+62.3
+],
+"rider's report": [
+1.5,
+52.0
+],
+"fault": [
+0.8,
+58.9
+],
+"battery": [
+0.2,
+12.0
+]
+},
+"arrivals_by_hour": [
+15.2,
+34.0,
+37.0,
+40.2,
+12.2,
+0.0,
+0.5,
+0.2,
+0.5,
+0.5,
+0.5,
+0.2,
+0.5,
+1.2,
+1.8,
+3.0,
+1.0,
+3.8,
+5.2,
+6.0,
+12.2,
+8.8,
+10.8,
+4.8
+],
+"pass": true
+},
+{
+"visits_a_car": 1.48,
+"wait_mean": 1.32,
+"wait_p95": 7.0,
+"wait_max": 11.25,
+"within_30_pct": 100.0,
+"within_10_pct": 99.78,
+"wash_wait_mean": 0.1,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 51.1,
+"gate_to_ready_p95": 79.0,
+"ready_to_leaving_mean": 346.32,
+"posts_charging": 8.8,
+"posts_held": 1.02,
+"riders_served_pct": 97.6,
+"riders_served_8am_10pm_pct": 98.2,
+"miles_a_car": 179.0,
+"kwh_a_car": 81.53,
+"waiting_pct": 0.1,
+"most_inside": 148.0,
+"charged_to_mean": 90.0,
+"charges": 296.25,
+"never_plugged": 0.0,
+"hours_working_a_car": 16.62,
+"line_max": 6.75,
+"longest_any_seed": 12.0,
+"fleet": 200,
+"why": {
+"fewer riders at night": [
+148.5,
+42.2
+],
+"ahead of a rush": [
+125.8,
+13.7
+],
+"daily check-in": [
+8.5,
+15.5
+],
+"sensor clean": [
+6.5,
+59.1
+],
+"rider's report": [
+5.8,
+57.0
+],
+"fault": [
+1.2,
+74.6
+],
+"battery": [
+0.2,
+11.0
+]
+},
+"arrivals_by_hour": [
+29.8,
+39.2,
+48.8,
+33.0,
+2.0,
+0.0,
+3.5,
+5.2,
+6.8,
+2.2,
+5.8,
+2.5,
+4.2,
+4.2,
+6.2,
+7.8,
+4.8,
+4.8,
+7.5,
+7.0,
+16.8,
+21.5,
+20.2,
+12.8
+],
+"pass": true
+},
+{
+"visits_a_car": 1.31,
+"wait_mean": 1.16,
+"wait_p95": 7.0,
+"wait_max": 11.92,
+"within_30_pct": 100.0,
+"within_10_pct": 99.38,
+"wash_wait_mean": 0.11,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 54.56,
+"gate_to_ready_p95": 79.5,
+"ready_to_leaving_mean": 295.64,
+"posts_charging": 12.52,
+"posts_held": 1.39,
+"riders_served_pct": 97.92,
+"riders_served_8am_10pm_pct": 97.82,
+"miles_a_car": 179.36,
+"kwh_a_car": 82.06,
+"waiting_pct": 0.08,
+"most_inside": 148.0,
+"charged_to_mean": 90.0,
+"charges": 391.83,
+"never_plugged": 0.0,
+"hours_working_a_car": 16.69,
+"line_max": 6.83,
+"longest_any_seed": 15.0,
+"fleet": 300,
+"why": {
+"ahead of a rush": [
+206.2,
+13.7
+],
+"fewer riders at night": [
+114.8,
+37.8
+],
+"daily check-in": [
+45.7,
+19.2
+],
+"sensor clean": [
+12.3,
+53.7
+],
+"rider's report": [
+6.8,
+54.7
+],
+"battery": [
+3.9,
+11.1
+],
+"fault": [
+2.7,
+51.9
+]
+},
+"arrivals_by_hour": [
+35.4,
+38.2,
+43.5,
+18.4,
+3.9,
+5.3,
+4.9,
+9.7,
+14.8,
+14.0,
+12.8,
+10.6,
+8.9,
+9.5,
+10.1,
+10.3,
+12.0,
+11.9,
+13.5,
+13.5,
+20.7,
+25.8,
+22.7,
+22.0
+],
+"pass": true
+},
+{
+"visits_a_car": 1.25,
+"wait_mean": 1.13,
+"wait_p95": 8.0,
+"wait_max": 16.08,
+"within_30_pct": 100.0,
+"within_10_pct": 98.22,
+"wash_wait_mean": 0.12,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 56.02,
+"gate_to_ready_p95": 79.67,
+"ready_to_leaving_mean": 225.79,
+"posts_charging": 16.39,
+"posts_held": 1.75,
+"riders_served_pct": 98.01,
+"riders_served_8am_10pm_pct": 97.66,
+"miles_a_car": 179.28,
+"kwh_a_car": 82.31,
+"waiting_pct": 0.08,
+"most_inside": 147.92,
+"charged_to_mean": 90.0,
+"charges": 497.75,
+"never_plugged": 0.0,
+"hours_working_a_car": 16.71,
+"line_max": 8.25,
+"longest_any_seed": 23.0,
+"fleet": 400,
+"why": {
+"ahead of a rush": [
+287.6,
+13.7
+],
+"fewer riders at night": [
+87.1,
+33.4
+],
+"daily check-in": [
+74.9,
+20.9
+],
+"battery": [
+21.8,
+9.5
+],
+"sensor clean": [
+14.1,
+55.4
+],
+"rider's report": [
+10.2,
+52.0
+],
+"fault": [
+2.8,
+54.6
+]
+},
+"arrivals_by_hour": [
+39.2,
+38.1,
+39.2,
+16.6,
+7.6,
+8.2,
+10.2,
+12.5,
+21.5,
+24.8,
+21.2,
+16.9,
+20.2,
+19.1,
+16.4,
+14.8,
+14.4,
+16.9,
+22.3,
+18.4,
+21.6,
+28.1,
+25.2,
+25.1
+],
+"pass": true
+},
+{
+"visits_a_car": 1.23,
+"wait_mean": 1.25,
+"wait_p95": 8.0,
+"wait_max": 17.25,
+"within_30_pct": 100.0,
+"within_10_pct": 97.78,
+"wash_wait_mean": 0.18,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 56.95,
+"gate_to_ready_p95": 80.5,
+"ready_to_leaving_mean": 180.28,
+"posts_charging": 20.45,
+"posts_held": 2.15,
+"riders_served_pct": 98.0,
+"riders_served_8am_10pm_pct": 97.57,
+"miles_a_car": 179.3,
+"kwh_a_car": 82.6,
+"waiting_pct": 0.09,
+"most_inside": 147.75,
+"charged_to_mean": 90.0,
+"charges": 612.75,
+"never_plugged": 0.0,
+"hours_working_a_car": 16.71,
+"line_max": 9.5,
+"longest_any_seed": 22.0,
+"fleet": 500,
+"why": {
+"ahead of a rush": [
+353.0,
+13.7
+],
+"daily check-in": [
+104.2,
+22.4
+],
+"fewer riders at night": [
+74.5,
+31.7
+],
+"battery": [
+53.0,
+9.9
+],
+"rider's report": [
+13.5,
+57.3
+],
+"sensor clean": [
+8.2,
+51.8
+],
+"fault": [
+6.5,
+49.4
+]
+},
+"arrivals_by_hour": [
+40.2,
+38.2,
+30.2,
+25.2,
+13.5,
+11.0,
+13.2,
+23.0,
+25.0,
+31.5,
+28.2,
+31.2,
+29.2,
+26.2,
+22.2,
+18.2,
+13.5,
+23.5,
+31.2,
+24.0,
+29.0,
+28.8,
+28.8,
+27.5
+],
+"pass": true
+},
+{
+"visits_a_car": 1.2,
+"wait_mean": 1.48,
+"wait_p95": 8.17,
+"wait_max": 17.83,
+"within_30_pct": 100.0,
+"within_10_pct": 97.44,
+"wash_wait_mean": 0.21,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 57.43,
+"gate_to_ready_p95": 80.25,
+"ready_to_leaving_mean": 147.9,
+"posts_charging": 23.3,
+"posts_held": 2.42,
+"riders_served_pct": 98.24,
+"riders_served_8am_10pm_pct": 97.82,
+"miles_a_car": 179.83,
+"kwh_a_car": 82.87,
+"waiting_pct": 0.09,
+"most_inside": 146.92,
+"charged_to_mean": 90.0,
+"charges": 691.33,
+"never_plugged": 0.0,
+"hours_working_a_car": 16.74,
+"line_max": 9.75,
+"longest_any_seed": 22.0,
+"fleet": 575,
+"why": {
+"ahead of a rush": [
+356.8,
+14.4
+],
+"battery": [
+123.9,
+10.0
+],
+"daily check-in": [
+121.8,
+22.7
+],
+"fewer riders at night": [
+64.3,
+31.7
+],
+"rider's report": [
+14.2,
+55.5
+],
+"sensor clean": [
+5.4,
+48.8
+],
+"fault": [
+5.2,
+50.1
+]
+},
+"arrivals_by_hour": [
+37.2,
+39.9,
+29.9,
+22.8,
+16.7,
+16.8,
+19.9,
+25.4,
+27.8,
+30.4,
+32.8,
+31.1,
+29.8,
+29.6,
+28.9,
+29.1,
+29.2,
+28.7,
+31.1,
+30.9,
+29.8,
+32.1,
+31.2,
+30.7
+],
+"pass": true
+},
+{
+"visits_a_car": 1.19,
+"wait_mean": 2.19,
+"wait_p95": 11.92,
+"wait_max": 24.83,
+"within_30_pct": 100.0,
+"within_10_pct": 93.85,
+"wash_wait_mean": 0.2,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 58.47,
+"gate_to_ready_p95": 81.42,
+"ready_to_leaving_mean": 138.63,
+"posts_charging": 24.21,
+"posts_held": 2.49,
+"riders_served_pct": 98.42,
+"riders_served_8am_10pm_pct": 98.06,
+"miles_a_car": 180.15,
+"kwh_a_car": 83.04,
+"waiting_pct": 0.14,
+"most_inside": 146.75,
+"charged_to_mean": 90.0,
+"charges": 713.42,
+"never_plugged": 0.0,
+"hours_working_a_car": 16.78,
+"line_max": 12.33,
+"longest_any_seed": 30.0,
+"fleet": 600,
+"why": {
+"ahead of a rush": [
+284.2,
+14.5
+],
+"battery": [
+230.9,
+9.9
+],
+"daily check-in": [
+128.0,
+22.5
+],
+"fewer riders at night": [
+46.6,
+32.0
+],
+"rider's report": [
+14.8,
+54.4
+],
+"fault": [
+5.3,
+54.8
+],
+"sensor clean": [
+4.6,
+52.3
+]
+},
+"arrivals_by_hour": [
+39.4,
+38.2,
+26.1,
+30.5,
+17.2,
+20.5,
+22.5,
+26.7,
+29.8,
+34.0,
+31.6,
+31.3,
+29.1,
+30.1,
+30.7,
+29.2,
+28.7,
+31.5,
+30.1,
+31.6,
+30.0,
+31.2,
+32.4,
+32.2
+],
+"pass": true
+},
+{
+"visits_a_car": 1.19,
+"wait_mean": 3.29,
+"wait_p95": 19.08,
+"wait_max": 31.42,
+"within_30_pct": 99.23,
+"within_10_pct": 89.48,
+"wash_wait_mean": 0.21,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 59.93,
+"gate_to_ready_p95": 84.08,
+"ready_to_leaving_mean": 137.17,
+"posts_charging": 25.28,
+"posts_held": 2.58,
+"riders_served_pct": 98.55,
+"riders_served_8am_10pm_pct": 98.28,
+"miles_a_car": 180.27,
+"kwh_a_car": 83.16,
+"waiting_pct": 0.22,
+"most_inside": 145.83,
+"charged_to_mean": 90.0,
+"charges": 742.75,
+"never_plugged": 0.0,
+"hours_working_a_car": 16.8,
+"line_max": 15.92,
+"longest_any_seed": 45.0,
+"fleet": 625,
+"why": {
+"ahead of a rush": [
+292.6,
+15.7
+],
+"battery": [
+276.0,
+9.5
+],
+"daily check-in": [
+127.8,
+23.0
+],
+"fewer riders at night": [
+23.4,
+30.3
+],
+"rider's report": [
+15.8,
+51.8
+],
+"fault": [
+6.1,
+50.3
+],
+"sensor clean": [
+1.6,
+52.2
+]
+},
+"arrivals_by_hour": [
+40.9,
+33.5,
+23.2,
+29.8,
+25.8,
+30.9,
+25.8,
+30.2,
+33.7,
+32.8,
+31.8,
+30.5,
+30.8,
+30.8,
+29.8,
+28.6,
+31.3,
+30.7,
+33.2,
+30.1,
+30.9,
+31.8,
+32.2,
+34.3
+],
+"pass": true
+},
+{
+"visits_a_car": 1.16,
+"wait_mean": 5.86,
+"wait_p95": 34.83,
+"wait_max": 47.67,
+"within_30_pct": 92.71,
+"within_10_pct": 83.38,
+"wash_wait_mean": 0.21,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 62.2,
+"gate_to_ready_p95": 93.42,
+"ready_to_leaving_mean": 150.66,
+"posts_charging": 25.6,
+"posts_held": 2.62,
+"riders_served_pct": 98.62,
+"riders_served_8am_10pm_pct": 98.41,
+"miles_a_car": 180.37,
+"kwh_a_car": 83.27,
+"waiting_pct": 0.41,
+"most_inside": 145.67,
+"charged_to_mean": 90.0,
+"charges": 751.67,
+"never_plugged": 0.0,
+"hours_working_a_car": 16.82,
+"line_max": 25.25,
+"longest_any_seed": 68.0,
+"fleet": 650,
+"why": {
+"battery": [
+300.4,
+9.0
+],
+"ahead of a rush": [
+292.8,
+17.6
+],
+"daily check-in": [
+131.2,
+23.3
+],
+"rider's report": [
+14.6,
+55.0
+],
+"fault": [
+6.3,
+53.5
+],
+"fewer riders at night": [
+6.1,
+30.7
+],
+"sensor clean": [
+0.8,
+58.0
+]
+},
+"arrivals_by_hour": [
+38.6,
+27.9,
+22.8,
+25.9,
+28.8,
+29.0,
+29.1,
+31.3,
+32.2,
+33.1,
+33.2,
+32.3,
+31.4,
+29.8,
+30.2,
+31.2,
+29.6,
+32.1,
+31.3,
+31.6,
+31.7,
+33.9,
+33.8,
+41.2
+],
+"pass": false
+},
+{
+"visits_a_car": 1.1,
+"wait_mean": 19.95,
+"wait_p95": 100.75,
+"wait_max": 113.75,
+"within_30_pct": 77.12,
+"within_10_pct": 72.92,
+"wash_wait_mean": 0.12,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 75.47,
+"gate_to_ready_p95": 152.75,
+"ready_to_leaving_mean": 180.3,
+"posts_charging": 25.85,
+"posts_held": 2.7,
+"riders_served_pct": 98.68,
+"riders_served_8am_10pm_pct": 98.57,
+"miles_a_car": 180.2,
+"kwh_a_car": 83.28,
+"waiting_pct": 1.46,
+"most_inside": 147.5,
+"charged_to_mean": 90.0,
+"charges": 773.0,
+"never_plugged": 0.0,
+"hours_working_a_car": 16.83,
+"line_max": 60.75,
+"longest_any_seed": 124.0,
+"fleet": 700,
+"why": {
+"battery": [
+311.0,
+8.3
+],
+"ahead of a rush": [
+307.0,
+22.4
+],
+"daily check-in": [
+133.5,
+25.0
+],
+"rider's report": [
+14.5,
+52.2
+],
+"fault": [
+7.5,
+51.3
+],
+"sensor clean": [
+0.2,
+44.9
+]
+},
+"arrivals_by_hour": [
+44.5,
+29.5,
+21.5,
+9.2,
+16.2,
+29.2,
+33.2,
+32.0,
+34.0,
+36.8,
+30.2,
+35.0,
+28.8,
+34.8,
+32.0,
+31.2,
+31.2,
+29.5,
+33.0,
+31.0,
+33.2,
+36.5,
+47.2,
+53.8
+],
+"pass": false
+},
+{
+"visits_a_car": 1.08,
+"wait_mean": 103.53,
+"wait_p95": 282.25,
+"wait_max": 302.0,
+"within_30_pct": 33.52,
+"within_10_pct": 26.23,
+"wash_wait_mean": 0.03,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 137.88,
+"gate_to_ready_p95": 299.0,
+"ready_to_leaving_mean": 119.67,
+"posts_charging": 26.63,
+"posts_held": 2.6,
+"riders_served_pct": 97.68,
+"riders_served_8am_10pm_pct": 98.52,
+"miles_a_car": 178.08,
+"kwh_a_car": 82.22,
+"waiting_pct": 7.63,
+"most_inside": 205.25,
+"charged_to_mean": 90.0,
+"charges": 866.75,
+"never_plugged": 136.75,
+"hours_working_a_car": 16.66,
+"line_max": 172.5,
+"longest_any_seed": 328.0,
+"fleet": 800,
+"why": {
+"battery": [
+759.2,
+8.1
+],
+"daily check-in": [
+80.8,
+13.7
+],
+"rider's report": [
+15.5,
+49.8
+],
+"fault": [
+7.0,
+40.3
+],
+"ahead of a rush": [
+4.5,
+13.1
+]
+},
+"arrivals_by_hour": [
+55.0,
+45.8,
+28.2,
+29.0,
+19.8,
+22.2,
+29.2,
+26.5,
+30.0,
+32.0,
+32.2,
+29.8,
+33.2,
+32.0,
+40.2,
+41.8,
+41.5,
+41.5,
+32.8,
+34.8,
+33.2,
+40.5,
+55.8,
+60.0
+],
+"pass": false
+}
+]
+},
+"mild Saturday": {
+"rules": {
+"demand": "saturday",
+"target": 90.0,
+"look_ahead_h": 24.0,
+"ahead_max_battery": 35.0
+},
+"largest": 600,
+"rows": [
+{
+"visits_a_car": 1.86,
+"wait_mean": 0.25,
+"wait_p95": 1.75,
+"wait_max": 11.5,
+"within_30_pct": 100.0,
+"within_10_pct": 99.75,
+"wash_wait_mean": 0.0,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 41.42,
+"gate_to_ready_p95": 75.0,
+"ready_to_leaving_mean": 185.4,
+"posts_charging": 4.45,
+"posts_held": 0.68,
+"riders_served_pct": 96.93,
+"riders_served_8am_10pm_pct": 98.72,
+"miles_a_car": 179.45,
+"kwh_a_car": 81.92,
+"waiting_pct": 0.02,
+"most_inside": 78.0,
+"charged_to_mean": 90.0,
+"charges": 185.5,
+"never_plugged": 0.0,
+"hours_working_a_car": 16.62,
+"line_max": 3.5,
+"longest_any_seed": 18.0,
+"fleet": 100,
+"why": {
+"fewer riders at night": [
+119.5,
+57.3
+],
+"ahead of a rush": [
+59.0,
+13.8
+],
+"sensor clean": [
+5.0,
+64.0
+],
+"rider's report": [
+2.0,
+62.0
+],
+"fault": [
+0.5,
+45.0
+]
+},
+"arrivals_by_hour": [
+9.5,
+29.8,
+33.2,
+39.5,
+21.2,
+0.0,
+0.0,
+0.5,
+0.0,
+0.0,
+0.5,
+0.8,
+0.5,
+0.2,
+0.8,
+1.2,
+2.5,
+4.0,
+5.2,
+5.5,
+7.5,
+6.8,
+8.8,
+8.0
+],
+"pass": true
+},
+{
+"visits_a_car": 1.38,
+"wait_mean": 1.32,
+"wait_p95": 6.25,
+"wait_max": 12.0,
+"within_30_pct": 100.0,
+"within_10_pct": 99.35,
+"wash_wait_mean": 0.2,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 52.6,
+"gate_to_ready_p95": 79.75,
+"ready_to_leaving_mean": 244.65,
+"posts_charging": 8.5,
+"posts_held": 0.95,
+"riders_served_pct": 97.8,
+"riders_served_8am_10pm_pct": 98.38,
+"miles_a_car": 180.68,
+"kwh_a_car": 82.65,
+"waiting_pct": 0.1,
+"most_inside": 148.0,
+"charged_to_mean": 90.0,
+"charges": 276.5,
+"never_plugged": 0.0,
+"hours_working_a_car": 16.8,
+"line_max": 6.75,
+"longest_any_seed": 14.0,
+"fleet": 200,
+"why": {
+"ahead of a rush": [
+134.8,
+13.7
+],
+"fewer riders at night": [
+126.0,
+37.7
+],
+"sensor clean": [
+7.2,
+60.5
+],
+"rider's report": [
+4.8,
+59.2
+],
+"fault": [
+2.0,
+58.0
+],
+"battery": [
+1.8,
+8.2
+],
+"daily check-in": [
+0.5,
+13.3
+]
+},
+"arrivals_by_hour": [
+12.8,
+40.2,
+37.5,
+39.8,
+17.8,
+1.8,
+2.2,
+1.2,
+3.0,
+1.5,
+5.0,
+5.2,
+6.0,
+6.8,
+7.8,
+5.5,
+5.8,
+4.8,
+5.5,
+6.8,
+9.5,
+14.8,
+16.5,
+19.5
+],
+"pass": true
+},
+{
+"visits_a_car": 1.29,
+"wait_mean": 2.07,
+"wait_p95": 11.17,
+"wait_max": 17.58,
+"within_30_pct": 100.0,
+"within_10_pct": 94.44,
+"wash_wait_mean": 0.07,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 56.5,
+"gate_to_ready_p95": 81.33,
+"ready_to_leaving_mean": 217.43,
+"posts_charging": 12.65,
+"posts_held": 1.36,
+"riders_served_pct": 98.18,
+"riders_served_8am_10pm_pct": 98.12,
+"miles_a_car": 181.29,
+"kwh_a_car": 83.35,
+"waiting_pct": 0.15,
+"most_inside": 147.92,
+"charged_to_mean": 90.0,
+"charges": 385.58,
+"never_plugged": 0.0,
+"hours_working_a_car": 16.87,
+"line_max": 9.33,
+"longest_any_seed": 22.0,
+"fleet": 300,
+"why": {
+"ahead of a rush": [
+233.2,
+13.8
+],
+"fewer riders at night": [
+84.0,
+36.5
+],
+"battery": [
+27.2,
+8.5
+],
+"daily check-in": [
+20.8,
+15.4
+],
+"sensor clean": [
+11.0,
+52.7
+],
+"rider's report": [
+7.3,
+51.9
+],
+"fault": [
+2.2,
+57.9
+]
+},
+"arrivals_by_hour": [
+29.1,
+39.2,
+40.3,
+37.3,
+15.1,
+6.0,
+5.1,
+7.0,
+10.2,
+10.4,
+10.3,
+12.2,
+12.2,
+14.6,
+15.9,
+15.0,
+11.5,
+10.5,
+11.2,
+9.8,
+8.8,
+10.8,
+16.3,
+26.7
+],
+"pass": true
+},
+{
+"visits_a_car": 1.28,
+"wait_mean": 1.7,
+"wait_p95": 11.25,
+"wait_max": 20.83,
+"within_30_pct": 100.0,
+"within_10_pct": 94.16,
+"wash_wait_mean": 0.07,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 57.06,
+"gate_to_ready_p95": 80.83,
+"ready_to_leaving_mean": 157.15,
+"posts_charging": 17.13,
+"posts_held": 1.8,
+"riders_served_pct": 98.16,
+"riders_served_8am_10pm_pct": 98.07,
+"miles_a_car": 181.22,
+"kwh_a_car": 83.65,
+"waiting_pct": 0.13,
+"most_inside": 147.67,
+"charged_to_mean": 90.0,
+"charges": 511.0,
+"never_plugged": 0.0,
+"hours_working_a_car": 16.88,
+"line_max": 10.75,
+"longest_any_seed": 27.0,
+"fleet": 400,
+"why": {
+"ahead of a rush": [
+316.7,
+14.3
+],
+"fewer riders at night": [
+70.1,
+34.7
+],
+"daily check-in": [
+50.5,
+16.6
+],
+"battery": [
+46.8,
+8.7
+],
+"sensor clean": [
+14.8,
+53.7
+],
+"rider's report": [
+9.2,
+58.3
+],
+"fault": [
+3.4,
+51.4
+]
+},
+"arrivals_by_hour": [
+31.2,
+38.4,
+41.8,
+32.8,
+24.3,
+11.7,
+9.8,
+13.5,
+14.9,
+19.1,
+17.6,
+16.0,
+16.2,
+21.2,
+22.3,
+23.4,
+20.3,
+13.7,
+18.3,
+14.4,
+15.8,
+17.5,
+27.2,
+30.2
+],
+"pass": true
+},
+{
+"visits_a_car": 1.27,
+"wait_mean": 1.43,
+"wait_p95": 9.5,
+"wait_max": 19.25,
+"within_30_pct": 100.0,
+"within_10_pct": 96.12,
+"wash_wait_mean": 0.08,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 57.25,
+"gate_to_ready_p95": 80.5,
+"ready_to_leaving_mean": 110.88,
+"posts_charging": 21.55,
+"posts_held": 2.2,
+"riders_served_pct": 98.12,
+"riders_served_8am_10pm_pct": 97.88,
+"miles_a_car": 181.25,
+"kwh_a_car": 84.0,
+"waiting_pct": 0.1,
+"most_inside": 147.5,
+"charged_to_mean": 90.0,
+"charges": 634.75,
+"never_plugged": 0.0,
+"hours_working_a_car": 16.88,
+"line_max": 10.5,
+"longest_any_seed": 23.0,
+"fleet": 500,
+"why": {
+"ahead of a rush": [
+402.8,
+15.1
+],
+"daily check-in": [
+78.5,
+17.3
+],
+"fewer riders at night": [
+63.5,
+29.5
+],
+"battery": [
+62.2,
+9.1
+],
+"rider's report": [
+14.5,
+50.0
+],
+"sensor clean": [
+10.5,
+53.1
+],
+"fault": [
+3.8,
+56.5
+]
+},
+"arrivals_by_hour": [
+31.8,
+37.0,
+39.8,
+32.5,
+28.8,
+14.0,
+13.0,
+19.5,
+23.5,
+27.0,
+23.8,
+23.2,
+25.2,
+24.8,
+28.2,
+27.5,
+25.8,
+21.8,
+21.2,
+26.2,
+27.8,
+29.2,
+33.0,
+31.2
+],
+"pass": true
+},
+{
+"visits_a_car": 1.27,
+"wait_mean": 2.06,
+"wait_p95": 12.67,
+"wait_max": 24.33,
+"within_30_pct": 99.88,
+"within_10_pct": 93.69,
+"wash_wait_mean": 0.14,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 58.45,
+"gate_to_ready_p95": 80.83,
+"ready_to_leaving_mean": 89.77,
+"posts_charging": 24.7,
+"posts_held": 2.51,
+"riders_served_pct": 98.09,
+"riders_served_8am_10pm_pct": 97.77,
+"miles_a_car": 181.06,
+"kwh_a_car": 83.96,
+"waiting_pct": 0.14,
+"most_inside": 146.0,
+"charged_to_mean": 90.0,
+"charges": 726.75,
+"never_plugged": 0.0,
+"hours_working_a_car": 16.86,
+"line_max": 12.0,
+"longest_any_seed": 34.0,
+"fleet": 575,
+"why": {
+"ahead of a rush": [
+435.8,
+15.9
+],
+"battery": [
+134.5,
+9.4
+],
+"daily check-in": [
+85.6,
+18.3
+],
+"fewer riders at night": [
+48.1,
+30.2
+],
+"rider's report": [
+14.7,
+51.3
+],
+"fault": [
+5.8,
+52.5
+],
+"sensor clean": [
+2.6,
+52.1
+]
+},
+"arrivals_by_hour": [
+32.8,
+38.5,
+41.2,
+27.4,
+28.5,
+27.7,
+19.7,
+26.7,
+29.7,
+29.2,
+31.5,
+28.3,
+29.3,
+30.1,
+29.6,
+30.0,
+28.8,
+28.1,
+31.4,
+31.8,
+31.2,
+32.5,
+29.8,
+33.3
+],
+"pass": true
+},
+{
+"visits_a_car": 1.22,
+"wait_mean": 3.4,
+"wait_p95": 22.42,
+"wait_max": 34.0,
+"within_30_pct": 98.17,
+"within_10_pct": 88.52,
+"wash_wait_mean": 0.13,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 60.42,
+"gate_to_ready_p95": 83.58,
+"ready_to_leaving_mean": 85.35,
+"posts_charging": 25.21,
+"posts_held": 2.53,
+"riders_served_pct": 98.21,
+"riders_served_8am_10pm_pct": 97.91,
+"miles_a_car": 181.21,
+"kwh_a_car": 84.04,
+"waiting_pct": 0.24,
+"most_inside": 145.92,
+"charged_to_mean": 90.0,
+"charges": 729.17,
+"never_plugged": 0.0,
+"hours_working_a_car": 16.9,
+"line_max": 18.17,
+"longest_any_seed": 41.0,
+"fleet": 600,
+"why": {
+"ahead of a rush": [
+354.2,
+15.3
+],
+"battery": [
+239.9,
+9.4
+],
+"daily check-in": [
+92.9,
+18.1
+],
+"fewer riders at night": [
+18.2,
+27.2
+],
+"rider's report": [
+16.3,
+53.5
+],
+"fault": [
+6.4,
+50.3
+],
+"sensor clean": [
+1.5,
+51.2
+]
+},
+"arrivals_by_hour": [
+33.5,
+45.6,
+33.9,
+26.1,
+24.6,
+30.4,
+25.5,
+26.4,
+29.1,
+30.7,
+31.3,
+30.5,
+29.5,
+30.2,
+30.0,
+29.0,
+30.1,
+28.1,
+29.9,
+30.8,
+31.2,
+31.8,
+29.3,
+32.0
+],
+"pass": true
+},
+{
+"visits_a_car": 1.18,
+"wait_mean": 6.42,
+"wait_p95": 37.92,
+"wait_max": 47.92,
+"within_30_pct": 91.57,
+"within_10_pct": 83.01,
+"wash_wait_mean": 0.17,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 63.23,
+"gate_to_ready_p95": 96.0,
+"ready_to_leaving_mean": 94.28,
+"posts_charging": 25.62,
+"posts_held": 2.59,
+"riders_served_pct": 98.3,
+"riders_served_8am_10pm_pct": 98.08,
+"miles_a_car": 181.12,
+"kwh_a_car": 84.07,
+"waiting_pct": 0.47,
+"most_inside": 145.5,
+"charged_to_mean": 90.0,
+"charges": 739.0,
+"never_plugged": 0.0,
+"hours_working_a_car": 16.9,
+"line_max": 26.58,
+"longest_any_seed": 72.0,
+"fleet": 625,
+"why": {
+"ahead of a rush": [
+334.5,
+16.1
+],
+"battery": [
+286.1,
+9.0
+],
+"daily check-in": [
+90.2,
+18.5
+],
+"rider's report": [
+17.4,
+53.7
+],
+"fault": [
+5.7,
+50.9
+],
+"fewer riders at night": [
+4.9,
+31.0
+],
+"sensor clean": [
+0.8,
+44.4
+]
+},
+"arrivals_by_hour": [
+40.8,
+45.8,
+34.0,
+26.8,
+21.3,
+26.2,
+25.7,
+32.2,
+30.6,
+31.3,
+30.9,
+31.1,
+29.8,
+31.0,
+29.2,
+29.9,
+30.0,
+28.8,
+29.3,
+29.8,
+31.9,
+29.7,
+31.3,
+32.4
+],
+"pass": false
+},
+{
+"visits_a_car": 1.16,
+"wait_mean": 17.46,
+"wait_p95": 90.5,
+"wait_max": 101.5,
+"within_30_pct": 78.65,
+"within_10_pct": 73.71,
+"wash_wait_mean": 0.13,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 72.14,
+"gate_to_ready_p95": 140.33,
+"ready_to_leaving_mean": 121.34,
+"posts_charging": 25.91,
+"posts_held": 2.6,
+"riders_served_pct": 98.28,
+"riders_served_8am_10pm_pct": 98.08,
+"miles_a_car": 181.12,
+"kwh_a_car": 84.08,
+"waiting_pct": 1.34,
+"most_inside": 146.92,
+"charged_to_mean": 90.0,
+"charges": 751.67,
+"never_plugged": 7.83,
+"hours_working_a_car": 16.91,
+"line_max": 54.92,
+"longest_any_seed": 135.0,
+"fleet": 650,
+"why": {
+"battery": [
+388.8,
+8.8
+],
+"ahead of a rush": [
+252.0,
+16.7
+],
+"daily check-in": [
+88.9,
+18.3
+],
+"rider's report": [
+16.8,
+51.4
+],
+"fault": [
+5.8,
+49.6
+]
+},
+"arrivals_by_hour": [
+52.4,
+49.1,
+36.3,
+24.4,
+18.3,
+16.8,
+31.4,
+32.1,
+29.5,
+30.6,
+32.3,
+30.2,
+30.8,
+28.3,
+30.8,
+30.2,
+30.1,
+29.6,
+29.3,
+29.1,
+31.1,
+30.3,
+31.2,
+38.0
+],
+"pass": false
+},
+{
+"visits_a_car": 1.14,
+"wait_mean": 60.12,
+"wait_p95": 179.25,
+"wait_max": 196.5,
+"within_30_pct": 41.77,
+"within_10_pct": 36.67,
+"wash_wait_mean": 0.08,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 107.8,
+"gate_to_ready_p95": 206.25,
+"ready_to_leaving_mean": 94.67,
+"posts_charging": 26.35,
+"posts_held": 2.5,
+"riders_served_pct": 98.3,
+"riders_served_8am_10pm_pct": 98.2,
+"miles_a_car": 180.8,
+"kwh_a_car": 84.0,
+"waiting_pct": 4.64,
+"most_inside": 150.0,
+"charged_to_mean": 90.0,
+"charges": 801.5,
+"never_plugged": 74.5,
+"hours_working_a_car": 16.91,
+"line_max": 111.75,
+"longest_any_seed": 209.0,
+"fleet": 700,
+"why": {
+"battery": [
+631.2,
+7.8
+],
+"ahead of a rush": [
+97.5,
+14.2
+],
+"daily check-in": [
+48.8,
+17.4
+],
+"rider's report": [
+16.5,
+53.7
+],
+"fault": [
+7.8,
+42.4
+]
+},
+"arrivals_by_hour": [
+48.5,
+57.2,
+46.0,
+32.0,
+20.2,
+21.2,
+27.0,
+30.0,
+31.0,
+33.2,
+27.0,
+31.2,
+31.8,
+30.5,
+35.0,
+36.2,
+41.0,
+34.8,
+38.0,
+25.8,
+28.8,
+27.5,
+33.8,
+34.0
+],
+"pass": false
+}
+]
+},
+"January Saturday": {
+"rules": {
+"demand": "saturday",
+"air_mean": 4.2,
+"plan_burn_kw": 9.0,
+"target": 90.0,
+"look_ahead_h": 24.0,
+"ahead_max_battery": 35.0
+},
+"largest": 0,
+"rows": [
+{
+"visits_a_car": 1.81,
+"wait_mean": 0.0,
+"wait_p95": 0.0,
+"wait_max": 0.0,
+"within_30_pct": 100.0,
+"within_10_pct": 100.0,
+"wash_wait_mean": 0.0,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 70.12,
+"gate_to_ready_p95": 108.5,
+"ready_to_leaving_mean": 174.68,
+"posts_charging": 1.97,
+"posts_held": 0.18,
+"riders_served_pct": 95.4,
+"riders_served_8am_10pm_pct": 96.58,
+"miles_a_car": 172.33,
+"kwh_a_car": 111.63,
+"waiting_pct": 0.0,
+"most_inside": 19.42,
+"charged_to_mean": 90.0,
+"charges": 45.25,
+"never_plugged": 0.0,
+"hours_working_a_car": 15.95,
+"line_max": 0.0,
+"longest_any_seed": 0.0,
+"fleet": 25,
+"why": {
+"ahead of a rush": [
+26.3,
+15.7
+],
+"fewer riders at night": [
+17.8,
+41.6
+],
+"sensor clean": [
+0.6,
+57.4
+],
+"rider's report": [
+0.2,
+72.3
+],
+"fault": [
+0.2,
+52.0
+]
+},
+"arrivals_by_hour": [
+3.0,
+5.6,
+5.0,
+9.7,
+0.0,
+0.0,
+0.0,
+0.0,
+0.2,
+0.2,
+0.3,
+0.4,
+0.6,
+1.2,
+0.8,
+0.5,
+1.2,
+0.8,
+1.4,
+2.3,
+4.2,
+2.8,
+2.8,
+2.4
+],
+"pass": false
+},
+{
+"visits_a_car": 2.08,
+"wait_mean": 0.0,
+"wait_p95": 0.0,
+"wait_max": 0.5,
+"within_30_pct": 100.0,
+"within_10_pct": 100.0,
+"wash_wait_mean": 0.01,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 64.39,
+"gate_to_ready_p95": 108.67,
+"ready_to_leaving_mean": 148.38,
+"posts_charging": 4.16,
+"posts_held": 0.38,
+"riders_served_pct": 94.92,
+"riders_served_8am_10pm_pct": 97.23,
+"miles_a_car": 175.6,
+"kwh_a_car": 113.68,
+"waiting_pct": 0.0,
+"most_inside": 39.0,
+"charged_to_mean": 90.0,
+"charges": 103.67,
+"never_plugged": 0.0,
+"hours_working_a_car": 16.2,
+"line_max": 0.17,
+"longest_any_seed": 5.0,
+"fleet": 50,
+"why": {
+"ahead of a rush": [
+52.2,
+15.8
+],
+"fewer riders at night": [
+48.5,
+49.1
+],
+"sensor clean": [
+1.8,
+59.4
+],
+"rider's report": [
+1.0,
+59.0
+],
+"fault": [
+0.3,
+60.6
+]
+},
+"arrivals_by_hour": [
+6.7,
+11.7,
+16.3,
+18.1,
+6.2,
+0.1,
+0.0,
+0.1,
+0.3,
+0.1,
+0.4,
+1.0,
+2.2,
+2.6,
+2.6,
+2.2,
+2.0,
+1.8,
+3.7,
+3.8,
+5.6,
+4.8,
+4.9,
+6.8
+],
+"pass": true
+},
+{
+"visits_a_car": 2.07,
+"wait_mean": 0.07,
+"wait_p95": 0.0,
+"wait_max": 4.58,
+"within_30_pct": 100.0,
+"within_10_pct": 100.0,
+"wash_wait_mean": 0.03,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 65.1,
+"gate_to_ready_p95": 108.33,
+"ready_to_leaving_mean": 148.29,
+"posts_charging": 6.29,
+"posts_held": 0.54,
+"riders_served_pct": 95.24,
+"riders_served_8am_10pm_pct": 97.19,
+"miles_a_car": 176.08,
+"kwh_a_car": 114.13,
+"waiting_pct": 0.01,
+"most_inside": 58.92,
+"charged_to_mean": 90.0,
+"charges": 155.33,
+"never_plugged": 0.0,
+"hours_working_a_car": 16.24,
+"line_max": 1.67,
+"longest_any_seed": 7.0,
+"fleet": 75,
+"why": {
+"ahead of a rush": [
+76.2,
+15.7
+],
+"fewer riders at night": [
+74.4,
+46.8
+],
+"sensor clean": [
+3.4,
+62.1
+],
+"rider's report": [
+0.8,
+46.9
+],
+"fault": [
+0.5,
+71.9
+],
+"battery": [
+0.1,
+13.0
+]
+},
+"arrivals_by_hour": [
+9.2,
+18.4,
+18.8,
+26.6,
+14.8,
+0.2,
+0.1,
+0.2,
+0.2,
+0.6,
+0.4,
+2.4,
+1.6,
+2.6,
+3.9,
+2.8,
+2.9,
+2.8,
+5.4,
+8.2,
+8.7,
+7.2,
+9.3,
+8.1
+],
+"pass": true
+},
+{
+"visits_a_car": 1.96,
+"wait_mean": 0.46,
+"wait_p95": 3.58,
+"wait_max": 8.17,
+"within_30_pct": 100.0,
+"within_10_pct": 100.0,
+"wash_wait_mean": 0.0,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 68.0,
+"gate_to_ready_p95": 108.0,
+"ready_to_leaving_mean": 155.38,
+"posts_charging": 8.33,
+"posts_held": 0.7,
+"riders_served_pct": 95.22,
+"riders_served_8am_10pm_pct": 96.81,
+"miles_a_car": 177.3,
+"kwh_a_car": 115.05,
+"waiting_pct": 0.05,
+"most_inside": 77.92,
+"charged_to_mean": 90.0,
+"charges": 196.42,
+"never_plugged": 0.0,
+"hours_working_a_car": 16.33,
+"line_max": 3.42,
+"longest_any_seed": 10.0,
+"fleet": 100,
+"why": {
+"ahead of a rush": [
+103.3,
+15.7
+],
+"fewer riders at night": [
+86.3,
+42.3
+],
+"sensor clean": [
+3.8,
+62.3
+],
+"rider's report": [
+2.2,
+55.2
+],
+"fault": [
+0.4,
+66.0
+],
+"battery": [
+0.3,
+13.5
+]
+},
+"arrivals_by_hour": [
+11.8,
+22.8,
+25.7,
+25.8,
+19.7,
+0.2,
+0.1,
+0.2,
+0.2,
+1.1,
+1.2,
+2.3,
+3.3,
+2.7,
+4.0,
+3.8,
+4.2,
+4.4,
+6.6,
+10.8,
+12.1,
+12.3,
+11.8,
+9.6
+],
+"pass": false
+},
+{
+"visits_a_car": 1.78,
+"wait_mean": 2.6,
+"wait_p95": 13.5,
+"wait_max": 21.5,
+"within_30_pct": 100.0,
+"within_10_pct": 91.92,
+"wash_wait_mean": 0.05,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 70.35,
+"gate_to_ready_p95": 104.25,
+"ready_to_leaving_mean": 153.88,
+"posts_charging": 15.6,
+"posts_held": 1.23,
+"riders_served_pct": 95.85,
+"riders_served_8am_10pm_pct": 96.48,
+"miles_a_car": 179.25,
+"kwh_a_car": 116.82,
+"waiting_pct": 0.28,
+"most_inside": 145.75,
+"charged_to_mean": 90.0,
+"charges": 356.0,
+"never_plugged": 0.0,
+"hours_working_a_car": 16.47,
+"line_max": 8.5,
+"longest_any_seed": 25.0,
+"fleet": 200,
+"why": {
+"ahead of a rush": [
+227.8,
+18.6
+],
+"fewer riders at night": [
+79.2,
+36.8
+],
+"battery": [
+34.8,
+9.0
+],
+"rider's report": [
+6.5,
+43.4
+],
+"sensor clean": [
+6.2,
+54.6
+],
+"fault": [
+1.8,
+54.5
+]
+},
+"arrivals_by_hour": [
+24.5,
+24.5,
+28.2,
+24.5,
+24.5,
+21.2,
+9.8,
+6.0,
+4.2,
+3.2,
+2.2,
+2.8,
+2.8,
+5.5,
+5.5,
+7.5,
+8.5,
+16.2,
+21.0,
+24.2,
+23.5,
+23.8,
+21.0,
+21.0
+],
+"pass": false
+},
+{
+"visits_a_car": 1.71,
+"wait_mean": 15.38,
+"wait_p95": 78.0,
+"wait_max": 101.75,
+"within_30_pct": 78.8,
+"within_10_pct": 69.42,
+"wash_wait_mean": 0.03,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 74.9,
+"gate_to_ready_p95": 131.67,
+"ready_to_leaving_mean": 113.27,
+"posts_charging": 21.54,
+"posts_held": 1.74,
+"riders_served_pct": 97.27,
+"riders_served_8am_10pm_pct": 96.73,
+"miles_a_car": 181.25,
+"kwh_a_car": 118.61,
+"waiting_pct": 1.89,
+"most_inside": 147.08,
+"charged_to_mean": 90.0,
+"charges": 511.58,
+"never_plugged": 24.92,
+"hours_working_a_car": 16.72,
+"line_max": 38.17,
+"longest_any_seed": 123.0,
+"fleet": 300,
+"why": {
+"ahead of a rush": [
+290.8,
+20.6
+],
+"battery": [
+187.2,
+8.6
+],
+"fewer riders at night": [
+19.4,
+29.0
+],
+"rider's report": [
+7.0,
+51.0
+],
+"sensor clean": [
+4.2,
+62.3
+],
+"fault": [
+3.1,
+53.5
+]
+},
+"arrivals_by_hour": [
+21.9,
+25.8,
+34.3,
+35.8,
+23.3,
+20.4,
+15.8,
+18.9,
+20.4,
+22.8,
+12.8,
+5.4,
+8.2,
+7.4,
+7.8,
+13.7,
+25.5,
+29.9,
+34.0,
+29.2,
+26.2,
+24.7,
+23.1,
+24.2
+],
+"pass": false
+},
+{
+"visits_a_car": 1.59,
+"wait_mean": 78.69,
+"wait_p95": 217.5,
+"wait_max": 241.92,
+"within_30_pct": 45.95,
+"within_10_pct": 40.62,
+"wash_wait_mean": 0.07,
+"wash_within_30_pct": 100.0,
+"gate_to_ready_mean": 124.52,
+"gate_to_ready_p95": 264.42,
+"ready_to_leaving_mean": 34.2,
+"posts_charging": 26.67,
+"posts_held": 2.2,
+"riders_served_pct": 96.91,
+"riders_served_8am_10pm_pct": 97.07,
+"miles_a_car": 179.82,
+"kwh_a_car": 117.75,
+"waiting_pct": 10.72,
+"most_inside": 151.75,
+"charged_to_mean": 90.0,
+"charges": 635.58,
+"never_plugged": 101.75,
+"hours_working_a_car": 16.66,
+"line_max": 119.08,
+"longest_any_seed": 265.0,
+"fleet": 400,
+"why": {
+"battery": [
+436.2,
+8.6
+],
+"ahead of a rush": [
+186.7,
+18.9
+],
+"rider's report": [
+10.2,
+52.6
+],
+"fault": [
+2.5,
+45.7
+],
+"sensor clean": [
+0.1,
+86.7
+]
+},
+"arrivals_by_hour": [
+47.2,
+50.8,
+45.5,
+33.5,
+22.7,
+18.4,
+16.1,
+19.2,
+17.9,
+17.9,
+16.7,
+13.6,
+11.8,
+12.9,
+26.2,
+30.5,
+30.2,
+32.2,
+30.9,
+28.1,
+26.8,
+20.8,
+25.3,
+40.5
+],
+"pass": false
+}
+]
+}
+}

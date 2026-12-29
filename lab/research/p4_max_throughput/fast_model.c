@@ -6,7 +6,7 @@
 #include <string.h>
 
 enum { OUT, HOME, WAIT_POST, PLUG, CHARGE, UNPLUG, WAIT_WASH, WASH, WAIT_BAY, BAY, READY, NSTATE };
-enum { W_BATTERY, W_NIGHT, W_LULL, W_TIMER, W_FAULT, W_SENSOR, W_WASH, W_STALE, W_SURGE, W_BEFORE };
+enum { W_BATTERY, W_NIGHT, W_LULL, W_TIMER, W_FAULT, W_SENSOR, W_WASH, W_STALE, W_SURGE, W_BEFORE, W_FLAG, W_AHEAD };
 enum { V_WHY, V_SOC_CALLED, V_CALLED, V_GATE, V_SOC_IN, V_ASKED_POST, V_PLUG, V_WASH_WAIT, V_BAY_WAIT, V_DONE, V_LEFT, V_SOC_OUT, V_CAR, NV };
 enum { H_OUT, H_ASKED, H_MET, H_INSIDE, H_PARKED_OUT, H_WAITING, H_CHARGING, H_HELD, NH };
 #define DAY 1440
@@ -35,7 +35,7 @@ static int by_key(const void *a, const void *b) {
 typedef struct {
   const double *p, *table, *cap; const int *model;
   int n, posts, t; double *soc, *ends, *gate, *left, *washed, *work_end; uint8_t *st, *want_wash, *want_bay, *early;
-  int *visit; double *visits; int nvisits, maxvisits, down; Rng rng; int hour; double guess;
+  int *visit; double *visits; int nvisits, maxvisits, down; Rng rng; int hour; double guess; double *km, *ride_left, *rate; const double *slow, *warm; double used[25];
 } Sim;
 #define P(x) (S->p[P_##x])
 
@@ -44,7 +44,10 @@ static double at_pct(const double *T, double soc) {
   int k = (int)soc; return T[k] + (soc - k) * (T[k + 1] - T[k]);
 }
 static double post_minutes(const Sim *S, int i, double a, double b) {
-  const double *T = S->table + 101 * S->model[i]; double m = at_pct(T, b) - at_pct(T, a); return m > 0 ? m : 0;
+  const double *T = S->table + 101 * S->model[i]; double m = (at_pct(T, b) - at_pct(T, a)) * S->slow[S->hour]; return m > 0 ? m : 0;
+}
+static double minutes_at(const Sim *S, int i, double a, double b, double at) {   /* the same, for a charge that starts at another hour */
+  int h = (6 + (int)(at / 60)) % 24; return post_minutes(S, i, a, b) * S->slow[h < 0 ? h + 24 : h] / S->slow[S->hour];
 }
 static double pct_after(const Sim *S, int i, double minutes) {            /* the battery reached that many minutes from empty */
   const double *T = S->table + 101 * S->model[i]; int k = 0;
@@ -60,8 +63,16 @@ static void open_visit(Sim *S, int i, int why, double called) {
   double *v = S->visits + NV * S->nvisits; for (int k = 0; k < NV; k++) v[k] = -1;
   v[V_WHY] = why; v[V_SOC_CALLED] = S->soc[i]; v[V_CALLED] = called; v[V_CAR] = i; S->visit[i] = S->nvisits++;
 }
+/* Minutes from where this car is now to the gate, its rider dropped off first. OTTO-Q knows both: the car reports them. */
+static double way_home(const Sim *S, int i) {
+  double jam = (S->hour == 7 || S->hour == 8 || S->hour == 16 || S->hour == 17) ? 1.4 : 1.0, m = S->km[i] / P(home_kmh) * 60.0 * jam;
+  return (m < 5 ? 5 : m) + (S->work_end[i] > S->t ? S->ride_left[i] : 0);
+}
 static void turn_home(Sim *S, int i, int why) {
   double drive;
+  if (P(own_drive) > 0 && P(home_radius_km) > 0) {
+    S->st[i] = HOME; S->ends[i] = S->t + way_home(S, i); open_visit(S, i, why, S->t); S->soc[i] -= S->warm[S->hour]; if (S->soc[i] < 0) S->soc[i] = 0; return;
+  }
   if (P(home_radius_km) > 0) {
     double km = P(home_radius_km) * sqrt(U(&S->rng)), jam = (S->hour == 7 || S->hour == 8 || S->hour == 16 || S->hour == 17) ? 1.4 : 1.0;
     drive = km / P(home_kmh) * 60.0 * jam; if (drive < 5) drive = 5;
@@ -97,6 +108,19 @@ static void schedule(const Sim *S, double *plan, int np) {
  * would reach the gate at the floor is called whatever the posts are doing (must). Emptiest first, whoever owns it. */
 static int call_to_plan(Sim *S, double *plan, int np, Item *who, int m, int why, int must, int most) {
   int called = 0;
+  if (P(own_drive) > 0) {
+    for (int k = 0; k < m && called < most; k++) {
+      int i = who[k].i, b = 0; for (int q = 1; q < np; q++) if (plan[q] < plan[b]) b = q;
+      if (!must && plan[b] > S->t + 90) break;                               /* nobody further down can be on time for it */
+      double drive = way_home(S, i), burn = P(plan_burn_kw) * drive / 60 / S->cap[i] * 100, step = P(plan_burn_kw) * P(tick) / 60 / S->cap[i] * 100;
+      int due = plan[b] <= S->t + drive + P(early_min);
+      if (!due && !(must && S->soc[i] - burn - step <= P(floor)) && most < m) continue;   /* a surplus car holds no opening */
+      if (due || (must && S->soc[i] - burn - step <= P(floor))) { turn_home(S, i, why); called++; }
+      double begin = plan[b] > S->t + drive ? plan[b] : S->t + drive, left = S->soc[i] - burn;
+      plan[b] = begin + P(before_charge) + post_minutes(S, i, left > 2 ? left : 2, P(target)) + P(after_charge);
+    }
+    return called;
+  }
   for (int k = 0; k < m && called < most; k++) {
     int i = who[k].i, b = 0; for (int q = 1; q < np; q++) if (plan[q] < plan[b]) b = q;
     double burn = P(work_kw) * S->guess * 1.6 / 60 / S->cap[i] * 100, step = P(work_kw) * P(tick) / 60 / S->cap[i] * 100;
@@ -110,29 +134,57 @@ static int call_to_plan(Sim *S, double *plan, int np, Item *who, int m, int why,
   return called;
 }
 
+/* The look-ahead: every car out has a latest minute at which its charge can start (its battery, what the hours ahead will take
+ * from it, its drive home). Give the posts to those charges from the last one backwards, each as late as it can be and still
+ * leave room for the ones after it. A car whose turn has come is called even though its battery is not low yet, because if it
+ * stayed out it would meet the rush; with no rush ahead nobody is called early. late[i] is that minute, or a huge number. */
+static void look_ahead(const Sim *S, double *late, int np, const double *kw_ahead, Item *who) {
+  double from[256], full = P(target); int m = 0, steps = (int)(P(look_ahead_h) * 6);
+  if (np > 256) np = 256;
+  for (int q = 0; q < np; q++) from[q] = 1e18;
+  for (int i = 0; i < S->n; i++) { late[i] = 1e18; if (S->st[i] != OUT) continue;
+    double drive = way_home(S, i), line = P(call_at) + P(plan_burn_kw) * drive / 60 / S->cap[i] * 100, kwh = (S->soc[i] - line) / 100 * S->cap[i]; int k = 0;
+    while (kwh > 0 && k < steps) kwh -= kw_ahead[k++] / 6;
+    if (k < steps) who[m++] = (Item){-(S->t + 10.0 * k + drive), i};
+  }
+  qsort(who, m, sizeof(Item), by_key);                                      /* the latest first */
+  for (int k = 0; k < m; k++) {
+    int i = who[k].i, b = 0; double by = -who[k].key; for (int q = 1; q < np; q++) if (from[q] > from[b]) b = q;
+    double need = P(before_charge) + minutes_at(S, i, P(call_at), full, by) + P(after_charge), at = from[b] - need < by ? from[b] - need : by;
+    if (at < by) {                                                          /* earlier than it must: fuller, so quicker */
+      double spare = 0; for (int j = (int)((at - S->t) / 10); j < (int)((by - S->t) / 10) && j < steps; j++) if (j >= 0) spare += kw_ahead[j] / 6;
+      double soc = P(call_at) + spare / S->cap[i] * 100; if (soc > S->soc[i]) soc = S->soc[i];
+      need = P(before_charge) + minutes_at(S, i, soc, full, at > S->t ? at : S->t) + P(after_charge); at = from[b] - need < by ? from[b] - need : by;
+    }
+    late[i] = from[b] = at;
+  }
+}
+
 static void after_post(Sim *S, int i) { S->st[i] = S->want_wash[i] ? WAIT_WASH : S->want_bay[i] ? WAIT_BAY : READY; S->ends[i] = S->t; }
 
 int fast_run(const double *p, int n, int nmodels, const double *table, const double *cap_model, const int *model, const double *riders,
-             const double *air, double *soc0, const int *st0, const double *left0, const double *washed0, double *visits, int maxvisits,
-             double *hours, double *states, double *totals, double *line5) {
+             const double *air, const double *slow, const double *warm, double *soc0, const int *st0, const double *left0, const double *washed0, double *visits, int maxvisits,
+             double *hours, double *states, double *totals, double *line5, double *final) {
   (void)nmodels;
   double *cap = malloc(n * 8), *ends = calloc(n, 8), *gate = calloc(n, 8), *left = malloc(n * 8), *washed = malloc(n * 8), *work_end = calloc(n, 8);
-  double *speed = calloc(n, 8), *active = calloc(n, 8), *scalar = malloc(n * 8), *noise = malloc(n * 8), *plan = malloc(1024 * 8), *began = calloc(n, 8);
-  uint8_t *st = malloc(n), *ww = calloc(n, 1), *wb = calloc(n, 1), *early = calloc(n, 1); int *vi = malloc(n * 4), *group = malloc(n * 4);
+  double *km = malloc(n * 8), *ride_left = calloc(n, 8), *wash_at = malloc(n * 8), *speed = calloc(n, 8), *active = calloc(n, 8), *scalar = malloc(n * 8), *noise = malloc(n * 8), *plan = malloc(1024 * 8), *began = calloc(n, 8), *rate = malloc(n * 8), *late = malloc(n * 8);
+  uint8_t *flag = calloc(n, 1), *st = malloc(n), *ww = calloc(n, 1), *wb = calloc(n, 1), *early = calloc(n, 1); int *vi = malloc(n * 4), *group = malloc(n * 4);
   Item *who = malloc(n * sizeof(Item));
   Sim sim = {.p = p, .table = table, .cap = cap, .model = model, .n = n, .soc = soc0, .ends = ends, .gate = gate, .left = left, .washed = washed,
-             .work_end = work_end, .st = st, .want_wash = ww, .want_bay = wb, .early = early, .visit = vi, .visits = visits, .maxvisits = maxvisits}, *S = &sim;
+             .work_end = work_end, .st = st, .want_wash = ww, .want_bay = wb, .early = early, .visit = vi, .visits = visits, .maxvisits = maxvisits, .km = km, .ride_left = ride_left, .rate = rate, .slow = slow, .warm = warm, .hour = 6}, *S = &sim;
   seed(&S->rng, (uint64_t)P(seed) * 7919 + 17);
-  S->posts = (int)P(posts); double *soc = soc0; int tick = (int)P(tick), days = (int)P(days), total = days * DAY, m0 = total - DAY;
+  S->posts = (int)P(posts); double *soc = soc0; int tick = (int)P(tick), days = (int)P(days), total = days * DAY - (int)P(stop_min), m0 = days * DAY - DAY;
   double full = P(busy_target) > 0 && P(busy_target) < P(target) ? P(busy_target) : P(target);
-  double riders_sum = 0; for (int h = 0; h < 24; h++) riders_sum += riders[h];
+  double riders_sum = 0; for (int h = 0; h < 24; h++) riders_sum += riders[24 * days + h];      /* the row after the last day: the midweek day the miles are measured on */
   double mph_work = P(miles_a_day) / (P(peak) * riders_sum); int wash_days = (int)(P(wash_every_days) + 0.5); if (wash_days < 1) wash_days = 1;
   S->guess = P(home_radius_km) > 0 ? P(home_radius_km) * 0.667 / P(home_kmh) * 60 + P(finish_ride_share) * P(finish_ride_min) / 2 : 7.0;
   if (S->guess < 5) S->guess = 5;
   for (int i = 0; i < n; i++) {
     cap[i] = cap_model[model[i]]; st[i] = (uint8_t)st0[i]; left[i] = left0[i]; washed[i] = washed0[i]; vi[i] = -1; group[i] = (int)(U(&S->rng) * wash_days);
     double g = sqrt(-2 * log(U(&S->rng) + 1e-300)) * cos(6.283185307 * U(&S->rng)); scalar[i] = 1.02 + 0.05 * g;
-    if (scalar[i] < 0.85) scalar[i] = 0.85; if (scalar[i] > 1.2) scalar[i] = 1.2; noise[i] = 1;
+    if (scalar[i] < 0.85) scalar[i] = 0.85; if (scalar[i] > 1.2) scalar[i] = 1.2; noise[i] = 1; rate[i] = 1;
+    km[i] = P(home_radius_km) * sqrt(U(&S->rng));
+    wash_at[i] = P(wash_every_days) * DAY * (P(wash_spread) > 0 ? 2.0 / 3 + 2.0 / 3 * U(&S->rng) : 1);   /* each car's own interval: 48 to 96 hours when the mean is 72 */
     if (st[i] == HOME) { ends[i] = 10; open_visit(S, i, W_BEFORE, -5); }
     if (st[i] == CHARGE) ends[i] = post_minutes(S, i, soc[i], P(target));
     if (st[i] == WASH) { ends[i] = P(wash_min) / 2; ww[i] = 1; } if (st[i] == WAIT_WASH) ww[i] = 1; if (st[i] == BAY) { ends[i] = P(service_min) / 2; wb[i] = 1; }
@@ -141,16 +193,17 @@ int fast_run(const double *p, int n, int nmodels, const double *table, const dou
 
   for (int t = 0; t < total; t++) {
     S->t = t; int hour = S->hour = (6 + t / 60) % 24, measured = t >= m0, night = hour >= 22 || hour < 6;
-    double f = P(peak) * riders[hour]; if (f < 0.005) f = 0.005; if (f > P(peak)) f = P(peak); int asked = (int)(n * f);
+    double f = P(peak) * riders[24 * (t / DAY) + hour]; if (f < 0.005) f = 0.005; if (f > P(peak)) f = P(peak); int asked = (int)(n * f);
     if (t % 60 == 0) S->down = (int)P(posts_down) + (U(&S->rng) < P(posts_down) - (int)P(posts_down));
     int c[NSTATE] = {0}; for (int i = 0; i < n; i++) c[st[i]]++;
-    double cabin = fabs(air[hour] - 22) - 5; cabin = 0.5 + 0.15 * (cabin > 0 ? cabin : 0);
+    double cabin = fabs(air[hour] - 22) - 5; cabin = 0.5 + 0.15 * (cabin > 0 ? cabin : 0); if (cabin > 5) cabin = 5;
+    double cold = 1 + (air[hour] < 5 ? 0.02 * (5 - air[hour]) : 0) + (air[hour] > 35 ? 0.015 * (air[hour] - 35) : 0);   /* the battery gives less in the cold and the heat */
 
     /* the road */
     if (P(road_flat) > 0) {
       for (int i = 0; i < n; i++) if (st[i] <= HOME) {
         if (t % 5 == 0 || speed[i] == 0) { speed[i] = 8 + 28 * U(&S->rng); active[i] = 0.40 + 0.45 * U(&S->rng); }
-        double kw = ((0.28 * speed[i] / 1.609 + 0.0002 * speed[i] * speed[i]) * active[i] * P(traction) + cabin + P(accessory_kw)) * scalar[i];
+        double kw = ((0.28 * speed[i] / 1.609 + 0.0002 * speed[i] * speed[i]) * active[i] * P(traction) + cabin + P(accessory_kw)) * scalar[i] * cold;
         soc[i] -= kw / 60 / cap[i] * 100; if (soc[i] < 0) soc[i] = 0;
         if (measured) { kwh += kw / 60; miles += speed[i] * active[i] * 0.621371 / 60; }
       }
@@ -159,13 +212,14 @@ int fast_run(const double *p, int n, int nmodels, const double *table, const dou
       int need = (asked < c[OUT] ? asked : c[OUT]) - busy_cars;
       for (; need > 0 && free_cars > 0; need--) {                            /* a rider's call goes to any free car */
         int k = (int)(U(&S->rng) * free_cars), i = who[k].i; who[k] = who[--free_cars];
-        double u = U(&S->rng); work_end[i] = t + 10 - (P(work_block_min) - 10) * log(u + 1e-300);
+        double u = U(&S->rng); work_end[i] = t + 10 - (P(work_block_min) - 10) * log(u + 1e-300); km[i] = P(home_radius_km) * sqrt(U(&S->rng));
       }
       double drive_kw = P(kwh_mile) * P(traction) * mph_work;
       for (int i = 0; i < n; i++) if (st[i] <= HOME) {
         if (t % 5 == 0) noise[i] = 0.8 + 0.4 * U(&S->rng);
+        if ((t + i) % 10 == 0) ride_left[i] = U(&S->rng) < P(rider_aboard) ? P(finish_ride_min) * U(&S->rng) : ride_left[i] > 10 ? ride_left[i] - 10 : 0;
         int on = st[i] == HOME || work_end[i] > t;
-        double kw = on ? (drive_kw * noise[i] + cabin + P(accessory_kw)) * scalar[i] : P(standby_kw);
+        double kw = on ? (drive_kw * noise[i] + cabin + P(accessory_kw)) * scalar[i] * cold : P(standby_kw) < 0 ? (cabin + P(accessory_kw)) * scalar[i] * cold : P(standby_kw);
         soc[i] -= kw / 60 / cap[i] * 100; if (soc[i] < 0) soc[i] = 0;
         if (measured) { kwh += kw / 60; if (on) miles += mph_work * noise[i] / 60; }
       }
@@ -185,17 +239,21 @@ int fast_run(const double *p, int n, int nmodels, const double *table, const dou
       switch (st[i]) {
         case HOME: {
           gate[i] = t; int why = -1; v = visit(S, i); if (v) { v[V_GATE] = t; v[V_SOC_IN] = soc[i]; why = (int)v[V_WHY]; }
-          ww[i] = (t - washed[i]) >= P(wash_every_days) * DAY - 720 || (P(repeat_washes) > 0 && why == W_WASH);
+          { int line = count(S, WAIT_WASH, WAIT_WASH); double since = t - washed[i];
+            ww[i] = P(wash_spread) > 0 ? since >= wash_at[i] || (since >= 0.83 * wash_at[i] && line < 9) : since >= P(wash_every_days) * DAY - 720; }
+          if (P(repeat_washes) > 0 && why == W_WASH) ww[i] = 1;
+          if (flag[i] == 2) { ww[i] = 1; flag[i] = 0; }
           wb[i] = why == W_FAULT || U(&S->rng) < P(service_visits);
-          if (soc[i] < P(target) - 3) { st[i] = WAIT_POST; ends[i] = t; if (v) v[V_ASKED_POST] = t; } else after_post(S, i);
+          if (soc[i] < P(target) - 3 || flag[i]) { st[i] = WAIT_POST; ends[i] = t; if (v) v[V_ASKED_POST] = t; } else after_post(S, i);
           break; }
         case PLUG: {
-          st[i] = CHARGE; began[i] = t; double m = post_minutes(S, i, soc[i], P(target)) * (0.97 + 0.06 * U(&S->rng));
+          st[i] = CHARGE; began[i] = t; rate[i] = slow[hour]; double m = post_minutes(S, i, soc[i], P(target)) * (0.97 + 0.06 * U(&S->rng));
           if (U(&S->rng) < P(session_fault)) { early[i] = 2; m *= U(&S->rng); }
+          if (flag[i]) { if (m < P(deep_clean_min)) m = P(deep_clean_min); flag[i] = 0; }   /* the post's arm cleans the cabin while the car charges */
           ends[i] = t + ceil(m / tick) * tick; break; }
         case CHARGE:
           if (early[i] == 2) {                                               /* the session failed: the car goes back to the line, first */
-            soc[i] = pct_after(S, i, at_pct(table + 101 * model[i], soc[i]) + t - began[i]); if (soc[i] > P(target)) soc[i] = P(target);
+            soc[i] = pct_after(S, i, at_pct(table + 101 * model[i], soc[i]) + (t - began[i]) / rate[i]); if (soc[i] > P(target)) soc[i] = P(target);
             st[i] = UNPLUG; ends[i] = t + P(after_charge); break;
           }
           if (early[i]) early[i] = 0; else soc[i] = P(target);
@@ -203,8 +261,8 @@ int fast_run(const double *p, int n, int nmodels, const double *table, const dou
           v = visit(S, i); if (v) v[V_SOC_OUT] = soc[i];
           st[i] = UNPLUG; ends[i] = t + P(after_charge); break;
         case UNPLUG: if (early[i] == 2) { early[i] = 0; st[i] = WAIT_POST; ends[i] = t; } else after_post(S, i); break;
-        case WASH: washed[i] = t; ww[i] = 0; st[i] = soc[i] < full - 3 ? WAIT_POST : wb[i] ? WAIT_BAY : READY; ends[i] = t; break;
-        case BAY: wb[i] = 0; st[i] = soc[i] < full - 3 ? WAIT_POST : READY; ends[i] = t; break;
+        case WASH: washed[i] = t; ww[i] = 0; st[i] = soc[i] < full - 3 || flag[i] ? WAIT_POST : wb[i] ? WAIT_BAY : READY; ends[i] = t; break;
+        case BAY: wb[i] = 0; st[i] = soc[i] < full - 3 || flag[i] ? WAIT_POST : READY; ends[i] = t; break;
         default: break;
       }
     }
@@ -214,7 +272,7 @@ int fast_run(const double *p, int n, int nmodels, const double *table, const dou
       int m = 0, k; for (int i = 0; i < n; i++) if (st[i] == WAIT_POST) who[m++] = (Item){gate[i], i};
       if (m && P(busy_target) > 0 && t % 5 == 0) for (int i = 0; i < n; i++) if (st[i] == CHARGE && !early[i]) {
         double rest = post_minutes(S, i, P(busy_target), P(target));
-        if (ends[i] - rest <= t && t < ends[i]) { soc[i] = pct_after(S, i, at_pct(table + 101 * model[i], P(target)) - (ends[i] - t)); ends[i] = t; early[i] = 1; }
+        if (ends[i] - rest <= t && t < ends[i]) { soc[i] = pct_after(S, i, at_pct(table + 101 * model[i], P(target)) - (ends[i] - t) / rate[i]); ends[i] = t; early[i] = 1; }
       }
       /* posts, first come first served, no owner before another */
       qsort(who, m, sizeof(Item), by_key); int open = posts_free(S);
@@ -237,8 +295,25 @@ int fast_run(const double *p, int n, int nmodels, const double *table, const dou
       /* who comes home */
       int np = S->posts - S->down; if (np < 1) np = 1;
       if (P(timing_appointment) > 0) schedule(S, plan, np);
-      m = 0; for (int i = 0; i < n; i++) if (st[i] == OUT && soc[i] <= P(call_at)) who[m++] = (Item){soc[i], i};
+      m = 0;
+      if (P(own_drive) > 0) for (int i = 0; i < n; i++) {                    /* a car farther out may be called that much earlier; least time to spare first */
+        if (st[i] != OUT || soc[i] > P(call_at) + 15) continue;
+        double drive = way_home(S, i);
+        if (soc[i] <= P(call_at) + P(plan_burn_kw) * drive / 60 / cap[i] * 100) who[m++] = (Item){(soc[i] - P(floor)) / 100 * cap[i] / P(plan_burn_kw) * 60 - drive, i};
+      } else for (int i = 0; i < n; i++) if (st[i] == OUT && soc[i] <= P(call_at)) who[m++] = (Item){soc[i], i};
       if (m) { qsort(who, m, sizeof(Item), by_key); if (P(timing_appointment) > 0) call_to_plan(S, plan, np, who, m, W_BATTERY, 1, m); else for (k = 0; k < m; k++) turn_home(S, who[k].i, W_BATTERY); }
+      if (P(look_ahead_h) > 0 && P(timing_appointment) > 0 && t % 5 == 0) {
+        double kw_ahead[256]; int steps = (int)(P(look_ahead_h) * 6), room_all = (int)(P(stalls) + P(posts) + P(wash_bays) + P(service_bays)); if (steps > 255) steps = 255;
+        for (int k = 0; k < steps; k++) {                                    /* what a car out will draw in each ten minutes ahead, on average */
+          int at = t + 10 * k, h = (6 + at / 60) % 24, d = at / DAY < days ? at / DAY : days - 1; double g = P(peak) * riders[24 * d + h]; if (g > P(peak)) g = P(peak);
+          double go = g * n, out = go > n - room_all ? go : n - room_all, w = out > 0 ? go / out : 1, cb = fabs(air[h] - 22) - 5; cb = 0.5 + 0.15 * (cb > 0 ? cb : 0); if (cb > 5) cb = 5;
+          double cd = 1 + (air[h] < 5 ? 0.02 * (5 - air[h]) : 0) + (air[h] > 35 ? 0.015 * (air[h] - 35) : 0);
+          kw_ahead[k] = w * (P(kwh_mile) * P(traction) * mph_work + cb + P(accessory_kw)) * 1.02 * cd + (1 - w) * (P(standby_kw) < 0 ? (cb + P(accessory_kw)) * cd : P(standby_kw));
+        }
+        int hold = np - (int)P(ahead_spare_posts); if (hold < 1) hold = 1; look_ahead(S, late, hold, kw_ahead, who);
+        m = 0; for (int i = 0; i < n; i++) if (st[i] == OUT && soc[i] <= P(ahead_max_battery) && late[i] <= t + way_home(S, i) + P(ahead_slack_min)) who[m++] = (Item){late[i], i};
+        if (m) { qsort(who, m, sizeof(Item), by_key); call_to_plan(S, plan, np, who, m, W_AHEAD, 0, m); }
+      }
       if (P(timer_h) > 0 && P(timing_appointment) > 0) {                     /* a daily check-in waits for an open post too */
         m = 0; for (int i = 0; i < n; i++) if (st[i] == OUT && t - left[i] >= P(timer_h) * 60) who[m++] = (Item){left[i], i};
         if (m) { qsort(who, m, sizeof(Item), by_key); call_to_plan(S, plan, np, who, m, W_TIMER, 0, m); }
@@ -247,6 +322,7 @@ int fast_run(const double *p, int n, int nmodels, const double *table, const dou
       for (int i = 0; i < n; i++) if (st[i] == OUT) {
         if (P(timer_h) > 0 && t - left[i] >= (P(timer_h) + (P(timing_appointment) > 0 ? P(timer_slack_h) : 0)) * 60) turn_home(S, i, W_TIMER);
         else if (U(&S->rng) < P(fault_trips) * share) turn_home(S, i, W_FAULT);
+        else if (P(flag_trips) > 0 && U(&S->rng) < P(flag_trips) * share) { flag[i] = U(&S->rng) < 0.7 ? 1 : 2; turn_home(S, i, W_FLAG); }
         else if (P(stale_trips) > 0 && t - left[i] >= 75 && t - left[i] < 75 + tick && U(&S->rng) < P(stale_trips)) turn_home(S, i, W_STALE);
         else if (inbound + 1 <= 2 * free && U(&S->rng) < P(sensor_trips) * share) { turn_home(S, i, W_SENSOR); inbound++; }
         else if (P(wash_trip) > 0 && (hour >= 21 || hour < 7) && inbound + 1 <= 2 * free && group[i] == ((t + 360 + 420) / DAY) % wash_days
@@ -268,7 +344,7 @@ int fast_run(const double *p, int n, int nmodels, const double *table, const dou
         for (int i = 0; i < n; i++) if (st[i] == READY) who[m++] = (Item){-soc[i], i};
         qsort(who, m, sizeof(Item), by_key); int cap5 = (int)P(release_per_5min);
         for (int k = 0; k < m && k < want && k < cap5; k++) {
-          int i = who[k].i; st[i] = OUT; left[i] = t; work_end[i] = 0; double *v = visit(S, i); if (v) v[V_LEFT] = t; S->visit[i] = -1;
+          int i = who[k].i; st[i] = OUT; left[i] = t; work_end[i] = 0; km[i] = P(home_radius_km) * sqrt(U(&S->rng)); double *v = visit(S, i); if (v) v[V_LEFT] = t; S->visit[i] = -1;
         }
       } else if (((P(night_surplus) > 0 && night) || P(lull) > 0) && counted - asked - 2 > 0) {
         double top = night ? P(surplus_max_battery) : P(lull_max_battery); int parked = count(S, READY, READY) + count(S, WAIT_POST, WAIT_POST) + count(S, WAIT_WASH, WAIT_WASH) + count(S, WAIT_BAY, WAIT_BAY);
@@ -279,14 +355,19 @@ int fast_run(const double *p, int n, int nmodels, const double *table, const dou
           if (extra > room) extra = room; if (extra > P(surplus_per_5min)) extra = (int)P(surplus_per_5min);
           for (int k = 0; k < m && k < extra; k++) turn_home(S, who[k].i, why);
         } else {
-          room = room_all - inside - home; if (extra > room) extra = room; int np = S->posts - S->down; if (np < 1) np = 1; schedule(S, plan, np);
+          room = room_all - inside - home; if (P(night_swap) > 0) room += count(S, READY, READY);   /* a finished car goes out and makes room */
+          if (extra > room) extra = room; int np = S->posts - S->down; if (np < 1) np = 1; schedule(S, plan, np);
           if (extra > 0) call_to_plan(S, plan, np, who, m, why, 0, extra);
         }
       }
     }
   }
   totals[0] = miles; totals[1] = kwh; totals[2] = busy; totals[3] = held; totals[4] = most_inside; totals[5] = line_max; totals[6] = sessions; totals[7] = soc_out;
+  if (final) for (int i = 0; i < n; i++) {
+    double *q = final + 5 * i; q[0] = st[i]; q[1] = st[i] == CHARGE ? pct_after(S, i, at_pct(table + 101 * model[i], P(target)) - (ends[i] - total) / rate[i]) : soc[i];
+    q[2] = total - left[i]; q[3] = (total - washed[i]) / wash_at[i]; q[4] = st[i] == HOME ? ends[i] - total : 0;
+  }
   int nv = S->nvisits;
-  free(cap); free(ends); free(gate); free(left); free(washed); free(work_end); free(speed); free(active); free(scalar); free(noise); free(plan); free(began); free(st); free(ww); free(wb); free(early); free(vi); free(group); free(who);
+  free(cap); free(ends); free(gate); free(left); free(washed); free(work_end); free(speed); free(active); free(scalar); free(noise); free(plan); free(began); free(rate); free(late); free(st); free(ww); free(wb); free(early); free(vi); free(group); free(who); free(km); free(ride_left); free(wash_at); free(flag);
   return nv;
 }

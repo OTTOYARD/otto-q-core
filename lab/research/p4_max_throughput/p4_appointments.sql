@@ -1,0 +1,275 @@
+-- P4, cars called home by appointment. LAB ONLY; run after p4_traps.sql, ridehail_v1.sql, any charge-target file and
+-- p4_road.sql. Never applied to production.
+--
+-- What was missing: OTTO-Q called a car home at a battery line, or on a night wave, without asking when a post would be
+-- open. Low cars bunched at the gate at some hours and posts stood free at others.
+--
+-- What this does, once a tick, for the whole fleet:
+--   1. When does each working post open to a new car? A free post now; a post in use when its charge ends (the car's own
+--      acceptance curve) and the car is off it.
+--   2. The cars already waiting, then the cars driving in, take those openings in the order they reach the gate.
+--   3. Every other car that needs the depot is given the next opening, and is called when its drive home from where it is
+--      (its rider dropped off first) ends at that opening. Until then it stays out and earns:
+--        battery        at or under lab_call_at_pct (8.5%) plus what its own drive home uses, so about 10% for a car a normal
+--                       drive away and more for one far out; the car with the least time to spare first. A car that would
+--                       reach the gate at the 5% floor is called whatever the posts are doing
+--        ahead_of_rush  only with lab_look_ahead_h > 0: a car whose battery would run down in the rush, called while a post
+--                       would otherwise stand open. See lab.look_ahead below. Never above lab_ahead_max_pct (35%)
+--        daily_check_in out lab_checkin_h (24) hours or more: the daily cabin clean and check, the charge done with it. The
+--                       car longest out first. 0 turns it off
+--        surplus        10 PM to 6 AM, cars no rider needs, emptiest first, while the depot has room. lab_night_calls 0
+--                       turns it off
+--      Within a line no owner goes before another (rule 14): the order reads battery and hours only.
+-- Calls for a fault, a rider's report, lost contact, a due service or dirty sensors stay the engine's own. The engine's
+-- battery line and wash wave no longer call anybody; nor do its night wave and fixed 24-hour timer in a run with the dials
+-- overnight_recall_enabled = 0 and timer_backstop_min = 1800. Its critical-battery call stays as a net under this one.
+INSERT INTO public.ottoq_policy_param_catalog (param_key, description, default_value, min_value, max_value, affects) VALUES
+  ('lab_call_at_pct', 'LAB: battery at or under which a car may be called home to charge, plus what its own drive home uses.', 8.5, 0, 100, 'lab.appointments'),
+  ('lab_floor_pct', 'LAB: battery a car keeps when it reaches the gate.', 5, 0, 50, 'lab.appointments'),
+  ('lab_checkin_h', 'LAB: hours out after which a car is called for its daily clean and check; 0 = never.', 24, 0, 1000, 'lab.appointments'),
+  ('lab_night_calls', 'LAB: 1 = from 10 PM to 6 AM cars no rider needs come home for an open post.', 1, 0, 1, 'lab.appointments'),
+  ('lab_early_min', 'LAB: how long before its post opens a called car may reach the gate.', 5, 0, 60, 'lab.appointments'),
+  ('lab_change_before_min', 'LAB: post held before the charge starts (car in, arm connects), for the plan.', 2.5, 0, 30, 'lab.appointments'),
+  ('lab_change_after_min', 'LAB: post held after the charge ends (arm off, car out), for the plan.', 5, 0, 30, 'lab.appointments'),
+  ('lab_plan_burn_kw', 'LAB: what a working car draws at most, to size its last drive home (4.8 kW on average on the mild lab day, 7 in January).', 6.5, 1, 30, 'lab.appointments'),
+  ('lab_look_ahead_h', 'LAB: hours of charging planned ahead, so that a rush for posts is started early; 0 = off, 24 = a day.', 0, 0, 40, 'lab.look_ahead'),
+  ('lab_ahead_spare_posts', 'LAB: posts the look-ahead leaves out of its plan, for the cars nobody could foresee.', 3, 0, 29, 'lab.look_ahead'),
+  ('lab_ahead_slack_min', 'LAB: how long before its latest minute a car may come.', 30, 0, 240, 'lab.look_ahead'),
+  ('lab_ahead_max_pct', 'LAB: the look-ahead calls no car above this battery.', 35, 0, 100, 'lab.look_ahead'),
+  ('lab_yard_places', 'LAB: cars the depot holds with no car in a bay: 101 parking stalls and 30 posts. The 12 inspection spaces are for arriving cars.', 131, 31, 5000, 'lab.appointments, lab.yard_excess')
+ON CONFLICT (param_key) DO NOTHING;
+
+-- minutes on a 350 kW post from empty to 0, 1, ... 100%, by the engine's own charging function, for each car
+CREATE TABLE IF NOT EXISTS lab.car (vehicle_id uuid PRIMARY KEY, kwh float8 NOT NULL, post_min float8[] NOT NULL);
+TRUNCATE lab.car;
+INSERT INTO lab.car
+SELECT v.id, v.battery_capacity_kwh, array_prepend(0::float8, array_agg(q.m::float8 ORDER BY q.k))
+  FROM public.vehicles v
+  CROSS JOIN LATERAL (
+    SELECT k, sum(v.battery_capacity_kwh / 100.0 * 60.0 / GREATEST(0.5, public.ottoq_sim_compute_charge_rate(
+                p_soc_pct := k - 0.5, p_battery_temp_c := 25, p_ambient_temp_c := 25, p_charger_max_kw := 350,
+                p_vehicle_max_kw := v.inlet_max_kw, p_battery_capacity_kwh := v.battery_capacity_kwh,
+                p_battery_soh_pct := COALESCE((v.config->>'battery_soh_pct')::numeric, 95), p_noise_seed := 0, p_noise_salt := 'plan')))
+              OVER (ORDER BY k) AS m
+      FROM generate_series(1, 100) k) q
+ WHERE v.home_depot_id = '11111111-1111-1111-1111-111111111111' AND v.category = 'autonomous'
+ GROUP BY v.id;
+CREATE OR REPLACE FUNCTION lab.at_pct(m float8[], x float8) RETURNS float8 LANGUAGE sql IMMUTABLE AS $f$
+  SELECT m[k + 1] + (LEAST(100, GREATEST(0, x)) - k) * (m[LEAST(k + 2, 101)] - m[k + 1]) FROM (SELECT floor(LEAST(100, GREATEST(0, x)))::int AS k) q
+$f$;
+-- 1.04: the lab's sessions run 4% longer than this plan (533 sessions of 300_171717_rh7)
+CREATE OR REPLACE FUNCTION lab.charge_min(m float8[], a float8, b float8) RETURNS float8 LANGUAGE sql IMMUTABLE AS $f$
+  SELECT 1.04 * GREATEST(0, lab.at_pct(m, b) - lab.at_pct(m, a))
+$f$;
+
+-- how much longer a charge takes than on a battery at 25 degrees, by the air when it starts: the engine puts a battery 5 to 13
+-- degrees above the air and slows its charge under 15 and over 35 degrees. Read from the engine's own charging function.
+CREATE TABLE IF NOT EXISTS lab.slow_by_air (air int PRIMARY KEY, slow float8 NOT NULL);
+TRUNCATE lab.slow_by_air;
+INSERT INTO lab.slow_by_air
+SELECT a, avg(k.kw / GREATEST(0.1, public.ottoq_sim_compute_charge_rate(50, a + 5 + u * 0.5, a, 350, 200, 93, 95, 0, 'plan')))
+  FROM generate_series(-35, 50) a, generate_series(0, 16) u, (SELECT public.ottoq_sim_compute_charge_rate(50, 25, 25, 350, 200, 93, 95, 0, 'plan') AS kw) k
+ GROUP BY a;
+CREATE OR REPLACE FUNCTION lab.charge_slow(p_air numeric) RETURNS float8 LANGUAGE sql STABLE AS $f$
+  SELECT COALESCE((SELECT slow FROM lab.slow_by_air WHERE air = LEAST(50, GREATEST(-35, round(p_air)))::int), 1)
+$f$;
+
+-- What the hours ahead hold, in steps of ten minutes: the energy a car out will have used by the end of each step, on average
+-- (riders by hour, the cars that must be out because the depot holds only so many, the engine's energy formula), and how slow
+-- a charge will be. The air is today's with the month's usual swing by hour.
+CREATE OR REPLACE FUNCTION lab.hours_ahead(p_run uuid, p_clock timestamptz, p_steps int, OUT used float8[], OUT slow float8[]) LANGUAGE plpgsql STABLE
+SET search_path TO 'twin', 'ottoq', 'public', 'extensions' AS $f$
+DECLARE
+  v_air float8 := COALESCE(ottoq_sim_site_ambient_c(p_run, p_clock), 20); v_now int := EXTRACT(HOUR FROM p_clock AT TIME ZONE 'America/Chicago')::int;
+  v_half float8 := COALESCE((ottoq_feed_plan('ambient_temp_c')->'monthly'->to_char(p_clock AT TIME ZONE 'America/Chicago', 'MM')->>'diurnal_half_c')::float8, 5);
+  v_places float8 := ottoq_policy_get(p_run, 'lab_yard_places', 131); v_kmh float8 := ottoq_policy_get(p_run, 'lab_work_kmh', 16.8); v_parked float8 := ottoq_policy_get(p_run, 'lab_standby_kw', 0.5);
+  v_fleet float8; v_at timestamptz; v_h int; v_last int := -1; v_kw float8; v_t float8; v_slow float8; v_ask float8; v_work float8; v_sum float8 := 0;
+BEGIN
+  SELECT count(*) INTO v_fleet FROM vehicles v JOIN ottoq_sim_runs r ON r.depot_id = v.home_depot_id WHERE r.sim_run_id = p_run AND v.category = 'autonomous';
+  used := '{}'; slow := '{}';
+  FOR k IN 0..p_steps - 1 LOOP
+    v_at := p_clock + k * interval '10 minutes'; v_h := EXTRACT(HOUR FROM v_at AT TIME ZONE 'America/Chicago')::int;
+    IF v_h <> v_last THEN
+      v_last := v_h; v_t := v_air + v_half * (cos(radians(15.0 * (v_h - 14))) - cos(radians(15.0 * (v_now - 14))));
+      v_slow := lab.charge_slow(v_t::numeric); v_ask := lab.riders_ask(p_run, v_at);
+      v_work := LEAST(1, v_ask / GREATEST(1, v_ask, v_fleet - v_places));
+      v_kw := v_work * 1.02 * ottoq_sim_compute_discharge_rate((v_kmh / 0.625)::numeric, v_t::numeric, 90, 0.625, NULL, 0, 'plan') + (1 - v_work) * v_parked;
+    END IF;
+    v_sum := v_sum + v_kw / 6; used := used || v_sum; slow := slow || v_slow;
+  END LOOP;
+END $f$;
+
+-- The look-ahead. Every car out has a latest minute at which its charge can start: its battery, less what the hours ahead will
+-- take, reaches the calling line. The posts are given to those charges from the last one backwards, each as late as it can be
+-- and still leave room for the ones after it. With no rush ahead every car keeps its own latest minute and nobody comes early;
+-- with one, the charges that will not fit in it slide forward into the quiet hours before, emptiest car first. minutes from now.
+CREATE OR REPLACE FUNCTION lab.look_ahead(p_run uuid, p_clock timestamptz, p_posts int) RETURNS TABLE (car uuid, late float8) LANGUAGE plpgsql
+SET search_path TO 'twin', 'ottoq', 'public', 'extensions' AS $f$
+#variable_conflict use_column
+DECLARE
+  v_steps int := (ottoq_policy_get(p_run, 'lab_look_ahead_h', 0) * 6)::int; v_np int := GREATEST(1, p_posts - ottoq_policy_get(p_run, 'lab_ahead_spare_posts', 3)::int);
+  v_call_at float8 := ottoq_policy_get(p_run, 'lab_call_at_pct', 8.5); v_hold float8 := ottoq_policy_get(p_run, 'lab_change_before_min', 2.5) + ottoq_policy_get(p_run, 'lab_change_after_min', 5);
+  v_burn_kw float8 := ottoq_policy_get(p_run, 'lab_plan_burn_kw', 6.5); v_drive float8 := 14;       -- the average drive home, a rider dropped off first
+  v_used float8[]; v_slow float8[]; v_from float8[]; b int; r record; v_at float8; v_need float8; v_soc float8;
+BEGIN
+  IF v_steps < 1 THEN RETURN; END IF;
+  SELECT h.used, h.slow INTO v_used, v_slow FROM lab.hours_ahead(p_run, p_clock, v_steps) h;
+  v_from := array_fill(1e9::float8, ARRAY[v_np]);
+  FOR r IN
+    SELECT q.car, q.kwh, q.post_min, q.soc, q.target, 10.0 * (width_bucket(q.spare, v_used) + 1) + v_drive AS by_min
+      FROM (SELECT o.*, (o.soc - v_call_at) / 100.0 * o.kwh - v_burn_kw * v_drive / 60.0 AS spare
+              FROM (SELECT d.vehicle_id AS car, c.kwh, c.post_min, ottoq_effective_target_soc_at(v.id, p_clock)::float8 AS target,
+                           GREATEST(0, d.soc_at_dispatch_pct - COALESCE(d.energy_consumed_kwh, 0) / v.battery_capacity_kwh * 100.0)::float8 AS soc
+                      FROM ottoq_vehicle_dispatches d JOIN vehicles v ON v.id = d.vehicle_id JOIN lab.car c ON c.vehicle_id = v.id
+                     WHERE d.sim_run_id = p_run AND d.status = 'active') o) q
+     WHERE q.spare < v_used[v_steps]
+     ORDER BY 6 DESC, q.car
+  LOOP
+    b := 1; FOR i IN 2..v_np LOOP IF v_from[i] > v_from[b] THEN b := i; END IF; END LOOP;
+    v_need := v_hold + lab.charge_min(r.post_min, v_call_at, r.target) * v_slow[LEAST(v_steps, GREATEST(1, (r.by_min / 10)::int))];
+    v_at := LEAST(v_from[b] - v_need, r.by_min);
+    IF v_at < r.by_min THEN                                                            -- earlier than it must: fuller, so quicker
+      v_soc := LEAST(r.soc, v_call_at + (v_used[LEAST(v_steps, GREATEST(1, (r.by_min / 10)::int))] - v_used[LEAST(v_steps, GREATEST(1, (v_at / 10)::int))]) / r.kwh * 100.0);
+      v_need := v_hold + lab.charge_min(r.post_min, v_soc, r.target) * v_slow[LEAST(v_steps, GREATEST(1, (v_at / 10)::int))];
+      v_at := LEAST(v_from[b] - v_need, r.by_min);
+    END IF;
+    v_from[b] := v_at; car := r.car; late := v_at; RETURN NEXT;
+  END LOOP;
+END $f$;
+
+CREATE UNLOGGED TABLE IF NOT EXISTS lab.plan_log (at timestamptz, posts int, open_now int, waiting int, homebound int, called jsonb, inside int, asked int, out int);
+
+CREATE OR REPLACE FUNCTION lab.appointments(p_run uuid, p_clock timestamptz, p_tick numeric) RETURNS jsonb LANGUAGE plpgsql
+SET search_path TO 'twin', 'ottoq', 'public', 'extensions' AS $f$
+DECLARE
+  v_depot uuid; v_open float8[] := '{}'; v_calls jsonb := '{}'; v_n int; b int; i int; r record;
+  v_tick float8 := GREATEST(p_tick, 0.1); v_begin float8; v_arrive float8; v_soc float8; v_must boolean; v_due boolean;
+  v_early float8 := ottoq_policy_get(p_run, 'lab_early_min', 5); v_before float8 := ottoq_policy_get(p_run, 'lab_change_before_min', 2.5);
+  v_after float8 := ottoq_policy_get(p_run, 'lab_change_after_min', 5); v_floor float8 := ottoq_policy_get(p_run, 'lab_floor_pct', 5);
+  v_call_at float8 := ottoq_policy_get(p_run, 'lab_call_at_pct', 8.5); v_checkin float8 := ottoq_policy_get(p_run, 'lab_checkin_h', 24);
+  v_burn_kw float8 := ottoq_policy_get(p_run, 'lab_plan_burn_kw', 6.5);
+  v_hour int := EXTRACT(HOUR FROM p_clock AT TIME ZONE 'America/Chicago')::int; v_night boolean;
+  v_inside int; v_homebound int := 0; v_out int; v_asked int; v_waiting int := 0; v_room int; v_extra int := 0; v_share numeric; v_free int := 0;
+  v_count jsonb := '{}'; v_trigger text; v_slow float8 := lab.charge_slow(ottoq_sim_site_ambient_c(p_run, p_clock));
+  v_slack float8 := ottoq_policy_get(p_run, 'lab_ahead_slack_min', 30); v_ahead_max float8 := ottoq_policy_get(p_run, 'lab_ahead_max_pct', 35);
+BEGIN
+  SELECT depot_id INTO v_depot FROM ottoq_sim_runs WHERE sim_run_id = p_run;
+  v_night := v_hour >= 22 OR v_hour < 6;
+  v_share := lab.work_share(p_run, p_clock);
+  v_asked := lab.riders_ask(p_run, p_clock);
+
+  -- 1. when each working post opens
+  FOR r IN
+    SELECT s.id, v.id AS car, v.current_soc::float8 AS soc, o.id AS session, c.post_min, lab.charge_slow(COALESCE(o.ambient_temp_c, ottoq_sim_site_ambient_c(p_run, p_clock))) AS slow,
+           CASE WHEN v.id IS NOT NULL THEN ottoq_effective_target_soc_at(v.id, p_clock)::float8 END AS target
+      FROM stalls s JOIN ottoq_ocpp_chargers h ON h.charger_id = s.ocpp_charger_id
+      LEFT JOIN vehicles v ON v.id = s.current_vehicle_id
+      LEFT JOIN ocpp_sessions o ON o.stall_id = s.id AND o.status = 'active' AND o.sim_run_id = p_run
+      LEFT JOIN lab.car c ON c.vehicle_id = v.id
+     WHERE s.depot_id = v_depot AND s.stall_kind = 'charging' AND h.station_state::text <> 'Faulted'
+     ORDER BY s.id
+  LOOP
+    IF r.car IS NULL THEN v_open := v_open || 0::float8; v_free := v_free + 1;
+    ELSIF r.session IS NOT NULL OR r.soc < r.target - 1 THEN
+      v_open := v_open || (ceil(lab.charge_min(r.post_min, r.soc, r.target) * r.slow / v_tick) * v_tick + v_after);
+    ELSE v_open := v_open || LEAST(v_after, v_tick);
+    END IF;
+  END LOOP;
+  v_n := COALESCE(array_length(v_open, 1), 0);
+  IF v_n = 0 THEN RETURN '{}'::jsonb; END IF;
+
+  -- 2. the cars here that still need a post, then the cars driving in, in the order they reach the gate
+  FOR r IN
+    SELECT q.*, c.post_min FROM (
+      SELECT v.id AS car, 0::float8 AS arrive, min(n.arrived_at) AS since, v.current_soc::float8 AS soc, ottoq_effective_target_soc_at(v.id, p_clock)::float8 AS target, false AS homebound
+        FROM vehicles v JOIN ottoq_visit_needs n ON n.vehicle_id = v.id AND n.sim_run_id = p_run AND n.status IN ('open', 'in_progress')
+        LEFT JOIN stalls s ON s.id = v.current_stall_id
+       WHERE v.home_depot_id = v_depot AND v.category = 'autonomous' AND v.current_state::text NOT IN ('deployed', 'en_route_to_depot', 'offline')
+         AND s.stall_kind IS DISTINCT FROM 'charging'
+         AND EXISTS (SELECT 1 FROM jsonb_array_elements(n.atoms) a WHERE a->>'svc' = 'charge' AND COALESCE(a->>'status', 'pending') NOT IN ('done', 'cancelled'))
+       GROUP BY v.id
+      UNION ALL
+      SELECT d.vehicle_id, GREATEST(0, ceil((EXTRACT(EPOCH FROM (d.returning_started_at - p_clock)) / 60.0 + COALESCE(d.return_eta_minutes, 30)) / v_tick) * v_tick)::float8,
+             d.returning_started_at, v.current_soc::float8, ottoq_effective_target_soc_at(v.id, p_clock)::float8, true
+        FROM ottoq_vehicle_dispatches d JOIN vehicles v ON v.id = d.vehicle_id
+       WHERE d.sim_run_id = p_run AND d.status = 'returning') q
+      JOIN lab.car c ON c.vehicle_id = q.car
+     ORDER BY q.arrive, q.since, q.car
+  LOOP
+    IF r.homebound THEN v_homebound := v_homebound + 1; ELSE v_waiting := v_waiting + 1; END IF;
+    CONTINUE WHEN r.soc >= r.target - 1;
+    b := 1; FOR i IN 2..v_n LOOP IF v_open[i] < v_open[b] THEN b := i; END IF; END LOOP;
+    v_open[b] := GREATEST(v_open[b], r.arrive) + v_before + lab.charge_min(r.post_min, r.soc, r.target) * v_slow + v_after;
+  END LOOP;
+
+  -- 3. the cars out, each given the next opening
+  SELECT count(*) INTO v_out FROM ottoq_vehicle_dispatches WHERE sim_run_id = p_run AND status = 'active';
+  SELECT count(*) INTO v_inside FROM vehicles WHERE home_depot_id = v_depot AND category = 'autonomous' AND current_state::text NOT IN ('deployed', 'en_route_to_depot');
+  v_room := ottoq_policy_get(p_run, 'lab_yard_places', 131)::int - v_inside - v_homebound;
+  IF v_night AND ottoq_policy_get(p_run, 'lab_night_calls', 1) >= 1 THEN
+    v_extra := GREATEST(0, LEAST(v_room, v_out + v_homebound - v_asked - 2));
+  END IF;
+  FOR r IN
+    WITH outside AS MATERIALIZED (
+      SELECT d.vehicle_id AS car, c.kwh, c.post_min, EXTRACT(EPOCH FROM (p_clock - d.dispatched_at))::float8 / 3600.0 AS out_h,
+             GREATEST(0, d.soc_at_dispatch_pct - COALESCE(d.energy_consumed_kwh, 0) / v.battery_capacity_kwh * 100.0)::float8 AS soc,
+             ottoq_effective_target_soc_at(v.id, p_clock)::float8 AS target
+        FROM ottoq_vehicle_dispatches d JOIN vehicles v ON v.id = d.vehicle_id JOIN lab.car c ON c.vehicle_id = v.id
+       WHERE d.sim_run_id = p_run AND d.status = 'active'),
+    asked AS MATERIALIZED (
+      SELECT x.*, l.late, x.soc <= v_call_at + 15 AS low, COALESCE(x.soc <= v_ahead_max AND l.late <= 60 + v_slack, false) AS ahead, v_checkin > 0 AND x.out_h >= v_checkin AS long_out,
+             CASE WHEN v_extra > 0 AND x.soc < x.target - 3 THEN row_number() OVER (ORDER BY x.soc, x.car) END AS emptiest
+        FROM outside x LEFT JOIN lab.look_ahead(p_run, p_clock, v_n) l USING (car)),
+    timed AS MATERIALIZED (
+      SELECT a.*, (ceil((ottoq_computed_eta_minutes(a.car, v_depot, p_run, p_clock)
+                         + lab.finish_ride_min(p_run, a.car, p_clock, lab.working(p_run, a.car, p_clock, v_share))) / v_tick) * v_tick)::float8 AS drive
+        FROM asked a WHERE a.low OR a.ahead OR a.long_out OR a.emptiest <= 60),
+    sorted AS (
+      SELECT t.*, CASE WHEN t.soc <= v_call_at + v_burn_kw * t.drive / 60.0 / t.kwh * 100.0 THEN 1 WHEN t.ahead AND t.late <= t.drive + v_slack THEN 2 WHEN t.long_out THEN 3 WHEN t.emptiest <= 60 THEN 4 END AS why
+        FROM timed t)
+    SELECT s.*
+      FROM sorted s WHERE s.why IS NOT NULL
+     ORDER BY s.why, CASE s.why WHEN 1 THEN (s.soc - v_floor) / 100.0 * s.kwh / v_burn_kw * 60.0 - s.drive WHEN 2 THEN s.late WHEN 3 THEN -s.out_h ELSE s.soc END, s.car
+  LOOP
+    b := 1; FOR i IN 2..v_n LOOP IF v_open[i] < v_open[b] THEN b := i; END IF; END LOOP;
+    -- nobody further down can be on time for an opening more than an hour and a half off; only an empty car still matters
+    EXIT WHEN r.why > 1 AND v_open[b] > 90;
+    v_arrive := r.soc - v_burn_kw * r.drive / 60.0 / r.kwh * 100.0;
+    v_must := r.why = 1 AND v_arrive - v_burn_kw * v_tick / 60.0 / r.kwh * 100.0 <= v_floor;
+    v_due := v_open[b] <= r.drive + v_early;
+    CONTINUE WHEN r.why = 4 AND (LEAST(v_extra, v_room) <= 0 OR NOT v_due);
+    IF v_must OR v_due THEN
+      v_trigger := (ARRAY['low_soc_reserve', 'ahead_of_rush', 'daily_check_in', 'surplus_to_demand'])[r.why];
+      v_calls := v_calls || jsonb_build_object(r.car::text, jsonb_build_object('trigger', v_trigger, 'must', v_must, 'opens_in_min', round(v_open[b]::numeric, 1),
+                                                                              'drive_min', r.drive, 'soc', round(r.soc::numeric, 1), 'hours_out', round(r.out_h::numeric, 1)));
+      v_count := v_count || jsonb_build_object(v_trigger, COALESCE((v_count->>v_trigger)::int, 0) + 1);
+      v_room := v_room - 1; IF r.why = 4 THEN v_extra := v_extra - 1; END IF;
+    END IF;
+    -- called or not, the opening is this car's
+    v_open[b] := GREATEST(v_open[b], r.drive) + v_before + lab.charge_min(r.post_min, GREATEST(2, v_arrive), r.target) * v_slow + v_after;
+  END LOOP;
+  INSERT INTO lab.plan_log VALUES (p_clock, v_n, v_free, v_waiting, v_homebound, v_count, v_inside, v_asked, v_out);
+  RETURN v_calls;
+END $f$;
+
+SELECT lab.swap(lab.fn('twin', 'ottoq_sim_advance_deployed_telemetry'),
+  '  v_lab_working boolean;',
+  '  v_lab_working boolean;
+  v_lab_calls jsonb := lab.appointments(p_sim_run_id, p_sim_clock_now, p_tick_minutes);');
+SELECT lab.swap(lab.fn('twin', 'ottoq_sim_advance_deployed_telemetry'),
+  '    v_should_return := COALESCE(v_ret_should, false);
+',
+  '    v_should_return := COALESCE(v_ret_should, false);
+    IF v_dispatch.status = ''active'' THEN
+      IF v_lab_calls ? v_dispatch.vehicle_id::text
+         AND NOT (v_should_return AND v_ret_trigger IN (''critical_reserve'', ''fault_safety_critical'', ''fault_major'', ''rider_flag_cleaning'', ''comms_stale'')) THEN
+        v_should_return := true;
+        v_ret_trigger := v_lab_calls->v_dispatch.vehicle_id::text->>''trigger'';
+        v_ret_urgency := CASE WHEN v_ret_trigger = ''low_soc_reserve'' THEN ''urgent'' ELSE ''routine'' END;
+        v_ret_deferrable := false;
+        v_ret_ev := COALESCE(v_ret_ev, ''{}''::jsonb) || jsonb_build_object(''lab_appointment'', v_lab_calls->v_dispatch.vehicle_id::text);
+      ELSIF v_should_return AND v_ret_trigger IN (''low_soc_reserve'', ''overnight_prestage'', ''wash_cadence'') THEN
+        v_should_return := false;
+      END IF;
+    END IF;
+');

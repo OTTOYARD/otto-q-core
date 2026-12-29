@@ -15,14 +15,13 @@ from concurrent.futures import ThreadPoolExecutor
 import fast_model as f
 
 SEEDS = range(1, 13)
-COARSE = range(150, 1201, 50)
 MEANS = ("visits_a_car", "wait_mean", "wait_p95", "wait_max", "within_30_pct", "within_10_pct", "wash_wait_mean", "wash_within_30_pct", "gate_to_ready_mean",
          "gate_to_ready_p95", "ready_to_leaving_mean", "posts_charging", "posts_held", "riders_served_pct", "riders_served_8am_10pm_pct",
          "miles_a_car", "kwh_a_car", "waiting_pct", "most_inside", "charged_to_mean", "charges", "never_plugged", "hours_working_a_car", "line_max")
 
 
 def passes(x: dict) -> bool:
-    return x["within_30_pct"] >= 95 and x["wash_within_30_pct"] >= 95 and x["riders_served_8am_10pm_pct"] >= 97 and x["never_plugged"] < 0.5
+    return bool(x["within_30_pct"] >= 95 and x["wash_within_30_pct"] >= 95 and x["riders_served_8am_10pm_pct"] >= 97 and x["never_plugged"] < 0.5)
 
 
 def mean(xs: list[dict]) -> dict:
@@ -40,18 +39,20 @@ def mean(xs: list[dict]) -> dict:
 
 
 def sweep(kw: dict, pool) -> list[dict]:
-    """Every 50 cars with 4 seeds until two sizes in a row fail; then every 25 cars around the limit, and 300, with 12."""
+    """Every 100 cars with 4 seeds until two sizes in a row fail; the 50 between; then every 25 cars around the limit, and 300, with 12 seeds."""
     def play(fleets, seeds):
         res = list(pool.map(lambda j: f.run(f.Rules(fleet=j[0], seed=j[1], **kw)), [(n, s) for n in fleets for s in seeds]))
         return [mean(res[i: i + len(seeds)]) for i in range(0, len(res), len(seeds))]
     rows, failed = {}, 0
-    for n in COARSE:
+    for n in range(100, 1301, 100):
         x = rows[n] = play([n], SEEDS[:4])[0]
         failed = 0 if x["pass"] else failed + 1
-        if failed == 2:
+        if failed == 2 or (failed and x["within_30_pct"] < 60):
             break
-    top = largest(sorted(rows.values(), key=lambda x: x["fleet"])) or 125
-    near = [n for n in (300, top - 25, top, top + 25, top + 50, top + 75) if n > 0]
+    top = largest(sorted(rows.values(), key=lambda x: x["fleet"]))
+    rows[top + 50] = play([top + 50], SEEDS[:4])[0]
+    top = largest(sorted(rows.values(), key=lambda x: x["fleet"])) or 50
+    near = sorted({n for n in (300, 400, top - 25, top, top + 25, top + 50) if n > 0})
     rows.update((x["fleet"], x) for x in play(near, SEEDS))
     return sorted(rows.values(), key=lambda x: x["fleet"])
 
@@ -66,11 +67,26 @@ def largest(rows: list[dict]) -> int:
     return best
 
 
-SITE = dict()
 LULL = dict(lull=True)
+AHEAD = dict(look_ahead_h=24.0, ahead_max_battery=35.0)
+STRICT = dict(night_surplus=False, timer_h=0.0)
+# the measured day: average January and July weather in Nashville (NOAA normals 1991-2020), the lab's September day for "mild"
+DAYS = {
+    "mild weekday, 20 C": dict(), "July weekday, 27 C": dict(air_mean=27.1), "heat wave, 32 C": dict(air_mean=32.0),
+    "January weekday, 4 C": dict(air_mean=4.2, plan_burn_kw=9.0), "cold snap, -5 C": dict(air_mean=-5.0, plan_burn_kw=11.0),
+    "mild Friday": dict(demand="friday"), "mild Saturday": dict(demand="saturday"), "January Saturday": dict(demand="saturday", air_mean=4.2, plan_burn_kw=9.0),
+}
 ARMS = {
+    "days_strict": {k: dict(v, **STRICT) for k, v in DAYS.items()},                        # called for battery only, near 10%
+    "days_checkin": {k: dict(v) for k, v in DAYS.items()},                                 # + the daily check-in and cars no rider needs at night
+    "days_100": {k: dict(v, **AHEAD) for k, v in DAYS.items()},                            # + the look-ahead
+    "days_100_cap20": {k: dict(v, **AHEAD, ) | dict(ahead_max_battery=20.0) for k, v in DAYS.items()},
+    "days_90": {k: dict(v, target=90.0, **AHEAD) for k, v in DAYS.items()},
+    "days_80": {k: dict(v, target=80.0, **AHEAD) for k, v in DAYS.items()},
+    "days_100_warm": {k: dict(v, warm_battery=True, **AHEAD) for k, v in DAYS.items() if "air_mean" in v},
+    "days_90_warm": {k: dict(v, warm_battery=True, target=90.0, **AHEAD) for k, v in DAYS.items() if "air_mean" in v},
     "policy": {
-        "1 engine rules, right inputs: called at 10%, night calls paced": dict(timing_appointment=False),
+        "1 engine rules, right inputs: called at 10%, night calls paced": dict(timing_appointment=False, own_drive=False, call_at=10.0),
         "2 appointments, called only at 10% (no other charge trips)": dict(night_surplus=False, timer_h=0.0),
         "3 appointments + cars no rider needs at night": dict(timer_h=0.0),
         "4 appointments + night + daily check-in": dict(),
@@ -79,6 +95,13 @@ ARMS = {
         "7 ... + cars no rider needs by day, at or under 50%": dict(LULL, lull_max_battery=50.0),
         "8 ... + cars no rider needs by day, any battery": dict(LULL),
         "9 same as 4, check-ins on the fixed timer (as the engine does)": dict(timer_h=25.0, timer_slack_h=0.0),
+        "10 same as 4, one average drive home for every car": dict(own_drive=False, call_at=10.0),
+        "11 same as 4, cars called to the minute": dict(early_min=0.0),
+        "12 same as 4, cars up to 10 minutes early": dict(early_min=10.0),
+        "13 same as 4, cars up to 15 minutes early": dict(early_min=15.0),
+        "14 same as 4, check-in after 20 hours": dict(timer_h=20.0),
+        "15 same as 4, check-in after 16 hours": dict(timer_h=16.0),
+        "16 same as 4, check-in after 12 hours": dict(timer_h=12.0),
     },
     "target": {
         "100%": dict(), "90%": dict(target=90.0), "80%": dict(target=80.0), "100%, 90% while cars wait": dict(busy_target=90.0),
@@ -86,11 +109,12 @@ ARMS = {
     },
     "miles": {f"{m} miles a day": dict(miles_a_day=float(m)) for m in (100, 125, 143, 172, 208)},
     "inputs": {
-        "base": dict(), "10 min of post change-over, not 4": dict(before_charge=5.0, after_charge=5.0), "6 min": dict(before_charge=3.0, after_charge=3.0),
+        "base": dict(), "10 min of post change-over, not 4.5": dict(before_charge=5.0, after_charge=5.0), "7 min": dict(before_charge=3.5, after_charge=3.5),
         "2 posts down": dict(posts_down=2.0), "no post ever down": dict(posts_down=0.0), "computer 0.3 kW": dict(accessory_kw=0.3), "computer 1.5 kW": dict(accessory_kw=1.5),
-        "home within 10 km": dict(home_radius_km=10.0), "home within 15 km": dict(home_radius_km=15.0), "wash every day": dict(wash_every_days=1.0),
-        "standby 1 kW": dict(standby_kw=1.0), "called at 15%": dict(call_at=15.0), "called at 20%": dict(call_at=20.0), "no parking limit": dict(yard_legal=False),
-        "28 posts": dict(posts=28), "40 posts": dict(posts=40),
+        "home within 10 km": dict(home_radius_km=10.0), "home within 15 km": dict(home_radius_km=15.0), "wash every day": dict(wash_every_days=1.0), "wash every 2 days": dict(wash_every_days=2.0), "10 min a wash": dict(wash_min=10.0),
+        "standby 1 kW": dict(standby_kw=1.0), "called at 7% and its drive": dict(call_at=7.0), "at 10%": dict(call_at=10.0), "at 12%": dict(call_at=12.0), "at 15%": dict(call_at=15.0), "at 20%": dict(call_at=20.0),
+        "home within 10 km, at 12%": dict(home_radius_km=10.0, call_at=12.0), "home within 15 km, at 15%": dict(home_radius_km=15.0, call_at=15.0), "no parking limit": dict(yard_legal=False),
+        "28 posts": dict(posts=28), "40 posts": dict(posts=40), "rider reports 6% a day": dict(flag_trips=0.06), "rider reports 10% a day": dict(flag_trips=0.10),
     },
     "mix": {"lab mix": dict(), "all I-Pace": dict(mix="ipace"), "all Ojai": dict(mix="ojai"), "half and half": dict(mix="waymo"), "all Model Y": dict(mix="modely"),
             "all Zoox": dict(mix="zoox"), "all Cybercab (48 kWh, 0.165 kWh a mile)": dict(mix="cybercab", kwh_mile=0.10, accessory_kw=0.5)},
@@ -110,7 +134,7 @@ def show(name: str, rows: list[dict]) -> None:
 def main() -> None:
     names = list(ARMS) if sys.argv[1:] == ["all"] else sys.argv[1:]
     os.makedirs(os.path.join(f.HERE, "sweeps"), exist_ok=True)
-    with ThreadPoolExecutor(4) as pool:
+    with ThreadPoolExecutor(int(os.environ.get("THREADS", 4))) as pool:
         for name in names:
             print(f"\n=== {name}")
             done = {}
