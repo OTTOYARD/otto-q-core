@@ -1,0 +1,4567 @@
+{
+ "standard_depot": {
+  "posts": 30,
+  "wash_bays": 3,
+  "service_bays": 2
+ },
+ "duty_cycles": {
+  "": "as run today (home at 45%, charge to 100%)",
+  "deep": "home at 15%, charge to 100%",
+  "deep90": "home at 15%, charge to 90%",
+  "deep80": "home at 15%, charge to 80%",
+  "rh": "ride-hail duty cycle v1 (home at 10%, measured demand by hour, soil at real mileage, charge to 80%), second day",
+  "rhp": "ride-hail duty cycle v1 plus pull recall (emptiest cars called home when a post is free), second day",
+  "rh2": "ride-hail duty cycle v1, deploy floor 75 (the 80% what-if's artefact removed), second day",
+  "rhp2": "ride-hail duty cycle v1 plus pull recall at 50%, deploy floor 75, second day",
+  "rhp30": "ride-hail duty cycle v1 plus pull recall at 30% or below, second day",
+  "rhp3": "ride-hail, deploy floor 75, pull recall that stands down while a car waits at home; charger faults at the stress setting; second day",
+  "rh4": "ride-hail, deploy floor 75, charger faults depot-grade (ports up more than 97%); second day",
+  "rhp4": "ride-hail, deploy floor 75, pull recall that stands down while a car waits, charger faults depot-grade; second day",
+  "rhp5": "ride-hail at real mileage (about 141 miles a car a day), pull recall that stands down while a car waits, charger faults depot-grade, deploy floor 75; second day",
+  "rhp6": "as the row above, with the morning release cap raised from 6 to 20 cars a tick (a car out every 15 seconds); second day",
+  "rh6": "real mileage, release cap 20, NO pull recall: a car comes home to charge only at 10% or below; any charge above that rides along with another reason for the visit; second day",
+  "rh7": "rh6 plus a realistic, varied drive back to the depot (mean about 17 minutes); second day"
+ },
+ "rows": [
+  {
+   "duty": "",
+   "duty_words": "as run today (home at 45%, charge to 100%)",
+   "fleet": 116,
+   "seeds": [
+    171717,
+    424242
+   ],
+   "run_ids": [
+    "6416c363-edc6-4f92-a26f-5b506dba33db",
+    "682f230f-d889-47c5-bb01-f375df79189f"
+   ],
+   "cars_serviced": [
+    116,
+    116
+   ],
+   "visits": [
+    418,
+    409
+   ],
+   "left_ready": [
+    321,
+    311
+   ],
+   "wait_mean": [
+    4.5,
+    2.0
+   ],
+   "wait_p95": [
+    25.0,
+    15.0
+   ],
+   "wait_max": [
+    65.0,
+    30.0
+   ],
+   "wait_p50": [
+    0.0,
+    0.0
+   ],
+   "within_30_pct": [
+    97.9,
+    100.0
+   ],
+   "never_plugged_in": [
+    2,
+    0
+   ],
+   "out_working_pct": [
+    78.0,
+    76.4
+   ],
+   "waiting_pct": [
+    2.5,
+    2.6
+   ],
+   "charging_pct": [
+    12.7,
+    13.4
+   ],
+   "session_min": [
+    43.8,
+    45.6
+   ],
+   "kwh_per_visit": [
+    38.5,
+    38.7
+   ],
+   "visits_per_car": [
+    3.6,
+    3.53
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    93.6,
+    92.3
+   ],
+   "worst_hour_met_pct": [
+    20.0,
+    46.0
+   ],
+   "soc_at_plug_in": [
+    64.1,
+    63.8
+   ],
+   "most_at_gate_one_hour_pct": [
+    37.9,
+    33.6
+   ],
+   "visits_per_car_measured": [
+    3.6,
+    3.53
+   ]
+  },
+  {
+   "duty": "",
+   "duty_words": "as run today (home at 45%, charge to 100%)",
+   "fleet": 125,
+   "seeds": [
+    171717
+   ],
+   "run_ids": [
+    "d2af4ccf-5df3-465d-be9d-cd33f619eea9"
+   ],
+   "cars_serviced": [
+    125
+   ],
+   "visits": [
+    454
+   ],
+   "left_ready": [
+    347
+   ],
+   "wait_mean": [
+    4.0
+   ],
+   "wait_p95": [
+    25.0
+   ],
+   "wait_max": [
+    75.0
+   ],
+   "wait_p50": [
+    0.0
+   ],
+   "within_30_pct": [
+    97.4
+   ],
+   "never_plugged_in": [
+    1
+   ],
+   "out_working_pct": [
+    77.5
+   ],
+   "waiting_pct": [
+    2.6
+   ],
+   "charging_pct": [
+    12.6
+   ],
+   "session_min": [
+    42.9
+   ],
+   "kwh_per_visit": [
+    38.7
+   ],
+   "visits_per_car": [
+    3.63
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    93.4
+   ],
+   "worst_hour_met_pct": [
+    66.5
+   ],
+   "soc_at_plug_in": [
+    63.5
+   ],
+   "most_at_gate_one_hour_pct": [
+    35.2
+   ],
+   "visits_per_car_measured": [
+    3.63
+   ]
+  },
+  {
+   "duty": "",
+   "duty_words": "as run today (home at 45%, charge to 100%)",
+   "fleet": 135,
+   "seeds": [
+    171717
+   ],
+   "run_ids": [
+    "c40e699a-851e-4eee-af91-c60498407c16"
+   ],
+   "cars_serviced": [
+    135
+   ],
+   "visits": [
+    489
+   ],
+   "left_ready": [
+    374
+   ],
+   "wait_mean": [
+    12.8
+   ],
+   "wait_p95": [
+    55.0
+   ],
+   "wait_max": [
+    155.0
+   ],
+   "wait_p50": [
+    0.0
+   ],
+   "within_30_pct": [
+    80.5
+   ],
+   "never_plugged_in": [
+    2
+   ],
+   "out_working_pct": [
+    77.8
+   ],
+   "waiting_pct": [
+    3.0
+   ],
+   "charging_pct": [
+    12.6
+   ],
+   "session_min": [
+    43.1
+   ],
+   "kwh_per_visit": [
+    37.2
+   ],
+   "visits_per_car": [
+    3.62
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    93.7
+   ],
+   "worst_hour_met_pct": [
+    67.1
+   ],
+   "soc_at_plug_in": [
+    63.0
+   ],
+   "most_at_gate_one_hour_pct": [
+    43.0
+   ],
+   "visits_per_car_measured": [
+    3.62
+   ]
+  },
+  {
+   "duty": "",
+   "duty_words": "as run today (home at 45%, charge to 100%)",
+   "fleet": 150,
+   "seeds": [
+    171717,
+    424242
+   ],
+   "run_ids": [
+    "ab436019-4082-47dc-9fa2-ef666d1ed62c",
+    "aa46ff74-5e87-4228-a871-48a6fa39cab4"
+   ],
+   "cars_serviced": [
+    150,
+    150
+   ],
+   "visits": [
+    539,
+    516
+   ],
+   "left_ready": [
+    408,
+    389
+   ],
+   "wait_mean": [
+    10.8,
+    16.4
+   ],
+   "wait_p95": [
+    50.0,
+    55.0
+   ],
+   "wait_max": [
+    85.0,
+    135.0
+   ],
+   "wait_p50": [
+    0.0,
+    10.0
+   ],
+   "within_30_pct": [
+    87.7,
+    79.9
+   ],
+   "never_plugged_in": [
+    2,
+    0
+   ],
+   "out_working_pct": [
+    76.2,
+    74.8
+   ],
+   "waiting_pct": [
+    3.7,
+    5.8
+   ],
+   "charging_pct": [
+    12.9,
+    13.3
+   ],
+   "session_min": [
+    43.1,
+    44.8
+   ],
+   "kwh_per_visit": [
+    37.4,
+    38.9
+   ],
+   "visits_per_car": [
+    3.59,
+    3.44
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    92.1,
+    90.4
+   ],
+   "worst_hour_met_pct": [
+    65.0,
+    68.1
+   ],
+   "soc_at_plug_in": [
+    62.9,
+    62.4
+   ],
+   "most_at_gate_one_hour_pct": [
+    33.3,
+    32.7
+   ],
+   "visits_per_car_measured": [
+    3.59,
+    3.44
+   ]
+  },
+  {
+   "duty": "",
+   "duty_words": "as run today (home at 45%, charge to 100%)",
+   "fleet": 200,
+   "seeds": [
+    171717,
+    424242
+   ],
+   "run_ids": [
+    "bd574a15-cc3f-4929-a025-63d73d069d37",
+    "9b25f134-f8ce-4a24-b58a-a8c947ba1180"
+   ],
+   "cars_serviced": [
+    200,
+    200
+   ],
+   "visits": [
+    642,
+    621
+   ],
+   "left_ready": [
+    473,
+    448
+   ],
+   "wait_mean": [
+    86.0,
+    106.6
+   ],
+   "wait_p95": [
+    230.0,
+    255.0
+   ],
+   "wait_max": [
+    280.0,
+    280.0
+   ],
+   "wait_p50": [
+    45.0,
+    135.0
+   ],
+   "within_30_pct": [
+    47.2,
+    36.1
+   ],
+   "never_plugged_in": [
+    3,
+    1
+   ],
+   "out_working_pct": [
+    72.0,
+    64.5
+   ],
+   "waiting_pct": [
+    13.0,
+    21.3
+   ],
+   "charging_pct": [
+    11.5,
+    11.3
+   ],
+   "session_min": [
+    45.4,
+    47.5
+   ],
+   "kwh_per_visit": [
+    39.5,
+    39.7
+   ],
+   "visits_per_car": [
+    3.21,
+    3.1
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    86.9,
+    77.8
+   ],
+   "worst_hour_met_pct": [
+    63.6,
+    53.0
+   ],
+   "soc_at_plug_in": [
+    60.5,
+    61.2
+   ],
+   "most_at_gate_one_hour_pct": [
+    27.5,
+    20.0
+   ],
+   "visits_per_car_measured": [
+    3.21,
+    3.1
+   ]
+  },
+  {
+   "duty": "",
+   "duty_words": "as run today (home at 45%, charge to 100%)",
+   "fleet": 250,
+   "seeds": [
+    171717
+   ],
+   "run_ids": [
+    "cea404a1-ab7b-468e-89a6-efd9bb20482d"
+   ],
+   "cars_serviced": [
+    250
+   ],
+   "visits": [
+    723
+   ],
+   "left_ready": [
+    505
+   ],
+   "wait_mean": [
+    129.3
+   ],
+   "wait_p95": [
+    250.0
+   ],
+   "wait_max": [
+    470.0
+   ],
+   "wait_p50": [
+    185.0
+   ],
+   "within_30_pct": [
+    31.2
+   ],
+   "never_plugged_in": [
+    2
+   ],
+   "out_working_pct": [
+    68.0
+   ],
+   "waiting_pct": [
+    19.6
+   ],
+   "charging_pct": [
+    9.6
+   ],
+   "session_min": [
+    45.9
+   ],
+   "kwh_per_visit": [
+    43.4
+   ],
+   "visits_per_car": [
+    2.89
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    82.0
+   ],
+   "worst_hour_met_pct": [
+    51.4
+   ],
+   "soc_at_plug_in": [
+    58.7
+   ],
+   "most_at_gate_one_hour_pct": [
+    16.0
+   ],
+   "visits_per_car_measured": [
+    2.89
+   ]
+  },
+  {
+   "duty": "",
+   "duty_words": "as run today (home at 45%, charge to 100%)",
+   "fleet": 300,
+   "seeds": [
+    171717
+   ],
+   "run_ids": [
+    "70bc13d2-ac5f-427d-b35b-0ef685c72bbd"
+   ],
+   "cars_serviced": [
+    296
+   ],
+   "visits": [
+    734
+   ],
+   "left_ready": [
+    479
+   ],
+   "wait_mean": [
+    195.8
+   ],
+   "wait_p95": [
+    420.0
+   ],
+   "wait_max": [
+    495.0
+   ],
+   "wait_p50": [
+    250.0
+   ],
+   "within_30_pct": [
+    37.4
+   ],
+   "never_plugged_in": [
+    81
+   ],
+   "out_working_pct": [
+    56.2
+   ],
+   "waiting_pct": [
+    33.8
+   ],
+   "charging_pct": [
+    7.9
+   ],
+   "session_min": [
+    49.1
+   ],
+   "kwh_per_visit": [
+    46.1
+   ],
+   "visits_per_car": [
+    2.45
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    67.7
+   ],
+   "worst_hour_met_pct": [
+    52.1
+   ],
+   "soc_at_plug_in": [
+    54.6
+   ],
+   "most_at_gate_one_hour_pct": [
+    15.7
+   ],
+   "visits_per_car_measured": [
+    2.45
+   ]
+  },
+  {
+   "duty": "",
+   "duty_words": "as run today (home at 45%, charge to 100%)",
+   "fleet": 350,
+   "seeds": [
+    171717
+   ],
+   "run_ids": [
+    "88f9f4b4-5472-479c-8dcd-0880083351d2"
+   ],
+   "cars_serviced": [
+    322
+   ],
+   "visits": [
+    752
+   ],
+   "left_ready": [
+    459
+   ],
+   "wait_mean": [
+    234.8
+   ],
+   "wait_p95": [
+    475.0
+   ],
+   "wait_max": [
+    620.0
+   ],
+   "wait_p50": [
+    360.0
+   ],
+   "within_30_pct": [
+    41.0
+   ],
+   "never_plugged_in": [
+    104
+   ],
+   "out_working_pct": [
+    51.8
+   ],
+   "waiting_pct": [
+    39.7
+   ],
+   "charging_pct": [
+    6.6
+   ],
+   "session_min": [
+    49.8
+   ],
+   "kwh_per_visit": [
+    48.9
+   ],
+   "visits_per_car": [
+    2.15
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    62.4
+   ],
+   "worst_hour_met_pct": [
+    55.0
+   ],
+   "soc_at_plug_in": [
+    52.9
+   ],
+   "most_at_gate_one_hour_pct": [
+    12.3
+   ],
+   "visits_per_car_measured": [
+    2.15
+   ]
+  },
+  {
+   "duty": "",
+   "duty_words": "as run today (home at 45%, charge to 100%)",
+   "fleet": 400,
+   "seeds": [
+    171717
+   ],
+   "run_ids": [
+    "9fe7d3e3-13ae-41e9-949b-2dc11ac2236e"
+   ],
+   "cars_serviced": [
+    340
+   ],
+   "visits": [
+    789
+   ],
+   "left_ready": [
+    445
+   ],
+   "wait_mean": [
+    283.3
+   ],
+   "wait_p95": [
+    630.0
+   ],
+   "wait_max": [
+    935.0
+   ],
+   "wait_p50": [
+    40.0
+   ],
+   "within_30_pct": [
+    47.5
+   ],
+   "never_plugged_in": [
+    150
+   ],
+   "out_working_pct": [
+    43.7
+   ],
+   "waiting_pct": [
+    48.9
+   ],
+   "charging_pct": [
+    5.6
+   ],
+   "session_min": [
+    48.8
+   ],
+   "kwh_per_visit": [
+    46.0
+   ],
+   "visits_per_car": [
+    1.97
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    52.7
+   ],
+   "worst_hour_met_pct": [
+    45.1
+   ],
+   "soc_at_plug_in": [
+    54.1
+   ],
+   "most_at_gate_one_hour_pct": [
+    10.5
+   ],
+   "visits_per_car_measured": [
+    1.97
+   ]
+  },
+  {
+   "duty": "deep",
+   "duty_words": "home at 15%, charge to 100%",
+   "fleet": 116,
+   "seeds": [
+    171717,
+    424242
+   ],
+   "run_ids": [
+    "bc850767-3067-4dfe-91d6-9103eaeab9a5",
+    "aad915c3-6962-49a9-b046-ac71cf12848c"
+   ],
+   "cars_serviced": [
+    113,
+    116
+   ],
+   "visits": [
+    359,
+    368
+   ],
+   "left_ready": [
+    261,
+    271
+   ],
+   "wait_mean": [
+    13.3,
+    13.3
+   ],
+   "wait_p95": [
+    55.0,
+    60.0
+   ],
+   "wait_max": [
+    165.0,
+    80.0
+   ],
+   "wait_p50": [
+    0.0,
+    0.0
+   ],
+   "within_30_pct": [
+    80.7,
+    81.0
+   ],
+   "never_plugged_in": [
+    1,
+    0
+   ],
+   "out_working_pct": [
+    79.9,
+    79.4
+   ],
+   "waiting_pct": [
+    2.3,
+    2.6
+   ],
+   "charging_pct": [
+    10.3,
+    11.0
+   ],
+   "session_min": [
+    46.4,
+    47.1
+   ],
+   "kwh_per_visit": [
+    48.4,
+    46.8
+   ],
+   "visits_per_car": [
+    3.09,
+    3.17
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    null,
+    null
+   ],
+   "worst_hour_met_pct": [
+    null,
+    null
+   ],
+   "soc_at_plug_in": [
+    null,
+    null
+   ],
+   "most_at_gate_one_hour_pct": [
+    null,
+    null
+   ],
+   "visits_per_car_measured": [
+    3.09,
+    3.17
+   ]
+  },
+  {
+   "duty": "deep",
+   "duty_words": "home at 15%, charge to 100%",
+   "fleet": 150,
+   "seeds": [
+    171717
+   ],
+   "run_ids": [
+    "c72b6762-c972-4238-b34f-f73342d8091f"
+   ],
+   "cars_serviced": [
+    148
+   ],
+   "visits": [
+    455
+   ],
+   "left_ready": [
+    326
+   ],
+   "wait_mean": [
+    14.3
+   ],
+   "wait_p95": [
+    70.0
+   ],
+   "wait_max": [
+    90.0
+   ],
+   "wait_p50": [
+    0.0
+   ],
+   "within_30_pct": [
+    78.5
+   ],
+   "never_plugged_in": [
+    2
+   ],
+   "out_working_pct": [
+    79.3
+   ],
+   "waiting_pct": [
+    2.5
+   ],
+   "charging_pct": [
+    10.5
+   ],
+   "session_min": [
+    46.1
+   ],
+   "kwh_per_visit": [
+    49.4
+   ],
+   "visits_per_car": [
+    3.03
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    null
+   ],
+   "worst_hour_met_pct": [
+    null
+   ],
+   "soc_at_plug_in": [
+    null
+   ],
+   "most_at_gate_one_hour_pct": [
+    null
+   ],
+   "visits_per_car_measured": [
+    3.03
+   ]
+  },
+  {
+   "duty": "deep",
+   "duty_words": "home at 15%, charge to 100%",
+   "fleet": 200,
+   "seeds": [
+    171717,
+    424242
+   ],
+   "run_ids": [
+    "fcab882e-f179-4841-80d3-e19d56717888",
+    "c5dd7a35-7e31-45d9-b389-354e824741da"
+   ],
+   "cars_serviced": [
+    195,
+    198
+   ],
+   "visits": [
+    559,
+    566
+   ],
+   "left_ready": [
+    390,
+    397
+   ],
+   "wait_mean": [
+    53.4,
+    72.3
+   ],
+   "wait_p95": [
+    175.0,
+    170.0
+   ],
+   "wait_max": [
+    225.0,
+    240.0
+   ],
+   "wait_p50": [
+    25.0,
+    40.0
+   ],
+   "within_30_pct": [
+    54.8,
+    46.4
+   ],
+   "never_plugged_in": [
+    5,
+    2
+   ],
+   "out_working_pct": [
+    77.8,
+    74.4
+   ],
+   "waiting_pct": [
+    7.0,
+    10.4
+   ],
+   "charging_pct": [
+    10.1,
+    10.6
+   ],
+   "session_min": [
+    50.4,
+    51.5
+   ],
+   "kwh_per_visit": [
+    53.2,
+    51.9
+   ],
+   "visits_per_car": [
+    2.79,
+    2.83
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    null,
+    null
+   ],
+   "worst_hour_met_pct": [
+    null,
+    null
+   ],
+   "soc_at_plug_in": [
+    null,
+    null
+   ],
+   "most_at_gate_one_hour_pct": [
+    null,
+    null
+   ],
+   "visits_per_car_measured": [
+    2.79,
+    2.83
+   ]
+  },
+  {
+   "duty": "deep",
+   "duty_words": "home at 15%, charge to 100%",
+   "fleet": 250,
+   "seeds": [
+    171717
+   ],
+   "run_ids": [
+    "90f21e61-a011-448b-8628-ae955db6f765"
+   ],
+   "cars_serviced": [
+    244
+   ],
+   "visits": [
+    634
+   ],
+   "left_ready": [
+    428
+   ],
+   "wait_mean": [
+    105.3
+   ],
+   "wait_p95": [
+    350.0
+   ],
+   "wait_max": [
+    380.0
+   ],
+   "wait_p50": [
+    40.0
+   ],
+   "within_30_pct": [
+    46.9
+   ],
+   "never_plugged_in": [
+    44
+   ],
+   "out_working_pct": [
+    76.6
+   ],
+   "waiting_pct": [
+    10.2
+   ],
+   "charging_pct": [
+    8.7
+   ],
+   "session_min": [
+    51.3
+   ],
+   "kwh_per_visit": [
+    56.6
+   ],
+   "visits_per_car": [
+    2.54
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    null
+   ],
+   "worst_hour_met_pct": [
+    null
+   ],
+   "soc_at_plug_in": [
+    null
+   ],
+   "most_at_gate_one_hour_pct": [
+    null
+   ],
+   "visits_per_car_measured": [
+    2.54
+   ]
+  },
+  {
+   "duty": "deep",
+   "duty_words": "home at 15%, charge to 100%",
+   "fleet": 300,
+   "seeds": [
+    171717
+   ],
+   "run_ids": [
+    "7681daef-259f-4606-9cdc-32126d01547d"
+   ],
+   "cars_serviced": [
+    287
+   ],
+   "visits": [
+    650
+   ],
+   "left_ready": [
+    409
+   ],
+   "wait_mean": [
+    162.2
+   ],
+   "wait_p95": [
+    540.0
+   ],
+   "wait_max": [
+    600.0
+   ],
+   "wait_p50": [
+    45.0
+   ],
+   "within_30_pct": [
+    42.2
+   ],
+   "never_plugged_in": [
+    69
+   ],
+   "out_working_pct": [
+    68.7
+   ],
+   "waiting_pct": [
+    21.3
+   ],
+   "charging_pct": [
+    7.8
+   ],
+   "session_min": [
+    54.1
+   ],
+   "kwh_per_visit": [
+    58.9
+   ],
+   "visits_per_car": [
+    2.17
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    null
+   ],
+   "worst_hour_met_pct": [
+    null
+   ],
+   "soc_at_plug_in": [
+    null
+   ],
+   "most_at_gate_one_hour_pct": [
+    null
+   ],
+   "visits_per_car_measured": [
+    2.17
+   ]
+  },
+  {
+   "duty": "deep90",
+   "duty_words": "home at 15%, charge to 90%",
+   "fleet": 300,
+   "seeds": [
+    171717
+   ],
+   "run_ids": [
+    "bb54aad6-7966-4f69-a39c-ca96ce6d28f7"
+   ],
+   "cars_serviced": [
+    288
+   ],
+   "visits": [
+    740
+   ],
+   "left_ready": [
+    497
+   ],
+   "wait_mean": [
+    125.5
+   ],
+   "wait_p95": [
+    395.0
+   ],
+   "wait_max": [
+    460.0
+   ],
+   "wait_p50": [
+    45.0
+   ],
+   "within_30_pct": [
+    38.3
+   ],
+   "never_plugged_in": [
+    37
+   ],
+   "out_working_pct": [
+    73.5
+   ],
+   "waiting_pct": [
+    15.8
+   ],
+   "charging_pct": [
+    6.0
+   ],
+   "session_min": [
+    41.5
+   ],
+   "kwh_per_visit": [
+    53.7
+   ],
+   "visits_per_car": [
+    2.47
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    null
+   ],
+   "worst_hour_met_pct": [
+    null
+   ],
+   "soc_at_plug_in": [
+    null
+   ],
+   "most_at_gate_one_hour_pct": [
+    null
+   ],
+   "visits_per_car_measured": [
+    2.47
+   ]
+  },
+  {
+   "duty": "deep80",
+   "duty_words": "home at 15%, charge to 80%",
+   "fleet": 116,
+   "seeds": [
+    171717
+   ],
+   "run_ids": [
+    "987a189d-320c-4c98-ab6d-dcacbeeebba2"
+   ],
+   "cars_serviced": [
+    113
+   ],
+   "visits": [
+    417
+   ],
+   "left_ready": [
+    316
+   ],
+   "wait_mean": [
+    1.1
+   ],
+   "wait_p95": [
+    10.0
+   ],
+   "wait_max": [
+    35.0
+   ],
+   "wait_p50": [
+    0.0
+   ],
+   "within_30_pct": [
+    99.2
+   ],
+   "never_plugged_in": [
+    4
+   ],
+   "out_working_pct": [
+    80.3
+   ],
+   "waiting_pct": [
+    6.5
+   ],
+   "charging_pct": [
+    6.2
+   ],
+   "session_min": [
+    28.1
+   ],
+   "kwh_per_visit": [
+    40.6
+   ],
+   "visits_per_car": [
+    3.59
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    96.8
+   ],
+   "worst_hour_met_pct": [
+    20.0
+   ],
+   "soc_at_plug_in": [
+    41.2
+   ],
+   "most_at_gate_one_hour_pct": [
+    36.2
+   ],
+   "visits_per_car_measured": [
+    3.59
+   ]
+  },
+  {
+   "duty": "deep80",
+   "duty_words": "home at 15%, charge to 80%",
+   "fleet": 150,
+   "seeds": [
+    171717
+   ],
+   "run_ids": [
+    "1435885d-5f31-4723-8ca5-a6a7e6e2315f"
+   ],
+   "cars_serviced": [
+    148
+   ],
+   "visits": [
+    512
+   ],
+   "left_ready": [
+    385
+   ],
+   "wait_mean": [
+    8.0
+   ],
+   "wait_p95": [
+    40.0
+   ],
+   "wait_max": [
+    80.0
+   ],
+   "wait_p50": [
+    0.0
+   ],
+   "within_30_pct": [
+    91.4
+   ],
+   "never_plugged_in": [
+    2
+   ],
+   "out_working_pct": [
+    80.9
+   ],
+   "waiting_pct": [
+    5.1
+   ],
+   "charging_pct": [
+    6.1
+   ],
+   "session_min": [
+    26.9
+   ],
+   "kwh_per_visit": [
+    38.9
+   ],
+   "visits_per_car": [
+    3.41
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    97.7
+   ],
+   "worst_hour_met_pct": [
+    15.0
+   ],
+   "soc_at_plug_in": [
+    39.6
+   ],
+   "most_at_gate_one_hour_pct": [
+    31.3
+   ],
+   "visits_per_car_measured": [
+    3.41
+   ]
+  },
+  {
+   "duty": "deep80",
+   "duty_words": "home at 15%, charge to 80%",
+   "fleet": 200,
+   "seeds": [
+    171717,
+    424242
+   ],
+   "run_ids": [
+    "816469d7-22cc-49e7-a19b-905a0fe4b6ba",
+    "5c677571-6cf1-4a87-b74f-b18c75738cbb"
+   ],
+   "cars_serviced": [
+    198,
+    198
+   ],
+   "visits": [
+    612,
+    658
+   ],
+   "left_ready": [
+    453,
+    490
+   ],
+   "wait_mean": [
+    7.7,
+    4.1
+   ],
+   "wait_p95": [
+    35.0,
+    20.0
+   ],
+   "wait_max": [
+    135.0,
+    75.0
+   ],
+   "wait_p50": [
+    0.0,
+    0.0
+   ],
+   "within_30_pct": [
+    93.6,
+    99.1
+   ],
+   "never_plugged_in": [
+    1,
+    2
+   ],
+   "out_working_pct": [
+    80.2,
+    80.4
+   ],
+   "waiting_pct": [
+    5.1,
+    6.5
+   ],
+   "charging_pct": [
+    6.1,
+    6.8
+   ],
+   "session_min": [
+    29.2,
+    29.6
+   ],
+   "kwh_per_visit": [
+    40.8,
+    40.2
+   ],
+   "visits_per_car": [
+    3.06,
+    3.29
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    96.3,
+    96.9
+   ],
+   "worst_hour_met_pct": [
+    20.0,
+    20.0
+   ],
+   "soc_at_plug_in": [
+    37.0,
+    38.2
+   ],
+   "most_at_gate_one_hour_pct": [
+    30.0,
+    27.0
+   ],
+   "visits_per_car_measured": [
+    3.06,
+    3.29
+   ]
+  },
+  {
+   "duty": "deep80",
+   "duty_words": "home at 15%, charge to 80%",
+   "fleet": 225,
+   "seeds": [
+    171717
+   ],
+   "run_ids": [
+    "342b9d89-62dc-416f-839c-a102784f2af8"
+   ],
+   "cars_serviced": [
+    221
+   ],
+   "visits": [
+    680
+   ],
+   "left_ready": [
+    487
+   ],
+   "wait_mean": [
+    7.6
+   ],
+   "wait_p95": [
+    40.0
+   ],
+   "wait_max": [
+    80.0
+   ],
+   "wait_p50": [
+    0.0
+   ],
+   "within_30_pct": [
+    93.3
+   ],
+   "never_plugged_in": [
+    1
+   ],
+   "out_working_pct": [
+    81.0
+   ],
+   "waiting_pct": [
+    4.8
+   ],
+   "charging_pct": [
+    5.8
+   ],
+   "session_min": [
+    30.1
+   ],
+   "kwh_per_visit": [
+    43.3
+   ],
+   "visits_per_car": [
+    3.02
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    97.2
+   ],
+   "worst_hour_met_pct": [
+    30.0
+   ],
+   "soc_at_plug_in": [
+    37.0
+   ],
+   "most_at_gate_one_hour_pct": [
+    27.1
+   ],
+   "visits_per_car_measured": [
+    3.02
+   ]
+  },
+  {
+   "duty": "deep80",
+   "duty_words": "home at 15%, charge to 80%",
+   "fleet": 250,
+   "seeds": [
+    171717,
+    424242
+   ],
+   "run_ids": [
+    "33e85a23-3ea0-4bdb-baaf-459d92d0b0e5",
+    "a0f1a66c-917b-44db-819f-ee8fc33e99fc"
+   ],
+   "cars_serviced": [
+    246,
+    243
+   ],
+   "visits": [
+    755,
+    733
+   ],
+   "left_ready": [
+    554,
+    517
+   ],
+   "wait_mean": [
+    36.8,
+    22.8
+   ],
+   "wait_p95": [
+    140.0,
+    90.0
+   ],
+   "wait_max": [
+    195.0,
+    125.0
+   ],
+   "wait_p50": [
+    10.0,
+    15.0
+   ],
+   "within_30_pct": [
+    65.4,
+    76.2
+   ],
+   "never_plugged_in": [
+    3,
+    4
+   ],
+   "out_working_pct": [
+    80.1,
+    79.3
+   ],
+   "waiting_pct": [
+    6.7,
+    8.6
+   ],
+   "charging_pct": [
+    5.4,
+    6.1
+   ],
+   "session_min": [
+    29.7,
+    32.0
+   ],
+   "kwh_per_visit": [
+    41.7,
+    45.4
+   ],
+   "visits_per_car": [
+    3.02,
+    2.93
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    96.3,
+    95.2
+   ],
+   "worst_hour_met_pct": [
+    20.0,
+    20.0
+   ],
+   "soc_at_plug_in": [
+    37.3,
+    35.3
+   ],
+   "most_at_gate_one_hour_pct": [
+    30.4,
+    21.6
+   ],
+   "visits_per_car_measured": [
+    3.02,
+    2.93
+   ]
+  },
+  {
+   "duty": "deep80",
+   "duty_words": "home at 15%, charge to 80%",
+   "fleet": 300,
+   "seeds": [
+    171717,
+    424242
+   ],
+   "run_ids": [
+    "d1db0d77-ecc7-411c-bdab-c00b32442894",
+    "179a7381-bbd6-498e-95b0-452a3f165074"
+   ],
+   "cars_serviced": [
+    295,
+    291
+   ],
+   "visits": [
+    848,
+    843
+   ],
+   "left_ready": [
+    593,
+    577
+   ],
+   "wait_mean": [
+    67.6,
+    83.4
+   ],
+   "wait_p95": [
+    265.0,
+    335.0
+   ],
+   "wait_max": [
+    360.0,
+    445.0
+   ],
+   "wait_p50": [
+    20.0,
+    25.0
+   ],
+   "within_30_pct": [
+    62.4,
+    59.8
+   ],
+   "never_plugged_in": [
+    4,
+    2
+   ],
+   "out_working_pct": [
+    77.6,
+    73.4
+   ],
+   "waiting_pct": [
+    11.5,
+    17.8
+   ],
+   "charging_pct": [
+    5.3,
+    5.3
+   ],
+   "session_min": [
+    30.6,
+    31.8
+   ],
+   "kwh_per_visit": [
+    45.0,
+    45.3
+   ],
+   "visits_per_car": [
+    2.83,
+    2.81
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    93.5,
+    88.5
+   ],
+   "worst_hour_met_pct": [
+    20.0,
+    30.3
+   ],
+   "soc_at_plug_in": [
+    34.5,
+    34.7
+   ],
+   "most_at_gate_one_hour_pct": [
+    19.7,
+    15.7
+   ],
+   "visits_per_car_measured": [
+    2.83,
+    2.81
+   ]
+  },
+  {
+   "duty": "deep80",
+   "duty_words": "home at 15%, charge to 80%",
+   "fleet": 400,
+   "seeds": [
+    171717
+   ],
+   "run_ids": [
+    "eb366c85-ddc1-4cc9-9b9b-2cf446cecaf5"
+   ],
+   "cars_serviced": [
+    378
+   ],
+   "visits": [
+    920
+   ],
+   "left_ready": [
+    591
+   ],
+   "wait_mean": [
+    103.6
+   ],
+   "wait_p95": [
+    420.0
+   ],
+   "wait_max": [
+    470.0
+   ],
+   "wait_p50": [
+    30.0
+   ],
+   "within_30_pct": [
+    53.4
+   ],
+   "never_plugged_in": [
+    43
+   ],
+   "out_working_pct": [
+    73.5
+   ],
+   "waiting_pct": [
+    18.9
+   ],
+   "charging_pct": [
+    4.4
+   ],
+   "session_min": [
+    34.9
+   ],
+   "kwh_per_visit": [
+    52.3
+   ],
+   "visits_per_car": [
+    2.3
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    88.5
+   ],
+   "worst_hour_met_pct": [
+    57.6
+   ],
+   "soc_at_plug_in": [
+    25.6
+   ],
+   "most_at_gate_one_hour_pct": [
+    14.2
+   ],
+   "visits_per_car_measured": [
+    2.3
+   ]
+  },
+  {
+   "duty": "deep80",
+   "duty_words": "home at 15%, charge to 80%",
+   "fleet": 500,
+   "seeds": [
+    171717
+   ],
+   "run_ids": [
+    "1645c817-73a4-4346-af0a-a9ec88d37dc7"
+   ],
+   "cars_serviced": [
+    452
+   ],
+   "visits": [
+    1072
+   ],
+   "left_ready": [
+    636
+   ],
+   "wait_mean": [
+    133.6
+   ],
+   "wait_p95": [
+    550.0
+   ],
+   "wait_max": [
+    610.0
+   ],
+   "wait_p50": [
+    25.0
+   ],
+   "within_30_pct": [
+    57.6
+   ],
+   "never_plugged_in": [
+    165
+   ],
+   "out_working_pct": [
+    69.9
+   ],
+   "waiting_pct": [
+    23.8
+   ],
+   "charging_pct": [
+    3.8
+   ],
+   "session_min": [
+    35.9
+   ],
+   "kwh_per_visit": [
+    55.0
+   ],
+   "visits_per_car": [
+    2.14
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    83.6
+   ],
+   "worst_hour_met_pct": [
+    44.6
+   ],
+   "soc_at_plug_in": [
+    24.1
+   ],
+   "most_at_gate_one_hour_pct": [
+    12.4
+   ],
+   "visits_per_car_measured": [
+    2.14
+   ]
+  },
+  {
+   "duty": "rh",
+   "duty_words": "ride-hail duty cycle v1 (home at 10%, measured demand by hour, soil at real mileage, charge to 80%), second day",
+   "fleet": 200,
+   "seeds": [
+    171717
+   ],
+   "run_ids": [
+    "7f367d6d-20a5-45a3-8e76-8a33ca325c07"
+   ],
+   "cars_serviced": [
+    161
+   ],
+   "visits": [
+    602
+   ],
+   "left_ready": [
+    486
+   ],
+   "wait_mean": [
+    1.4
+   ],
+   "wait_p95": [
+    10.0
+   ],
+   "wait_max": [
+    35.0
+   ],
+   "wait_p50": [
+    0.0
+   ],
+   "within_30_pct": [
+    99.5
+   ],
+   "never_plugged_in": [
+    0
+   ],
+   "out_working_pct": [
+    70.1
+   ],
+   "waiting_pct": [
+    20.7
+   ],
+   "charging_pct": [
+    5.6
+   ],
+   "session_min": [
+    26.1
+   ],
+   "kwh_per_visit": [
+    34.0
+   ],
+   "visits_per_car": [
+    3.16
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    90.3
+   ],
+   "worst_hour_met_pct": [
+    58.9
+   ],
+   "soc_at_plug_in": [
+    42.6
+   ],
+   "most_at_gate_one_hour_pct": [
+    26.0
+   ],
+   "visits_per_car_measured": [
+    3.01
+   ]
+  },
+  {
+   "duty": "rh",
+   "duty_words": "ride-hail duty cycle v1 (home at 10%, measured demand by hour, soil at real mileage, charge to 80%), second day",
+   "fleet": 300,
+   "seeds": [
+    171717
+   ],
+   "run_ids": [
+    "1db3e164-fbda-4f4b-bbaa-46b4f2c6187c"
+   ],
+   "cars_serviced": [
+    262
+   ],
+   "visits": [
+    595
+   ],
+   "left_ready": [
+    381
+   ],
+   "wait_mean": [
+    43.0
+   ],
+   "wait_p95": [
+    115.0
+   ],
+   "wait_max": [
+    310.0
+   ],
+   "wait_p50": [
+    30.0
+   ],
+   "within_30_pct": [
+    52.4
+   ],
+   "never_plugged_in": [
+    0
+   ],
+   "out_working_pct": [
+    72.2
+   ],
+   "waiting_pct": [
+    18.8
+   ],
+   "charging_pct": [
+    5.0
+   ],
+   "session_min": [
+    35.8
+   ],
+   "kwh_per_visit": [
+    54.2
+   ],
+   "visits_per_car": [
+    2.15
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    93.0
+   ],
+   "worst_hour_met_pct": [
+    70.6
+   ],
+   "soc_at_plug_in": [
+    23.9
+   ],
+   "most_at_gate_one_hour_pct": [
+    17.7
+   ],
+   "visits_per_car_measured": [
+    1.98
+   ]
+  },
+  {
+   "duty": "rh",
+   "duty_words": "ride-hail duty cycle v1 (home at 10%, measured demand by hour, soil at real mileage, charge to 80%), second day",
+   "fleet": 400,
+   "seeds": [
+    171717
+   ],
+   "run_ids": [
+    "f07ecc93-5002-4ede-870a-fae79d4be498"
+   ],
+   "cars_serviced": [
+    314
+   ],
+   "visits": [
+    664
+   ],
+   "left_ready": [
+    378
+   ],
+   "wait_mean": [
+    109.3
+   ],
+   "wait_p95": [
+    385.0
+   ],
+   "wait_max": [
+    485.0
+   ],
+   "wait_p50": [
+    50.0
+   ],
+   "within_30_pct": [
+    36.7
+   ],
+   "never_plugged_in": [
+    68
+   ],
+   "out_working_pct": [
+    71.7
+   ],
+   "waiting_pct": [
+    15.8
+   ],
+   "charging_pct": [
+    4.6
+   ],
+   "session_min": [
+    39.4
+   ],
+   "kwh_per_visit": [
+    60.5
+   ],
+   "visits_per_car": [
+    1.86
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    92.6
+   ],
+   "worst_hour_met_pct": [
+    75.2
+   ],
+   "soc_at_plug_in": [
+    16.2
+   ],
+   "most_at_gate_one_hour_pct": [
+    14.0
+   ],
+   "visits_per_car_measured": [
+    1.66
+   ]
+  },
+  {
+   "duty": "rhp",
+   "duty_words": "ride-hail duty cycle v1 plus pull recall (emptiest cars called home when a post is free), second day",
+   "fleet": 116,
+   "seeds": [
+    171717
+   ],
+   "run_ids": [
+    "9dd6793c-3236-4544-9fb8-4a0904fdff26"
+   ],
+   "cars_serviced": [
+    41
+   ],
+   "visits": [
+    344
+   ],
+   "left_ready": [
+    301
+   ],
+   "wait_mean": [
+    1.0
+   ],
+   "wait_p95": [
+    10.0
+   ],
+   "wait_max": [
+    20.0
+   ],
+   "wait_p50": [
+    0.0
+   ],
+   "within_30_pct": [
+    100.0
+   ],
+   "never_plugged_in": [
+    1
+   ],
+   "out_working_pct": [
+    26.5
+   ],
+   "waiting_pct": [
+    62.4
+   ],
+   "charging_pct": [
+    3.4
+   ],
+   "session_min": [
+    16.5
+   ],
+   "kwh_per_visit": [
+    15.2
+   ],
+   "visits_per_car": [
+    4.57
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    35.3
+   ],
+   "worst_hour_met_pct": [
+    5.2
+   ],
+   "soc_at_plug_in": [
+    62.8
+   ],
+   "most_at_gate_one_hour_pct": [
+    26.7
+   ],
+   "visits_per_car_measured": [
+    2.97
+   ]
+  },
+  {
+   "duty": "rhp",
+   "duty_words": "ride-hail duty cycle v1 plus pull recall (emptiest cars called home when a post is free), second day",
+   "fleet": 200,
+   "seeds": [
+    171717
+   ],
+   "run_ids": [
+    "8ab9516e-5634-457e-a5d0-07198d657930"
+   ],
+   "cars_serviced": [
+    133
+   ],
+   "visits": [
+    781
+   ],
+   "left_ready": [
+    691
+   ],
+   "wait_mean": [
+    0.3
+   ],
+   "wait_p95": [
+    0.0
+   ],
+   "wait_max": [
+    70.0
+   ],
+   "wait_p50": [
+    0.0
+   ],
+   "within_30_pct": [
+    99.9
+   ],
+   "never_plugged_in": [
+    1
+   ],
+   "out_working_pct": [
+    53.4
+   ],
+   "waiting_pct": [
+    36.4
+   ],
+   "charging_pct": [
+    6.1
+   ],
+   "session_min": [
+    19.8
+   ],
+   "kwh_per_visit": [
+    21.0
+   ],
+   "visits_per_car": [
+    4.27
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    70.8
+   ],
+   "worst_hour_met_pct": [
+    51.6
+   ],
+   "soc_at_plug_in": [
+    57.3
+   ],
+   "most_at_gate_one_hour_pct": [
+    26.0
+   ],
+   "visits_per_car_measured": [
+    3.9
+   ]
+  },
+  {
+   "duty": "rhp",
+   "duty_words": "ride-hail duty cycle v1 plus pull recall (emptiest cars called home when a post is free), second day",
+   "fleet": 300,
+   "seeds": [
+    171717
+   ],
+   "run_ids": [
+    "a2018a17-e981-46af-8c43-c1fcd96cf983"
+   ],
+   "cars_serviced": [
+    278
+   ],
+   "visits": [
+    844
+   ],
+   "left_ready": [
+    637
+   ],
+   "wait_mean": [
+    6.2
+   ],
+   "wait_p95": [
+    35.0
+   ],
+   "wait_max": [
+    95.0
+   ],
+   "wait_p50": [
+    0.0
+   ],
+   "within_30_pct": [
+    93.8
+   ],
+   "never_plugged_in": [
+    0
+   ],
+   "out_working_pct": [
+    73.3
+   ],
+   "waiting_pct": [
+    16.4
+   ],
+   "charging_pct": [
+    6.0
+   ],
+   "session_min": [
+    28.0
+   ],
+   "kwh_per_visit": [
+    37.9
+   ],
+   "visits_per_car": [
+    2.93
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    96.5
+   ],
+   "worst_hour_met_pct": [
+    73.4
+   ],
+   "soc_at_plug_in": [
+    40.7
+   ],
+   "most_at_gate_one_hour_pct": [
+    18.0
+   ],
+   "visits_per_car_measured": [
+    2.81
+   ]
+  },
+  {
+   "duty": "rhp",
+   "duty_words": "ride-hail duty cycle v1 plus pull recall (emptiest cars called home when a post is free), second day",
+   "fleet": 400,
+   "seeds": [
+    171717
+   ],
+   "run_ids": [
+    "3649c3a9-32ee-4af6-aa30-ca8c387bb154"
+   ],
+   "cars_serviced": [
+    364
+   ],
+   "visits": [
+    800
+   ],
+   "left_ready": [
+    506
+   ],
+   "wait_mean": [
+    40.7
+   ],
+   "wait_p95": [
+    215.0
+   ],
+   "wait_max": [
+    295.0
+   ],
+   "wait_p50": [
+    0.0
+   ],
+   "within_30_pct": [
+    69.0
+   ],
+   "never_plugged_in": [
+    42
+   ],
+   "out_working_pct": [
+    73.3
+   ],
+   "waiting_pct": [
+    9.8
+   ],
+   "charging_pct": [
+    5.1
+   ],
+   "session_min": [
+    34.6
+   ],
+   "kwh_per_visit": [
+    54.0
+   ],
+   "visits_per_car": [
+    2.22
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    95.9
+   ],
+   "worst_hour_met_pct": [
+    70.7
+   ],
+   "soc_at_plug_in": [
+    24.1
+   ],
+   "most_at_gate_one_hour_pct": [
+    15.5
+   ],
+   "visits_per_car_measured": [
+    2.0
+   ]
+  },
+  {
+   "duty": "rhp",
+   "duty_words": "ride-hail duty cycle v1 plus pull recall (emptiest cars called home when a post is free), second day",
+   "fleet": 500,
+   "seeds": [
+    171717
+   ],
+   "run_ids": [
+    "599ed407-ee38-4d5b-83b2-10cbcaba9c09"
+   ],
+   "cars_serviced": [
+    287
+   ],
+   "visits": [
+    683
+   ],
+   "left_ready": [
+    342
+   ],
+   "wait_mean": [
+    218.7
+   ],
+   "wait_p95": [
+    765.0
+   ],
+   "wait_max": [
+    1120.0
+   ],
+   "wait_p50": [
+    35.0
+   ],
+   "within_30_pct": [
+    44.3
+   ],
+   "never_plugged_in": [
+    161
+   ],
+   "out_working_pct": [
+    64.4
+   ],
+   "waiting_pct": [
+    26.8
+   ],
+   "charging_pct": [
+    4.4
+   ],
+   "session_min": [
+    38.0
+   ],
+   "kwh_per_visit": [
+    62.9
+   ],
+   "visits_per_car": [
+    1.78
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    85.3
+   ],
+   "worst_hour_met_pct": [
+    67.8
+   ],
+   "soc_at_plug_in": [
+    13.2
+   ],
+   "most_at_gate_one_hour_pct": [
+    10.6
+   ],
+   "visits_per_car_measured": [
+    1.37
+   ]
+  },
+  {
+   "duty": "rh2",
+   "duty_words": "ride-hail duty cycle v1, deploy floor 75 (the 80% what-if's artefact removed), second day",
+   "fleet": 200,
+   "seeds": [
+    171717
+   ],
+   "run_ids": [
+    "c84c9459-f267-42c6-a9f9-a41497e3e273"
+   ],
+   "cars_serviced": [
+    169
+   ],
+   "visits": [
+    595
+   ],
+   "left_ready": [
+    467
+   ],
+   "wait_mean": [
+    2.3
+   ],
+   "wait_p95": [
+    15.0
+   ],
+   "wait_max": [
+    45.0
+   ],
+   "wait_p50": [
+    0.0
+   ],
+   "within_30_pct": [
+    98.9
+   ],
+   "never_plugged_in": [
+    0
+   ],
+   "out_working_pct": [
+    72.0
+   ],
+   "waiting_pct": [
+    19.6
+   ],
+   "charging_pct": [
+    5.5
+   ],
+   "session_min": [
+    26.9
+   ],
+   "kwh_per_visit": [
+    35.7
+   ],
+   "visits_per_car": [
+    3.08
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    92.3
+   ],
+   "worst_hour_met_pct": [
+    56.8
+   ],
+   "soc_at_plug_in": [
+    41.3
+   ],
+   "most_at_gate_one_hour_pct": [
+    24.0
+   ],
+   "visits_per_car_measured": [
+    2.98
+   ]
+  },
+  {
+   "duty": "rh2",
+   "duty_words": "ride-hail duty cycle v1, deploy floor 75 (the 80% what-if's artefact removed), second day",
+   "fleet": 300,
+   "seeds": [
+    171717
+   ],
+   "run_ids": [
+    "6e3c31d1-54c3-4cf3-8fbe-9d9d1b23dcb9"
+   ],
+   "cars_serviced": [
+    261
+   ],
+   "visits": [
+    606
+   ],
+   "left_ready": [
+    386
+   ],
+   "wait_mean": [
+    49.1
+   ],
+   "wait_p95": [
+    205.0
+   ],
+   "wait_max": [
+    260.0
+   ],
+   "wait_p50": [
+    30.0
+   ],
+   "within_30_pct": [
+    52.0
+   ],
+   "never_plugged_in": [
+    0
+   ],
+   "out_working_pct": [
+    72.3
+   ],
+   "waiting_pct": [
+    19.1
+   ],
+   "charging_pct": [
+    4.9
+   ],
+   "session_min": [
+    35.5
+   ],
+   "kwh_per_visit": [
+    53.1
+   ],
+   "visits_per_car": [
+    2.17
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    93.2
+   ],
+   "worst_hour_met_pct": [
+    72.3
+   ],
+   "soc_at_plug_in": [
+    24.9
+   ],
+   "most_at_gate_one_hour_pct": [
+    16.3
+   ],
+   "visits_per_car_measured": [
+    2.02
+   ]
+  },
+  {
+   "duty": "rh2",
+   "duty_words": "ride-hail duty cycle v1, deploy floor 75 (the 80% what-if's artefact removed), second day",
+   "fleet": 400,
+   "seeds": [
+    171717
+   ],
+   "run_ids": [
+    "69a6c6ec-5ad7-45f7-b7d1-7392a5e52dff"
+   ],
+   "cars_serviced": [
+    317
+   ],
+   "visits": [
+    672
+   ],
+   "left_ready": [
+    385
+   ],
+   "wait_mean": [
+    113.8
+   ],
+   "wait_p95": [
+    385.0
+   ],
+   "wait_max": [
+    515.0
+   ],
+   "wait_p50": [
+    45.0
+   ],
+   "within_30_pct": [
+    39.1
+   ],
+   "never_plugged_in": [
+    69
+   ],
+   "out_working_pct": [
+    71.1
+   ],
+   "waiting_pct": [
+    16.2
+   ],
+   "charging_pct": [
+    4.4
+   ],
+   "session_min": [
+    38.7
+   ],
+   "kwh_per_visit": [
+    60.1
+   ],
+   "visits_per_car": [
+    1.87
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    91.9
+   ],
+   "worst_hour_met_pct": [
+    75.1
+   ],
+   "soc_at_plug_in": [
+    17.1
+   ],
+   "most_at_gate_one_hour_pct": [
+    13.8
+   ],
+   "visits_per_car_measured": [
+    1.68
+   ]
+  },
+  {
+   "duty": "rhp2",
+   "duty_words": "ride-hail duty cycle v1 plus pull recall at 50%, deploy floor 75, second day",
+   "fleet": 200,
+   "seeds": [
+    171717
+   ],
+   "run_ids": [
+    "749bdefc-2617-4581-8cd7-536249aa644a"
+   ],
+   "cars_serviced": [
+    155
+   ],
+   "visits": [
+    854
+   ],
+   "left_ready": [
+    739
+   ],
+   "wait_mean": [
+    0.3
+   ],
+   "wait_p95": [
+    0.0
+   ],
+   "wait_max": [
+    15.0
+   ],
+   "wait_p50": [
+    0.0
+   ],
+   "within_30_pct": [
+    100.0
+   ],
+   "never_plugged_in": [
+    0
+   ],
+   "out_working_pct": [
+    61.2
+   ],
+   "waiting_pct": [
+    28.0
+   ],
+   "charging_pct": [
+    6.9
+   ],
+   "session_min": [
+    19.8
+   ],
+   "kwh_per_visit": [
+    21.2
+   ],
+   "visits_per_car": [
+    4.42
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    81.2
+   ],
+   "worst_hour_met_pct": [
+    56.8
+   ],
+   "soc_at_plug_in": [
+    57.1
+   ],
+   "most_at_gate_one_hour_pct": [
+    30.5
+   ],
+   "visits_per_car_measured": [
+    4.27
+   ]
+  },
+  {
+   "duty": "rhp2",
+   "duty_words": "ride-hail duty cycle v1 plus pull recall at 50%, deploy floor 75, second day",
+   "fleet": 300,
+   "seeds": [
+    171717
+   ],
+   "run_ids": [
+    "804decd3-8b8a-46f3-876b-ec740bbf3c43"
+   ],
+   "cars_serviced": [
+    280
+   ],
+   "visits": [
+    856
+   ],
+   "left_ready": [
+    643
+   ],
+   "wait_mean": [
+    57.1
+   ],
+   "wait_p95": [
+    290.0
+   ],
+   "wait_max": [
+    385.0
+   ],
+   "wait_p50": [
+    10.0
+   ],
+   "within_30_pct": [
+    64.2
+   ],
+   "never_plugged_in": [
+    0
+   ],
+   "out_working_pct": [
+    65.2
+   ],
+   "waiting_pct": [
+    25.4
+   ],
+   "charging_pct": [
+    5.5
+   ],
+   "session_min": [
+    26.9
+   ],
+   "kwh_per_visit": [
+    33.6
+   ],
+   "visits_per_car": [
+    2.98
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    86.0
+   ],
+   "worst_hour_met_pct": [
+    63.8
+   ],
+   "soc_at_plug_in": [
+    45.2
+   ],
+   "most_at_gate_one_hour_pct": [
+    17.7
+   ],
+   "visits_per_car_measured": [
+    2.85
+   ]
+  },
+  {
+   "duty": "rhp2",
+   "duty_words": "ride-hail duty cycle v1 plus pull recall at 50%, deploy floor 75, second day",
+   "fleet": 400,
+   "seeds": [
+    171717
+   ],
+   "run_ids": [
+    "949980cf-1205-42ad-b46e-851fa1f1b084"
+   ],
+   "cars_serviced": [
+    366
+   ],
+   "visits": [
+    794
+   ],
+   "left_ready": [
+    505
+   ],
+   "wait_mean": [
+    49.0
+   ],
+   "wait_p95": [
+    255.0
+   ],
+   "wait_max": [
+    300.0
+   ],
+   "wait_p50": [
+    0.0
+   ],
+   "within_30_pct": [
+    70.1
+   ],
+   "never_plugged_in": [
+    57
+   ],
+   "out_working_pct": [
+    73.6
+   ],
+   "waiting_pct": [
+    9.4
+   ],
+   "charging_pct": [
+    5.1
+   ],
+   "session_min": [
+    34.9
+   ],
+   "kwh_per_visit": [
+    54.0
+   ],
+   "visits_per_car": [
+    2.21
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    96.4
+   ],
+   "worst_hour_met_pct": [
+    74.2
+   ],
+   "soc_at_plug_in": [
+    23.4
+   ],
+   "most_at_gate_one_hour_pct": [
+    15.8
+   ],
+   "visits_per_car_measured": [
+    1.99
+   ]
+  },
+  {
+   "duty": "rhp30",
+   "duty_words": "ride-hail duty cycle v1 plus pull recall at 30% or below, second day",
+   "fleet": 200,
+   "seeds": [
+    171717
+   ],
+   "run_ids": [
+    "0eaf6d17-6dd9-401d-9b21-1f94c468bfb8"
+   ],
+   "cars_serviced": [
+    160
+   ],
+   "visits": [
+    674
+   ],
+   "left_ready": [
+    559
+   ],
+   "wait_mean": [
+    3.0
+   ],
+   "wait_p95": [
+    20.0
+   ],
+   "wait_max": [
+    80.0
+   ],
+   "wait_p50": [
+    0.0
+   ],
+   "within_30_pct": [
+    98.3
+   ],
+   "never_plugged_in": [
+    1
+   ],
+   "out_working_pct": [
+    66.9
+   ],
+   "waiting_pct": [
+    23.1
+   ],
+   "charging_pct": [
+    6.3
+   ],
+   "session_min": [
+    24.3
+   ],
+   "kwh_per_visit": [
+    29.3
+   ],
+   "visits_per_car": [
+    3.48
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    88.1
+   ],
+   "worst_hour_met_pct": [
+    63.7
+   ],
+   "soc_at_plug_in": [
+    48.0
+   ],
+   "most_at_gate_one_hour_pct": [
+    29.0
+   ],
+   "visits_per_car_measured": [
+    3.37
+   ]
+  },
+  {
+   "duty": "rhp30",
+   "duty_words": "ride-hail duty cycle v1 plus pull recall at 30% or below, second day",
+   "fleet": 300,
+   "seeds": [
+    171717
+   ],
+   "run_ids": [
+    "89cce284-3998-47d9-ac3f-e2fa50494549"
+   ],
+   "cars_serviced": [
+    264
+   ],
+   "visits": [
+    709
+   ],
+   "left_ready": [
+    506
+   ],
+   "wait_mean": [
+    50.3
+   ],
+   "wait_p95": [
+    195.0
+   ],
+   "wait_max": [
+    235.0
+   ],
+   "wait_p50": [
+    20.0
+   ],
+   "within_30_pct": [
+    62.3
+   ],
+   "never_plugged_in": [
+    0
+   ],
+   "out_working_pct": [
+    69.8
+   ],
+   "waiting_pct": [
+    22.0
+   ],
+   "charging_pct": [
+    5.3
+   ],
+   "session_min": [
+    30.6
+   ],
+   "kwh_per_visit": [
+    43.0
+   ],
+   "visits_per_car": [
+    2.57
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    91.3
+   ],
+   "worst_hour_met_pct": [
+    71.5
+   ],
+   "soc_at_plug_in": [
+    35.2
+   ],
+   "most_at_gate_one_hour_pct": [
+    22.0
+   ],
+   "visits_per_car_measured": [
+    2.36
+   ]
+  },
+  {
+   "duty": "rhp3",
+   "duty_words": "ride-hail, deploy floor 75, pull recall that stands down while a car waits at home; charger faults at the stress setting; second day",
+   "fleet": 300,
+   "seeds": [
+    171717
+   ],
+   "run_ids": [
+    "23dbfdcf-4683-45eb-b7a9-9795a01f2176"
+   ],
+   "cars_serviced": [
+    264
+   ],
+   "visits": [
+    780
+   ],
+   "left_ready": [
+    577
+   ],
+   "wait_mean": [
+    3.7
+   ],
+   "wait_p95": [
+    25.0
+   ],
+   "wait_max": [
+    90.0
+   ],
+   "wait_p50": [
+    0.0
+   ],
+   "within_30_pct": [
+    98.3
+   ],
+   "never_plugged_in": [
+    0
+   ],
+   "out_working_pct": [
+    72.4
+   ],
+   "waiting_pct": [
+    18.0
+   ],
+   "charging_pct": [
+    5.8
+   ],
+   "session_min": [
+    28.8
+   ],
+   "kwh_per_visit": [
+    40.8
+   ],
+   "visits_per_car": [
+    2.83
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    95.6
+   ],
+   "worst_hour_met_pct": [
+    72.1
+   ],
+   "soc_at_plug_in": [
+    38.2
+   ],
+   "most_at_gate_one_hour_pct": [
+    16.0
+   ],
+   "visits_per_car_measured": [
+    2.6
+   ]
+  },
+  {
+   "duty": "rhp3",
+   "duty_words": "ride-hail, deploy floor 75, pull recall that stands down while a car waits at home; charger faults at the stress setting; second day",
+   "fleet": 400,
+   "seeds": [
+    171717
+   ],
+   "run_ids": [
+    "8def990a-4259-4e52-84be-6ecbc1e4c4a4"
+   ],
+   "cars_serviced": [
+    363
+   ],
+   "visits": [
+    829
+   ],
+   "left_ready": [
+    545
+   ],
+   "wait_mean": [
+    53.0
+   ],
+   "wait_p95": [
+    260.0
+   ],
+   "wait_max": [
+    485.0
+   ],
+   "wait_p50": [
+    0.0
+   ],
+   "within_30_pct": [
+    71.4
+   ],
+   "never_plugged_in": [
+    66
+   ],
+   "out_working_pct": [
+    72.2
+   ],
+   "waiting_pct": [
+    12.3
+   ],
+   "charging_pct": [
+    4.6
+   ],
+   "session_min": [
+    33.9
+   ],
+   "kwh_per_visit": [
+    50.3
+   ],
+   "visits_per_car": [
+    2.24
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    95.1
+   ],
+   "worst_hour_met_pct": [
+    70.4
+   ],
+   "soc_at_plug_in": [
+    27.6
+   ],
+   "most_at_gate_one_hour_pct": [
+    19.8
+   ],
+   "visits_per_car_measured": [
+    2.07
+   ]
+  },
+  {
+   "duty": "rh4",
+   "duty_words": "ride-hail, deploy floor 75, charger faults depot-grade (ports up more than 97%); second day",
+   "fleet": 300,
+   "seeds": [
+    171717
+   ],
+   "run_ids": [
+    "e5be135b-bd88-492f-94ce-5f0abd451bbe"
+   ],
+   "cars_serviced": [
+    263
+   ],
+   "visits": [
+    652
+   ],
+   "left_ready": [
+    435
+   ],
+   "wait_mean": [
+    15.1
+   ],
+   "wait_p95": [
+    50.0
+   ],
+   "wait_max": [
+    195.0
+   ],
+   "wait_p50": [
+    5.0
+   ],
+   "within_30_pct": [
+    85.9
+   ],
+   "never_plugged_in": [
+    0
+   ],
+   "out_working_pct": [
+    73.5
+   ],
+   "waiting_pct": [
+    18.0
+   ],
+   "charging_pct": [
+    5.1
+   ],
+   "session_min": [
+    35.9
+   ],
+   "kwh_per_visit": [
+    49.8
+   ],
+   "visits_per_car": [
+    2.27
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    94.5
+   ],
+   "worst_hour_met_pct": [
+    72.2
+   ],
+   "soc_at_plug_in": [
+    27.1
+   ],
+   "most_at_gate_one_hour_pct": [
+    17.3
+   ],
+   "visits_per_car_measured": [
+    2.17
+   ]
+  },
+  {
+   "duty": "rh4",
+   "duty_words": "ride-hail, deploy floor 75, charger faults depot-grade (ports up more than 97%); second day",
+   "fleet": 400,
+   "seeds": [
+    171717
+   ],
+   "run_ids": [
+    "61eb3b43-e688-4665-9030-a30df9233b05"
+   ],
+   "cars_serviced": [
+    325
+   ],
+   "visits": [
+    648
+   ],
+   "left_ready": [
+    357
+   ],
+   "wait_mean": [
+    72.8
+   ],
+   "wait_p95": [
+    220.0
+   ],
+   "wait_max": [
+    355.0
+   ],
+   "wait_p50": [
+    55.0
+   ],
+   "within_30_pct": [
+    34.8
+   ],
+   "never_plugged_in": [
+    15
+   ],
+   "out_working_pct": [
+    73.0
+   ],
+   "waiting_pct": [
+    14.1
+   ],
+   "charging_pct": [
+    4.4
+   ],
+   "session_min": [
+    41.8
+   ],
+   "kwh_per_visit": [
+    61.9
+   ],
+   "visits_per_car": [
+    1.83
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    94.6
+   ],
+   "worst_hour_met_pct": [
+    82.2
+   ],
+   "soc_at_plug_in": [
+    13.7
+   ],
+   "most_at_gate_one_hour_pct": [
+    15.2
+   ],
+   "visits_per_car_measured": [
+    1.62
+   ]
+  },
+  {
+   "duty": "rhp4",
+   "duty_words": "ride-hail, deploy floor 75, pull recall that stands down while a car waits, charger faults depot-grade; second day",
+   "fleet": 200,
+   "seeds": [
+    171717
+   ],
+   "run_ids": [
+    "6cba0e57-8a17-4357-ba0d-65a12bfefa8d"
+   ],
+   "cars_serviced": [
+    165
+   ],
+   "visits": [
+    867
+   ],
+   "left_ready": [
+    742
+   ],
+   "wait_mean": [
+    0.4
+   ],
+   "wait_p95": [
+    0.0
+   ],
+   "wait_max": [
+    15.0
+   ],
+   "wait_p50": [
+    0.0
+   ],
+   "within_30_pct": [
+    100.0
+   ],
+   "never_plugged_in": [
+    0
+   ],
+   "out_working_pct": [
+    65.1
+   ],
+   "waiting_pct": [
+    22.8
+   ],
+   "charging_pct": [
+    7.1
+   ],
+   "session_min": [
+    20.2
+   ],
+   "kwh_per_visit": [
+    21.9
+   ],
+   "visits_per_car": [
+    4.45
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    86.3
+   ],
+   "worst_hour_met_pct": [
+    58.3
+   ],
+   "soc_at_plug_in": [
+    56.1
+   ],
+   "most_at_gate_one_hour_pct": [
+    29.0
+   ],
+   "visits_per_car_measured": [
+    4.33
+   ]
+  },
+  {
+   "duty": "rhp4",
+   "duty_words": "ride-hail, deploy floor 75, pull recall that stands down while a car waits, charger faults depot-grade; second day",
+   "fleet": 300,
+   "seeds": [
+    171717,
+    424242
+   ],
+   "run_ids": [
+    "c07168e7-f2d9-48a7-92d1-0a7f9e8e939f",
+    "4ba8c3dc-b014-4159-9162-f5f5812ad4a6"
+   ],
+   "cars_serviced": [
+    272,
+    274
+   ],
+   "visits": [
+    874,
+    820
+   ],
+   "left_ready": [
+    662,
+    606
+   ],
+   "wait_mean": [
+    2.4,
+    4.0
+   ],
+   "wait_p95": [
+    15.0,
+    25.0
+   ],
+   "wait_max": [
+    80.0,
+    90.0
+   ],
+   "wait_p50": [
+    0.0,
+    0.0
+   ],
+   "within_30_pct": [
+    98.7,
+    96.4
+   ],
+   "never_plugged_in": [
+    0,
+    0
+   ],
+   "out_working_pct": [
+    72.4,
+    73.2
+   ],
+   "waiting_pct": [
+    17.0,
+    16.2
+   ],
+   "charging_pct": [
+    5.9,
+    5.9
+   ],
+   "session_min": [
+    28.2,
+    30.9
+   ],
+   "kwh_per_visit": [
+    36.2,
+    38.8
+   ],
+   "visits_per_car": [
+    3.0,
+    2.88
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    95.4,
+    96.4
+   ],
+   "worst_hour_met_pct": [
+    70.1,
+    70.9
+   ],
+   "soc_at_plug_in": [
+    41.6,
+    39.4
+   ],
+   "most_at_gate_one_hour_pct": [
+    16.7,
+    17.0
+   ],
+   "visits_per_car_measured": [
+    2.91,
+    2.73
+   ]
+  },
+  {
+   "duty": "rhp4",
+   "duty_words": "ride-hail, deploy floor 75, pull recall that stands down while a car waits, charger faults depot-grade; second day",
+   "fleet": 325,
+   "seeds": [
+    171717
+   ],
+   "run_ids": [
+    "f05d72fd-1eea-4d17-a562-eee91079a75e"
+   ],
+   "cars_serviced": [
+    289
+   ],
+   "visits": [
+    822
+   ],
+   "left_ready": [
+    595
+   ],
+   "wait_mean": [
+    3.4
+   ],
+   "wait_p95": [
+    20.0
+   ],
+   "wait_max": [
+    80.0
+   ],
+   "wait_p50": [
+    0.0
+   ],
+   "within_30_pct": [
+    98.4
+   ],
+   "never_plugged_in": [
+    0
+   ],
+   "out_working_pct": [
+    72.7
+   ],
+   "waiting_pct": [
+    17.5
+   ],
+   "charging_pct": [
+    5.5
+   ],
+   "session_min": [
+    30.7
+   ],
+   "kwh_per_visit": [
+    42.1
+   ],
+   "visits_per_car": [
+    2.71
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    95.9
+   ],
+   "worst_hour_met_pct": [
+    65.3
+   ],
+   "soc_at_plug_in": [
+    35.9
+   ],
+   "most_at_gate_one_hour_pct": [
+    15.1
+   ],
+   "visits_per_car_measured": [
+    2.53
+   ]
+  },
+  {
+   "duty": "rhp4",
+   "duty_words": "ride-hail, deploy floor 75, pull recall that stands down while a car waits, charger faults depot-grade; second day",
+   "fleet": 350,
+   "seeds": [
+    171717
+   ],
+   "run_ids": [
+    "e4586d80-7877-4724-a49f-4a28902d52f0"
+   ],
+   "cars_serviced": [
+    309
+   ],
+   "visits": [
+    816
+   ],
+   "left_ready": [
+    554
+   ],
+   "wait_mean": [
+    5.6
+   ],
+   "wait_p95": [
+    35.0
+   ],
+   "wait_max": [
+    75.0
+   ],
+   "wait_p50": [
+    0.0
+   ],
+   "within_30_pct": [
+    95.0
+   ],
+   "never_plugged_in": [
+    0
+   ],
+   "out_working_pct": [
+    73.2
+   ],
+   "waiting_pct": [
+    17.6
+   ],
+   "charging_pct": [
+    5.1
+   ],
+   "session_min": [
+    33.2
+   ],
+   "kwh_per_visit": [
+    45.5
+   ],
+   "visits_per_car": [
+    2.49
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    96.2
+   ],
+   "worst_hour_met_pct": [
+    67.0
+   ],
+   "soc_at_plug_in": [
+    33.4
+   ],
+   "most_at_gate_one_hour_pct": [
+    14.6
+   ],
+   "visits_per_car_measured": [
+    2.33
+   ]
+  },
+  {
+   "duty": "rhp4",
+   "duty_words": "ride-hail, deploy floor 75, pull recall that stands down while a car waits, charger faults depot-grade; second day",
+   "fleet": 375,
+   "seeds": [
+    171717
+   ],
+   "run_ids": [
+    "9733b77d-9649-4a84-933a-c2dcdf60f163"
+   ],
+   "cars_serviced": [
+    309
+   ],
+   "visits": [
+    790
+   ],
+   "left_ready": [
+    524
+   ],
+   "wait_mean": [
+    23.4
+   ],
+   "wait_p95": [
+    110.0
+   ],
+   "wait_max": [
+    185.0
+   ],
+   "wait_p50": [
+    0.0
+   ],
+   "within_30_pct": [
+    73.2
+   ],
+   "never_plugged_in": [
+    13
+   ],
+   "out_working_pct": [
+    72.3
+   ],
+   "waiting_pct": [
+    20.0
+   ],
+   "charging_pct": [
+    4.7
+   ],
+   "session_min": [
+    34.4
+   ],
+   "kwh_per_visit": [
+    49.0
+   ],
+   "visits_per_car": [
+    2.27
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    95.2
+   ],
+   "worst_hour_met_pct": [
+    67.0
+   ],
+   "soc_at_plug_in": [
+    28.7
+   ],
+   "most_at_gate_one_hour_pct": [
+    14.7
+   ],
+   "visits_per_car_measured": [
+    2.11
+   ]
+  },
+  {
+   "duty": "rhp4",
+   "duty_words": "ride-hail, deploy floor 75, pull recall that stands down while a car waits, charger faults depot-grade; second day",
+   "fleet": 400,
+   "seeds": [
+    171717
+   ],
+   "run_ids": [
+    "23a5ed1f-6091-4fba-9d7d-d71b0692c1d2"
+   ],
+   "cars_serviced": [
+    349
+   ],
+   "visits": [
+    836
+   ],
+   "left_ready": [
+    548
+   ],
+   "wait_mean": [
+    34.5
+   ],
+   "wait_p95": [
+    175.0
+   ],
+   "wait_max": [
+    245.0
+   ],
+   "wait_p50": [
+    0.0
+   ],
+   "within_30_pct": [
+    71.5
+   ],
+   "never_plugged_in": [
+    25
+   ],
+   "out_working_pct": [
+    71.6
+   ],
+   "waiting_pct": [
+    17.7
+   ],
+   "charging_pct": [
+    4.6
+   ],
+   "session_min": [
+    35.1
+   ],
+   "kwh_per_visit": [
+    50.1
+   ],
+   "visits_per_car": [
+    2.23
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    94.1
+   ],
+   "worst_hour_met_pct": [
+    62.8
+   ],
+   "soc_at_plug_in": [
+    27.8
+   ],
+   "most_at_gate_one_hour_pct": [
+    14.8
+   ],
+   "visits_per_car_measured": [
+    2.09
+   ]
+  },
+  {
+   "duty": "rhp4",
+   "duty_words": "ride-hail, deploy floor 75, pull recall that stands down while a car waits, charger faults depot-grade; second day",
+   "fleet": 500,
+   "seeds": [
+    171717
+   ],
+   "run_ids": [
+    "e706de86-354b-4bb3-87c4-5c407788f794"
+   ],
+   "cars_serviced": [
+    359
+   ],
+   "visits": [
+    784
+   ],
+   "left_ready": [
+    424
+   ],
+   "wait_mean": [
+    134.1
+   ],
+   "wait_p95": [
+    435.0
+   ],
+   "wait_max": [
+    605.0
+   ],
+   "wait_p50": [
+    50.0
+   ],
+   "within_30_pct": [
+    33.5
+   ],
+   "never_plugged_in": [
+    134
+   ],
+   "out_working_pct": [
+    70.8
+   ],
+   "waiting_pct": [
+    14.1
+   ],
+   "charging_pct": [
+    4.6
+   ],
+   "session_min": [
+    40.0
+   ],
+   "kwh_per_visit": [
+    62.3
+   ],
+   "visits_per_car": [
+    1.86
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    92.6
+   ],
+   "worst_hour_met_pct": [
+    69.1
+   ],
+   "soc_at_plug_in": [
+    13.6
+   ],
+   "most_at_gate_one_hour_pct": [
+    11.8
+   ],
+   "visits_per_car_measured": [
+    1.57
+   ]
+  },
+  {
+   "duty": "rhp5",
+   "duty_words": "ride-hail at real mileage (about 141 miles a car a day), pull recall that stands down while a car waits, charger faults depot-grade, deploy floor 75; second day",
+   "fleet": 400,
+   "seeds": [
+    171717
+   ],
+   "run_ids": [
+    "bc79edd2-14ba-4072-bcb4-85c274de6ff3"
+   ],
+   "cars_serviced": [
+    324
+   ],
+   "visits": [
+    753
+   ],
+   "left_ready": [
+    479
+   ],
+   "wait_mean": [
+    0.4
+   ],
+   "wait_p95": [
+    5.0
+   ],
+   "wait_max": [
+    30.0
+   ],
+   "wait_p50": [
+    0.0
+   ],
+   "within_30_pct": [
+    100.0
+   ],
+   "never_plugged_in": [
+    0
+   ],
+   "out_working_pct": [
+    74.6
+   ],
+   "waiting_pct": [
+    18.7
+   ],
+   "charging_pct": [
+    2.7
+   ],
+   "session_min": [
+    22.3
+   ],
+   "kwh_per_visit": [
+    27.1
+   ],
+   "visits_per_car": [
+    2.06
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    96.5
+   ],
+   "worst_hour_met_pct": [
+    72.1
+   ],
+   "soc_at_plug_in": [
+    51.9
+   ],
+   "most_at_gate_one_hour_pct": [
+    14.0
+   ],
+   "visits_per_car_measured": [
+    1.88
+   ]
+  },
+  {
+   "duty": "rhp5",
+   "duty_words": "ride-hail at real mileage (about 141 miles a car a day), pull recall that stands down while a car waits, charger faults depot-grade, deploy floor 75; second day",
+   "fleet": 500,
+   "seeds": [
+    171717
+   ],
+   "run_ids": [
+    "2fe7c9fc-e87f-4100-877d-f8d008990d3e"
+   ],
+   "cars_serviced": [
+    350
+   ],
+   "visits": [
+    830
+   ],
+   "left_ready": [
+    451
+   ],
+   "wait_mean": [
+    0.8
+   ],
+   "wait_p95": [
+    5.0
+   ],
+   "wait_max": [
+    35.0
+   ],
+   "wait_p50": [
+    0.0
+   ],
+   "within_30_pct": [
+    99.9
+   ],
+   "never_plugged_in": [
+    2
+   ],
+   "out_working_pct": [
+    72.2
+   ],
+   "waiting_pct": [
+    21.0
+   ],
+   "charging_pct": [
+    2.3
+   ],
+   "session_min": [
+    23.6
+   ],
+   "kwh_per_visit": [
+    29.7
+   ],
+   "visits_per_car": [
+    1.83
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    94.4
+   ],
+   "worst_hour_met_pct": [
+    60.3
+   ],
+   "soc_at_plug_in": [
+    49.0
+   ],
+   "most_at_gate_one_hour_pct": [
+    11.4
+   ],
+   "visits_per_car_measured": [
+    1.66
+   ]
+  },
+  {
+   "duty": "rhp5",
+   "duty_words": "ride-hail at real mileage (about 141 miles a car a day), pull recall that stands down while a car waits, charger faults depot-grade, deploy floor 75; second day",
+   "fleet": 600,
+   "seeds": [
+    171717
+   ],
+   "run_ids": [
+    "6586a47f-7412-444f-b09d-d8494fd9f2aa"
+   ],
+   "cars_serviced": [
+    314
+   ],
+   "visits": [
+    804
+   ],
+   "left_ready": [
+    367
+   ],
+   "wait_mean": [
+    1.4
+   ],
+   "wait_p95": [
+    10.0
+   ],
+   "wait_max": [
+    30.0
+   ],
+   "wait_p50": [
+    0.0
+   ],
+   "within_30_pct": [
+    100.0
+   ],
+   "never_plugged_in": [
+    0
+   ],
+   "out_working_pct": [
+    69.8
+   ],
+   "waiting_pct": [
+    22.0
+   ],
+   "charging_pct": [
+    1.9
+   ],
+   "session_min": [
+    25.8
+   ],
+   "kwh_per_visit": [
+    34.7
+   ],
+   "visits_per_car": [
+    1.56
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    91.2
+   ],
+   "worst_hour_met_pct": [
+    48.7
+   ],
+   "soc_at_plug_in": [
+    44.2
+   ],
+   "most_at_gate_one_hour_pct": [
+    9.2
+   ],
+   "visits_per_car_measured": [
+    1.34
+   ]
+  },
+  {
+   "duty": "rhp5",
+   "duty_words": "ride-hail at real mileage (about 141 miles a car a day), pull recall that stands down while a car waits, charger faults depot-grade, deploy floor 75; second day",
+   "fleet": 700,
+   "seeds": [
+    171717
+   ],
+   "run_ids": [
+    "7d1740dc-ac91-4280-85ec-3f1c59337897"
+   ],
+   "cars_serviced": [
+    374
+   ],
+   "visits": [
+    931
+   ],
+   "left_ready": [
+    429
+   ],
+   "wait_mean": [
+    1.4
+   ],
+   "wait_p95": [
+    10.0
+   ],
+   "wait_max": [
+    35.0
+   ],
+   "wait_p50": [
+    0.0
+   ],
+   "within_30_pct": [
+    99.9
+   ],
+   "never_plugged_in": [
+    1
+   ],
+   "out_working_pct": [
+    67.9
+   ],
+   "waiting_pct": [
+    22.9
+   ],
+   "charging_pct": [
+    2.2
+   ],
+   "session_min": [
+    27.0
+   ],
+   "kwh_per_visit": [
+    35.3
+   ],
+   "visits_per_car": [
+    1.49
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    88.6
+   ],
+   "worst_hour_met_pct": [
+    49.6
+   ],
+   "soc_at_plug_in": [
+    43.6
+   ],
+   "most_at_gate_one_hour_pct": [
+    8.0
+   ],
+   "visits_per_car_measured": [
+    1.33
+   ]
+  },
+  {
+   "duty": "rhp6",
+   "duty_words": "as the row above, with the morning release cap raised from 6 to 20 cars a tick (a car out every 15 seconds); second day",
+   "fleet": 600,
+   "seeds": [
+    171717
+   ],
+   "run_ids": [
+    "97925f50-1de9-4dd4-ad58-7a27255a8667"
+   ],
+   "cars_serviced": [
+    350
+   ],
+   "visits": [
+    850
+   ],
+   "left_ready": [
+    417
+   ],
+   "wait_mean": [
+    1.8
+   ],
+   "wait_p95": [
+    10.0
+   ],
+   "wait_max": [
+    50.0
+   ],
+   "wait_p50": [
+    0.0
+   ],
+   "within_30_pct": [
+    99.6
+   ],
+   "never_plugged_in": [
+    1
+   ],
+   "out_working_pct": [
+    77.0
+   ],
+   "waiting_pct": [
+    12.3
+   ],
+   "charging_pct": [
+    2.2
+   ],
+   "session_min": [
+    26.4
+   ],
+   "kwh_per_visit": [
+    36.4
+   ],
+   "visits_per_car": [
+    1.61
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    98.5
+   ],
+   "worst_hour_met_pct": [
+    88.2
+   ],
+   "soc_at_plug_in": [
+    42.4
+   ],
+   "most_at_gate_one_hour_pct": [
+    8.3
+   ],
+   "visits_per_car_measured": [
+    1.42
+   ]
+  },
+  {
+   "duty": "rhp6",
+   "duty_words": "as the row above, with the morning release cap raised from 6 to 20 cars a tick (a car out every 15 seconds); second day",
+   "fleet": 800,
+   "seeds": [
+    171717
+   ],
+   "run_ids": [
+    "f47653f9-aa78-4d6f-8b08-6f5733a14c8e"
+   ],
+   "cars_serviced": [
+    311
+   ],
+   "visits": [
+    851
+   ],
+   "left_ready": [
+    336
+   ],
+   "wait_mean": [
+    2.3
+   ],
+   "wait_p95": [
+    15.0
+   ],
+   "wait_max": [
+    40.0
+   ],
+   "wait_p50": [
+    0.0
+   ],
+   "within_30_pct": [
+    99.8
+   ],
+   "never_plugged_in": [
+    2
+   ],
+   "out_working_pct": [
+    74.5
+   ],
+   "waiting_pct": [
+    18.8
+   ],
+   "charging_pct": [
+    2.1
+   ],
+   "session_min": [
+    30.2
+   ],
+   "kwh_per_visit": [
+    45.0
+   ],
+   "visits_per_car": [
+    1.29
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    96.8
+   ],
+   "worst_hour_met_pct": [
+    85.0
+   ],
+   "soc_at_plug_in": [
+    31.9
+   ],
+   "most_at_gate_one_hour_pct": [
+    6.4
+   ],
+   "visits_per_car_measured": [
+    1.06
+   ]
+  },
+  {
+   "duty": "rhp6",
+   "duty_words": "as the row above, with the morning release cap raised from 6 to 20 cars a tick (a car out every 15 seconds); second day",
+   "fleet": 1000,
+   "seeds": [
+    171717
+   ],
+   "run_ids": [
+    "d44b4d67-8ed3-4c6b-8064-c807c29a1036"
+   ],
+   "cars_serviced": [
+    293
+   ],
+   "visits": [
+    787
+   ],
+   "left_ready": [
+    308
+   ],
+   "wait_mean": [
+    37.9
+   ],
+   "wait_p95": [
+    160.0
+   ],
+   "wait_max": [
+    210.0
+   ],
+   "wait_p50": [
+    10.0
+   ],
+   "within_30_pct": [
+    69.9
+   ],
+   "never_plugged_in": [
+    31
+   ],
+   "out_working_pct": [
+    66.6
+   ],
+   "waiting_pct": [
+    29.6
+   ],
+   "charging_pct": [
+    2.2
+   ],
+   "session_min": [
+    35.4
+   ],
+   "kwh_per_visit": [
+    58.0
+   ],
+   "visits_per_car": [
+    1.04
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    88.1
+   ],
+   "worst_hour_met_pct": [
+    78.8
+   ],
+   "soc_at_plug_in": [
+    19.8
+   ],
+   "most_at_gate_one_hour_pct": [
+    5.9
+   ],
+   "visits_per_car_measured": [
+    0.82
+   ]
+  },
+  {
+   "duty": "rh6",
+   "duty_words": "real mileage, release cap 20, NO pull recall: a car comes home to charge only at 10% or below; any charge above that rides along with another reason for the visit; second day",
+   "fleet": 600,
+   "seeds": [
+    171717,
+    424242
+   ],
+   "run_ids": [
+    "6ba8872f-3ac0-4ffa-b568-db4e990e1fe4",
+    "0c1b0056-2a55-43e0-8a2c-0bd857c95660"
+   ],
+   "cars_serviced": [
+    150,
+    175
+   ],
+   "visits": [
+    572,
+    586
+   ],
+   "left_ready": [
+    152,
+    182
+   ],
+   "wait_mean": [
+    8.8,
+    6.6
+   ],
+   "wait_p95": [
+    30.0,
+    30.0
+   ],
+   "wait_max": [
+    50.0,
+    45.0
+   ],
+   "wait_p50": [
+    5.0,
+    0.0
+   ],
+   "within_30_pct": [
+    96.2,
+    95.5
+   ],
+   "never_plugged_in": [
+    0,
+    2
+   ],
+   "out_working_pct": [
+    78.1,
+    78.0
+   ],
+   "waiting_pct": [
+    11.3,
+    11.0
+   ],
+   "charging_pct": [
+    1.6,
+    1.7
+   ],
+   "session_min": [
+    33.6,
+    35.1
+   ],
+   "kwh_per_visit": [
+    56.5,
+    53.7
+   ],
+   "visits_per_car": [
+    1.16,
+    1.17
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    99.4,
+    99.2
+   ],
+   "worst_hour_met_pct": [
+    88.8,
+    89.8
+   ],
+   "soc_at_plug_in": [
+    21.2,
+    23.6
+   ],
+   "most_at_gate_one_hour_pct": [
+    10.0,
+    8.8
+   ],
+   "visits_per_car_measured": [
+    0.95,
+    0.98
+   ]
+  },
+  {
+   "duty": "rh6",
+   "duty_words": "real mileage, release cap 20, NO pull recall: a car comes home to charge only at 10% or below; any charge above that rides along with another reason for the visit; second day",
+   "fleet": 800,
+   "seeds": [
+    171717
+   ],
+   "run_ids": [
+    "360d1f57-8d69-40cb-b182-2cfeadbf9e20"
+   ],
+   "cars_serviced": [
+    274
+   ],
+   "visits": [
+    757
+   ],
+   "left_ready": [
+    282
+   ],
+   "wait_mean": [
+    28.7
+   ],
+   "wait_p95": [
+    130.0
+   ],
+   "wait_max": [
+    180.0
+   ],
+   "wait_p50": [
+    10.0
+   ],
+   "within_30_pct": [
+    73.5
+   ],
+   "never_plugged_in": [
+    7
+   ],
+   "out_working_pct": [
+    77.1
+   ],
+   "waiting_pct": [
+    13.5
+   ],
+   "charging_pct": [
+    2.5
+   ],
+   "session_min": [
+    36.4
+   ],
+   "kwh_per_visit": [
+    58.7
+   ],
+   "visits_per_car": [
+    1.08
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    98.7
+   ],
+   "worst_hour_met_pct": [
+    89.4
+   ],
+   "soc_at_plug_in": [
+    19.4
+   ],
+   "most_at_gate_one_hour_pct": [
+    7.9
+   ],
+   "visits_per_car_measured": [
+    0.95
+   ]
+  },
+  {
+   "duty": "rh6",
+   "duty_words": "real mileage, release cap 20, NO pull recall: a car comes home to charge only at 10% or below; any charge above that rides along with another reason for the visit; second day",
+   "fleet": 1000,
+   "seeds": [
+    171717
+   ],
+   "run_ids": [
+    "18b5ee9b-520e-4243-a66f-bb6e8b4a649a"
+   ],
+   "cars_serviced": [
+    271
+   ],
+   "visits": [
+    859
+   ],
+   "left_ready": [
+    274
+   ],
+   "wait_mean": [
+    112.4
+   ],
+   "wait_p95": [
+    415.0
+   ],
+   "wait_max": [
+    740.0
+   ],
+   "wait_p50": [
+    25.0
+   ],
+   "within_30_pct": [
+    54.6
+   ],
+   "never_plugged_in": [
+    84
+   ],
+   "out_working_pct": [
+    64.8
+   ],
+   "waiting_pct": [
+    31.2
+   ],
+   "charging_pct": [
+    2.4
+   ],
+   "session_min": [
+    38.1
+   ],
+   "kwh_per_visit": [
+    61.8
+   ],
+   "visits_per_car": [
+    0.99
+   ],
+   "left_short": 0,
+   "demand_met_pct": [
+    85.6
+   ],
+   "worst_hour_met_pct": [
+    76.2
+   ],
+   "soc_at_plug_in": [
+    17.2
+   ],
+   "most_at_gate_one_hour_pct": [
+    6.7
+   ],
+   "visits_per_car_measured": [
+    0.86
+   ]
+  }
+ ]
+}

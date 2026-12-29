@@ -120,3 +120,27 @@ from 05:52:46 UTC, production's two 0797 dials at the twin depot: `bess_plan_dr_
 once the overnight list that ran at 0797's defaults had finished. `energy_reserve_shave` (1) and `stall_cabin_robot` (2)
 match production's values. A lab day cloned from the template after 05:52 UTC runs the battery as the twin depot does.
 `ottoq_lab_0798` and `ottoq_lab_0799` are copies taken before that, each with one PENDING migration applied for its tests.
+
+### Bringing the template up to production without a fresh export (2026-12-29)
+
+The committed export is of 2026-11-04; production's ledger had moved to `20261206191317` (0870) by 2026-12-29, and no
+Management API token was in that session for a fresh one. Two tools close the gap from what the repo already holds:
+
+| path | what |
+|---|---|
+| `lib/advance_from_repo.py` | applies, in ledger order, every `db/migrations/NNNN_*.sql` whose `migration-version` the lab's ledger does not hold (PENDING files left out), each in one transaction, and writes the ledger row. `--skip 0701` for the one that needs production's vault. `--set-aside-checks`: a migration whose only failure is one of its own verification blocks (a `DO` block raising the file's `NNNN V<n>` message or tagged `$v<n>$`, written to probe a run the lab does not hold) is applied statement by statement with those blocks rolled back and listed in the report; any other failure stops the run. Refuses a database that is not a lab one |
+| `lib/sync_twin_dials.py` | upserts the twin depot's dials from a recorded reading (`export/2026-12-29/twin_depot_dials.json`: production's 63, read with one read-only SELECT) into the template; removes none |
+
+```bash
+bash lab/engine/build_from_prod.sh lab/engine/export/2026-11-04 lab/engine/export/2026-11-04/data
+$PY -I lab/engine/lib/advance_from_repo.py --db ottoq_lab --skip 0701 --set-aside-checks --out /tmp/advance.json
+$PY -I lab/engine/lib/sync_twin_dials.py --db ottoq_lab --dials lab/engine/export/2026-12-29/twin_depot_dials.json
+```
+
+Measured on 2026-12-29 (read-only SELECTs against production beside the same on the lab): 78 of 79 post-export
+migrations applied (0701 skipped); the ledger's newest version equal; of 317 non-extension routines whose source hash
+was compared, all equal but `ottoq_resolve_signing_secret` (0701's); the 57 global dials equal by md5; the twin depot's
+63 dials equal after the sync (13 were missing, none differed); depot limits, chargers, cars, stalls, the ten scenarios,
+the contracts and the battery equal by fingerprint. Not compared: tables' columns and indexes added since the export
+other than through those migrations, and PostGIS's own functions (3.3.7 in the lab, 3.7.0 in production). A fresh export
+remains the faithful way (`export_prod.py`, with a token); this is the way when there is none.

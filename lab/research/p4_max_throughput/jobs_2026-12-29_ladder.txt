@@ -1,0 +1,11 @@
+# The fleet ladder on the engine as production runs it (ledger newest 20261206191317, 0870; the twin depot's dials as
+# read from production on 2026-12-29): whole normal days, 24 hours from 6 AM CT at 5 sim-minutes a tick, the depot as
+# built (30 robotic fast-charger posts, 3 wash bays, 2 service bays). Each line is one lab day. LAB ONLY.
+# Run:  OUT=lab/research/p4_max_throughput/results.jsonl bash lab/research/p2_capacity/run_queue.sh lab/research/p4_max_throughput/jobs_2026-12-29_ladder.txt 4
+l116_171717|--scenario normal_day --fleet 116 --seed 171717 --ticks 288
+l200_171717|--scenario normal_day --fleet 200 --seed 171717 --ticks 288
+l300_171717|--scenario normal_day --fleet 300 --seed 171717 --ticks 288
+l400_171717|--scenario normal_day --fleet 400 --seed 171717 --ticks 288
+l150_171717|--scenario normal_day --fleet 150 --seed 171717 --ticks 288
+l250_171717|--scenario normal_day --fleet 250 --seed 171717 --ticks 288
+l350_171717|--scenario normal_day --fleet 350 --seed 171717 --ticks 288

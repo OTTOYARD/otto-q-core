@@ -1,0 +1,6 @@
+# The knee: the ladder of 2026-12-29 put the last comfortable fleet at 116 cars and the first strained one at 150.
+# Two seeds each at 125 and 135 cars, the depot as built, the same 24-hour normal day.
+k125_171717|--fleet 125 --scenario normal_day --seed 171717 --ticks 288
+k135_171717|--fleet 135 --scenario normal_day --seed 171717 --ticks 288
+k125_424242|--fleet 125 --scenario normal_day --seed 424242 --ticks 288
+k135_424242|--fleet 135 --scenario normal_day --seed 424242 --ticks 288

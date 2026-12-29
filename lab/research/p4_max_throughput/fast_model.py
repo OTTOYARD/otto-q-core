@@ -1,0 +1,300 @@
+#!/usr/bin/env python3
+"""A fast model of one OTTOYARD depot and a ride-hail fleet, for sweeps the full engine is too slow to run.
+
+A full lab day (p2_capacity/capacity_day.py: the real OTTO-Q engine on a replica) takes one to three hours at several
+hundred cars. This model plays a day in milliseconds, so thousands of fleets, seeds and inputs can be compared before the
+engine is asked to confirm the ones that matter. It is a stand-in for the engine, never evidence on its own: a figure from
+here is quoted only beside the engine run that confirms it, or labelled "fast model".
+
+What it copies from the engine, and where from (ledger 20261206191317):
+  - charging: public.ottoq_sim_compute_charge_rate, its three acceptance curves, a 350 kW post, the car's own limit
+  - energy on the road ("flat" roads): twin.ottoq_sim_compute_discharge_rate with ridehail_real_mileage.sql's speeds
+  - riders by hour: ridehail_v1.sql (Chicago, 7.0 million trips, Tuesday to Thursday), peak 90% of the fleet
+  - the dispatcher: cars go out while riders ask for more than are out (most charged first); from 10 PM to 6 AM the
+    emptiest surplus cars come home
+  - the depot: 30 posts, 3 wash bays, 2 service bays, 113 parking stalls
+What it leaves out: single stalls and lanes, power limits (none bound in the lab days), weather beyond a September day, and
+everything OTTO-Q learns.
+
+Two ways to run it:
+  Rules.engine(...)  the engine as it stands, on its five-minute tick: `check` starts it from the same cars as a lab day
+                     (engine_start.py) and must land on that day's answers
+  Rules(...)         the corrected inputs, and the depot run as a line (README.md, "what was missing")
+
+Usage: python3 fast_model.py check
+       python3 fast_model.py day --fleet 500 [--engine] [--set key=value ...]
+Needs numpy and gcc (the core is fast_model.c). Touches no database.
+"""
+from __future__ import annotations
+
+import argparse
+import ctypes
+import glob
+import hashlib
+import json
+import os
+import subprocess
+import tempfile
+from dataclasses import dataclass, fields, replace
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+# riders by hour of day, US Central, as a share of the busiest hour (ridehail_v1.sql)
+RIDERS = np.array([0.269, 0.157, 0.105, 0.106, 0.165, 0.299, 0.475, 0.676, 0.889, 0.867, 0.742, 0.742,
+                   0.766, 0.778, 0.793, 0.834, 0.854, 0.938, 1.000, 0.953, 0.821, 0.787, 0.711, 0.529])
+# outside air by hour, degrees C (mean of the charging sessions' own readings, lab day 300_171717_rh7)
+AIR_C = np.array([11.8, 11.2, 10.9, 11.2, 11.8, 12.8, 18.9, 20.4, 22.0, 23.6, 25.1, 26.4,
+                  27.4, 28.0, 28.3, 28.0, 27.4, 26.4, 25.1, 18.8, 17.2, 15.6, 14.1, 12.8])
+# charge acceptance, kW per kWh of battery at 0, 5, ... 100% (public.ottoq_sim_compute_charge_rate)
+ACCEPT = {
+    "tesla": [3.062, 3.062, 2.934, 2.607, 2.428, 2.315, 2.191, 1.953, 1.758, 1.570, 1.404, 1.244, 1.112, 1.042, 0.971, 0.878, 0.647, 0.593, 0.461, 0.375, 0.219],
+    "ipace": [3.000] * 11 + [1.079, 0.929, 0.780, 0.631, 0.481, 0.332, 0.309, 0.278, 0.219, 0.103],
+    "other": [1.906, 1.949, 1.992, 1.991, 1.945, 1.948, 1.855, 1.679, 1.653, 1.581, 1.543, 1.367, 1.229, 1.121, 1.013, 0.950, 0.790, 0.702, 0.608, 0.484, 0.312],
+}
+# model: battery kWh, most kW the car takes, curve
+MODELS = {
+    "Tesla Model Y": (76.7, 250, "other"), "Zoox Robotaxi": (133.0, 100, "other"), "Waymo Ojai": (93.0, 200, "other"),
+    "Waymo I-Pace": (84.7, 104, "ipace"), "Lucid Gravity": (123.0, 400, "other"), "Tesla Cybercab": (75.0, 250, "tesla"),
+    "Zoox VH6": (133.0, 100, "other"), "Tesla Cybercab 48": (47.6, 250, "tesla"),
+}
+SAME_AS = {"Jaguar I-PACE AV": "Waymo I-Pace"}
+MIXES = {  # cars of each model in 300 (the lab fleet grown to 300)
+    "lab": {"Tesla Model Y": 78, "Zoox Robotaxi": 60, "Waymo Ojai": 58, "Waymo I-Pace": 66, "Lucid Gravity": 18, "Tesla Cybercab": 12, "Zoox VH6": 8},
+    "waymo": {"Waymo Ojai": 50, "Waymo I-Pace": 50}, "ipace": {"Waymo I-Pace": 1}, "ojai": {"Waymo Ojai": 1}, "zoox": {"Zoox Robotaxi": 1},
+    "modely": {"Tesla Model Y": 1}, "cybercab": {"Tesla Cybercab 48": 1},
+}
+POST_KW = 350.0
+SESSION_FACTOR = 1.04     # measured session minutes over the planner's estimate, 533 sessions of 300_171717_rh7
+PLACES = {"out": 0, "home": 1, "waiting for a post": 2, "charging": 4, "waiting for a wash": 6, "washing": 7, "in service": 9, "ready": 10}
+STATES = ("out", "driving home", "waiting for a post", "plugging in", "charging", "unplugging", "waiting for a wash", "in the wash",
+          "waiting for service", "in service", "ready")
+WHY = ("battery", "fewer riders at night", "fewer riders by day", "daily check-in", "fault", "sensor clean", "wash", "lost contact", "surge", "before")
+
+
+@dataclass
+class Rules:
+    fleet: int = 500
+    seed: int = 1
+    days: int = 4                       # the last one is measured; the ones before it let the fleet settle
+    # the depot
+    posts: int = 30
+    wash_bays: int = 3
+    service_bays: int = 2
+    stalls: int = 113                   # staging and inspection stalls a parked car can use
+    yard_legal: bool = True             # a finished car with no stall and no rider goes back out and parks near riders
+    tick: int = 1                       # minutes between depot decisions
+    before_charge: float = 2.0          # post held: car in, arm connects
+    after_charge: float = 2.0           # post held: arm disconnects, car out
+    wash_min: float = 8.0               # bay held a car, in and out included
+    wash_while_waiting: bool = True     # a car in the line for a post that is due a wash takes a free bay
+    service_min: float = 35.0
+    posts_down: float = 0.7             # posts out for repair, on average
+    session_fault: float = 0.01         # charges that stop early; the car goes back to the front of the line
+    # the car
+    target: float = 100.0               # charge to
+    accessory_kw: float = 1.0           # self-driving computer and sensors, always on
+    traction: float = 1.0               # scales the energy a mile
+    kwh_mile: float = 0.28              # moving the car, before the computer and the cabin
+    # the road
+    road_flat: bool = False             # False: miles follow riders; True: every car out drives all the time (the engine)
+    miles_a_day: float = 143.0          # a car a day, fleet average
+    work_block_min: float = 45.0        # a rider's call, with the drive to it and the gap after it
+    work_kw: float = 5.0                # what a working car draws, to size its drive home
+    standby_kw: float = 0.5             # a car out with no rider to serve, parked
+    home_radius_km: float = 5.0         # the car is at a random point in this disc when it is called
+    home_kmh: float = 13.75
+    finish_ride_share: float = 0.36     # called cars with a rider aboard, who is dropped off first ...
+    finish_ride_min: float = 17.0       # ... in up to this many minutes
+    peak: float = 0.90
+    # when a car comes home
+    call_at: float = 10.0               # battery at which a car may be called home to charge
+    floor: float = 5.0                  # battery a car keeps when it reaches the gate
+    timing_appointment: bool = True     # True: called for a post that will be open on arrival; False: called at call_at
+    timer_h: float = 24.0               # a daily check-in for a car that has been out this long (0: none)
+    timer_slack_h: float = 6.0          # ... with appointments, called for an open post within this many hours more
+    night_surplus: bool = True          # 10 PM to 6 AM: cars riders do not need come home, emptiest first
+    surplus_max_battery: float = 100.0  # ... only at or below this battery
+    surplus_per_5min: float = 4.0       # ... at most (the engine's pace; not used with appointments)
+    lull: bool = False                  # the same rule at every hour riders ask for fewer cars than are out
+    lull_max_battery: float = 100.0     # ... outside the night, only at or below this battery
+    busy_target: float = 0.0            # while cars wait for a post, charges stop here (0: never)
+    # other work, per car
+    wash_every_days: float = 3.0
+    wash_trip: bool = False             # True: a due wash is its own trip at night; False: it is done on the next visit
+    repeat_washes: bool = False         # the engine's rule has no memory of a wash already done that night
+    sensor_trips: float = 0.06          # a day
+    fault_trips: float = 0.012
+    stale_trips: float = 0.0            # the engine's lost-contact trips, minutes after leaving
+    service_visits: float = 0.011       # of visits
+    release_per_5min: float = 20.0
+    count_homebound: bool = True        # the dispatcher counts a car driving home as still out
+    surge_pct: float = 0.0              # at surge_hour of the measured day, this share of the fleet comes home at once, empty
+    surge_hour: int = 17
+    mix: str = "lab"
+    start: str = ""                     # a file from engine_start.py: begin with those cars, as they stood at 6 AM
+
+    @staticmethod
+    def engine(**kw) -> "Rules":
+        """The engine as it stands: rh6 and rh7 lab days, on the five-minute tick."""
+        base = dict(tick=5, before_charge=5.0, after_charge=5.0, wash_min=10.0, target=80.0, accessory_kw=0.3, road_flat=True,
+                    timing_appointment=False, yard_legal=False, wash_trip=True, repeat_washes=True, stale_trips=0.03, posts_down=1.5,
+                    timer_h=25.0, finish_ride_share=0.0, wash_while_waiting=False, session_fault=0.0)
+        base.update(kw)
+        return Rules(**base)
+
+
+NUMBERS = [f.name for f in fields(Rules) if f.type in ("int", "float", "bool")]
+
+
+def charge_minutes(cap: float, car_kw: float, curve: str) -> np.ndarray:
+    """Minutes on the post to reach each whole percent from 0, as the engine charges (a 96% healthy battery)."""
+    per_kwh = np.interp(np.arange(0, 100) + 0.5, np.arange(0, 101, 5), np.array(ACCEPT[curve]))
+    kw = np.minimum(min(POST_KW, car_kw), cap * per_kwh) * (0.70 + 0.96 * 0.30)
+    return np.concatenate([[0.0], np.cumsum(cap / 100.0 / kw * 60.0)]) * SESSION_FACTOR
+
+
+_LIB = None
+
+
+def lib():
+    global _LIB
+    if _LIB is None:
+        src = "enum { " + ", ".join("P_" + k for k in NUMBERS) + " };\n" + open(os.path.join(HERE, "fast_model.c")).read()
+        out = os.path.join(tempfile.gettempdir(), "ottoq_fast_" + hashlib.sha256(src.encode()).hexdigest()[:16] + ".so")
+        if not os.path.exists(out):
+            tmp = f"{out}.{os.getpid()}"
+            subprocess.run(["gcc", "-O3", "-march=native", "-Wall", "-shared", "-fPIC", "-x", "c", "-", "-o", tmp, "-lm"], input=src.encode(), check=True)
+            os.replace(tmp, out)
+        _LIB = ctypes.CDLL(out)
+        _LIB.fast_run.restype = ctypes.c_int
+    return _LIB
+
+
+def d(a):
+    return a.ctypes.data_as(ctypes.POINTER(ctypes.c_double))
+
+
+def i32(a):
+    return a.ctypes.data_as(ctypes.POINTER(ctypes.c_int))
+
+
+def run(r: Rules, line: bool = False) -> dict:
+    rng = np.random.default_rng(r.seed)
+    begin = json.load(open(r.start))["cars"] if r.start else None
+    names = list(MODELS)
+    if begin:
+        n = len(begin)
+        model = np.array([names.index(SAME_AS.get(x["model"], x["model"])) for x in begin], np.int32)
+        st = np.array([PLACES[x["place"]] for x in begin], np.int32)
+        soc = np.array([x["soc"] for x in begin], float)
+        left = np.array([-(x["out_min"] or 0) for x in begin], float)
+        washed = np.array([-x["washed_min"] if x["washed_min"] is not None else -rng.uniform(0, r.wash_every_days * 1440) for x in begin], float)
+    else:
+        n, mix = r.fleet, MIXES[r.mix]
+        w = np.array([mix.get(k, 0) for k in names], float)
+        w = w / w.sum() * n
+        count = np.floor(w).astype(int)
+        for i in np.argsort(-(w - count))[: n - count.sum()]:
+            count[i] += 1
+        model = np.repeat(np.arange(len(names)), count).astype(np.int32)
+        rng.shuffle(model)
+        soc = rng.uniform(r.call_at + 3, r.target, n)      # spread over the cycle, not all full at once
+        st = np.where(rng.random(n) < r.peak * RIDERS[6], 0, 10).astype(np.int32)
+        left = -rng.uniform(0, 12 * 60, n)
+        washed = -rng.uniform(0, r.wash_every_days * 1440, n)
+    p = np.array([float(getattr(r, k)) for k in NUMBERS])
+    table = np.concatenate([charge_minutes(*MODELS[k]) for k in names])
+    cap = np.array([MODELS[k][0] for k in names], float)
+    room = n * r.days * 8
+    v, hours, states, tot = np.zeros((room, 13)), np.zeros((24, 8)), np.zeros(11), np.zeros(8)
+    trace = np.zeros((r.days * 288, 6)) if line else None
+    k = lib().fast_run(d(p), n, len(names), d(table), d(cap), i32(model), d(RIDERS), d(AIR_C), d(soc), i32(st), d(left), d(washed), d(v), room,
+                       d(hours), d(states), d(tot), d(trace) if line else None)
+    return read(r, n, v[:k], hours, states, tot, trace)
+
+
+def read(r: Rules, n: int, v: np.ndarray, hours, states, tot, trace) -> dict:
+    """The measured day's figures. A wait runs from asking (at the gate, or when the work before it ended) to the start of the work."""
+    m0, end = (r.days - 1) * 1440, r.days * 1440
+    why, soc_called, called, gate, soc_in, asked, plug, wash, bay, done, left = v[:, :11].T
+    day = gate >= m0
+    ask = day & (asked >= 0)
+    waits = np.where(plug[ask] >= 0, plug[ask], end) - gate[ask]
+    washes, bays = wash[day & (wash >= 0)], bay[day & (bay >= 0)]
+    turns = (done - gate)[day & (done >= 0)]
+    away = (left - done)[(left >= m0) & (done >= 0)]
+    pct = lambda a, q: float(np.percentile(a, q, method="higher")) if len(a) else 0.0
+    mean = lambda a: round(float(np.mean(a)), 1) if len(a) else 0.0
+    H = dict(zip(("out", "asked", "met", "inside", "parked_out", "waiting", "charging", "held"), hours.T))
+    late = slice(8, 22)
+    hrs = states / states.sum() * 100
+    s = day & (why == WHY.index("surge"))
+    sw = np.where(plug[s] >= 0, plug[s], end) - gate[s]
+    out = {
+        "fleet": n, "seed": r.seed, "visits": int(day.sum()), "visits_a_car": round(day.sum() / n, 2), "charges": int(ask.sum()),
+        "departures": int((left >= m0).sum()),
+        "wait_mean": mean(waits), "wait_p95": pct(waits, 95), "wait_max": pct(waits, 100), "within_30_pct": round(100 * float(np.mean(waits <= 30)), 1) if len(waits) else 100.0,
+        "within_10_pct": round(100 * float(np.mean(waits <= 10)), 1) if len(waits) else 100.0,
+        "never_plugged": int((plug[ask] < 0).sum()),
+        "wash_jobs": len(washes), "wash_wait_mean": mean(washes), "wash_wait_max": pct(washes, 100), "wash_within_30_pct": round(100 * float(np.mean(washes <= 30)), 1) if len(washes) else 100.0,
+        "bay_jobs": len(bays), "bay_wait_max": pct(bays, 100),
+        "gate_to_ready_mean": mean(turns), "gate_to_ready_p95": pct(turns, 95), "ready_to_leaving_mean": mean(away),
+        "posts_charging": round(tot[2] / 1440, 1), "posts_held": round(tot[3] / 1440, 1), "line_max": int(tot[5]), "charged_to_mean": round(tot[7] / max(tot[6], 1), 1),
+        "miles_a_car": round(tot[0] / n, 1), "kwh_a_car": round(tot[1] / n, 1), "kwh_a_mile": round(tot[1] / max(tot[0], 1), 3),
+        "riders_served_pct": round(100 * H["met"].sum() / H["asked"].sum(), 1), "riders_served_8am_10pm_pct": round(100 * H["met"][late].sum() / H["asked"][late].sum(), 1),
+        "hours_working_a_car": round(H["met"].sum() / n, 2),
+        "states_pct": {k: round(float(x), 2) for k, x in zip(STATES, hrs)}, "waiting_pct": round(float(hrs[2] + hrs[6] + hrs[8]), 2),
+        "most_inside": int(tot[4]), "by_hour": {k: [round(float(x), 1) for x in a] for k, a in H.items()},
+        "arrivals_by_hour": np.bincount(((gate[day] // 60).astype(int) + 6) % 24, minlength=24).tolist(),
+        "why": {WHY[k]: [int((day & (why == k)).sum()), mean(soc_called[day & (why == k)])] for k in np.argsort([-(day & (why == j)).sum() for j in range(len(WHY))], kind="stable") if (day & (why == k)).any()},
+        "lowest_battery_at_gate": round(float(soc_in[day].min()), 1) if day.any() else None,
+        "surge": {"cars": int(s.sum()), "within_10": int((sw <= 10).sum()), "within_30": int((sw <= 30).sum()), "wait_mean": mean(sw), "wait_max": pct(sw, 100)} if s.any() else None,
+    }
+    if trace is not None:
+        out["trace"] = trace[(r.days - 1) * 288:].tolist()
+    return out
+
+
+def check() -> None:
+    """Play the lab days again from the same cars, and set the answers side by side."""
+    days = {x["db"]: x for x in map(json.loads, open(os.path.join(HERE, "days.jsonl")))}
+    for path in sorted(glob.glob(os.path.join(HERE, "starts", "*.json")), key=lambda q: int(os.path.basename(q).split("_")[0])):
+        db = json.load(open(path))["db"]
+        e = days.get(db)
+        if e is None:
+            continue
+        s = e["steady"]
+        rows = [run(Rules.engine(start=path, days=1, seed=k)) for k in range(1, 9)]
+        avg = lambda k: sum(x[k] for x in rows) / len(rows)
+        span = lambda k: f"{min(x[k] for x in rows):.0f}-{max(x[k] for x in rows):.0f}"
+        print(f"{e['fleet']} cars, {db}")
+        print(f"   engine: visits {s['visits']}, average wait {s['wait_from_gate_min']['mean']}, 95th {s['wait_from_gate_min']['p95']}, longest {s['wait_from_gate_min']['max']}, "
+              f"in 30 min {s['within_contract_wait_pct']}%, posts charging {e['post_states']['mean_posts_all_day']['charging']}, riders 8-10 {e['demand']['demand_met_8am_to_10pm_ct_pct']}%")
+        print(f"   fast  : visits {avg('visits'):.0f} ({span('visits')}), average wait {avg('wait_mean'):.1f} ({span('wait_mean')}), 95th {span('wait_p95')}, longest {span('wait_max')}, "
+              f"in 30 min {avg('within_30_pct'):.1f}%, posts charging {avg('posts_charging'):.1f}, riders 8-10 {avg('riders_served_8am_10pm_pct'):.1f}%")
+        a, b = [h["at_gate"] for h in e["by_hour"][24:]], [round(sum(c) / len(rows)) for c in zip(*(x["arrivals_by_hour"] for x in rows))]
+        print("   engine, arrivals from 6 AM:", a)
+        print("   fast  , arrivals from 6 AM:", b[6:] + b[:6])
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("what", choices=["check", "day"])
+    ap.add_argument("--fleet", type=int, default=500)
+    ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--engine", action="store_true")
+    ap.add_argument("--set", action="append", default=[])
+    a = ap.parse_args()
+    if a.what == "check":
+        return check()
+    kind, kw = {f.name: f.type for f in fields(Rules)}, {}
+    for s in a.set:
+        k, x = s.split("=", 1)
+        kw[k] = x if kind[k] == "str" else x.lower() in ("1", "true") if kind[k] == "bool" else int(x) if kind[k] == "int" else float(x)
+    r = Rules.engine(fleet=a.fleet, seed=a.seed, **kw) if a.engine else replace(Rules(), fleet=a.fleet, seed=a.seed, **kw)
+    print(json.dumps(run(r), indent=1))
+
+
+if __name__ == "__main__":
+    main()
