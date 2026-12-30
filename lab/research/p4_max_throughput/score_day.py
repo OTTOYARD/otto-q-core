@@ -81,6 +81,18 @@ def read(db: str, hours: float) -> dict:
                                            AND payload->'diff' ? 'current_state' ORDER BY event_seq"""):
             states[v].append((at, f, t))
         now = dict(c.execute("SELECT id, current_state::text FROM vehicles WHERE home_depot_id = %s", (TWIN,)).fetchall())
+        # the fleet's battery stock when the measured day began and ended: a day that ends lower than it began ran on yesterday's charge
+        soc = {}
+        for v, at, x in c.execute("""SELECT entity_id, sim_clock_at, (payload->'diff'->'current_soc'->>'to')::numeric FROM ottoq_events
+                                      WHERE entity_type = 'vehicle' AND event_type = 'vehicle.state_changed' AND payload->'diff' ? 'current_soc' ORDER BY event_seq"""):
+            if x is not None:
+                soc.setdefault(v, [None, None])
+                soc[v][1] = float(x)
+                if at is None or at <= lo:
+                    soc[v][0] = float(x)
+        stock = [round(100.0 * sum(soc[v][i] / 100 * cap[v] for v in cars if v in soc and soc[v][i] is not None)
+                       / sum(cap[v] for v in cars if v in soc and soc[v][i] is not None), 1) for i in (0, 1)] if soc else [None, None]
+        stock_kwh = sum((soc[v][1] - soc[v][0]) / 100 * cap[v] for v in cars if v in soc and None not in soc[v])
         kind = dict(c.execute("SELECT id, stall_type::text FROM stalls WHERE depot_id = %s", (TWIN,)).fetchall())
         seat = defaultdict(list)            # car -> [(from, to, kind)]
         cur = {}
@@ -190,8 +202,17 @@ def read(db: str, hours: float) -> dict:
             r[name] = t
             if t is not None:
                 before = [w for w in work if w[0] < t]
-                j = next((w for w in lg if w[2] == ("wash" if name == "wash" else "service") and abs(mins(w[0], t)) <= 10), None)
+                j = next((w for w in lg if w[2] in (("wash", "detail") if name == "wash" else ("service",)) and abs(mins(w[0], t)) <= 10), None)
                 r[name + "_wait"] = mins(max([ask(j[3], t) if j else a] + [min(w[1], t) for w in before]), t)
+        # the wait for the charge: from the gate to the post, less the minutes the car was in a wash or service bay on the way. A
+        # car that is under repair for an hour and then plugs in at once did not wait an hour for its charge.
+        if ss:
+            in_bay, reach = 0.0, a
+            for x, y, k in sorted((w[0], min(w[1], ss[0][0]), w[2]) for w in lg if w[2] in ("wash", "detail", "service") and w[0] < ss[0][0]):
+                if y > max(x, reach):
+                    in_bay += mins(max(x, reach), y)
+                    reach = y
+            r["charge_wait"] = mins(a, ss[0][0]) - in_bay
         svc = "exterior_wash"
         r["wash_open"] = any(y.get("svc") == svc and (y.get("status") or "pending") not in ("done", "cancelled", "skipped") for y in atoms) if b is None else False
         # ready: the end of the work asked for by then. What the car stands after it is release, not service, and a job that
@@ -226,7 +247,7 @@ def read(db: str, hours: float) -> dict:
     day = [r for r in rec if r["gate"] >= lo and r["seen"]]
     # waits: finished ones, and the ones still running when the day ended (counted only once past the limit, so a car that
     # arrived a minute before the end is not a failure and not a pass)
-    charge = [mins(r["gate"], r["plug"]) for r in day if r["plug"]]
+    charge = [r["charge_wait"] for r in day if r["plug"]]
     stuck = [mins(r["gate"], t1) for r in day if not r["plug"] and r["left"] is None and r["charge_open"] and mins(r["gate"], t1) > LIMIT]
     wash = [r["wash_wait"] for r in rec if r["wash"] and r["wash"] >= lo]
     wash_stuck = [mins(max(r["last_work"], r["asks"][-1 if not r["charge_open"] else -2][0], lo), t1) for r in rec if r["left"] is None and r["wash_open"] and not r["wash"]]
@@ -324,6 +345,7 @@ def read(db: str, hours: float) -> dict:
         "posts_charging": round(posts_busy, 1), "posts_held": round(held, 1), "charges": sum(1 for v in ids for x in sess[v] if x[0] >= lo),
         "kwh_per_car": round(sum(x[4] * overlap(x[0], x[1], lo, t1) / max(1e-9, mins(x[0], x[1])) for v in ids for x in sess[v]) / len(ids) * 24 / H, 1),
         "miles_per_car": round(miles / len(ids) * 24 / H, 1),
+        "battery_stock_pct": stock, "battery_stock_change_kwh_per_car": round(stock_kwh / len(ids), 1),
         "why": {k: {"visits": m, "battery_at_call": round(sum(r["soc_call"] for r in day if r["why"] == k and r["soc_call"] is not None) / max(1, sum(1 for r in day if r["why"] == k and r["soc_call"] is not None)), 1),
                     "battery_at_plug": round(sum(r["soc_in"] for r in day if r["why"] == k and r["soc_in"] is not None) / max(1, sum(1 for r in day if r["why"] == k and r["soc_in"] is not None)), 1),
                     "wait": shape([mins(r["gate"], r["plug"]) for r in day if r["why"] == k and r["plug"]])["mean"]} for k, m in why.most_common()},
@@ -342,7 +364,7 @@ def line(d: dict) -> str:
             f"  charge wait  avg {c['mean']}  95th {c['p95']}  longest {c['max']}  within 30: {c['within_30_pct']}% of {c['n']} (never plugged {d['never_plugged']})\n"
             f"  wash wait    avg {w['mean']}  95th {w['p95']}  longest {w['max']}  within 30: {w['within_30_pct']}% of {w['n']}   bay wait avg {b['mean']} longest {b['max']} within 30: {b['within_30_pct']}% of {b['n']}\n"
             f"  every wait within 30: {d['any_wait_within_30_pct']}%   gate to ready avg {d['gate_to_ready']['mean']} 95th {d['gate_to_ready']['p95']}   standing idle in it avg {d['idle_before_ready']['mean']}   gate to leaving avg {d['gate_to_leaving']['mean']}\n"
-            f"  visits {d['visits']} ({d['visits_per_car']} a car), departures {d['departures']}, washes {d['washes']} ({d['washes_per_car']} a car), charges {d['charges']}, posts charging {d['posts_charging']} held {d['posts_held']}, {d['kwh_per_car']} kWh and {d['miles_per_car']} miles a car\n"
+            f"  visits {d['visits']} ({d['visits_per_car']} a car), departures {d['departures']}, washes {d['washes']} ({d['washes_per_car']} a car), charges {d['charges']}, posts charging {d['posts_charging']} held {d['posts_held']}, {d['kwh_per_car']} kWh and {d['miles_per_car']} miles a car, fleet battery {d['battery_stock_pct'][0]}% -> {d['battery_stock_pct'][1]}% ({d['battery_stock_change_kwh_per_car']:+} kWh a car)\n"
             f"  hours: {d['hours_pct']}   rider hours met {d['rider_hours_met_pct']}% (worst hour {min(d['rider_hours_met_by_hour'])}%)\n"
             f"  most inside {d['most_inside']} (over {PLACES} on {d['over_places_ticks']} ticks), most without a stall {d['most_without_a_stall']} ({d['car_hours_without_a_stall']} car-hours), most resting elsewhere at night {d['most_resting_elsewhere']}\n"
             f"  why home: " + ", ".join(f"{k} {x['visits']} @{x['battery_at_call']}%" for k, x in d["why"].items()) + "\n"
