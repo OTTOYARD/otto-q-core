@@ -2,7 +2,7 @@
 --
 -- The twin places a car on an out-and-back line: it drives away from the depot for half its planned shift and back for
 -- the other half, and once the planned shift is over it sits at the 1 km floor. Under the ride-hail rules a car stays
--- out until its battery or a service need calls it (about 19 hours, against a planned 7), so nearly every car is at
+-- out until its battery or a service need calls it (about 19 hours, against a planned 1.1 to 2.7), so nearly every car is at
 -- that floor when it is called and its drive home is 5 to 10 minutes (measured: mean 7.4, median 5, run 1000_rh6).
 -- A ride-hail car is wherever its last rider left it. This patch puts each car at a point drawn evenly over a disc
 -- around the depot (radius dial trip_home_radius_km), fixed for the dispatch so the estimate does not jump. The radius

@@ -1,31 +1,76 @@
-"""Read the surge cohort out of a kept replica: the cars the surge rung called home in one tick (surge_return.sql).
-Wait = arrival at the gate to the start of the car's first charge session after it. Appends one line to surge.jsonl."""
-import json, sys, psycopg
-SQL = """
-WITH run AS (SELECT sim_run_id FROM ottoq_sim_runs ORDER BY started_at DESC LIMIT 1),
-c AS (SELECT d.vehicle_id, d.returning_started_at, d.actual_return_at, (d.return_evidence->>'soc_at_decision')::numeric AS soc
-        FROM ottoq_vehicle_dispatches d, run
-       WHERE d.sim_run_id = run.sim_run_id
-         AND COALESCE(d.return_evidence->>'surge', d.return_evidence#>>'{recall_evidence,surge}') = 'true'),
-w AS (SELECT c.*, (SELECT min(s.started_at) FROM ocpp_sessions s, run
-                    WHERE s.sim_run_id = run.sim_run_id AND s.vehicle_id = c.vehicle_id AND s.started_at >= c.actual_return_at) AS plug
-        FROM c)
-SELECT (SELECT sim_run_id::text FROM run), count(*), min(returning_started_at)::text, round(avg(soc),1),
-       count(*) FILTER (WHERE actual_return_at IS NULL), count(*) FILTER (WHERE actual_return_at IS NOT NULL AND plug IS NULL),
-       round(avg(extract(epoch FROM plug - actual_return_at)/60)::numeric,1),
-       percentile_cont(0.5) WITHIN GROUP (ORDER BY extract(epoch FROM plug - actual_return_at)/60),
-       percentile_cont(0.95) WITHIN GROUP (ORDER BY extract(epoch FROM plug - actual_return_at)/60),
-       max(extract(epoch FROM plug - actual_return_at)/60),
-       count(*) FILTER (WHERE plug - actual_return_at <= interval '10 min'),
-       count(*) FILTER (WHERE plug - actual_return_at <= interval '30 min'),
-       count(*) FILTER (WHERE plug - actual_return_at <= interval '60 min'),
-       round(avg(extract(epoch FROM actual_return_at - returning_started_at)/60)::numeric,1)
-  FROM w"""
-K = ["run", "surge_cars", "called_at", "battery_when_called", "never_arrived", "arrived_never_plugged", "wait_mean", "wait_p50",
-     "wait_p95", "wait_max", "within_10", "within_30", "within_60", "trip_home_min"]
-for db in sys.argv[1:]:
-    with psycopg.connect(f"host=/var/tmp port=55433 user=postgres dbname={db}") as c:
-        r = dict(zip(K, c.execute(SQL).fetchone())); r["db"] = db
-        r["fleet"] = c.execute("SELECT count(*) FROM vehicles WHERE home_depot_id='11111111-1111-1111-1111-111111111111' AND category='autonomous'").fetchone()[0]
-    r = {k: (float(v) if hasattr(v, "as_tuple") else v) for k, v in r.items()}
-    open(__file__.rsplit("/", 1)[0] + "/surge.jsonl", "a").write(json.dumps(r) + "\n"); print(json.dumps(r))
+#!/usr/bin/env python3
+"""Many cars at once: how long the called cars waited, and what it did to everybody else.
+
+Reads a kept replica that continue_day.py --surge made: N of the emptiest cars on the road were all called home in one minute, on top of
+a normal day. A wait runs from the gate to the start of the car's first charge (as in score_day.py). For the called cars, and for every other
+car that reached the gate from that minute on: how many, the average, 95 of 100, the longest, and how many started within 10 and 30
+minutes. "clear" is the minutes from the call until the last wait over 30 minutes began its charge: when the depot is itself again.
+
+Usage: /var/tmp/ottoq_lab_venv/bin/python -I surge_read.py DB [DB ...] [--out surge.jsonl]          Reads the replica only; adds a line a replica to the file
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import os
+from zoneinfo import ZoneInfo
+
+import psycopg
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+CT, TWIN, LIMIT = ZoneInfo("America/Chicago"), "11111111-1111-1111-1111-111111111111", 30.0
+ROWS = """
+SELECT d.vehicle_id::text, d.returning_started_at, d.actual_return_at, s.dispatch_id IS NOT NULL AS surge, s.soc,
+       (SELECT min(c.started_at) FROM ocpp_sessions c WHERE c.sim_run_id = d.sim_run_id AND c.vehicle_id = d.vehicle_id AND c.started_at >= d.actual_return_at) AS plug
+  FROM ottoq_vehicle_dispatches d LEFT JOIN lab.surge s USING (dispatch_id)
+ WHERE d.sim_run_id = %s AND (s.dispatch_id IS NOT NULL OR d.actual_return_at >= %s)"""
+
+
+def shape(w: list[float]) -> dict:
+    w = sorted(w)
+    return {"n": 0} if not w else {"n": len(w), "avg": round(sum(w) / len(w), 1), "p95": round(w[math.ceil(0.95 * len(w)) - 1], 1), "max": round(w[-1], 1),
+                                   "within_10": sum(x <= 10 for x in w), "within_30": sum(x <= LIMIT for x in w)}
+
+
+def read(db: str) -> dict:
+    with psycopg.connect(host="/var/tmp", port=55433, user="postgres", dbname=db) as c:
+        c.execute("SET default_transaction_read_only = on")
+        run, now = c.execute("SELECT sim_run_id, sim_clock_current FROM ottoq_sim_runs WHERE run_by = 'ab_harness' ORDER BY started_at DESC LIMIT 1").fetchone()
+        at = c.execute("SELECT max(at) FROM lab.surge").fetchone()[0]
+        fleet = c.execute("SELECT count(*) FROM vehicles WHERE home_depot_id = %s AND category = 'autonomous'", (TWIN,)).fetchone()[0]
+        rows = c.execute(ROWS, (run, at)).fetchall()
+        out = c.execute("SELECT count(*) FROM ottoq_vehicle_dispatches WHERE sim_run_id = %s AND dispatched_at <= %s AND (returning_started_at IS NULL OR returning_started_at >= %s)", (run, at, at)).fetchone()[0]
+        rules = {k.removeprefix("lab_"): float(v) for k, v in c.execute("""SELECT c.param_key, COALESCE(p.param_value, c.default_value) FROM ottoq_policy_param_catalog c
+                     LEFT JOIN ottoq_policy_params p ON p.param_key = c.param_key AND p.scope_type = 'run' AND p.scope_id = %s WHERE c.param_key LIKE 'lab\\_%%' ORDER BY 1""", (run,))}
+    mins = lambda a, b: (b - a).total_seconds() / 60
+    called, others, late = [], [], [at]
+    for car, turned, gate, surge, soc, plug in rows:
+        if gate is None:
+            continue
+        w = mins(gate, plug or now)                    # still in line at the end: the wait so far
+        if plug is None and w <= LIMIT:
+            continue                                   # came in the last half hour, or for no charge
+        (called if surge else others).append(w)
+        if w > LIMIT:
+            late.append(plug or now)
+    s = [r for r in rows if r[3]]
+    return {"db": db, "run": str(run), "rules": rules, "fleet": fleet, "out_at_call": out, "called_at": at.astimezone(CT).strftime("%Y-%m-%d %H:%M CT"), "until": now.astimezone(CT).strftime("%Y-%m-%d %H:%M CT"),
+            "surge_cars": len(s), "battery_when_called": round(sum(float(r[4]) for r in s) / max(1, len(s)), 1), "home_min": round(sum(mins(r[1], r[2]) for r in s if r[1] and r[2]) / max(1, sum(1 for r in s if r[1] and r[2])), 1),
+            "never_arrived": sum(r[2] is None for r in s), "called": shape(called), "others": shape(others), "clear_min": round(mins(at, max(late))), "still_waiting": sum(r[5] is None and r[2] is not None and mins(r[2], now) > LIMIT for r in rows)}
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("db", nargs="+")
+    ap.add_argument("--out", default=os.path.join(HERE, "surge.jsonl"))
+    a = ap.parse_args()
+    for db in a.db:
+        r = read(db)
+        with open(a.out, "a") as f:
+            f.write(json.dumps(r) + "\n")
+        print(json.dumps({k: v for k, v in r.items() if k != "rules"}, indent=1))
+
+
+if __name__ == "__main__":
+    main()

@@ -10,9 +10,11 @@
 --   1. Only 134 of about 570 trips home were for charge. Sensor soil sent 125 cars home at 43%, falling demand 88 at 36%,
 --      the night pre-stage 77 at 76%, the wash cadence 42 at 51%.
 --   2. The twin drives a car 443 km (275 miles) a day; soil builds by the kilometre (soil_rate_per_km 0.0016), so a car
---      crosses the sensor-soil line (0.35) about twice a day. A real robotaxi drives about half that: Waymo's California
---      fleet reported 13.1 million miles in September 2026 over an estimated 3,000-3,300 cars, 130-150 miles a car a day
---      (my division, not a published figure). The twin's energy an hour out (7.2 kW, 98 kWh a car a day) is near a real
+--      crosses the sensor-soil line (0.35) about twice a day. A real robotaxi drives about half that: 7,000 Waymo cars and
+--      more than 7 million miles a week (December 2026) are about 143 miles a car a day (my division, not a published
+--      figure). California is higher: 13.1 million miles in September 2026 over about 2,100 cars is about 208, which the lab
+--      runs as its upper case. An earlier note here put California at 3,000-3,300 cars, and so at 130-150 miles: the fleet
+--      was overstated (corrected 2026-12-30). The twin's energy an hour out (7.2 kW, 98 kWh a car a day) is near a real
 --      car's, since its energy a mile is light (26-28 kWh per 100 miles against about 40) by nearly the same factor.
 --   3. Demand by hour is a hand-set curve that takes nearly every car off the road from midnight to 4 AM (0.5-3% of the
 --      peak). Measured ride-hail keeps 10-27% of the peak hour's trips through the night.
@@ -20,7 +22,8 @@
 -- What this file changes, on the replica only:
 --   a. A car's reserve is 5% (vehicles.min_soc_threshold). With the run's reserve_margin_pct = 5, the charge recall is
 --      decided at 10% or below: the floor plus one more trip (a mean 20.4-minute trip at the depot's p99 burn of 0.20% a
---      minute is 4.1 points). The kernel's critical rung (reserve plus the burn of the drive home) stays under it.
+--      minute is 4.1 points). The kernel's critical rung (reserve plus the burn of the drive home) is usually under it, and
+--      over it on 17% of the checks of a finished day (53,243 read): a car far from the depot is then called above 10%.
 --   b. Demand by hour is Chicago's measured ride-hail shape, Tuesday to Thursday (ridehail/demand_shape.py; 6,996,805
 --      trips, 2024-09-08 to 2024-10-05), as a share of the busiest hour. The scenario's peak (90% of the fleet) is kept.
 --   c. (by dial) soil builds at 0.0008 a km, so a car's soil in a day is what 225 real km would give at the twin's rate.

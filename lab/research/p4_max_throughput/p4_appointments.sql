@@ -39,9 +39,11 @@ INSERT INTO public.ottoq_policy_param_catalog (param_key, description, default_v
   ('lab_yard_places', 'LAB: cars the depot holds with no car in a bay: 101 parking stalls and 30 posts. The 12 inspection spaces are for arriving cars.', 131, 31, 5000, 'lab.appointments, lab.yard_excess')
 ON CONFLICT (param_key) DO NOTHING;
 
--- minutes on a 350 kW post from empty to 0, 1, ... 100%, by the engine's own charging function, for each car
+-- minutes on a 350 kW post from empty to 0, 1, ... 100%, by the engine's own charging function, for each car (a what-if that changes the
+-- cars or their charging fills it again)
 CREATE TABLE IF NOT EXISTS lab.car (vehicle_id uuid PRIMARY KEY, kwh float8 NOT NULL, post_min float8[] NOT NULL);
-TRUNCATE lab.car;
+CREATE OR REPLACE FUNCTION lab.fill_car() RETURNS void LANGUAGE sql AS $f$
+DELETE FROM lab.car;
 INSERT INTO lab.car
 SELECT v.id, v.battery_capacity_kwh, array_prepend(0::float8, array_agg(q.m::float8 ORDER BY q.k))
   FROM public.vehicles v
@@ -54,6 +56,8 @@ SELECT v.id, v.battery_capacity_kwh, array_prepend(0::float8, array_agg(q.m::flo
       FROM generate_series(1, 100) k) q
  WHERE v.home_depot_id = '11111111-1111-1111-1111-111111111111' AND v.category = 'autonomous'
  GROUP BY v.id;
+$f$;
+SELECT lab.fill_car();
 CREATE OR REPLACE FUNCTION lab.at_pct(m float8[], x float8) RETURNS float8 LANGUAGE sql IMMUTABLE AS $f$
   SELECT m[k + 1] + (LEAST(100, GREATEST(0, x)) - k) * (m[LEAST(k + 2, 101)] - m[k + 1]) FROM (SELECT floor(LEAST(100, GREATEST(0, x)))::int AS k) q
 $f$;

@@ -13,8 +13,8 @@ What it copies from the engine, and where from (ledger 20261206191317):
   - the dispatcher: cars go out while riders ask for more than are out (most charged first); from 10 PM to 6 AM the
     emptiest surplus cars come home
   - the depot: 30 posts, 3 wash bays, 2 service bays, 101 parking stalls (the 12 inspection spaces are for arriving cars)
-What it leaves out: single stalls and lanes, power limits (none bound in the lab days), weather beyond a September day, and
-everything OTTO-Q learns.
+What it leaves out: single stalls and lanes, power limits (none bound in the lab days), a day hotter or colder than its month's
+average unless air_mean says so, and everything OTTO-Q learns.
 
 Two ways to run it:
   Rules.engine(...)  the engine as it stands, on its five-minute tick: `check` starts it from the same cars as a lab day
@@ -43,9 +43,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # riders by hour of day, US Central, as a share of the busiest hour (ridehail_v1.sql)
 RIDERS = np.array([0.269, 0.157, 0.105, 0.106, 0.165, 0.299, 0.475, 0.676, 0.889, 0.867, 0.742, 0.742,
                    0.766, 0.778, 0.793, 0.834, 0.854, 0.938, 1.000, 0.953, 0.821, 0.787, 0.711, 0.529])
-# outside air by hour, degrees C (mean of the charging sessions' own readings, lab day 300_171717_rh7)
-AIR_C = np.array([11.8, 11.2, 10.9, 11.2, 11.8, 12.8, 18.9, 20.4, 22.0, 23.6, 25.1, 26.4,
-                  27.4, 28.0, 28.3, 28.0, 27.4, 26.4, 25.1, 18.8, 17.2, 15.6, 14.1, 12.8])
 
 
 def _days() -> dict:
@@ -71,11 +68,12 @@ def charge_speed(battery_c: np.ndarray) -> np.ndarray:
 def weather(air_mean: float, warm: bool, cooled: bool) -> tuple:
     """By hour: the air, how much longer a charge takes than on a battery at 25 degrees, and the battery a car spends to warm itself on
     the way home. The engine puts a battery 5 to 13 degrees above the air and warms it by up to 15 more in its first half hour on
-    the post (lab.fill_slow_by_air is the same average); a warmed one starts at 20; a cooled one stays at 35 until the air passes 40
-    (p4_cooled_pack.sql)."""
+    the post (lab.fill_slow_by_air is the same average); a warmed one starts at 20; a cooled one stays at 35 up to 30 C of air and
+    a little above it in more heat (p4_cooled_pack.sql, with the measurements)."""
     u, m = np.linspace(5, 13, 17)[:, None], np.minimum(15, np.arange(0, 60, 5) * 0.5)[None, :]
-    most = lambda a: 35 + 1.3 * max(0.0, a - 40) if cooled else 1000.0
-    air = AIR_C - AIR_C.mean() + air_mean
+    most = lambda a: 35 + 0.25 * max(0.0, a - 30) + 0.80 * max(0.0, a - 40) if cooled else 1000.0
+    # the engine's own day: warmest at 2 PM, coldest at 2 AM, the half swing of a month with that average (ottoq_feed_plan('ambient_temp_c'))
+    air = air_mean + np.interp(air_mean, [4.2, 6.3, 10.8, 16.0, 20.7, 25.1, 27.1], [5.3, 5.75, 6.25, 6.6, 6.15, 5.9, 5.65]) * np.cos((np.arange(24) - 14) / 24 * 2 * np.pi)
     slow = np.array([np.mean(1 / charge_speed(np.minimum(most(a), (np.maximum(a + u, 20) if warm else a + u) + m))) for a in air])
     heat = np.array([np.mean(np.maximum(0, 20 - a - u)) for a in air]) * 0.25 if warm else np.zeros(24)      # percent of the battery a degree, losses in
     return air, slow, heat
@@ -85,20 +83,56 @@ def weather(air_mean: float, warm: bool, cooled: bool) -> tuple:
 ACCEPT = {
     "tesla": [3.062, 3.062, 2.934, 2.607, 2.428, 2.315, 2.191, 1.953, 1.758, 1.570, 1.404, 1.244, 1.112, 1.042, 0.971, 0.878, 0.647, 0.593, 0.461, 0.375, 0.219],
     "ipace": [3.000] * 11 + [1.079, 0.929, 0.780, 0.631, 0.481, 0.332, 0.309, 0.278, 0.219, 0.103],
+    # what-ifs for the I-PACE's last 20%, which nobody has measured in public: the engine's 49 minutes is a fit. Half of it; and the two
+    # that EVKX's model of the car gives (its average power, and its time to 100%): docs/research/answers/R-20-...md
+    "ipace quick": [3.000] * 11 + [1.079, 0.929, 0.780, 0.651, 0.651, 0.651, 0.606, 0.545, 0.429, 0.202],
+    "ipace slow": [3.000] * 11 + [1.079, 0.929, 0.780, 0.631, 0.481, 0.332, 0.209, 0.188, 0.148, 0.070],
+    "ipace slowest": [3.000] * 11 + [1.079, 0.929, 0.780, 0.631, 0.481, 0.332, 0.124, 0.111, 0.088, 0.041],
     "other": [1.906, 1.949, 1.992, 1.991, 1.945, 1.948, 1.855, 1.679, 1.653, 1.581, 1.543, 1.367, 1.229, 1.121, 1.013, 0.950, 0.790, 0.702, 0.608, 0.484, 0.312],
 }
-# model: battery kWh, most kW the car takes, curve
+# model: battery kWh, most kW the car takes, curve (the engine gives the Tesla curve to a 75 kWh, 250 kW battery and to no other)
 MODELS = {
-    "Tesla Model Y": (76.7, 250, "other"), "Zoox Robotaxi": (133.0, 100, "other"), "Waymo Ojai": (93.0, 200, "other"),
-    "Waymo I-Pace": (84.7, 104, "ipace"), "Lucid Gravity": (123.0, 400, "other"), "Tesla Cybercab": (75.0, 250, "tesla"),
-    "Zoox VH6": (133.0, 100, "other"), "Tesla Cybercab 48": (47.6, 250, "other"),
+    "Tesla Model Y": (75.0, 250, "tesla"), "Model Y, other battery": (86.0, 250, "other"), "Zoox Robotaxi": (133.0, 100, "other"),
+    "Waymo Ojai": (93.0, 200, "other"), "Waymo I-Pace": (84.7, 104, "ipace"), "Lucid Gravity": (123.0, 400, "other"),
+    "Tesla Cybercab 48": (47.6, 250, "other"),
+    "I-Pace, quick end": (84.7, 104, "ipace quick"), "I-Pace, slow end": (84.7, 104, "ipace slow"),      # what-ifs (sweep.py mix)
+    "I-Pace, slowest end": (84.7, 104, "ipace slowest"), "Zoox, 200 kW": (133.0, 200, "other"),
 }
-SAME_AS = {"Jaguar I-PACE AV": "Waymo I-Pace"}
-MIXES = {  # cars of each model in 300 (the lab fleet grown to 300)
-    "lab": {"Tesla Model Y": 78, "Zoox Robotaxi": 60, "Waymo Ojai": 58, "Waymo I-Pace": 66, "Lucid Gravity": 18, "Tesla Cybercab 48": 12, "Zoox VH6": 8},
+# the twin's 116 cars in the order in which grow_fleet.sql copies them, again and again, to make a larger fleet. So each size has a
+# share of each model of its own (checked against the cars of the lab days of 450, 500, 550 and 650, 2026-12-30). The twin's mix, not any operator's.
+TWIN_CARS = [("Lucid Gravity", 6), ("Tesla Model Y", 1), ("Model Y, other battery", 1), ("Tesla Model Y", 9), ("Model Y, other battery", 1), ("Tesla Model Y", 7),
+             ("Tesla Cybercab 48", 4), ("Model Y, other battery", 2), ("Tesla Model Y", 5), ("Waymo I-Pace", 22), ("Waymo Ojai", 24), ("Zoox Robotaxi", 34)]
+MIXES = {  # shares. Any name that starts with "lab" is the lab's own fleet, with the models named here drawn as another
+    "lab": {}, "lab_quick_ipace": {"Waymo I-Pace": "I-Pace, quick end"}, "lab_slow_ipace": {"Waymo I-Pace": "I-Pace, slow end"},
+    "lab_slowest_ipace": {"Waymo I-Pace": "I-Pace, slowest end"}, "lab_quick_zoox": {"Zoox Robotaxi": "Zoox, 200 kW"},
     "waymo": {"Waymo Ojai": 50, "Waymo I-Pace": 50}, "ipace": {"Waymo I-Pace": 1}, "ojai": {"Waymo Ojai": 1}, "zoox": {"Zoox Robotaxi": 1},
     "modely": {"Tesla Model Y": 1}, "cybercab": {"Tesla Cybercab 48": 1},
 }
+
+
+def cars_of(mix: str, n: int) -> dict:
+    """How many cars of each model a fleet of n has. A fleet under 116 (the lab has none) takes the shares of the 116."""
+    if not mix.startswith("lab"):
+        w = MIXES[mix]
+    else:
+        order, w = [MIXES[mix].get(m, m) for m, k in TWIN_CARS for _ in range(k)], {}
+        for i in range(max(n, len(order))):
+            w[order[i % len(order)]] = w.get(order[i % len(order)], 0) + 1
+    names, x = list(w), np.array(list(w.values()), float)
+    x = x / x.sum() * n
+    count = np.floor(x + 1e-9).astype(int)
+    for i in np.argsort(-(x - count))[: n - count.sum()]:
+        count[i] += 1
+    return dict(zip(names, count.tolist()))
+
+
+def model_of(x: dict) -> str:
+    """The row of MODELS for a car of a lab day (engine_start.py)."""
+    m, kwh = x["model"], float(x["kwh"])
+    return ("Tesla Model Y" if kwh == 75 else "Tesla Cybercab 48" if kwh < 60 else "Model Y, other battery") if m.startswith("Tesla") else \
+        {"Jaguar I-PACE AV": "Waymo I-Pace", "Zoox VH6": "Zoox Robotaxi"}.get(m, m)
+
+
 POST_KW = 350.0
 PLACES = {"out": 0, "home": 1, "waiting for a post": 2, "charging": 4, "waiting for a wash": 6, "washing": 7, "in service": 9, "ready": 10}
 STATES = ("out", "driving home", "waiting for a post", "plugging in", "charging", "unplugging", "waiting for a wash", "in the wash",
@@ -240,19 +274,14 @@ def run(r: Rules, line: bool = False, end: bool = False) -> dict:
     names = list(MODELS)
     if begin:
         n = len(begin)
-        model = np.array([names.index(SAME_AS.get(x["model"], x["model"])) for x in begin], np.int32)
+        model = np.array([names.index(model_of(x)) for x in begin], np.int32)
         st = np.array([PLACES[x["place"]] for x in begin], np.int32)
         soc = np.array([x["soc"] for x in begin], float)
         left = np.array([-(x["out_min"] or 0) for x in begin], float)
         washed = np.array([-x["washed_min"] if x["washed_min"] is not None else -rng.uniform(0, r.wash_every_days * 1440) for x in begin], float)
     else:
-        n, mix = r.fleet, MIXES[r.mix]
-        w = np.array([mix.get(k, 0) for k in names], float)
-        w = w / w.sum() * n
-        count = np.floor(w).astype(int)
-        for i in np.argsort(-(w - count))[: n - count.sum()]:
-            count[i] += 1
-        model = np.repeat(np.arange(len(names)), count).astype(np.int32)
+        n, cars = r.fleet, cars_of(r.mix, r.fleet)
+        model = np.repeat(np.arange(len(names)), [cars.get(k, 0) for k in names]).astype(np.int32)
         rng.shuffle(model)
         soc = rng.uniform(r.call_at + 3, r.target, n)      # spread over the cycle, not all full at once
         st = np.where(rng.random(n) < r.peak * RIDERS[6], 0, 10).astype(np.int32)

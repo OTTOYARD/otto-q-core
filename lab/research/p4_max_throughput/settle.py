@@ -26,7 +26,9 @@ CREATE TEMP TABLE lab_seat ON COMMIT DROP AS
 WITH r AS (SELECT sim_run_id, random_seed FROM public.ottoq_sim_runs WHERE run_by = 'ab_harness' AND status = 'running'),
 e AS (SELECT q.*, row_number() OVER (PARTITION BY q.m ORDER BY md5(q.id::text || r.random_seed::text)) AS k
         FROM (SELECT v.id, v.fleet_operator_id, v.battery_capacity_kwh AS kwh, v.target_soc,
-                     CASE v.make || ' ' || v.model WHEN 'Jaguar I-PACE AV' THEN 'Waymo I-Pace' ELSE v.make || ' ' || v.model END AS m
+                     CASE WHEN v.make || ' ' || v.model = 'Jaguar I-PACE AV' THEN 'Waymo I-Pace' WHEN v.make = 'Zoox' THEN 'Zoox Robotaxi'
+                          WHEN v.make || ' ' || v.model = 'Tesla Cybercab' THEN 'Tesla Cybercab 48'
+                          WHEN v.make = 'Tesla' AND v.battery_capacity_kwh <> 75 THEN 'Model Y, other battery' ELSE v.make || ' ' || v.model END AS m      -- fast_model.py's MODELS
                 FROM public.vehicles v WHERE v.home_depot_id = '11111111-1111-1111-1111-111111111111' AND v.category = 'autonomous') q, r),
 j AS (SELECT e.id, e.fleet_operator_id, e.kwh, e.target_soc, s.place, s.soc, s.out_min, s.wash_due, s.home_in,
              row_number() OVER (PARTITION BY (e.id IS NULL), (s.k IS NULL) ORDER BY e.id, s.m, s.k) AS q
@@ -78,7 +80,7 @@ def main() -> None:
     seen: dict = {}
     rows, places = [], {}
     for c in cars:
-        m = "Tesla Cybercab" if c["model"] == "Tesla Cybercab 48" else c["model"]
+        m = "Waymo I-Pace" if c["model"].startswith("I-Pace,") else "Zoox Robotaxi" if c["model"].startswith("Zoox,") else c["model"]      # the what-if curves
         seen[m] = seen.get(m, 0) + 1
         places.setdefault(c["place"], []).append(c["soc"])
         rows.append(f"  ('{m}', {seen[m]}, '{c['place']}', {c['soc']}, {c['out_min']}, {c['wash_due']}, {c['home_in']})")
