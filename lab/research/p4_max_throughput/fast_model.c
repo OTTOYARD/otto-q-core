@@ -95,6 +95,7 @@ static void schedule(const Sim *S, double *plan, int np) {
   for (int i = 0; i < S->n && m < 4096; i++) {
     if (S->st[i] == WAIT_POST) line[m++] = (Item){S->gate[i], i};
     else if (S->st[i] == HOME) line[m++] = (Item){S->ends[i], i};
+    else if (S->st[i] == BAY && S->soc[i] < P(target) - 3) line[m++] = (Item){S->ends[i], i};
   }
   qsort(line, m, sizeof(Item), by_key);
   for (int k = 0; k < m; k++) {
@@ -160,7 +161,12 @@ static void look_ahead(const Sim *S, double *late, int np, const double *kw_ahea
   }
 }
 
-static void after_post(Sim *S, int i) { S->st[i] = S->want_wash[i] ? WAIT_WASH : S->want_bay[i] ? WAIT_BAY : READY; S->ends[i] = S->t; }
+/* the service bays (p4_bays.sql): an empty one comes before the charge and before a wash; upkeep ahead goes into one that nobody needs */
+static int bays_free(const Sim *S) { return (int)P(service_bays) - count(S, BAY, BAY) - count(S, WAIT_BAY, WAIT_BAY); }
+static double bay_minutes(const Sim *S, int i) { return S->want_bay[i] == 2 ? P(repair_min) : P(service_min); }
+static void after_post(Sim *S, int i) {
+  S->st[i] = S->want_bay[i] && (!S->want_wash[i] || (P(bay_first) > 0 && bays_free(S) > 0)) ? WAIT_BAY : S->want_wash[i] ? WAIT_WASH : READY; S->ends[i] = S->t;
+}
 
 int fast_run(const double *p, int n, int nmodels, const double *table, const double *cap_model, const int *model, const double *riders,
              const double *air, const double *slow, const double *warm, double *soc0, const int *st0, const double *left0, const double *washed0, double *visits, int maxvisits,
@@ -187,9 +193,9 @@ int fast_run(const double *p, int n, int nmodels, const double *table, const dou
     wash_at[i] = P(wash_every_days) * DAY * (P(wash_spread) > 0 ? 2.0 / 3 + 2.0 / 3 * U(&S->rng) : 1);   /* each car's own interval: 48 to 96 hours when the mean is 72 */
     if (st[i] == HOME) { ends[i] = 10; open_visit(S, i, W_BEFORE, -5); }
     if (st[i] == CHARGE) ends[i] = post_minutes(S, i, soc[i], P(target));
-    if (st[i] == WASH) { ends[i] = P(wash_min) / 2; ww[i] = 1; } if (st[i] == WAIT_WASH) ww[i] = 1; if (st[i] == BAY) { ends[i] = P(service_min) / 2; wb[i] = 1; }
+    if (st[i] == WASH) { ends[i] = P(wash_min) / 2; ww[i] = 1; } if (st[i] == WAIT_WASH) ww[i] = 1; if (st[i] == BAY) { ends[i] = P(repair_min) / 2; wb[i] = 1; }
   }
-  double busy = 0, miles = 0, kwh = 0, held = 0; int most_inside = 0, line_max = 0; double sessions = 0, soc_out = 0;
+  double busy = 0, miles = 0, kwh = 0, held = 0, upkeep = 0; int most_inside = 0, line_max = 0; double sessions = 0, soc_out = 0;
 
   for (int t = 0; t < total; t++) {
     S->t = t; int hour = S->hour = (6 + t / 60) % 24, measured = t >= m0, night = hour >= 22 || hour < 6;
@@ -246,7 +252,8 @@ int fast_run(const double *p, int n, int nmodels, const double *table, const dou
             ww[i] = P(wash_spread) > 0 ? since >= wash_at[i] || (since >= 0.83 * wash_at[i] && line < 9) : since >= P(wash_every_days) * DAY - 720; }
           if (P(repeat_washes) > 0 && why == W_WASH) ww[i] = 1;
           if (flag[i] == 2) { ww[i] = 1; flag[i] = 0; }
-          wb[i] = why == W_FAULT || U(&S->rng) < (P(bay_a_day) - P(fault_trips)) * (t - last) / DAY;     /* what is due grows with the time since the last visit, not with the visits */
+          wb[i] = why == W_FAULT ? 2 : U(&S->rng) < (P(bay_a_day) - P(fault_trips)) * (t - last) / DAY;     /* what is due grows with the time since the last visit, not with the visits */
+          if (wb[i] && P(bay_first) > 0 && bays_free(S) > 0) { st[i] = BAY; ends[i] = t + bay_minutes(S, i); if (v) v[V_BAY_WAIT] = 0; break; }
           if (soc[i] < P(target) - 3 || flag[i]) { st[i] = WAIT_POST; ends[i] = t; if (v) v[V_ASKED_POST] = t; } else after_post(S, i);
           break; }
         case PLUG: {
@@ -264,8 +271,10 @@ int fast_run(const double *p, int n, int nmodels, const double *table, const dou
           v = visit(S, i); if (v) v[V_SOC_OUT] = soc[i];
           st[i] = UNPLUG; ends[i] = t + P(after_charge); break;
         case UNPLUG: if (early[i] == 2) { early[i] = 0; st[i] = WAIT_POST; ends[i] = cut[i] = t; } else after_post(S, i); break;
-        case WASH: washed[i] = t; ww[i] = 0; st[i] = soc[i] < full - 3 || flag[i] ? WAIT_POST : wb[i] ? WAIT_BAY : READY; ends[i] = t; break;
-        case BAY: wb[i] = 0; st[i] = soc[i] < full - 3 || flag[i] ? WAIT_POST : READY; ends[i] = t; break;
+        case WASH: washed[i] = t; ww[i] = 0; st[i] = soc[i] < full - 3 || flag[i] ? WAIT_POST : wb[i] ? WAIT_BAY : READY; ends[i] = t;
+          v = visit(S, i); if (v && v[V_PLUG] < 0 && v[V_ASKED_POST] >= 0) v[V_ASKED_POST] += P(wash_min); break;       /* minutes in a wash bay are no wait for a post */
+        case BAY: wb[i] = 0; st[i] = soc[i] < full - 3 || flag[i] ? WAIT_POST : ww[i] ? WAIT_WASH : READY; ends[i] = t;
+          v = visit(S, i); if (v && st[i] == WAIT_POST && v[V_PLUG] < 0) v[V_ASKED_POST] = t; break;
         default: break;
       }
     }
@@ -296,7 +305,13 @@ int fast_run(const double *p, int n, int nmodels, const double *table, const dou
       }
       m = 0; for (int i = 0; i < n; i++) if (st[i] == WAIT_BAY) who[m++] = (Item){ends[i], i};
       qsort(who, m, sizeof(Item), by_key); open = (int)P(service_bays) - count(S, BAY, BAY);
-      for (k = 0; k < m && k < open; k++) { int i = who[k].i; double *v = visit(S, i); if (v) v[V_BAY_WAIT] = t - ends[i]; st[i] = BAY; ends[i] = t + P(service_min); }
+      for (k = 0; k < m && k < open; k++) { int i = who[k].i; double *v = visit(S, i); if (v) v[V_BAY_WAIT] = t - ends[i]; st[i] = BAY; ends[i] = t + bay_minutes(S, i); }
+      /* upkeep ahead: a finished car takes an empty bay when no car waits for one, none drives home for a repair, and riders have their cars */
+      upkeep += P(upkeep_a_day) * n * tick / DAY;
+      if (upkeep >= 1 && bays_free(S) > 0 && count(S, OUT, OUT) >= asked) {
+        m = 0; for (int i = 0; i < n; i++) { if (st[i] == READY) who[m++].i = i; else if (st[i] == HOME && visit(S, i) && (int)visit(S, i)[V_WHY] == W_FAULT) { m = 0; break; } }
+        if (m) { int i = who[(int)(U(&S->rng) * m)].i; st[i] = BAY; ends[i] = t + P(upkeep_min); upkeep -= 1; }
+      }
 
       /* who comes home */
       int np = S->posts - S->down; if (np < 1) np = 1;

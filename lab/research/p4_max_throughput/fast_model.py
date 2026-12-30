@@ -35,6 +35,7 @@ import json
 import os
 import subprocess
 import tempfile
+import threading
 from dataclasses import dataclass, fields, replace
 
 import numpy as np
@@ -159,7 +160,10 @@ class Rules:
     wait_floor_min: float = 90.0        # the line for a post: a car that waited this long goes first; the others by (wait + charge) / charge. 0: first come, first served
     wash_min: float = 6.5               # bay held a car, in and out included (the engine's robotic_wash_min)
     wash_while_waiting: bool = True     # a car in the line for a post that is due a wash takes a free bay
-    service_min: float = 40.0           # bay held a car, all jobs together, as the engine's days have it
+    service_min: float = 37.0           # a service bay held a car: tires 12 minutes, body work 60, a repair found at the depot 76, in the shares of bays_alone.c
+    repair_min: float = 76.0            # ... a car called home for a repair, one in eight 45 minutes longer
+    upkeep_min: float = 59.0            # ... upkeep ahead: calibration 60, maintenance 40, brakes with one in five
+    bay_first: bool = True              # an empty service bay comes before the charge and before a wash (p4_bays.sql); False: the engine's present order
     posts_down: float = 1.4             # posts out for repair, on average (eight engine days: 0.6 to 2.0)
     repair_h: float = 1.8               # hours a post stays out, on average (the engine's days: 66 to 169 minutes). 0: the number out is drawn anew each hour
     session_fault: float = 0.035        # charges that stop early; the car goes back to the front of the line (the engine's days: 3.1 to 3.7%)
@@ -213,9 +217,10 @@ class Rules:
     wash_trip: bool = False             # True: a due wash is its own trip at night; False: it is done on the next visit
     repeat_washes: bool = False         # the engine's rule has no memory of a wash already done that night
     sensor_trips: float = 0.06          # a day
-    fault_trips: float = 0.012
+    fault_trips: float = 0.0154         # called home for a repair: serious trouble codes 0.0066, a third small code 0.0088 (bays_alone.c)
     stale_trips: float = 0.0            # the engine's lost-contact trips, minutes after leaving
-    bay_a_day: float = 0.041            # cars a car a day that need a service bay: quarterly upkeep, faults (0.012: they come home for it), worn tires
+    bay_a_day: float = 0.024            # cars a car a day that need a service bay by themselves: those, repairs found at the depot 0.003, tires 0.0051, body work 0.0005
+    upkeep_a_day: float = 0.0245        # upkeep jobs a car a day done ahead, on a finished car in an empty bay: maintenance and calibration, each once a quarter
     release_per_5min: float = 20.0
     count_homebound: bool = False       # True: the dispatcher counts a car driving home as still out (the engine; p4_fair.sql)
     surge_pct: float = 0.0              # at surge_hour of the measured day, this share of the fleet comes home at once, empty
@@ -227,7 +232,7 @@ class Rules:
     @staticmethod
     def engine(**kw) -> "Rules":
         """The engine as it stands: rh6 and rh7 lab days, on the five-minute tick."""
-        base = dict(tick=5, before_charge=5.0, after_charge=5.0, plan_before=5.0, plan_after=5.0, repair_h=0.0, wait_floor_min=0.0, service_min=55.0, bay_a_day=0.030, wash_min=10.0, target=80.0, accessory_kw=0.3, road_flat=True,
+        base = dict(tick=5, before_charge=5.0, after_charge=5.0, plan_before=5.0, plan_after=5.0, repair_h=0.0, wait_floor_min=0.0, service_min=55.0, repair_min=55.0, fault_trips=0.012, bay_a_day=0.030, upkeep_a_day=0.0, bay_first=False, wash_min=10.0, target=80.0, accessory_kw=0.3, road_flat=True,
                     timing_appointment=False, yard_legal=False, wash_trip=True, repeat_washes=True, stale_trips=0.03, posts_down=1.5,
                     timer_h=25.0, finish_ride_share=0.0, wash_while_waiting=False, session_fault=0.0, own_drive=False, rider_aboard=0.0,
                     call_at=10.0, home_kmh=13.75,
@@ -247,20 +252,21 @@ def charge_minutes(cap: float, car_kw: float, curve: str) -> np.ndarray:
     return np.concatenate([[0.0], np.cumsum(cap / 100.0 / kw * 60.0)])
 
 
-_LIB = None
+_LIB, _ONE = None, threading.Lock()      # the first run compiles the core, one thread at a time
 
 
 def lib():
     global _LIB
-    if _LIB is None:
-        src = "enum { " + ", ".join("P_" + k for k in NUMBERS) + " };\n" + open(os.path.join(HERE, "fast_model.c")).read()
-        out = os.path.join(tempfile.gettempdir(), "ottoq_fast_" + hashlib.sha256(src.encode()).hexdigest()[:16] + ".so")
-        if not os.path.exists(out):
-            tmp = f"{out}.{os.getpid()}"
-            subprocess.run(["gcc", "-O3", "-march=native", "-Wall", "-shared", "-fPIC", "-x", "c", "-", "-o", tmp, "-lm"], input=src.encode(), check=True)
-            os.replace(tmp, out)
-        _LIB = ctypes.CDLL(out)
-        _LIB.fast_run.restype = ctypes.c_int
+    with _ONE:
+        if _LIB is None:
+            src = "enum { " + ", ".join("P_" + k for k in NUMBERS) + " };\n" + open(os.path.join(HERE, "fast_model.c")).read()
+            out = os.path.join(tempfile.gettempdir(), "ottoq_fast_" + hashlib.sha256(src.encode()).hexdigest()[:16] + ".so")
+            if not os.path.exists(out):
+                tmp = f"{out}.{os.getpid()}"
+                subprocess.run(["gcc", "-O3", "-march=native", "-Wall", "-shared", "-fPIC", "-x", "c", "-", "-o", tmp, "-lm"], input=src.encode(), check=True)
+                os.replace(tmp, out)
+            _LIB = ctypes.CDLL(out)
+            _LIB.fast_run.restype = ctypes.c_int
     return _LIB
 
 
@@ -317,7 +323,7 @@ def read(r: Rules, n: int, v: np.ndarray, hours, states, tot, trace) -> dict:
     day = gate >= m0
     ask = day & (asked >= 0)
     again = v[:, 13][day & (v[:, 13] >= 0)]                 # a post failed under the car: from the cut to its next post, a wait of its own
-    waits = np.concatenate([np.where(plug[ask] >= 0, plug[ask], end) - gate[ask], again])
+    waits = np.concatenate([np.where(plug[ask] >= 0, plug[ask], end) - asked[ask], again])       # asked: at the gate, plus any minutes in a wash or service bay on the way
     washes, bays = wash[day & (wash >= 0)], bay[day & (bay >= 0)]
     turns = (done - gate)[day & (done >= 0)]
     away = (left - done)[(left >= m0) & (done >= 0)]
@@ -327,13 +333,13 @@ def read(r: Rules, n: int, v: np.ndarray, hours, states, tot, trace) -> dict:
     late = slice(8, 22)
     hrs = states / states.sum() * 100
     s = day & (why == WHY.index("surge"))
-    sw = np.where(plug[s] >= 0, plug[s], end) - gate[s]
+    sw = np.where(plug[s] >= 0, plug[s] - np.where(asked[s] >= 0, asked[s], gate[s]), end - gate[s])
     out = {
         "fleet": n, "seed": r.seed, "visits": int(day.sum()), "visits_a_car": round(day.sum() / n, 2), "charges": int(ask.sum()), "second_posts": len(again), "second_post_max": pct(again, 100),
         "departures": int((left >= m0).sum()),
         "wait_mean": mean(waits), "wait_p95": pct(waits, 95), "wait_max": pct(waits, 100), "within_30_pct": round(100 * float(np.mean(waits <= 30)), 1) if len(waits) else 100.0,
         "within_10_pct": round(100 * float(np.mean(waits <= 10)), 1) if len(waits) else 100.0,
-        "never_plugged": int(((plug[ask] < 0) & (end - gate[ask] > 30)).sum()),      # still in line when the day ended, over half an hour already
+        "never_plugged": int(((plug[ask] < 0) & (end - asked[ask] > 30)).sum()),      # still in line when the day ended, over half an hour already
         "wash_jobs": len(washes), "wash_wait_mean": mean(washes), "wash_wait_max": pct(washes, 100), "wash_within_30_pct": round(100 * float(np.mean(washes <= 30)), 1) if len(washes) else 100.0,
         "bay_jobs": len(bays), "bay_wait_max": pct(bays, 100), "bay_within_30_pct": round(100 * float(np.mean(bays <= 30)), 1) if len(bays) else 100.0,
         "every_wait_within_30_pct": round(100 * float((np.sum(waits <= 30) + np.sum(washes <= 30) + np.sum(bays <= 30)) / max(1, len(waits) + len(washes) + len(bays))), 1),

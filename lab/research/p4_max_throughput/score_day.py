@@ -11,9 +11,11 @@ A job can come due while a car stands parked for the night; p4_asked.sql keeps t
 the gate, and then a parked night can read as a wait).
 A day passes when at least 95 of 100 charges, of washes and of all jobs together start within 30 minutes, no car is left waiting
 or leaves short or with work open, none runs flat, riders have 97% of the car-hours they ask for from 8 AM to 10 PM, and the
-fleet's battery ends the day where it began. The service bays' own share is printed on its own line and does not decide one day: two
-bays have about 20 jobs a day, and one or two late ones by chance would. capacity_table.py judges it over all the days of a fleet size,
-on the jobs that came by themselves (upkeep that OTTO-Q does ahead goes to an empty bay and never waits).
+fleet's battery ends the day where it began. The service bays' own share is printed on its own line and does not decide one day: about 15
+jobs a day come to the two bays by themselves at 650 cars, and one or two late ones by chance would. capacity_table.py judges it over many
+days together (upkeep that OTTO-Q does ahead goes to an empty bay, never waits, and is not in that share).
+A car that breaks down inside the depot is brought to the bays first, 25 minutes in the twin. Those minutes are not a wait for a bay: they
+are printed on their own line, from the breakdown to the repair.
 
 And beside them what the owner pays for: the hours a car was out, the hours it was needed, and where every other hour
 went. Nothing is taken from a label: a car's hours are rebuilt from the vehicle state events, the stall events, the
@@ -200,7 +202,7 @@ def read(db: str, hours: float) -> dict:
         for a, b, st in seg[v]:
             if st == "offline":
                 continue
-            road = st in ROAD
+            road = st in ROAD and not (st == "tow_requested" and inside is not None)      # a car that breaks down inside the depot has not left it
             if not road and inside is None:
                 inside = a
             if road and inside is not None:
@@ -294,16 +296,29 @@ def read(db: str, hours: float) -> dict:
     # waits: finished ones, and the ones still running when the day ended (counted only once past the limit, so a car that
     # arrived a minute before the end is not a failure and not a pass)
     charge = [x for r in day if r["plug"] for x in (r["charge_wait"], *r["again"])]
-    stuck = [mins(r["gate"], t1) for r in day if not r["plug"] and r["left"] is None and r["charge_open"] and mins(r["gate"], t1) > LIMIT]
+    # (a car in a bay when the day ends is not waiting for its post, nor for its wash)
+    dry = lambda r, a: mins(a, t1) - sum(overlap(x, y, a, t1) for x, y, k in seat[r["car"]] if k in ("service_bay", "wash_bay", "detail_bay"))
+    stuck = [x for r in day if not r["plug"] and r["left"] is None and r["charge_open"] and (x := dry(r, r["gate"])) > LIMIT]
     stuck += [mins(r["cut_off"], t1) for r in day if r["cut_off"] and mins(r["cut_off"], t1) > LIMIT]
     wash = [r["wash_wait"] for r in rec if r["wash"] and r["wash"] >= lo]
-    wash_stuck = [mins(max(r["last_work"], r["asks"][-1 if not r["charge_open"] else -2][0], lo), t1) for r in rec if r["left"] is None and r["wash_open"] and not r["wash"]]
+    wash_stuck = [dry(r, max(r["last_work"], r["asks"][-1 if not r["charge_open"] else -2][0], lo)) for r in rec if r["left"] is None and r["wash_open"] and not r["wash"]]
     wash_stuck = [x for x in wash_stuck if x > LIMIT]
     bay_stuck = [(r["car"], t1, w) for r in rec if r["bay_open"] and (w := mins(max(r["bay_open"], lo), t1)) > LIMIT]
     seats = [(r["car"], at, w) for r in rec for at, w in ([(r["bay"], r["bay_wait"])] if r["bay"] else []) + r["bay_again"] if at >= lo] + bay_stuck
     bay = [w for _, _, w in seats]
     # upkeep that is not due is sent to an empty bay by OTTO-Q itself, so it never waits: the bays are judged on the jobs that came by themselves
-    came = [w for v, at, w in seats if not any(0 <= mins(x, at) <= 10 for x in ahead[v])]
+    planned = lambda v, at: any(0 <= mins(x, at) <= 10 for x in ahead[v])
+    came = [w for v, at, w in seats if not planned(v, at)]
+    early = [(a, b) for v in ids for a, b, k in seat[v] if k == "service_bay" and planned(v, a)]          # the bays' stays for upkeep ahead
+    # upkeep done in the counted hours, and what the schedule needs: each car one maintenance and one calibration in about 89 days
+    upkeep = [y["svc"] for v in ids for w in done[v] for y in w[1] if y.get("svc") in ("mechanical_pm", "sensor_calibration") and y.get("done_at") and lo <= datetime.fromisoformat(y["done_at"]) <= t1]
+    # broken down inside the depot: from the breakdown to the repair
+    inside_break = []
+    for v in ids:
+        for (_, _, before), (a, _, st) in zip(seg[v], seg[v][1:]):
+            if st == "tow_requested" and before not in ROAD and a >= lo:
+                t = next((x for x, _, k in sorted(seat[v]) if k == "service_bay" and x >= a), None)
+                inside_break.append({"car": v[:8], "at": a.astimezone(CT).strftime("%d %H:%M"), "min": round(mins(a, t or t1)), "still_waiting": t is None})
     turn = [mins(r["gate"], r["left"]) for r in day if r["left"]]
     ready = [mins(r["gate"], r["last_work"]) for r in day if r["left"]]
     idle = [mins(r["gate"], r["last_work"]) - r["busy"] for r in day if r["left"]]
@@ -394,7 +409,9 @@ def read(db: str, hours: float) -> dict:
         "db": db, "run": str(run), "fleet": len(ids), "rules": rules, "dials": dials, "ticks": ticks, "from": lo.isoformat(), "to": t1.isoformat(), "hours": round(H, 2),
         "charge_wait": shape(charge + stuck), "never_plugged": len(stuck), "second_posts": shape([x for r in day if r["plug"] for x in r["again"]]),
         "charge_wait_by_owner": {o: shape([r["charge_wait"] for r in day if r["plug"] and owner.get(r["car"]) == o]) for o in sorted({owner.get(r["car"], "none") for r in day})}, "wash_wait": shape(wash + wash_stuck), "never_washed": len(wash_stuck),
-        "bay_wait": shape(bay), "bay_wait_not_planned": shape(came), "never_in_a_bay": len(bay_stuck), "any_wait_within_30_pct": round(100.0 * sum(x <= LIMIT for x in allw) / len(allw), 1) if allw else None,
+        "bay_wait": shape(bay), "bay_wait_not_planned": shape(came), "bay_over_30_not_planned": sum(x > LIMIT for x in came), "never_in_a_bay": len(bay_stuck),
+        "bay_wait_by_owner": {o: shape([w for v, at, w in seats if owner.get(v) == o and not planned(v, at)]) for o in sorted({owner.get(v, "none") for v, at, _ in seats if not planned(v, at)})},
+        "upkeep_done": dict(Counter(upkeep)), "upkeep_needed": round(len(ids) * 2 / 89 * H / 24, 1), "upkeep_ahead": sum(lo <= x <= t1 for v in ids for x in ahead[v]), "broke_down_inside": inside_break, "any_wait_within_30_pct": round(100.0 * sum(x <= LIMIT for x in allw) / len(allw), 1) if allw else None,
         "over_30": sum(x > LIMIT for x in allw), "over_30_by_job": {"charge": sum(x > LIMIT for x in charge + stuck), "wash": sum(x > LIMIT for x in wash + wash_stuck), "service bay": sum(x > LIMIT for x in bay)},
         "longest_wait": round(max(allw), 1) if allw else None,
         "visits": len(day), "visits_per_car": round(len(day) / len(ids) * 24 / H, 2), "cars_seen": len({r["car"] for r in day}),
@@ -426,7 +443,7 @@ def read(db: str, hours: float) -> dict:
         "long_waits": sorted([{"car": r["car"][:8], "gate": r["gate"].astimezone(CT).strftime("%d %H:%M"), "why": r["why"], "min": round(max(r["charge_wait"], *r["again"]) if r["plug"] and r["again"] else r["charge_wait"] if r["plug"] else mins(r["gate"], t1))}
                               for r in day if (r["plug"] and max([r["charge_wait"], *r["again"]]) > LIMIT) or (not r["plug"] and r["left"] is None and r["charge_open"] and mins(r["gate"], t1) > LIMIT)], key=lambda x: -x["min"])[:40],
         "long_washes": sorted([{"car": r["car"][:8], "at": r["wash"].astimezone(CT).strftime("%d %H:%M"), "why": r["why"], "min": round(r["wash_wait"])} for r in rec if r["wash"] and r["wash"] >= lo and r["wash_wait"] > LIMIT], key=lambda x: -x["min"])[:40],
-        "long_bays": sorted([{"car": v[:8], "at": at.astimezone(CT).strftime("%d %H:%M"), "min": round(w), "still_waiting": at == t1} for v, at, w in seats if w > LIMIT], key=lambda x: -x["min"]),
+        "long_bays": sorted([{"car": v[:8], "at": at.astimezone(CT).strftime("%d %H:%M"), "min": round(w), "still_waiting": at == t1, "a_bay_did_upkeep_ahead": any(a < at and b > at - timedelta(minutes=w) for a, b in early)} for v, at, w in seats if w > LIMIT], key=lambda x: -x["min"]),
     }
 
 

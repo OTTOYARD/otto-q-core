@@ -10,16 +10,19 @@ leaves out what a row does not have.
   arm      the rules of the day: when a car is called home (look ahead, daily check, battery only), the charge target, and any lab
            dial that is not at its own default. The base arm is the one the headline uses: look ahead, 100%, no other change.
   passes   a size is judged on all its days together: of all its charges, of all its washes, and of all its jobs, at least 95 in 100
-           started within 30 minutes. The two service bays are judged on the jobs that came by themselves (repairs, tires, upkeep that
-           had fallen due), because upkeep done ahead goes to an empty bay. Those are about 10 a day, so one late one is already 10 in
-           100: a size fails on them when it had more late ones than 5 in 100 would give by chance 95 times in 100 (3 of 10, 4 of 20). The
-           battery stock too is judged over the days together, because a settled fleet moves by 1 to 2 points a day by chance.
-           Everything else a day must do (nobody left at the gate, nobody short or with work open, riders served) it must do on
-           every one of them.
+           started within 30 minutes. The battery stock too is judged over the days together, because a settled fleet moves by 1 to 2 points a
+           day by chance. Everything else a day must do (nobody left at the gate, nobody short or with work open, riders served) it must
+           do on every one of them.
+  bays     the two service bays are judged by the long calculation, 2,000 days of the two bays alone (sweeps/bays_alone.txt, the block
+           "The rules here"): of the jobs that come by themselves (repairs, tires, upkeep that had fallen due) at most 5 in 100 may wait over
+           30 minutes. Only about 15 such jobs come in a day, so an engine day cannot tell 5 in 100 from 15: a depot with 20 in 100 late
+           would pass such a day two times in three. The engine days are the check on the calculation: all days of within 50 cars of a
+           size together, how many of their jobs were late, the range that count leaves open (95 in 100, Wilson), and whether the calculated
+           share lies inside it. A size also fails when the days themselves show it: even the low end of that range is over 5 in 100.
   largest  of the base arm's days of one kind: the largest fleet that passed with no smaller fleet of that kind failing under it.
            It is the largest size TESTED that passed. The true limit lies between it and the next size, which is given beside it.
-  few      the largest of those at which, on the average of its days, fewer than one car a day waited over 30 minutes for anything: a
-           post, a wash or a service bay.
+  few      the largest of those at which fewer than one car a day waited over 30 minutes for anything: the posts and the washes on the
+           average of its days, the service bays from the long calculation.
 
 Writes capacity.json (what the cockpit's Capacity tab and findings/P4.sql carry) and capacity.md.
 Usage: python3 -I capacity_table.py [--scores scores.jsonl] [--surge surge.jsonl] [--out-dir .] [--any]     (--any: also 5-minute days)
@@ -30,6 +33,7 @@ import argparse
 import json
 import math
 import os
+import re
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
@@ -44,6 +48,7 @@ USUAL_AIR = {1: 4.2, 7: 27.1, 9: 19.8}             # the month's average day (ru
 # dials that say what KIND of day it is or follow from it, so they name no arm
 OF_THE_DAY = {"air_mean_c", "plan_burn_kw", "rules"}
 BASE = {"look_ahead_h": 24, "ahead_max_pct": 35, "checkin_h": 24, "charge_target_pct": 100}
+NEAR = 50             # cars: engine days within this many cars of a size are read together for the service bays
 WORDS = {                                            # what a dial of the lab files means, when a day changes it
     "whatif_all_waymo": lambda v: "one operator's two car models, half each", "whatif_ipace_slow": lambda v: "one car model takes 2 hours for its last 20%",
     "whatif_computer_15": lambda v: "each car's computer uses 1.5 kW, not 1", "standby_kw": lambda v: f"a parked car uses {v:g} kW, not 0.5",
@@ -65,7 +70,51 @@ ASSUMES = [
     "The site has power for every charger at full speed.",
     "When riders ask for fewer cars, some cars park away from the depot.",
     "January and July are average days. A colder or a hotter day holds fewer cars.",
+    "Each car has maintenance and a calibration about each 90 days. OTTO-Q does them up to 9 days early, when a service bay is empty. The live depot does not do this yet.",
+    "About 1 car in 100 breaks down each day. This is an assumption, not a measurement.",
+    "A third small trouble code sends a car to a service bay. This makes more than a third of the bay jobs that come by themselves.",
+    "A repair takes 76 minutes, a calibration 60 and a maintenance job 40. Technicians and parts are there day and night.",
+    "A day starts with no broken car in line. Days with the same seed share the same random events.",
 ]
+
+
+def bays_alone(path: str) -> list[dict]:
+    """The long calculation of the two service bays, by fleet size: its first block is the rules of these files."""
+    out, here = [], False
+    for line in open(path):
+        if line.startswith("The rules here:"):
+            here = True
+            continue
+        if here and not line.strip():
+            break
+        if not here:
+            continue
+        m = re.match(r"\s*(\d+) cars\s+came by themselves\s+([\d.]+) a day,\s+([\d.]+)% over 30 min.*?,\s+([\d.]+) min on average, ([\d.]+) a day late \| upkeep a day: ahead\s+([\d.]+), fell due\s+([\d.]+) \| bays busy\s+(\d+)%", line)
+        if m:
+            f, came, late, avg, a_day, ahead, due, busy = map(float, m.groups())
+            out.append({"fleet": int(f), "jobs_a_day": came, "late_pct": late, "avg": avg, "late_a_day": a_day, "ahead_a_day": ahead, "busy_pct": busy})
+        elif (m := re.match(r"\s*(\d+) cars\s+the bays cannot keep up", line)):
+            out.append({"fleet": int(m[1]), "jobs_a_day": None, "late_pct": 100.0, "avg": None, "late_a_day": None, "ahead_a_day": None, "busy_pct": 100.0})
+    if not out:
+        raise SystemExit("no block 'The rules here' in " + path)
+    return out
+
+
+def bay_share(bays: list[dict], fleet: float, k: str = "late_pct") -> float:
+    """The calculated value at any size, on a straight line between the two sizes beside it."""
+    lo = max((b for b in bays if b["fleet"] <= fleet), key=lambda b: b["fleet"], default=bays[0])
+    hi = min((b for b in bays if b["fleet"] >= fleet), key=lambda b: b["fleet"], default=bays[-1])
+    a, b = lo[k] if lo[k] is not None else math.inf, hi[k] if hi[k] is not None else math.inf
+    return a if lo is hi or a == b else a + (b - a) * (fleet - lo["fleet"]) / (hi["fleet"] - lo["fleet"])
+
+
+def leaves_open(late: int, n: int) -> tuple[float, float]:
+    """The range of true shares that `late` of `n` leaves open, 95 in 100 (Wilson)."""
+    if not n:
+        return 0.0, 100.0
+    z, p = 1.96, late / n
+    mid, half = (p + z * z / (2 * n)) / (1 + z * z / n), z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+    return round(100 * max(0.0, mid - half), 1), round(100 * min(1.0, mid + half), 1)
 
 
 def kind(s: dict) -> str:
@@ -110,18 +159,19 @@ def level(s: dict, usual: dict) -> dict:
     h = s["hours_pct"]
     return {
         "fleet": s["fleet"], "run": s["run"], "seed": int(s["db"].removeprefix("ottoq_cap_normal_day_").split("_")[1]), "arm": arm(s, usual), "pass": s["pass"], "fails_on": s["fails_on"],
-        "charge": wait(s["charge_wait"]), "wash": wait(s["wash_wait"]), "bay": wait(s["bay_wait"]), "bay_came": wait(s.get("bay_wait_not_planned") or s["bay_wait"]), "every_job_within": s["any_wait_within_30_pct"], "over": s["over_30_by_job"], "by_owner": {o: wait(w) for o, w in s["charge_wait_by_owner"].items()},
+        "charge": wait(s["charge_wait"]), "wash": wait(s["wash_wait"]), "bay": wait(s["bay_wait"]), "bay_came": wait(s.get("bay_wait_not_planned") or s["bay_wait"]), "bay_late": s["bay_over_30_not_planned"], "every_job_within": s["any_wait_within_30_pct"], "over": s["over_30_by_job"], "by_owner": {o: wait(w) for o, w in s["charge_wait_by_owner"].items()},
         "gate_to_ready": s["gate_to_ready"]["mean"], "visits": s["visits"], "visits_a_car": s["visits_per_car"], "washes": s["washes"], "charges": s["charges"],
         "hours": {"out": h.get("out", 0), "ready": h.get("ready, not needed yet", 0), "charging": h.get("charging", 0), "home": h.get("driving home", 0),
                   "work": h.get("being cleaned, checked or repaired", 0), "waiting": h.get("waiting", 0), "towed": h.get("being towed", 0)},
         "rider_hours_met": s["rider_hours_met_pct"], "posts_charging": s["posts_charging"], "miles_a_car": s["miles_per_car"], "kwh_a_car": s["kwh_per_car"],
         "battery": s["battery_stock_pct"], "rest_day": s["most_resting_elsewhere_day"], "rest_night": s["most_resting_elsewhere_night"],
+        "upkeep": {"ahead": s["upkeep_ahead"], "done": sum(s["upkeep_done"].values()), "needed": s["upkeep_needed"]}, "broke_down_inside": len(s["broke_down_inside"]),
         "gate_hour": s["gate_busiest_hour"], "longest_out_h": s["longest_out_h"], "out_over_25h": s["cars_out_over_25_h"], "not_seen": s["cars_not_seen"], "at_gate_under_5": s["at_gate_under_5_pct"], "why": s["why"],
     }
 
 
-def together(fleet: int, days: list[dict]) -> dict:
-    """One fleet size of one kind of day, judged on all its days."""
+def together(fleet: int, days: list[dict], near: list[dict], bays: list[dict]) -> dict:
+    """One fleet size of one kind of day, judged on all its days. near: the days of any kind and arm within NEAR cars of it, for the bays."""
     def share(k: str) -> float:
         n = sum(x[k]["n"] for x in days if x[k])
         return round(100 - 100 * sum(x["over"][OVER[k]] for x in days) / n, 2) if n else 100.0
@@ -129,13 +179,15 @@ def together(fleet: int, days: list[dict]) -> dict:
     every = round(100 - 100 * sum(sum(x["over"].values()) for x in days) / max(1, jobs), 2)
     other = sorted({f for x in days for f in x["fails_on"] if f not in ("charge", "wash", "every job", "battery stock")})
     low = [name for name, s in (("charge", share("charge")), ("wash", share("wash")), ("every job", every)) if s < PASS]
-    n, late = sum(x["bay_came"]["n"] for x in days if x["bay_came"]), sum(x["over"][OVER["bay"]] for x in days)      # planned upkeep goes to an empty bay
-    if sum(math.comb(n, i) * 0.05 ** i * 0.95 ** (n - i) for i in range(late)) > 0.95:
+    n, late = sum(x["bay_came"]["n"] for x in near if x["bay_came"]), sum(x["bay_late"] for x in near)      # planned upkeep goes to an empty bay
+    calc, (lo, hi) = bay_share(bays, fleet), leaves_open(late, n)
+    if calc > 100 - PASS or lo > 100 - PASS:
         low.append("service bay")
     if sum(x["battery"][0] - x["battery"][1] for x in days) / len(days) > STOCK / math.sqrt(len(days)):
         low.append("battery stock")
-    return {"fleet": fleet, "days": len(days), "pass": not other and not low, "fails_on": low + other, "charge_within": share("charge"), "wash_within": share("wash"), "bay_within": round(100 - 100 * late / n, 1) if n else 100.0, "bay_jobs": n, "every_job_within": every,
-            "over_a_day": round(sum(sum(x["over"].values()) for x in days) / len(days), 2), "avg": round(sum(x["charge"]["avg"] * x["charge"]["n"] for x in days) / max(1, sum(x["charge"]["n"] for x in days)), 1),
+    return {"fleet": fleet, "days": len(days), "pass": not other and not low, "fails_on": low + other, "charge_within": share("charge"), "wash_within": share("wash"), "every_job_within": every,
+            "bay": {"late_pct": round(calc, 1), "avg": round(bay_share(bays, fleet, "avg"), 1), "seen_n": n, "seen_late": late, "seen_days": len(near), "seen_low_pct": lo, "seen_high_pct": hi, "fits": lo <= calc <= hi},
+            "over_a_day": round(sum(x["over"]["charge"] + x["over"]["wash"] for x in days) / len(days) + bay_share(bays, fleet, "late_a_day"), 2), "avg": round(sum(x["charge"]["avg"] * x["charge"]["n"] for x in days) / max(1, sum(x["charge"]["n"] for x in days)), 1),
             "max": max(x["charge"]["max"] for x in days)}
 
 
@@ -161,6 +213,7 @@ def main() -> None:
     if not counts:
         raise SystemExit("no day that counts in " + a.scores)
     print(f"{len(counts)} days under rules {rules:g}")
+    bays = bays_alone(os.path.join(HERE, "sweeps", "bays_alone.txt"))
     # a lab dial's usual value: what most of the days ran with
     usual = {}
     for k in {k for s in counts for k in s["rules"]}:
@@ -169,7 +222,7 @@ def main() -> None:
     days = {}
     for s in counts:
         days.setdefault(kind(s), {"air_c": s["rules"].get("air_mean_c"), "levels": []})["levels"].append(level(s, usual))
-    out = []
+    out, every_day = [], [x for d in days.values() for x in d["levels"]]
     for k in sorted(days, key=lambda k: (ORDER.index(k) if k in ORDER else 99, k)):
         d = days[k]
         d["levels"].sort(key=lambda x: (x["arm"] != "", x["arm"], x["fleet"], x["seed"]))
@@ -178,7 +231,7 @@ def main() -> None:
             if not x["arm"]:
                 size.setdefault(x["fleet"], []).append(x)
         for f in sorted(size):
-            sizes.append(together(f, size[f]))
+            sizes.append(together(f, size[f], [x for x in every_day if abs(x["fleet"] - f) <= NEAR], bays))
         best = first_fail = few = None
         for z in sizes:
             if not z["pass"]:
@@ -189,10 +242,10 @@ def main() -> None:
             if not z["pass"] or z["over_a_day"] >= 1:
                 break
             few = z["fleet"]
-        bays = [x for x in d["levels"] if x["bay_came"]]
-        jobs, planned = sum(x["bay_came"]["n"] for x in bays), sum(x["bay"]["n"] - x["bay_came"]["n"] for x in bays)
+        with_bay = [x for x in d["levels"] if x["bay_came"]]
+        jobs, planned = sum(x["bay_came"]["n"] for x in with_bay), sum(x["bay"]["n"] - x["bay_came"]["n"] for x in with_bay)
         out.append({"kind": k, "air_c": d["air_c"], "largest": best, "few": few, "first_that_fails": first_fail, "days_at_largest": len(size.get(best, [])), "sizes": sizes,
-                    "bay": {"n": jobs, "days": len(bays), "within": round(100 - 100 * sum(x["over"][OVER["bay"]] for x in bays) / jobs, 1), "max": max(x["bay_came"]["max"] for x in bays), "planned": planned} if jobs else None, "levels": d["levels"]})
+                    "bay": {"n": jobs, "days": len(with_bay), "within": round(100 - 100 * sum(x["bay_late"] for x in with_bay) / jobs, 1), "max": max(x["bay_came"]["max"] for x in with_bay), "planned": planned} if jobs else None, "levels": d["levels"]})
     surge = []
     if os.path.exists(a.surge):
         got = {}
@@ -203,25 +256,36 @@ def main() -> None:
                          "within": round(100 * s["called"]["within_30"] / max(1, s["called"]["n"]), 1), "others_max": s["others"].get("max"), "clear_min": s["clear_min"]} for s in got.values()),
                        key=lambda x: (x["fleet"], x["cars"]))
     site = {"posts": 30, "wash_bays": 3, "service_bays": 2}
-    doc = {"v": 3, "read_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "standard_min": 30, "pass_pct": PASS, "site": site, "days": out, "surge": surge, "assumes": ASSUMES}
+    hold = [b for b in bays if b["late_pct"] <= 100 - PASS]
+    fail = next((b for b in bays if b["late_pct"] > 100 - PASS), None)
+    two_bays = {"days": 2000, "sizes": bays, "largest": round((hold[-1]["fleet"] + (100 - PASS - hold[-1]["late_pct"]) / (fail["late_pct"] - hold[-1]["late_pct"]) * (fail["fleet"] - hold[-1]["fleet"])) / 10) * 10 if hold and fail else None}
+    doc = {"v": 4, "read_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "standard_min": 30, "pass_pct": PASS, "site": site, "days": out, "surge": surge, "bays": two_bays, "assumes": ASSUMES}
     json.dump(doc, open(os.path.join(a.out_dir, "capacity.json"), "w"), indent=1)
     with open(os.path.join(a.out_dir, "capacity.md"), "w") as f:
         f.write("# Capacity of the standard depot: 30 fast chargers, 3 wash bays, 2 service bays\n\nSimulated lab days, 24 hours each (6 AM to 6 AM Central). Written by capacity_table.py; every row has its run.\n"
                 "A fleet size passes when at least 95% of its charges, of its washes and of all its jobs start within 30 minutes, over all its days together, and on every one of\n"
                 "them no car is left at the gate, none leaves short or with work open, none runs flat, riders have at least 97% of the car-hours they ask for from 8 AM to 10 PM,\n"
                 "and the fleet's battery ends the day at most 2.5 points under where it began (a settled fleet moves by 1 to 2 points a day by chance; over n days the\n"
-                "limit is 2.5 divided by the square root of n). The two service bays are judged on the jobs that came by themselves (repairs, tires, upkeep that had\n"
-                "fallen due), about 10 a day, so one late one is 10%: a size fails on them when it had more late ones than 5 in 100 would give by chance 95 times in 100.\n")
+                "limit is 2.5 divided by the square root of n). The two service bays are judged by a calculation of 2,000 days, because an engine day has only about 15\n"
+                "jobs that come to them by themselves (repairs, tires, upkeep that had fallen due). The engine days are the check on it: see the first table.\n")
+        f.write(f"\n## The two service bays, by a calculation of 2,000 days\n\nAt most 5 in 100 of the jobs that come by themselves may wait over 30 minutes. The two bays reach that mark at about {two_bays['largest']} cars.\n\n"
+                "| cars | jobs that come by themselves, a day | wait over 30 min | average wait | upkeep done ahead, a day | bays busy | the engine days within 50 cars: late of all | the true share those leave open |\n|---|---|---|---|---|---|---|---|\n")
+        for b in bays:
+            near = [x for x in every_day if abs(x["fleet"] - b["fleet"]) <= NEAR]
+            n, late = sum(x["bay_came"]["n"] for x in near if x["bay_came"]), sum(x["bay_late"] for x in near)
+            lo, hi = leaves_open(late, n)
+            f.write(f"| {b['fleet']} | {b['jobs_a_day'] if b['jobs_a_day'] is not None else '-'} | {str(b['late_pct']) + '%' if b['jobs_a_day'] is not None else 'the bays cannot keep up'} | {str(b['avg']) + ' min' if b['avg'] is not None else '-'} | {b['ahead_a_day'] if b['ahead_a_day'] is not None else '-'} | {b['busy_pct']:g}% | "
+                    f"{f'{late} of {n} on {len(near)} days' if n else 'none yet'} | {f'{lo} to {hi}%' if n else '-'} |\n")
         for d in out:
             f.write(f"\n## {d['kind']}, {d['air_c']:g} C average: largest fleet tested that passes: {d['largest'] or 'none'}" + (f" (the next size, {d['first_that_fails']}, fails)" if d["first_that_fails"] else "") + "\n\n"
                     f"Fewer than one car a day waited over 30 minutes for anything up to {d['few'] or 'no size tested'}{' cars' if d['few'] else ''}. "
                     + (f"Service bays, all days together: {d['bay']['within']}% of the {d['bay']['n']} jobs that came by themselves started within 30 minutes, the longest wait {d['bay']['max']} minutes ({d['bay']['planned']} jobs more were upkeep done ahead). " if d["bay"] else "")
                     + (seen(d) if d["largest"] else "") + "\n\n"
-                    "| cars | rules | pass | charge wait: average / 95th / longest | within 30 | wash: average / longest | bay within 30 | cars over 30 min: charge, wash, bay | riders' hours met | out + ready | posts charging | miles a car | battery | run |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n")
+                    "| cars | rules | pass | charge wait: average / 95th / longest | within 30 | wash: average / longest | bay within 30 | over 30 min: charge, wash, bay | upkeep done / the schedule needs | riders' hours met | out + ready | posts charging | miles a car | battery | run |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n")
             for x in d["levels"]:
-                c, w, b, h = x["charge"], x["wash"], x["bay"], x["hours"]
+                c, w, b, h = x["charge"], x["wash"], x["bay_came"], x["hours"]
                 f.write(f"| {x['fleet']} | {x['arm'] or 'base'} | {'yes' if x['pass'] else 'no: ' + ', '.join(x['fails_on'])} | {c['avg']} / {c['p95']} / {c['max']} min | {c['within']}% of {c['n']} | "
-                        f"{w['avg']} / {w['max']} min | {b['within'] if b else '-'}% of {b['n'] if b else 0} | {', '.join(str(n) for n in x['over'].values())} | {x['rider_hours_met']}% | {round(h['out'] + h['ready'], 1)}% | {x['posts_charging']} | {x['miles_a_car']} | "
+                        f"{w['avg']} / {w['max']} min | {b['within'] if b else '-'}% of {b['n'] if b else 0} | {x['over']['charge']}, {x['over']['wash']}, {x['bay_late']} | {x['upkeep']['done']} / {x['upkeep']['needed']:g} | {x['rider_hours_met']}% | {round(h['out'] + h['ready'], 1)}% | {x['posts_charging']} | {x['miles_a_car']} | "
                         f"{x['battery'][0]} to {x['battery'][1]}% | `{x['run'][:8]}` |\n")
         if surge:
             f.write("\n## Many cars at once\n\nThe emptiest cars on the road are called home in one minute, at 5 PM on a normal day.\n\n"

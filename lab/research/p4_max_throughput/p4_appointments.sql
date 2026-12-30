@@ -194,10 +194,11 @@ BEGIN
   v_n := COALESCE(array_length(v_open, 1), 0);
   IF v_n = 0 THEN RETURN '{}'::jsonb; END IF;
 
-  -- 2. the cars here that still need a post, then the cars driving in, in the order they reach the gate
+  -- 2. the cars here that still need a post (one in a service bay when its stay ends), then the cars driving in, in the order they can take it
   FOR r IN
     SELECT q.*, c.post_min FROM (
-      SELECT v.id AS car, 0::float8 AS arrive, min(n.arrived_at) AS since, v.current_soc::float8 AS soc, ottoq_effective_target_soc_at(v.id, p_clock)::float8 AS target, false AS homebound
+      SELECT v.id AS car, CASE WHEN v.current_state = 'in_service_bay' THEN GREATEST(0, COALESCE(EXTRACT(EPOCH FROM ((v.config->>'service_ends_at')::timestamptz - p_clock)) / 60.0, 0)) ELSE 0 END::float8 AS arrive,
+             min(n.arrived_at) AS since, v.current_soc::float8 AS soc, ottoq_effective_target_soc_at(v.id, p_clock)::float8 AS target, false AS homebound
         FROM vehicles v JOIN ottoq_visit_needs n ON n.vehicle_id = v.id AND n.sim_run_id = p_run AND n.status IN ('open', 'in_progress')
         LEFT JOIN stalls s ON s.id = v.current_stall_id
        WHERE v.home_depot_id = v_depot AND v.category = 'autonomous' AND v.current_state::text NOT IN ('deployed', 'en_route_to_depot', 'offline')

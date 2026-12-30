@@ -23,7 +23,7 @@
 #     --lab     a dial of the lab files (lab_checkin_h=12 ...); the engine's own dials go after -- as --dial key=value
 #   OUT: the results file (results.jsonl here)
 set -eu
-RULES=4   # the number of these files' rules. Raise it with every change that can change a day's figures: capacity_table.py counts only the days of the newest
+RULES=5   # the number of these files' rules. Raise it with every change that can change a day's figures: capacity_table.py counts only the days of the newest
 cd "$(dirname "$0")/../../.."; D=lab/research/p4_max_throughput
 F=$1; S=$2; T=$3; shift 3; DAY=mild; TARGET=100; RULE=ahead; HEAT=cooled; STEP=5; TICKS=; MORE=(); CHECKIN=; AIR_SET=; MILES=; EARLY=; WHATIF=()
 while [ $# -gt 0 ]; do case $1 in
