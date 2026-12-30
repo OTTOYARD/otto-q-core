@@ -68,14 +68,17 @@ def charge_speed(battery_c: np.ndarray) -> np.ndarray:
     return np.select([b > 35, b < 0, b < 10, b < 15], [np.maximum(.30, 1 - (b - 35) * .02), np.maximum(.20, .35 + b * .01), .65, .65 + (b - 10) * .07], 1.0)
 
 
-def weather(air_mean: float, warm: bool) -> tuple:
-    """By hour: the air, how much longer a charge takes than on the lab's September day, and the battery a car spends to warm itself
-    on the way home. The engine puts a battery 5 to 13 degrees above the air; a warmed one is brought to 20."""
-    u = np.linspace(5, 13, 33)
-    slow = lambda air, w: np.array([np.mean(1 / charge_speed(np.maximum(a + u, 20) if w else a + u)) for a in air])
+def weather(air_mean: float, warm: bool, cooled: bool) -> tuple:
+    """By hour: the air, how much longer a charge takes than on a battery at 25 degrees, and the battery a car spends to warm itself on
+    the way home. The engine puts a battery 5 to 13 degrees above the air and warms it by up to 15 more in its first half hour on
+    the post (lab.fill_slow_by_air is the same average); a warmed one starts at 20; a cooled one stays at 35 until the air passes 40
+    (p4_cooled_pack.sql)."""
+    u, m = np.linspace(5, 13, 17)[:, None], np.minimum(15, np.arange(0, 60, 5) * 0.5)[None, :]
+    most = lambda a: 35 + 1.3 * max(0.0, a - 40) if cooled else 1000.0
     air = AIR_C - AIR_C.mean() + air_mean
+    slow = np.array([np.mean(1 / charge_speed(np.minimum(most(a), (np.maximum(a + u, 20) if warm else a + u) + m))) for a in air])
     heat = np.array([np.mean(np.maximum(0, 20 - a - u)) for a in air]) * 0.25 if warm else np.zeros(24)      # percent of the battery a degree, losses in
-    return air, slow(air, warm) / slow(AIR_C, False).mean(), heat
+    return air, slow, heat
 
 
 # charge acceptance, kW per kWh of battery at 0, 5, ... 100% (public.ottoq_sim_compute_charge_rate)
@@ -97,7 +100,6 @@ MIXES = {  # cars of each model in 300 (the lab fleet grown to 300)
     "modely": {"Tesla Model Y": 1}, "cybercab": {"Tesla Cybercab 48": 1},
 }
 POST_KW = 350.0
-SESSION_FACTOR = 1.04     # measured session minutes over the planner's estimate, 533 sessions of 300_171717_rh7
 PLACES = {"out": 0, "home": 1, "waiting for a post": 2, "charging": 4, "waiting for a wash": 6, "washing": 7, "in service": 9, "ready": 10}
 STATES = ("out", "driving home", "waiting for a post", "plugging in", "charging", "unplugging", "waiting for a wash", "in the wash",
           "waiting for service", "in service", "ready")
@@ -113,14 +115,14 @@ class Rules:
     posts: int = 30
     wash_bays: int = 3
     service_bays: int = 2
-    stalls: int = 101                   # parking stalls a ready car can rest in (the 12 inspection spaces are for arriving cars)
+    stalls: int = 95                    # cars that may rest in the 101 parking stalls: six are room to swap a post (p4_yard.sql); the 12 inspection spaces are for arriving cars
     yard_legal: bool = True             # a finished car with no stall and no rider goes back out and parks near riders
     tick: int = 1                       # minutes between depot decisions
     before_charge: float = 2.0          # post held: car in, arm connects
     after_charge: float = 2.5           # post held: arm disconnects, car out, and the end of its cabin clean (64% of cars, 2.3 minutes)
     wash_min: float = 6.5               # bay held a car, in and out included (the engine's robotic_wash_min)
     wash_while_waiting: bool = True     # a car in the line for a post that is due a wash takes a free bay
-    service_min: float = 35.0
+    service_min: float = 55.0           # bay held a car: a fault's repair 73 minutes, a quarterly visit about 100, new tires 12
     posts_down: float = 0.7             # posts out for repair, on average
     session_fault: float = 0.01         # charges that stop early; the car goes back to the front of the line
     # the car
@@ -163,7 +165,8 @@ class Rules:
     # the day
     air_mean: float = 19.8              # outside air, average of the day, C (the lab's September day; January 4.2, July 27.1 in Nashville, NOAA normals)
     demand: str = "midweek"             # the measured day's riders: midweek, friday, saturday or sunday (Chicago, September 2024)
-    warm_battery: bool = False          # a car called home warms (or cools) its battery on the way, so it charges at full speed
+    warm_battery: bool = False          # a car called home warms its battery on the way, so a cold day does not slow its charge
+    cooled_pack: bool = True            # the car cools its battery while it charges (p4_cooled_pack.sql); False: the engine's present rule, slower from about 15 C of air up
     # other work, per car
     wash_every_days: float = 3.0
     wash_spread: bool = True            # each car has its own interval, 48 to 96 hours when the mean is 72; False: all the same
@@ -174,9 +177,9 @@ class Rules:
     sensor_trips: float = 0.06          # a day
     fault_trips: float = 0.012
     stale_trips: float = 0.0            # the engine's lost-contact trips, minutes after leaving
-    service_visits: float = 0.011       # of visits
+    bay_a_day: float = 0.030            # cars a car a day that need a service bay: quarterly upkeep 0.011, faults 0.012 (they come home for it), worn tires 0.007
     release_per_5min: float = 20.0
-    count_homebound: bool = True        # the dispatcher counts a car driving home as still out
+    count_homebound: bool = False       # True: the dispatcher counts a car driving home as still out (the engine; p4_fair.sql)
     surge_pct: float = 0.0              # at surge_hour of the measured day, this share of the fleet comes home at once, empty
     surge_hour: int = 17
     mix: str = "lab"
@@ -190,7 +193,7 @@ class Rules:
                     timing_appointment=False, yard_legal=False, wash_trip=True, repeat_washes=True, stale_trips=0.03, posts_down=1.5,
                     timer_h=25.0, finish_ride_share=0.0, wash_while_waiting=False, session_fault=0.0, own_drive=False, rider_aboard=0.0,
                     call_at=10.0, home_kmh=13.75,
-                    wash_spread=False, flag_trips=0.0)
+                    wash_spread=False, flag_trips=0.0, stalls=101, count_homebound=True, cooled_pack=False)
         base.update(kw)
         return Rules(**base)
 
@@ -203,7 +206,7 @@ def charge_minutes(cap: float, car_kw: float, curve: str) -> np.ndarray:
     """Minutes on the post to reach each whole percent from 0, as the engine charges (a 96% healthy battery)."""
     per_kwh = np.interp(np.arange(0, 100) + 0.5, np.arange(0, 101, 5), np.array(ACCEPT[curve]))
     kw = np.minimum(min(POST_KW, car_kw), cap * per_kwh) * (0.70 + 0.96 * 0.30)
-    return np.concatenate([[0.0], np.cumsum(cap / 100.0 / kw * 60.0)]) * SESSION_FACTOR
+    return np.concatenate([[0.0], np.cumsum(cap / 100.0 / kw * 60.0)])
 
 
 _LIB = None
@@ -264,7 +267,7 @@ def run(r: Rules, line: bool = False, end: bool = False) -> dict:
     trace = np.zeros((r.days * 288, 6)) if line else None
     lead = WEEK[r.demand]
     riders = np.concatenate([_DAYS["midweek"]] * max(0, r.days - len(lead)) + [_DAYS[k] for k in lead][-r.days:] + [_DAYS["midweek"]])
-    air, slow, warm = weather(r.air_mean, r.warm_battery)
+    air, slow, warm = weather(r.air_mean, r.warm_battery, r.cooled_pack)
     final = np.zeros((n, 5)) if end else None
     k = lib().fast_run(d(p), n, len(names), d(table), d(cap), i32(model), d(riders), d(air), d(slow), d(warm), d(soc), i32(st), d(left), d(washed), d(v), room,
                        d(hours), d(states), d(tot), d(trace) if line else None, d(final) if end else None)
@@ -298,7 +301,8 @@ def read(r: Rules, n: int, v: np.ndarray, hours, states, tot, trace) -> dict:
         "within_10_pct": round(100 * float(np.mean(waits <= 10)), 1) if len(waits) else 100.0,
         "never_plugged": int(((plug[ask] < 0) & (end - gate[ask] > 30)).sum()),      # still in line when the day ended, over half an hour already
         "wash_jobs": len(washes), "wash_wait_mean": mean(washes), "wash_wait_max": pct(washes, 100), "wash_within_30_pct": round(100 * float(np.mean(washes <= 30)), 1) if len(washes) else 100.0,
-        "bay_jobs": len(bays), "bay_wait_max": pct(bays, 100),
+        "bay_jobs": len(bays), "bay_wait_max": pct(bays, 100), "bay_within_30_pct": round(100 * float(np.mean(bays <= 30)), 1) if len(bays) else 100.0,
+        "every_wait_within_30_pct": round(100 * float((np.sum(waits <= 30) + np.sum(washes <= 30) + np.sum(bays <= 30)) / max(1, len(waits) + len(washes) + len(bays))), 1),
         "gate_to_ready_mean": mean(turns), "gate_to_ready_p95": pct(turns, 95), "ready_to_leaving_mean": mean(away),
         "posts_charging": round(tot[2] / 1440, 1), "posts_held": round(tot[3] / 1440, 1), "line_max": int(tot[5]), "charged_to_mean": round(tot[7] / max(tot[6], 1), 1),
         "miles_a_car": round(tot[0] / n, 1), "kwh_a_car": round(tot[1] / n, 1), "kwh_a_mile": round(tot[1] / max(tot[0], 1), 3),

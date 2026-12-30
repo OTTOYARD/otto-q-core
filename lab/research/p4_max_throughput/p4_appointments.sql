@@ -57,19 +57,28 @@ SELECT v.id, v.battery_capacity_kwh, array_prepend(0::float8, array_agg(q.m::flo
 CREATE OR REPLACE FUNCTION lab.at_pct(m float8[], x float8) RETURNS float8 LANGUAGE sql IMMUTABLE AS $f$
   SELECT m[k + 1] + (LEAST(100, GREATEST(0, x)) - k) * (m[LEAST(k + 2, 101)] - m[k + 1]) FROM (SELECT floor(LEAST(100, GREATEST(0, x)))::int AS k) q
 $f$;
--- 1.04: the lab's sessions run 4% longer than this plan (533 sessions of 300_171717_rh7)
 CREATE OR REPLACE FUNCTION lab.charge_min(m float8[], a float8, b float8) RETURNS float8 LANGUAGE sql IMMUTABLE AS $f$
-  SELECT 1.04 * GREATEST(0, lab.at_pct(m, b) - lab.at_pct(m, a))
+  SELECT GREATEST(0, lab.at_pct(m, b) - lab.at_pct(m, a))
 $f$;
 
 -- how much longer a charge takes than on a battery at 25 degrees, by the air when it starts: the engine puts a battery 5 to 13
--- degrees above the air and slows its charge under 15 and over 35 degrees. Read from the engine's own charging function.
+-- degrees above the air, warms it by up to 15 more in the first half hour on the post, and slows its charge under 15 and over 35
+-- degrees. Averaged over an hour on the post, from the engine's own charging function. Measured on four finished lab days (1,900
+-- charges): 0.98 at 5 C, 1.04 at 15 C, 1.13 to 1.16 at 20 C, 1.26 to 1.28 at 24 C; this gives 1.01, 1.05, 1.13 and 1.23.
+-- With p_cooled the battery stays under lab.pack_most (p4_cooled_pack.sql).
 CREATE TABLE IF NOT EXISTS lab.slow_by_air (air int PRIMARY KEY, slow float8 NOT NULL);
-TRUNCATE lab.slow_by_air;
-INSERT INTO lab.slow_by_air
-SELECT a, avg(k.kw / GREATEST(0.1, public.ottoq_sim_compute_charge_rate(50, a + 5 + u * 0.5, a, 350, 200, 93, 95, 0, 'plan')))
-  FROM generate_series(-35, 50) a, generate_series(0, 16) u, (SELECT public.ottoq_sim_compute_charge_rate(50, 25, 25, 350, 200, 93, 95, 0, 'plan') AS kw) k
- GROUP BY a;
+CREATE OR REPLACE FUNCTION lab.fill_slow_by_air(p_cooled boolean) RETURNS void LANGUAGE plpgsql AS $f$
+DECLARE v_kw numeric := public.ottoq_sim_compute_charge_rate(50, 25, 25, 350, 200, 93, 95, 0, 'plan'); a int; v_most numeric;
+BEGIN
+  DELETE FROM lab.slow_by_air;
+  FOR a IN -35..50 LOOP
+    v_most := 1000; IF p_cooled THEN v_most := lab.pack_most(a); END IF;
+    INSERT INTO lab.slow_by_air
+    SELECT a, avg(v_kw / GREATEST(0.1, public.ottoq_sim_compute_charge_rate(50, LEAST(v_most, a + 5 + u * 0.5 + LEAST(15, m * 0.5)), a, 350, 200, 93, 95, 0, 'plan')))
+      FROM generate_series(0, 16) u, generate_series(0, 55, 5) m;
+  END LOOP;
+END $f$;
+SELECT lab.fill_slow_by_air(false);
 CREATE OR REPLACE FUNCTION lab.charge_slow(p_air numeric) RETURNS float8 LANGUAGE sql STABLE AS $f$
   SELECT COALESCE((SELECT slow FROM lab.slow_by_air WHERE air = LEAST(50, GREATEST(-35, round(p_air)))::int), 1)
 $f$;
@@ -154,6 +163,8 @@ DECLARE
   v_slack float8 := ottoq_policy_get(p_run, 'lab_ahead_slack_min', 30); v_ahead_max float8 := ottoq_policy_get(p_run, 'lab_ahead_max_pct', 35);
 BEGIN
   SELECT depot_id INTO v_depot FROM ottoq_sim_runs WHERE sim_run_id = p_run;
+  -- in the first five minutes of a run the cars that stood on the posts are still being put back on them: every post looks free
+  IF p_clock <= (SELECT sim_clock_start FROM ottoq_sim_runs WHERE sim_run_id = p_run) + interval '5 minutes' THEN RETURN '{}'::jsonb; END IF;
   v_night := v_hour >= 22 OR v_hour < 6;
   v_share := lab.work_share(p_run, p_clock);
   v_asked := lab.riders_ask(p_run, p_clock);

@@ -2,8 +2,10 @@
 """Sweep the fast model over fleets, inputs and policies, many seeds each, and find the largest fleet that passes.
 
 The pass line is Chase's: no charge or service waits longer than 30 minutes. A fleet passes when, on the average of its
-seeds, at least 95 of 100 charges and 95 of 100 washes start within 30 minutes of asking, no car is left waiting at the
-end of the day, and riders get at least 97% of the car-hours they ask for from 8 AM to 10 PM.
+seeds, at least 95 of 100 charges, 95 of 100 washes and 95 of 100 of all jobs together (charges, washes and service-bay work)
+start within 30 minutes of asking, no car is left waiting at the end of the day, and riders get no more than a point less of
+the car-hours they ask for from 8 AM to 10 PM than with 100 cars. The service bays' own share is written beside it: they have a
+few jobs a day, and a fault does not come by appointment.
 
 Usage: python3 sweep.py <name> [name ...]      (names: see ARMS; "all" for every one)     writes sweeps/<name>.json
 """
@@ -15,16 +17,17 @@ from concurrent.futures import ThreadPoolExecutor
 import fast_model as f
 
 SEEDS = range(1, 13)
-MEANS = ("visits_a_car", "wait_mean", "wait_p95", "wait_max", "within_30_pct", "within_10_pct", "wash_wait_mean", "wash_within_30_pct", "gate_to_ready_mean",
+MEANS = ("visits_a_car", "wait_mean", "wait_p95", "wait_max", "within_30_pct", "within_10_pct", "wash_wait_mean", "wash_within_30_pct", "bay_jobs", "bay_within_30_pct", "every_wait_within_30_pct", "gate_to_ready_mean",
          "gate_to_ready_p95", "ready_to_leaving_mean", "posts_charging", "posts_held", "riders_served_pct", "riders_served_8am_10pm_pct",
          "miles_a_car", "kwh_a_car", "waiting_pct", "most_inside", "charged_to_mean", "charges", "never_plugged", "hours_working_a_car", "line_max")
 
 
-def passes(x: dict) -> bool:
-    return bool(x["within_30_pct"] >= 95 and x["wash_within_30_pct"] >= 95 and x["riders_served_8am_10pm_pct"] >= 97 and x["never_plugged"] < 0.5)
+def passes(x: dict, riders: float) -> bool:
+    """riders: what 100 cars give them."""
+    return bool(min(x["within_30_pct"], x["wash_within_30_pct"], x["every_wait_within_30_pct"]) >= 95 and x["riders_served_8am_10pm_pct"] >= riders - 1 and x["never_plugged"] < 0.5)
 
 
-def mean(xs: list[dict]) -> dict:
+def mean(xs: list[dict], riders: float) -> dict:
     y = {k: round(sum(x[k] for x in xs) / len(xs), 2) for k in MEANS}
     y["longest_any_seed"] = max(x["wait_max"] for x in xs)
     y["fleet"] = xs[0]["fleet"]
@@ -34,7 +37,7 @@ def mean(xs: list[dict]) -> dict:
             a = why.setdefault(k, [0, 0.0]); a[0] += c; a[1] += c * soc
     y["why"] = {k: [round(c / len(xs), 1), round(s / c, 1)] for k, (c, s) in sorted(why.items(), key=lambda kv: -kv[1][0])}
     y["arrivals_by_hour"] = [round(sum(c) / len(xs), 1) for c in zip(*(x["arrivals_by_hour"] for x in xs))]
-    y["pass"] = passes(y)
+    y["pass"] = passes(y, riders)
     return y
 
 
@@ -42,8 +45,9 @@ def sweep(kw: dict, pool) -> list[dict]:
     """Every 100 cars with 4 seeds until two sizes in a row fail; the 50 between; then every 25 cars around the limit, and 300, with 12 seeds."""
     def play(fleets, seeds):
         res = list(pool.map(lambda j: f.run(f.Rules(fleet=j[0], seed=j[1], **kw)), [(n, s) for n in fleets for s in seeds]))
-        return [mean(res[i: i + len(seeds)]) for i in range(0, len(res), len(seeds))]
-    rows, failed = {}, 0
+        return [mean(res[i: i + len(seeds)], riders) for i in range(0, len(res), len(seeds))]
+    riders, rows, failed = 0.0, {}, 0
+    riders = play([100], SEEDS[:4])[0]["riders_served_8am_10pm_pct"]
     for n in range(100, 1301, 100):
         x = rows[n] = play([n], SEEDS[:4])[0]
         failed = 0 if x["pass"] else failed + 1
@@ -83,6 +87,8 @@ ARMS = {
     "days_100_cap20": {k: dict(v, **AHEAD, ) | dict(ahead_max_battery=20.0) for k, v in DAYS.items()},
     "days_90": {k: dict(v, target=90.0, **AHEAD) for k, v in DAYS.items()},
     "days_80": {k: dict(v, target=80.0, **AHEAD) for k, v in DAYS.items()},
+    "days_100_engine_heat": {k: dict(v, cooled_pack=False, **AHEAD) for k, v in DAYS.items()},     # the twin's present battery, which warm air slows
+    "days_80_engine_heat": {k: dict(v, cooled_pack=False, target=80.0, **AHEAD) for k, v in DAYS.items()},
     "days_100_warm": {k: dict(v, warm_battery=True, **AHEAD) for k, v in DAYS.items() if "air_mean" in v},
     "days_90_warm": {k: dict(v, warm_battery=True, target=90.0, **AHEAD) for k, v in DAYS.items() if "air_mean" in v},
     "policy": {
@@ -128,7 +134,7 @@ def show(name: str, rows: list[dict]) -> None:
         if x["fleet"] in (300, best, best + 25, best + 75):
             w = ", ".join(f"{k} {c:.0f}@{s:.0f}" for k, (c, s) in list(x["why"].items())[:4])
             print(f"  {x['fleet']:4d} {'pass' if x['pass'] else 'FAIL'} avg {x['wait_mean']:5.1f}  95th {x['wait_p95']:5.0f}  longest {x['longest_any_seed']:4.0f}  in30 {x['within_30_pct']:5.1f}  "
-                  f"wash30 {x['wash_within_30_pct']:5.1f}  riders {x['riders_served_8am_10pm_pct']:5.1f}  posts {x['posts_charging']:4.1f}+{x['posts_held']:.1f}  visits/car {x['visits_a_car']:.2f}  kWh {x['kwh_a_car']:.0f}  {w}")
+                  f"wash30 {x['wash_within_30_pct']:5.1f}  bay30 {x['bay_within_30_pct']:5.1f} of {x['bay_jobs']:.0f}  riders {x['riders_served_8am_10pm_pct']:5.1f}  posts {x['posts_charging']:4.1f}+{x['posts_held']:.1f}  visits/car {x['visits_a_car']:.2f}  kWh {x['kwh_a_car']:.0f}  {w}")
 
 
 def main() -> None:

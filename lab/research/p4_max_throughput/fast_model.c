@@ -243,7 +243,7 @@ int fast_run(const double *p, int n, int nmodels, const double *table, const dou
             ww[i] = P(wash_spread) > 0 ? since >= wash_at[i] || (since >= 0.83 * wash_at[i] && line < 9) : since >= P(wash_every_days) * DAY - 720; }
           if (P(repeat_washes) > 0 && why == W_WASH) ww[i] = 1;
           if (flag[i] == 2) { ww[i] = 1; flag[i] = 0; }
-          wb[i] = why == W_FAULT || U(&S->rng) < P(service_visits);
+          wb[i] = why == W_FAULT || U(&S->rng) < (P(bay_a_day) - P(fault_trips)) * (t - left[i]) / DAY;     /* what is due grows with the time out, not with the visits */
           if (soc[i] < P(target) - 3 || flag[i]) { st[i] = WAIT_POST; ends[i] = t; if (v) v[V_ASKED_POST] = t; } else after_post(S, i);
           break; }
         case PLUG: {
