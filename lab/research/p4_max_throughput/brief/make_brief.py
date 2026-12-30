@@ -15,14 +15,16 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 P4 = os.path.dirname(HERE)
 MILD = "mild weekday"
-KIND = {MILD: "Mild weekday, 20 °C", "July weekday": "July weekday, 27 °C", "January weekday": "January weekday, 4 °C", "mild Friday": "Mild Friday",
-        "mild Saturday": "Mild Saturday", "mild Sunday": "Mild Sunday", "January Saturday": "January Saturday, 4 °C", "heat wave, 32 C": "Heat wave, 32 °C", "cold snap, -5 C": "Cold snap, −5 °C"}
+KIND = {MILD: "Mild weekday, 68 °F", "July weekday": "July weekday, 81 °F", "January weekday": "January weekday, 40 °F", "mild Friday": "Mild Friday",
+        "mild Saturday": "Mild Saturday", "mild Sunday": "Mild Sunday", "January Saturday": "January Saturday, 40 °F", "heat wave, 32 C": "Heat wave, 90 °F", "cold snap, -5 C": "Cold snap, 23 °F"}
+FAHRENHEIT = lambda s: re.sub(r"(-?\d+) °C", lambda m: f"{round(int(m[1]) * 9 / 5 + 32)} °F ({m[1]} °C)", s)          # the readers of this page are in the United States
 PART = [("out", "Out on the road, for riders"), ("ready", "Charged and ready for the next rider"), ("charging", "At a charger"), ("home", "On its way to the depot"),
         ("work", "In a wash, a check or a repair"), ("waiting", "In line for a charger or a service")]
 RULE = {"": "The planner: each call home is an appointment with a free charger", "a car comes home for its battery only": "Appointments, but only for a low battery",
@@ -135,7 +137,7 @@ def main() -> None:
                      "days the next size met it": x["next"] and x["next"]["days_pass"], "days of the next size": x["next"] and x["next"]["days"]} for i, x in enumerate(c.get("planning", {}).get("steps", [])) if x["largest"]],
           "The largest fleet that met the standard on a mild weekday, by the way a car is called home. The depot, the cars and the riders are the same. From the third row on, each row keeps the rule above it. The fast model, 24 days for each size around the limit.")
     write("bays", [{"cars": b["fleet"], "over 30 minutes": b["late_pct"], "jobs a day": b["jobs_a_day"]} for b in c["bays"]["sizes"] if b["jobs_a_day"]], "The 2 service bays alone, a calculation of 2,000 days for each size: of the jobs that come by themselves, the share that waits over 30 minutes.")
-    write("assumptions", [{"no": i + 1, "assumption": s} for i, s in enumerate(c["assumes"])], "What every simulated day stands on.")
+    write("assumptions", [{"no": i + 1, "assumption": FAHRENHEIT(s)} for i, s in enumerate(c["assumes"])], "What every simulated day stands on.")
     write("outside", OUTSIDE, "Figures that others have published, for scale. Each has its address and the day it was read.")
 
 

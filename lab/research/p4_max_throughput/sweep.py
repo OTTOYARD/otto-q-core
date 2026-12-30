@@ -11,6 +11,7 @@ The two service bays are not judged here: they have about 15 jobs a day, which 2
 Usage: python3 sweep.py <name> [name ...]    a group of ARMS, 24 days a size around the limit; "all" for every group      writes sweeps/<name>.json
        python3 sweep.py chance               each kind of day, 48 days a size, none of them a day the rules were chosen on    writes sweeps/chance.json
        python3 sweep.py year                 the 365 days of a Nashville year, and the largest fleet each of them takes       writes sweeps/year.json
+       python3 sweep.py year_measured_heat   the same days, with the cabin's heat as measured on two standing cars            writes sweeps/year_measured_heat.json
        python3 sweep.py surge                10 to 80 cars called home in the same minute, and an evening without a transformer, by fleet size    writes sweeps/surge.json
 """
 import json
@@ -181,9 +182,10 @@ MONTHS = [(31, 4.2, 6.1, 35), (28, 6.3, 5.7, 38), (31, 10.8, 5.3, 37), (30, 16.0
 RAIN = (.3, .4, .5, 1, 1.3, 1.8, 2.3, 2.9, 3.7, 4.7, 6, 7.5, 9.3, 10.9, 12.7, 15.1, 20.1, 24.8, 35.4, 60)      # mm on a wet day, twenty equal parts
 
 
-def year(pool) -> dict:
+def year(pool, **more) -> dict:
     """One row a day: its weather and riders drawn, and the largest fleet that day takes, by halving between 150 and 900 cars. Rain and cold bring more delays on the
-    way home (the twin's own rule); that rain also slows charging, dirties sensors or brings more riders is not in it."""
+    way home (the twin's own rule); that rain also slows charging, dirties sensors or brings more riders is not in it. `year_measured_heat` plays the same days with
+    the cabin's heat as measured on two standing cars (see "january" above): cold is what limits a fleet over a year, so the year is given with both."""
     rng, days, near = random.Random(2026), [], 0.0
     for m, (n, mean, sd, wet) in enumerate(MONTHS, 1):
         for d in range(n):
@@ -193,7 +195,7 @@ def year(pool) -> dict:
                              weather=round(1 + 0.6 * min(1, max(0, (5 - air) / 15)) + min(1, mm / 15), 2)))
 
     def most(x: dict) -> dict:
-        kw = dict(AHEAD, air_mean=x["air"], demand=x["riders"], weather=x["weather"], plan_burn_kw=min(13.0, 6.5 + 0.33 * max(0.0, 18 - x["air"])))
+        kw = dict(AHEAD, air_mean=x["air"], demand=x["riders"], weather=x["weather"], plan_burn_kw=min(13.0, 6.5 + 0.33 * max(0.0, 18 - x["air"])), **more)
         lo, hi = 150, 900                       # 150 is taken as held, 900 as not
         while hi - lo > 25:
             mid = (lo + hi) // 50 * 25
@@ -261,8 +263,8 @@ def main() -> None:
     with ThreadPoolExecutor(int(os.environ.get("THREADS", 4))) as pool:
         for name in names:
             print(f"\n=== {name}")
-            if name in ("chance", "year", "surge"):
-                json.dump({"chance": chance, "year": year, "surge": surge}[name](pool), open(os.path.join(folder, name + ".json"), "w"), indent=0)
+            if name in ("chance", "year", "year_measured_heat", "surge"):
+                json.dump({"chance": chance, "year": year, "year_measured_heat": lambda p: year(p, cabin=0.65), "surge": surge}[name](pool), open(os.path.join(folder, name + ".json"), "w"), indent=0)
                 continue
             done = {}
             for arm, kw in ARMS[name].items():

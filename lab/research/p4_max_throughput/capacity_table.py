@@ -334,6 +334,11 @@ def main() -> None:
     if all(held.get(k) for k in WEEK):
         doc["week"] = {"largest": min(held[k] for k in WEEK), "kinds": WEEK}         # one fleet, every day of a mild week
     doc["year"] = {"days": len(year["days"]), "sizes": [{"fleet": int(n), "days_pct": p} for n, p in year["share_of_days_pct"].items()]}
+    path = os.path.join(HERE, "sweeps", "year_measured_heat.json")
+    if os.path.exists(path):         # cold is what limits a fleet over a year, and the engine's cabin heat is a formula: the same days with the heat measured on two standing cars
+        warm = json.load(open(path))["share_of_days_pct"]
+        for x in doc["year"]["sizes"]:
+            x["days_pct_measured_heat"] = warm[str(x["fleet"])]
     # kinds of day that no full day was played for
     only = {k: by_chance(v["rows"]) for k, v in fast.items() if k not in days}
     doc["fast_model_only"] = [{"kind": k, "largest": max((x["fleet"] for i, x in enumerate(rows) if all(y["pass"] for y in rows[:i + 1])), default=None), "chance": rows} for k, rows in only.items()]
@@ -356,7 +361,8 @@ def main() -> None:
         if only:
             f.write("\nIn the fast model only, no day of them played in the full twin: " + ", ".join(f"{d['kind']} {d['largest'] or 'none'}" for d in doc["fast_model_only"]) + ".\n")
         f.write(f"\n## The share of a year's days that a fleet holds\n\n{doc['year']['days']} days of a Nashville year in the fast model: each day's cold, heat and rain, and its riders by day of the week.\n\n| cars | " + " | ".join(str(x["fleet"]) for x in doc["year"]["sizes"]) + " |\n|" + "---|" * (len(doc["year"]["sizes"]) + 1)
-                + "\n| days it holds | " + " | ".join(f"{x['days_pct']:.0f}%" for x in doc["year"]["sizes"]) + " |\n")
+                + "\n| days it holds | " + " | ".join(f"{x['days_pct']:.0f}%" for x in doc["year"]["sizes"]) + " |\n"
+                + ("| the same, if a cabin takes the heat measured on two standing cars, 0.10 kW a degree and not 0.15 | " + " | ".join(f"{x['days_pct_measured_heat']:.0f}%" for x in doc["year"]["sizes"]) + " |\n" if "days_pct_measured_heat" in doc["year"]["sizes"][0] else ""))
         if "planning" in doc:
             f.write(f"\n## What it is worth to plan each call home\n\nThe same depot, cars and riders on a {doc['planning']['kind']}, and only the way a car is called home changes. Each line keeps the ones above it from the third on.\n"
                     f"The fast model, {max(x['days'] for x in doc['planning']['steps'])} days a size around the limit.\n\n| how a car is called home | largest fleet that holds | the next size |\n|---|---|---|\n"

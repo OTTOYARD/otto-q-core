@@ -26,7 +26,7 @@ stands (`settle.py`). Twelve hours let the engine find its own rhythm. **The nex
 
     ./run_p4.sh 625 171717 f6 --step 1 --day mild          # or january, july, friday, saturday, sunday, january_saturday
     /var/tmp/ottoq_lab_venv/bin/python -I score_day.py ottoq_cap_normal_day_625_171717_f6 --out scores.jsonl
-    python3 sweep.py chance year surge                     # the fast model's days (about 40 minutes on one core)
+    python3 sweep.py chance year year_measured_heat surge  # the fast model's days (about an hour on one core)
     python3 -I capacity_table.py                           # writes capacity.md and capacity.json
     python3 -I input_table.py                              # writes inputs.md and inputs.json
 
@@ -69,7 +69,7 @@ never typed. The four that move the number most are the energy a car uses in a d
 right to call a car home before it is empty.
 
 A charger does about 20 charges a day here. Others plan one for 6 or 7 cars, because their cars all charge at night. Here the cars come home around the clock by appointment, so
-the chargers work day and night, about 24 of 30 at any time. That is also why a full depot has little in reserve (see "Many cars at once").
+the chargers work day and night, about 27 of 30 at any time. That is also why a full depot has little in reserve (see "Many cars at once").
 
 ## What was missing, and what was done about it
 
@@ -142,6 +142,10 @@ Those copies were played under rules 5, where no car is late. All of them share 
 The same day once more, with transformer TX-A1 out from 4:59 PM to 8:59 PM (`transformer_out.sql`, both days in `outage.jsonl`): 4 of its 5 chargers stop, 24 of the 30 are left. Of the
 day's charges 94.5 in 100 start within 30 minutes and not 99.6, the longest wait is 78 minutes and not 41, riders still get 99.9% of their car-hours, and no car is left short.
 Ten cars reach the gate under 5% battery, the emptiest at 3.4%. Played under rules 5 as well.
+
+The fast model can lose power too (`trip_posts`, `trip_hour`, `trip_hours`), and `sweep.py surge` plays such an evening for ten fleet sizes: (sweep not played yet).
+It is kinder than the full twin there: for the day above it gives 97.9 in 100 within 30 minutes with 5 chargers out (12 days, the worst 90.3), and 99.1 with 4.
+Read its sizes as the upper end.
 
 ## The same answers, sooner
 
