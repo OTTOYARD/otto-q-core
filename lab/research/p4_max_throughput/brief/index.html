@@ -1,0 +1,194 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="freeform">
+<style>
+.cap{max-width:1040px;margin:0 auto;color:var(--color-fg);font-family:var(--font-anthropic-sans);font-size:var(--cds-font-size-body);line-height:1.55}
+.cap h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:clamp(30px,5vw,46px);line-height:1.08;margin:8px 0 14px;max-width:20ch}
+.cap h2{font-family:var(--font-anthropic-serif);font-weight:400;font-size:clamp(21px,3vw,27px);line-height:1.2;margin:0 0 4px}
+.cap p{margin:0 0 10px;max-width:68ch}
+.cap .lead{font-size:clamp(17px,2.2vw,20px);line-height:1.5;max-width:60ch}
+.cap .lead b{font-weight:var(--cds-font-weight-medium)}
+.cap .note,.cap .sub{color:var(--color-fg-muted)}
+.cap .note{margin-top:16px;max-width:76ch}
+.cap section{margin-top:44px}
+.cap .keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px 28px;margin:26px 0 0;padding:18px 0;border-block:1px solid var(--color-border-line)}
+.cap .keys div{min-width:0}
+.cap .keys b{display:block;font-family:var(--font-anthropic-serif);font-weight:400;font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums}
+.cap .keys span{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.cap .chart{position:relative;min-height:300px;margin-top:12px}
+.cap .short{min-height:210px}
+.cap .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:44px 48px}
+.cap .two section{margin-top:0;min-width:0}
+.cap svg{display:block;width:100%;overflow:visible}
+.cap svg text{font-family:var(--font-anthropic-sans);font-size:12.5px;fill:var(--cds-text-secondary);font-variant-numeric:tabular-nums}
+.cap svg .strong{fill:var(--color-fg);font-size:14px}
+.cap svg .grid{stroke:var(--cds-chart-grid);stroke-width:1}
+.cap svg .axis{stroke:var(--cds-chart-axis);stroke-width:1}
+.cap svg .limit{stroke:var(--cds-chart-status-critical);stroke-width:1.5}
+.cap .tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:8px 10px;font-size:var(--cds-font-size-caption);line-height:1.45;color:var(--color-fg);max-width:250px;z-index:2}
+.cap .scroll{overflow-x:auto;margin-top:12px}
+.cap table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.cap th,.cap td{text-align:left;padding:9px 14px 9px 0;border-bottom:1px solid var(--color-border-line);vertical-align:top}
+.cap th{color:var(--color-fg-muted);font-weight:var(--cds-font-weight-medium);font-size:var(--cds-font-size-caption)}
+.cap .num{text-align:right;white-space:nowrap}
+.cap td:nth-child(2){min-width:210px}
+.cap ul{margin:12px 0 0;padding:0 0 0 18px;max-width:76ch}
+.cap li{margin:0 0 6px}
+.cap a{color:inherit;text-underline-offset:3px}
+.cap details{margin-top:12px}
+.cap summary{cursor:pointer;padding:10px 0}
+</style>
+<article class="cap" data-read lang="en">
+<header id="top" data-embeddable>
+<h1 id="title">How many robotaxis one depot can look after in a day</h1>
+<p class="lead">In simulation, a depot with <b data-draw="n" data-source="headline" data-field="chargers" data-row="0">—</b> fast chargers, 3 wash bays and 2 service bays kept <b data-draw="n" data-source="headline" data-field="cars" data-row="0">—</b> robotaxis charged, cleaned and repaired through a mild weekday. A car waited <b data-draw="n" data-f="one" data-source="best" data-field="average" data-row="0">—</b> minutes for its charger on average, and <b data-draw="n" data-f="one" data-source="best" data-field="within" data-row="0">—</b> in 100 cars had one within 30 minutes.</p>
+<div class="keys" id="keys">
+<div><b data-draw="n" data-f="one" data-source="headline" data-field="cars a charger" data-row="0">—</b><span>cars for each fast charger</span></div>
+<div><b data-draw="n" data-source="headline" data-field="charges a day" data-row="0">—</b><span>charges in 24 hours, each to 100%</span></div>
+<div><b data-draw="n" data-f="pct" data-source="headline" data-field="available" data-row="0">—</b><span>of the day a car is on the road or ready to go</span></div>
+<div><b data-draw="n" data-f="one" data-source="headline" data-field="energy a day" data-row="0">—</b><span>MWh a day. The highest quarter hour draws <span data-draw="n" data-f="one" data-source="headline" data-field="highest power" data-row="0">—</span> MW</span></div>
+</div>
+<p class="note">These are simulated days. OTTO-Twin plays every car, stall, robot and message, one minute at a time, and OTTO-Q decides. No real depot has run at this size yet, and the planner that calls cars home by appointment is not in the live software yet.</p>
+</header>
+
+<section id="waits" data-embeddable>
+<h2>Waits stay short until the chargers are full</h2>
+<p class="sub">Minutes a car waits for a charger, by the size of the fleet. Mild weekday, the same 30 chargers.</p>
+<div class="chart" data-draw="waits" data-source="waits"></div>
+</section>
+
+<section>
+<div class="two">
+<section id="kinds" data-embeddable>
+<h2>Cold days and weekends hold fewer cars</h2>
+<p class="sub">The largest fleet tested that met the standard: 95 in 100 charges, washes and jobs start within 30 minutes.</p>
+<div class="chart short" data-draw="kinds" data-source="kinds"></div>
+</section>
+<section id="hours" data-embeddable>
+<h2>A car spends <span data-draw="n" data-source="hours" data-field="minutes a day" data-where="part=In line for a charger or a service">—</span> minutes of its day in line</h2>
+<p class="sub">Where the 24 hours of an average car go, at the size above.</p>
+<div class="chart short" data-draw="hours" data-source="hours"></div>
+</section>
+</div>
+</section>
+
+<section id="planner" data-embeddable>
+<h2>Planning each call home is what lets the chargers hold more cars</h2>
+<p class="sub">The same depot, the same cars and the same day. Only the rule that calls a car home is different.</p>
+<div class="scroll"><table data-source="planner" data-row-key="rule,cars">
+<thead><tr><th data-field="cars" class="num">Cars</th><th data-field="rule">When a car comes home</th><th data-field="within 30 minutes" class="num">Charger within 30 min</th><th data-field="average" class="num">Average wait</th><th data-field="longest" class="num">Longest wait</th></tr></thead>
+<tbody data-draw="planner"></tbody></table></div>
+</section>
+
+<section id="surge" data-embeddable>
+<h2>When many cars are called home in the same minute</h2>
+<p class="sub">The emptiest cars on the road are all called home at 5 PM, on top of a normal day with <span data-draw="n" data-source="surge" data-field="fleet" data-row="0">—</span> cars.</p>
+<div class="chart" data-draw="surge" data-source="surge"></div>
+</section>
+
+<section id="scale" data-embeddable>
+<h2>For scale</h2>
+<ul>
+<li>Others plan <a href="https://safety21.cmu.edu/2026/01/06/who-will-recharge-all-those-robotaxis-more-robots-one-ceo-says/">about 1 charging bay for each <span data-draw="n" data-source="outside" data-field="value" data-where="what=cars_per_charger_industry">—</span> robotaxis</a>, by the word of a maker of charging robots, and <a href="https://arxiv.org/abs/2611.07699">1 for each <span data-draw="n" data-source="outside" data-field="value" data-where="what=cars_per_charger_paper">—</span></a>, in a research paper of 2026. For 30 chargers that is <span data-draw="n" data-source="scale" data-field="industry" data-row="0">—</span> to <span data-draw="n" data-source="scale" data-field="paper" data-row="0">—</span> cars.</li>
+<li>Waymo is reported at <a href="https://evxl.co/2026/12/23/waymo-2026-15-cities-7000-vehicles-925000-weekly-rides/">more than 925,000 paid rides a week on more than 7,000 cars</a>, which is about <span data-draw="n" data-source="outside" data-field="value" data-where="what=rides_a_car_a_day">—</span> rides a car a day. At that rate the fleet above gives about <span data-draw="n" data-source="scale" data-field="rides" data-row="0">—</span> rides a day. This is an estimate, not a result of the simulation.</li>
+<li>Out of these fleets, about <span data-draw="n" data-source="headline" data-field="most inside in an hour" data-row="0">—</span> cars pass the gate, in or out, in the busiest hour.</li>
+</ul>
+</section>
+
+<section id="stands">
+<h2>What the figures stand on</h2>
+<p class="sub">If one of these is wrong, the size changes. Miles a day, the mix of cars, the charge target and the weather change it most.</p>
+<details open><summary>All the assumptions</summary><ul data-draw="assumptions" data-source="assumptions"></ul></details>
+</section>
+</article>
+
+<script>
+const F = {int: d3.format(',.0f'), one: d3.format(',.1f'), pct: (v) => d3.format('.0f')(v) + '%', raw: String};
+const LIMIT = 30;                                                                     // minutes: the owner's standard
+const rows = (id) => { const g = dash.data(id); return g.status === 'ok' && Array.isArray(g.data) ? g.data : null; };
+
+dash.calc('best', {inputs: ['headline', 'waits'], title: 'The wait at the largest fleet that met the standard', description: 'The row of the waits table for the size in the headline.',
+  fn: (headline, waits) => { const w = waits.find((r) => +r.cars === +headline[0].cars); return w ? [{cars: +w.cars, average: +w.average, within: +w['within 30 minutes'], longest: +w.longest}] : []; }});
+dash.calc('scale', {inputs: ['headline', 'outside'], title: 'The same 30 chargers by the ratios of others, and rides a day', description: 'Chargers times the cars a charger that others report, and the fleet times the rides a car a day reported for Waymo.',
+  fn: (headline, outside) => { const v = (k) => +outside.find((r) => r.what === k).value, h = headline[0];
+    return [{industry: h.chargers * v('cars_per_charger_industry'), paper: h.chargers * v('cars_per_charger_paper'), rides: Math.round(h.cars * v('rides_a_car_a_day') / 100) * 100}]; }});
+
+dash.draw('n', (el) => {
+  const all = rows(el.dataset.source), want = [...new URLSearchParams(el.dataset.where || '')];
+  const r = all && all.find((x) => want.every(([k, v]) => String(x[k]) === v)), v = r ? r[el.dataset.field] : null;
+  el.textContent = v === null || v === undefined ? '—' : F[el.dataset.f || (Number.isInteger(+v) ? 'int' : 'one')](+v);
+});
+
+function failed(el, id) {                                                            // the words in place of a chart that has no data
+  const g = dash.data(id);
+  if (g.status === 'ok' && g.data.length) return false;
+  el.textContent = g.status === 'loading' ? '' : 'No figures for this part yet.';
+  return true;
+}
+function tip(el) { const t = document.createElement('div'); t.className = 'tip'; t.hidden = true; el.append(t);
+  return {show(x, y, lines) { t.replaceChildren(...lines.map((s, i) => { const p = document.createElement('div'); p.textContent = s; if (!i) p.style.fontWeight = 600; return p; })); t.hidden = false;
+      t.style.left = Math.max(0, Math.min(el.clientWidth - t.offsetWidth, x + 12)) + 'px'; t.style.top = Math.max(0, y - t.offsetHeight - 10) + 'px'; }, hide() { t.hidden = true; }}; }
+
+// minutes against a count: lines for the average, for 95 of 100 and for the longest, named at their right ends, and the 30-minute limit
+function minutes(el, data, x, unit, label) {
+  if (!el.clientWidth) return;
+  el.replaceChildren();
+  const S = [['longest', 'Longest'], ['95 of 100', '95 of 100 cars'], ['average', 'Average']], W = el.clientWidth, narrow = W < 560, H = narrow ? 300 : 360;
+  const m = {t: 16, r: narrow ? 122 : 128, b: 44, l: 38}, top = d3.max(data, (r) => +r.longest);
+  const X = d3.scaleLinear().domain(d3.extent(data, (r) => +r[x])).range([m.l + 8, W - m.r]), Y = d3.scaleLinear().domain([0, Math.max(40, top * 1.06)]).nice().range([H - m.b, m.t]);
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', label);
+  for (const v of Y.ticks(5)) { svg.append('line').attr('class', 'grid').attr('x1', m.l).attr('x2', W - m.r + 6).attr('y1', Y(v)).attr('y2', Y(v)); svg.append('text').attr('x', m.l - 8).attr('y', Y(v) + 4).attr('text-anchor', 'end').text(v); }
+  let last = -99;
+  for (const r of data) { const at = X(+r[x]); if (at - last < 34) continue; last = at; svg.append('text').attr('x', at).attr('y', H - m.b + 20).attr('text-anchor', 'middle').text(F.int(+r[x])); }
+  svg.append('text').attr('x', (m.l + W - m.r) / 2).attr('y', H - 4).attr('text-anchor', 'middle').text(unit);
+  svg.append('line').attr('class', 'limit').attr('x1', m.l).attr('x2', W - m.r + 6).attr('y1', Y(LIMIT)).attr('y2', Y(LIMIT));
+  const ends = [...S.map(([k, name], i) => ({name, i, y: Y(+data[data.length - 1][k])})), {name: '30 min: the limit', i: -1, y: Y(LIMIT)}].sort((a, b) => a.y - b.y);
+  for (let i = 1; i < ends.length; i++) ends[i].y = Math.max(ends[i].y, ends[i - 1].y + 17);
+  S.forEach(([k], i) => {
+    svg.append('path').attr('fill', 'none').attr('stroke-width', 2).style('stroke', dash.colors[i]).attr('d', d3.line((r) => X(+r[x]), (r) => Y(+r[k]))(data));
+    svg.selectAll(null).data(data).join('circle').attr('cx', (r) => X(+r[x])).attr('cy', (r) => Y(+r[k])).attr('r', 4).style('fill', dash.colors[i]).style('stroke', 'var(--color-bg)').attr('stroke-width', 2);
+  });
+  for (const e of ends) {
+    if (e.i < 0) svg.append('line').attr('class', 'limit').attr('x1', W - m.r + 10).attr('x2', W - m.r + 20).attr('y1', e.y).attr('y2', e.y);
+    else svg.append('circle').attr('cx', W - m.r + 15).attr('cy', e.y).attr('r', 4).style('fill', dash.colors[e.i]);
+    svg.append('text').attr('x', W - m.r + 24).attr('y', e.y + 4).text(e.name);
+  }
+  const t = tip(el), hair = svg.append('line').attr('class', 'axis').attr('y1', m.t).attr('y2', H - m.b).attr('visibility', 'hidden');
+  const at = (ev) => { const [px] = d3.pointer(ev, svg.node()), r = d3.least(data, (q) => Math.abs(X(+q[x]) - px)); hair.attr('x1', X(+r[x])).attr('x2', X(+r[x])).attr('visibility', 'visible');
+    t.show(X(+r[x]), Y(+r['95 of 100']), [`${F.int(+r[x])} ${unit.toLowerCase()}`, `Average ${F.one(+r.average)} min`, `95 of 100 within ${F.one(+r['95 of 100'])} min`, `Longest ${F.int(+r.longest)} min`, `${F.one(+r['within 30 minutes'])} in 100 within 30 min`]); };
+  svg.append('rect').attr('x', m.l).attr('y', 0).attr('width', W - m.l - m.r + 12).attr('height', H - m.b).attr('fill', 'transparent').on('pointermove pointerdown', at).on('pointerleave', () => { hair.attr('visibility', 'hidden'); t.hide(); });
+}
+dash.draw('waits', (el) => { if (failed(el, 'waits')) return; const d = [...rows('waits')].sort((a, b) => a.cars - b.cars), z = d[d.length - 1];
+  minutes(el, d, 'cars', 'Cars the depot looks after', `The wait for a charger by fleet size. The average is ${d[0].average} minutes at ${d[0].cars} cars and ${z.average} at ${z.cars}. The longest wait is ${d[0].longest} minutes at ${d[0].cars} cars and ${z.longest} at ${z.cars}.`); });
+dash.draw('surge', (el) => { if (failed(el, 'surge')) return; const d = [...rows('surge')].sort((a, b) => a['cars called at once'] - b['cars called at once']), z = d[d.length - 1];
+  minutes(el, d, 'cars called at once', 'Cars called home at once', `The wait of the cars called home at once. With ${d[0]['cars called at once']} cars the average is ${d[0].average} minutes. With ${z['cars called at once']} it is ${z.average}.`); });
+
+// one bar a row, its name above it and its value at its end
+function bars(el, data, name, value, words, more, label, hot) {
+  if (!el.clientWidth) return;
+  el.replaceChildren();
+  const W = el.clientWidth, R = 46, H = data.length * R, X = d3.scaleLinear().domain([0, d3.max(data, value)]).range([0, W - 84]);
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', label), t = tip(el);
+  data.forEach((r, i) => {
+    const g = svg.append('g').attr('transform', `translate(0,${i * R})`), w = Math.max(2, X(value(r)));
+    g.append('text').attr('y', 13).text(name(r));
+    g.append('path').attr('d', `M0,19h${Math.max(0, w - 4)}q4,0 4,4v8q0,4 -4,4h${-Math.max(0, w - 4)}z`).style('fill', hot && hot(r) ? 'var(--cds-chart-status-critical)' : dash.colors[0]);
+    g.append('text').attr('class', 'strong').attr('x', w + 8).attr('y', 32).text(words(r));
+    g.append('rect').attr('width', W).attr('height', R).attr('fill', 'transparent').on('pointermove pointerdown', () => t.show(w, i * R + 22, more(r))).on('pointerleave', () => t.hide());
+  });
+}
+dash.draw('kinds', (el) => { if (failed(el, 'kinds')) return; const d = rows('kinds');
+  bars(el, d, (r) => r.day, (r) => +r.largest, (r) => `${F.int(+r.largest)} cars`, (r) => [r.day, `${F.int(+r.largest)} cars met the standard`, r['next size, fails'] ? `${r['next size, fails']} cars did not` : 'No larger fleet was tested', r['under one a day'] ? `Up to ${r['under one a day']} cars, fewer than 1 car a day waited over 30 minutes` : ''].filter(Boolean),
+    'The largest fleet that met the standard, by kind of day: ' + d.map((r) => `${r.day}, ${r.largest}`).join('. ')); });
+dash.draw('hours', (el) => { if (failed(el, 'hours')) return; const d = rows('hours'), T = (n) => n >= 60 ? `${Math.floor(n / 60)} h ${n % 60} min` : `${n} min`;
+  bars(el, d, (r) => r.part, (r) => +r['minutes a day'], (r) => T(+r['minutes a day']), (r) => [r.part, `${T(+r['minutes a day'])} a day`, `${F.one(+r['share of the day'])}% of the day`],
+    'Where the 24 hours of an average car go: ' + d.map((r) => `${r.part}, ${T(+r['minutes a day'])}`).join('. '), (r) => r.part.startsWith('In line')); });
+
+dash.draw('planner', (body) => {
+  const d = rows('planner');
+  body.replaceChildren(...(d || []).map((r) => { const tr = document.createElement('tr'); tr.dataset.key = [r.rule, r.cars].map((v) => encodeURIComponent(v)).join(',');
+    for (const [v, c] of [[F.int(+r.cars), 'num'], [r.rule, ''], [F.one(+r['within 30 minutes']) + ' in 100', 'num'], [F.one(+r.average) + ' min', 'num'], [F.int(+r.longest) + ' min', 'num']]) { const td = document.createElement('td'); td.className = c; td.textContent = v; tr.append(td); }
+    if (r.planner === 'yes') tr.style.fontWeight = 600;
+    return tr; }));
+});
+dash.draw('assumptions', (ul) => { ul.replaceChildren(...(rows('assumptions') || []).map((r) => { const li = document.createElement('li'); li.textContent = r.assumption; return li; })); });
+</script>
