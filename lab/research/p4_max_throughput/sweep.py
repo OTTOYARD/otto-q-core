@@ -3,8 +3,8 @@
 
 The pass line is Chase's: no charge or service waits longer than 30 minutes. A fleet passes when, on the average of its
 seeds, at least 95 of 100 charges, 95 of 100 washes and 95 of 100 of all jobs together (charges, washes and service-bay work)
-start within 30 minutes of asking, no car is left waiting at the end of the day, and riders get no more than a point less of
-the car-hours they ask for from 8 AM to 10 PM than with 100 cars. Beside it stands the stricter size: the largest fleet at which
+start within 30 minutes of asking, no car is left waiting at the end of the day, and riders get at least 97% of the car-hours
+they ask for from 8 AM to 10 PM (score_day.py's rule). Beside it stands the stricter size: the largest fleet at which
 fewer than one car a day waits longer than 30 minutes for a post or a wash. The service bays' own share is written beside
 both: they have a few jobs a day, and a fault does not come by appointment.
 
@@ -23,12 +23,11 @@ MEANS = ("visits_a_car", "wait_mean", "wait_p95", "wait_max", "within_30_pct", "
          "miles_a_car", "kwh_a_car", "waiting_pct", "most_inside", "charged_to_mean", "charges", "never_plugged", "hours_working_a_car", "line_max")
 
 
-def passes(x: dict, riders: float) -> bool:
-    """riders: what 100 cars give them."""
-    return bool(min(x["within_30_pct"], x["wash_within_30_pct"], x["every_wait_within_30_pct"]) >= 95 and x["riders_served_8am_10pm_pct"] >= riders - 1 and x["never_plugged"] < 0.5)
+def passes(x: dict) -> bool:
+    return bool(min(x["within_30_pct"], x["wash_within_30_pct"], x["every_wait_within_30_pct"]) >= 95 and x["riders_served_8am_10pm_pct"] >= 97 and x["never_plugged"] < 0.5)
 
 
-def mean(xs: list[dict], riders: float) -> dict:
+def mean(xs: list[dict]) -> dict:
     y = {k: round(sum(x[k] for x in xs) / len(xs), 2) for k in MEANS}
     y["longest_any_seed"] = max(max(x["wait_max"], x["wash_wait_max"]) for x in xs)
     y["days_over_30"] = sum(max(x["wait_max"], x["wash_wait_max"]) > 30 for x in xs)      # days on which some car waited longer than that for a post or a wash
@@ -41,7 +40,7 @@ def mean(xs: list[dict], riders: float) -> dict:
             a = why.setdefault(k, [0, 0.0]); a[0] += c; a[1] += c * soc
     y["why"] = {k: [round(c / len(xs), 1), round(s / c, 1)] for k, (c, s) in sorted(why.items(), key=lambda kv: -kv[1][0])}
     y["arrivals_by_hour"] = [round(sum(c) / len(xs), 1) for c in zip(*(x["arrivals_by_hour"] for x in xs))]
-    y["pass"] = passes(y, riders)
+    y["pass"] = passes(y)
     return y
 
 
@@ -50,9 +49,8 @@ def sweep(kw: dict, pool) -> list[dict]:
     then down from the limit, 25 cars at a time, until fewer than one car a day waits over 30 minutes at two sizes in a row."""
     def play(fleets, seeds):
         res = list(pool.map(lambda j: f.run(f.Rules(fleet=j[0], seed=j[1], **kw)), [(n, s) for n in fleets for s in seeds]))
-        return [mean(res[i: i + len(seeds)], riders) for i in range(0, len(res), len(seeds))]
-    riders, rows, failed = 0.0, {}, 0
-    riders = play([100], SEEDS[:4])[0]["riders_served_8am_10pm_pct"]
+        return [mean(res[i: i + len(seeds)]) for i in range(0, len(res), len(seeds))]
+    rows, failed = {}, 0
     for n in range(100, 1301, 100):
         x = rows[n] = play([n], SEEDS[:4])[0]
         failed = 0 if x["pass"] else failed + 1

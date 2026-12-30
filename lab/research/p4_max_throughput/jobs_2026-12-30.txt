@@ -1,11 +1,20 @@
-# The final days, one minute a tick, under rules 3: "[REC=1] <fleet> <seed> <tag> [run_p4.sh arguments]", in the order they are played, four at a time.
-# A mild 600-car day to 4:59 PM. Every "many cars at once" test goes on from it, and so does the rest of the day itself (continue_day.py)
-REC=1 600 171717 s0 --day mild --ticks 1379
-# the sizes on both sides of the fast model's limit
-675 171717 f2 --day mild
-600 171717 f2jul --day july
-475 171717 f2jan --day january
-REC=1 650 171717 f2 --day mild
-550 171717 f2sat --day saturday
-350 171717 f2jsat --day january_saturday
-450 171717 f2jan --day january
+# The final days, one minute a tick, under rules 4: "[REC=1] <fleet> <seed> <tag> [run_p4.sh arguments]", in the order they are played, four at a time.
+# The largest size the fast model gives for each kind of day, and one half day: every "many cars at once" test goes on from a mild 600-car day at 4:59 PM,
+# and so does the rest of that day itself (continue_day.py)
+REC=1 650 171717 f4 --day mild
+600 171717 f4jul --day july
+450 171717 f4jan --day january
+REC=1 600 171717 s4 --day mild --ticks 1379
+# the sizes on the other side of each limit
+675 171717 f4 --day mild
+550 171717 f4sat --day saturday
+475 171717 f4jan --day january
+550 171717 f4jul --day july
+500 171717 f4sat --day saturday
+600 171717 f4fri --day friday
+350 171717 f4jsat --day january_saturday
+# the curve: waits against the size of the fleet on one kind of day, from easy to broken
+300 171717 f4 --day mild
+400 171717 f4 --day mild
+500 171717 f4 --day mild
+700 171717 f4 --day mild

@@ -11,8 +11,9 @@ A job can come due while a car stands parked for the night; p4_asked.sql keeps t
 the gate, and then a parked night can read as a wait).
 A day passes when at least 95 of 100 charges, of washes and of all jobs together start within 30 minutes, no car is left waiting
 or leaves short or with work open, none runs flat, riders have 97% of the car-hours they ask for from 8 AM to 10 PM, and the
-fleet's battery ends the day where it began. The service bays' own share is printed on its own line and does not decide a day: two
-bays have about 20 jobs a day, a breakdown does not come by appointment, and one or two bad ones would.
+fleet's battery ends the day where it began. The service bays' own share is printed on its own line and does not decide one day: two
+bays have about 20 jobs a day, and one or two late ones by chance would. capacity_table.py judges it over all the days of a fleet size,
+on the jobs that came by themselves (upkeep that OTTO-Q does ahead goes to an empty bay and never waits).
 
 And beside them what the owner pays for: the hours a car was out, the hours it was needed, and where every other hour
 went. Nothing is taken from a label: a car's hours are rebuilt from the vehicle state events, the stall events, the
@@ -143,6 +144,12 @@ def read(db: str, hours: float) -> dict:
                 due[v, svc].append(at)
         except psycopg.Error:
             c.rollback()
+        ahead = defaultdict(list)           # car -> the minutes OTTO-Q sent it to a bay for upkeep that was not due yet (p4_bays.sql)
+        try:
+            for v, at in c.execute("SELECT vehicle_id::text, at FROM lab.upkeep_done_ahead ORDER BY at"):
+                ahead[v].append(at)
+        except psycopg.Error:
+            c.rollback()
         dials = {k: float(v) for k, v in c.execute("SELECT param_key, param_value FROM ottoq_policy_params WHERE scope_type = 'run' AND scope_id = %s ORDER BY 1", (run,))}
         # the rules the day ran under, as the engine itself reads them: a figure without its rules says nothing
         rules = {k.removeprefix("lab_"): float(v) for k, v in c.execute("""SELECT c.param_key, COALESCE(p.param_value, c.default_value) FROM ottoq_policy_param_catalog c
@@ -263,6 +270,11 @@ def read(db: str, hours: float) -> dict:
             r["asks"].append((ask(svc, end), end + timedelta(minutes=1)))
         if r["charge_open"] and b is None:
             r["asks"].append((a if not ss else ready, end + timedelta(minutes=1)))
+        # cut off by a broken post and still without another when the day ends
+        r["cut_off"] = ss[-1][1] if ss and r["charge_open"] and b is None and ss[-1][1] < end and state_at(v, end) not in ("in_service_bay", "in_wash_bay", "in_detail_bay") else None
+        # still waiting for a service bay when the day ends: since its other work was done, or since the job was asked for
+        wants = [ask(y["svc"], end) for y in atoms if y.get("requires_bay") == "service_bay" and (y.get("status") or "pending") not in ("done", "cancelled", "skipped")] if b is None and state_at(v, end) != "in_service_bay" else []
+        r["bay_open"] = max(ready, min(wants)) if wants else None
         # minutes with some work going on
         busy, reach = 0.0, a
         for x, y, _ in work:
@@ -283,10 +295,15 @@ def read(db: str, hours: float) -> dict:
     # arrived a minute before the end is not a failure and not a pass)
     charge = [x for r in day if r["plug"] for x in (r["charge_wait"], *r["again"])]
     stuck = [mins(r["gate"], t1) for r in day if not r["plug"] and r["left"] is None and r["charge_open"] and mins(r["gate"], t1) > LIMIT]
+    stuck += [mins(r["cut_off"], t1) for r in day if r["cut_off"] and mins(r["cut_off"], t1) > LIMIT]
     wash = [r["wash_wait"] for r in rec if r["wash"] and r["wash"] >= lo]
     wash_stuck = [mins(max(r["last_work"], r["asks"][-1 if not r["charge_open"] else -2][0], lo), t1) for r in rec if r["left"] is None and r["wash_open"] and not r["wash"]]
     wash_stuck = [x for x in wash_stuck if x > LIMIT]
-    bay = [r["bay_wait"] for r in rec if r["bay"] and r["bay"] >= lo] + [w for r in rec for at, w in r["bay_again"] if at >= lo]
+    bay_stuck = [(r["car"], t1, w) for r in rec if r["bay_open"] and (w := mins(max(r["bay_open"], lo), t1)) > LIMIT]
+    seats = [(r["car"], at, w) for r in rec for at, w in ([(r["bay"], r["bay_wait"])] if r["bay"] else []) + r["bay_again"] if at >= lo] + bay_stuck
+    bay = [w for _, _, w in seats]
+    # upkeep that is not due is sent to an empty bay by OTTO-Q itself, so it never waits: the bays are judged on the jobs that came by themselves
+    came = [w for v, at, w in seats if not any(0 <= mins(x, at) <= 10 for x in ahead[v])]
     turn = [mins(r["gate"], r["left"]) for r in day if r["left"]]
     ready = [mins(r["gate"], r["last_work"]) for r in day if r["left"]]
     idle = [mins(r["gate"], r["last_work"]) - r["busy"] for r in day if r["left"]]
@@ -377,7 +394,7 @@ def read(db: str, hours: float) -> dict:
         "db": db, "run": str(run), "fleet": len(ids), "rules": rules, "dials": dials, "ticks": ticks, "from": lo.isoformat(), "to": t1.isoformat(), "hours": round(H, 2),
         "charge_wait": shape(charge + stuck), "never_plugged": len(stuck), "second_posts": shape([x for r in day if r["plug"] for x in r["again"]]),
         "charge_wait_by_owner": {o: shape([r["charge_wait"] for r in day if r["plug"] and owner.get(r["car"]) == o]) for o in sorted({owner.get(r["car"], "none") for r in day})}, "wash_wait": shape(wash + wash_stuck), "never_washed": len(wash_stuck),
-        "bay_wait": shape(bay), "any_wait_within_30_pct": round(100.0 * sum(x <= LIMIT for x in allw) / len(allw), 1) if allw else None,
+        "bay_wait": shape(bay), "bay_wait_not_planned": shape(came), "never_in_a_bay": len(bay_stuck), "any_wait_within_30_pct": round(100.0 * sum(x <= LIMIT for x in allw) / len(allw), 1) if allw else None,
         "over_30": sum(x > LIMIT for x in allw), "over_30_by_job": {"charge": sum(x > LIMIT for x in charge + stuck), "wash": sum(x > LIMIT for x in wash + wash_stuck), "service bay": sum(x > LIMIT for x in bay)},
         "longest_wait": round(max(allw), 1) if allw else None,
         "visits": len(day), "visits_per_car": round(len(day) / len(ids) * 24 / H, 2), "cars_seen": len({r["car"] for r in day}),
@@ -409,7 +426,7 @@ def read(db: str, hours: float) -> dict:
         "long_waits": sorted([{"car": r["car"][:8], "gate": r["gate"].astimezone(CT).strftime("%d %H:%M"), "why": r["why"], "min": round(max(r["charge_wait"], *r["again"]) if r["plug"] and r["again"] else r["charge_wait"] if r["plug"] else mins(r["gate"], t1))}
                               for r in day if (r["plug"] and max([r["charge_wait"], *r["again"]]) > LIMIT) or (not r["plug"] and r["left"] is None and r["charge_open"] and mins(r["gate"], t1) > LIMIT)], key=lambda x: -x["min"])[:40],
         "long_washes": sorted([{"car": r["car"][:8], "at": r["wash"].astimezone(CT).strftime("%d %H:%M"), "why": r["why"], "min": round(r["wash_wait"])} for r in rec if r["wash"] and r["wash"] >= lo and r["wash_wait"] > LIMIT], key=lambda x: -x["min"])[:40],
-        "long_bays": sorted([{"car": r["car"][:8], "at": at.astimezone(CT).strftime("%d %H:%M"), "why": r["why"], "min": round(w)} for r in rec for at, w in ([(r["bay"], r["bay_wait"])] if r["bay"] else []) + r["bay_again"] if at >= lo and w > LIMIT], key=lambda x: -x["min"]),
+        "long_bays": sorted([{"car": v[:8], "at": at.astimezone(CT).strftime("%d %H:%M"), "min": round(w), "still_waiting": at == t1} for v, at, w in seats if w > LIMIT], key=lambda x: -x["min"]),
     }
 
 
@@ -419,7 +436,7 @@ def line(d: dict) -> str:
     return (f"{d['db'].removeprefix('ottoq_cap_normal_day_')}  run {d['run'][:8]}  {d['fleet']} cars, last {d['hours']} h ({d['ticks']} ticks)   {'PASS' if d['pass'] else 'FAIL on ' + ', '.join(d['fails_on'])}; waits over 30 minutes: {', '.join(f'{k} {n}' for k, n in d['over_30_by_job'].items())}, the longest {d['longest_wait']}\n"
             f"  charge wait  avg {c['mean']}  95th {c['p95']}  longest {c['max']}  within 30: {c['within_30_pct']}% of {c['n']} (never plugged {d['never_plugged']}; a second post after a fault {d['second_posts']['n']}, longest {d['second_posts']['max']})\n"
             f"    by owner: " + ", ".join(f"{o} {x['mean']} avg {x['max']} longest of {x['n']}" for o, x in d["charge_wait_by_owner"].items()) + "\n"
-            f"  wash wait    avg {w['mean']}  95th {w['p95']}  longest {w['max']}  within 30: {w['within_30_pct']}% of {w['n']}   bay wait avg {b['mean']} longest {b['max']} within 30: {b['within_30_pct']}% of {b['n']}\n"
+            f"  wash wait    avg {w['mean']}  95th {w['p95']}  longest {w['max']}  within 30: {w['within_30_pct']}% of {w['n']}   bay wait avg {b['mean']} longest {b['max']} within 30: {b['within_30_pct']}% of {b['n']} (not planned ahead: {d['bay_wait_not_planned']['within_30_pct']}% of {d['bay_wait_not_planned']['n']}; still waiting at the end {d['never_in_a_bay']})\n"
             f"  every wait within 30: {d['any_wait_within_30_pct']}%   gate to ready avg {d['gate_to_ready']['mean']} 95th {d['gate_to_ready']['p95']}   standing idle in it avg {d['idle_before_ready']['mean']}   gate to leaving avg {d['gate_to_leaving']['mean']}\n"
             f"  visits {d['visits']} ({d['visits_per_car']} a car), departures {d['departures']}, washes {d['washes']} ({d['washes_per_car']} a car), charges {d['charges']}, posts charging {d['posts_charging']} held {d['posts_held']}, {d['kwh_per_car']} kWh and {d['miles_per_car']} miles a car, fleet battery {d['battery_stock_pct'][0]}% -> {d['battery_stock_pct'][1]}% ({d['battery_stock_change_kwh_per_car']:+} kWh a car)\n"
             f"  hours: {d['hours_pct']}   rider hours met {d['rider_hours_met_pct']}% (worst hour {min(d['rider_hours_met_by_hour'])}%)\n"

@@ -1,11 +1,11 @@
 #!/bin/bash
 # One P4 lab day in the real engine: a fleet that has already settled into its cycle, 12 hours to find its feet, then the 24 hours
 # that count (6 AM to 6 AM Central). Leaves the replica ottoq_cap_normal_day_<fleet>_<seed>_<tag> for score_day.py.
-#   run_p4.sh <fleet> <seed> <tag> [--day mild|january|july|saturday|january_saturday] [--air C] [--target 100|90|80] [--rule ahead|checkin|strict]
+#   run_p4.sh <fleet> <seed> <tag> [--day mild|january|july|friday|saturday|january_saturday] [--air C] [--target 100|90|80] [--rule ahead|checkin|strict]
 #             [--early PCT] [--heat cooled|engine] [--checkin HOURS] [--miles N] [--what-if NAME ...] [--step MINUTES] [--ticks N]
 #             [--lab key=value ...] [-- harness args]
 #     --day     mild: a 20 C weekday. january, july: a weekday at that month's AVERAGE air (4.2 and 27.1 C). One January day in six is 6 C colder
-#               or worse and holds far fewer cars: about 325 against 450 in the fast model. saturday: 20 C, a Saturday's riders.
+#               or worse and holds far fewer cars: about 325 against 450 in the fast model. friday, saturday: 20 C, that day's riders.
 #               january_saturday: both at once, the hardest average day of the year
 #     --air     another average air for that day
 #     --rule    strict: a car comes home for its battery only, near 10%. checkin: also once every 24 hours for its clean and
@@ -23,7 +23,7 @@
 #     --lab     a dial of the lab files (lab_checkin_h=12 ...); the engine's own dials go after -- as --dial key=value
 #   OUT: the results file (results.jsonl here)
 set -eu
-RULES=3   # the number of these files' rules. Raise it with every change that can change a day's figures: capacity_table.py counts only the days of the newest
+RULES=4   # the number of these files' rules. Raise it with every change that can change a day's figures: capacity_table.py counts only the days of the newest
 cd "$(dirname "$0")/../../.."; D=lab/research/p4_max_throughput
 F=$1; S=$2; T=$3; shift 3; DAY=mild; TARGET=100; RULE=ahead; HEAT=cooled; STEP=5; TICKS=; MORE=(); CHECKIN=; AIR_SET=; MILES=; EARLY=; WHATIF=()
 while [ $# -gt 0 ]; do case $1 in
@@ -31,7 +31,7 @@ while [ $# -gt 0 ]; do case $1 in
   --miles) MILES=$2; shift 2;; --what-if) WHATIF+=("$2"); shift 2;; --step) STEP=$2; shift 2;; --ticks) TICKS=$2; shift 2;; --lab) MORE+=("$2"); shift 2;; --checkin) CHECKIN=$2; shift 2;;
   --) shift; break;; *) echo "unknown: $1" >&2; exit 2;; esac; done
 SET=(target=$TARGET); DIAL=(); LAB=(); SQL=(); FIRST=(); LAST=()
-BURN=6.5      # kW a car draws on its way home, at most, for the plan. January: 7.8 on average, one car in ten over 9.2 to 10.6; at 9 one car reached the gate empty
+BURN=6.5      # kW a car draws on its way home, at most, for the plan. January: 7.2 on average, one car in ten over 8.9; at 9 one car reached the gate empty
 [ -n "$TICKS" ] || TICKS=$((36 * 60 / STEP))
 if [ "$STEP" -ge 5 ]; then DIAL+=(--dial robotic_demate_seconds=0 --dial cabin_robot_after_charge_lead_min=10 --dial robotic_wash_min=4.74)
 else DIAL+=(--dial comms_stale_ticks=$((15 / STEP)) --dial deploy_release_per_tick_cap=$((4 * STEP)))         # these two count ticks: 15 minutes without a message, 4 cars a minute out of the gate (the service flow's own release door rounds up to a car a minute; it binds only before the measured day)
@@ -40,6 +40,7 @@ case $DAY in
   mild)     AT='2026-09-01 23:00:00+00'; AIR=19.8;;
   january)  AT='2027-01-13 00:00:00+00'; AIR=4.2; BURN=11;;
   july)     AT='2027-07-13 23:00:00+00'; AIR=27.1;;
+  friday)   AT='2026-09-03 23:00:00+00'; AIR=19.8; SQL+=(--lab-sql $D/demand_friday.sql);;
   saturday) AT='2026-09-04 23:00:00+00'; AIR=19.8; SET+=(demand=friday); SQL+=(--lab-sql $D/demand_saturday.sql);;
   january_saturday) AT='2027-01-16 00:00:00+00'; AIR=4.2; BURN=11; SET+=(demand=friday); SQL+=(--lab-sql $D/demand_saturday.sql);;
   *) echo "unknown day: $DAY" >&2; exit 2;; esac
@@ -78,5 +79,5 @@ python3 $D/settle.py $F $S "${SET[@]}" > "$START"
   --dial deploy_release_per_tick_cap=20 --dial reserve_margin_pct=5 --dial twin_charger_fault_regime=1 --dial overnight_recall_enabled=0 \
   --dial p99_burn_pct_per_min=0.11 --dial timer_backstop_min=2880 \
   --dial soil_decay_per_tick=0.005 --dial decide_seat_batch=1000 ${DIAL[@]+"${DIAL[@]}"} \
-  ${FIRST[@]+"${FIRST[@]}"} --lab-sql $D/p4_traps.sql --lab-sql $D/p4_fair.sql --lab-sql $D/p4_upkeep.sql --lab-sql $D/p4_plug_in.sql --lab-sql $D/ridehail_v1.sql ${SQL[@]+"${SQL[@]}"} --lab-sql $D/p4_road.sql --lab-sql $D/p4_washes.sql --lab-sql $D/p4_appointments.sql --lab-sql $D/p4_racks.sql ${SQL_HEAT[@]+"${SQL_HEAT[@]}"} \
+  ${FIRST[@]+"${FIRST[@]}"} --lab-sql $D/p4_traps.sql --lab-sql $D/p4_fair.sql --lab-sql $D/p4_upkeep.sql --lab-sql $D/p4_bays.sql --lab-sql $D/p4_plug_in.sql --lab-sql $D/ridehail_v1.sql ${SQL[@]+"${SQL[@]}"} --lab-sql $D/p4_road.sql --lab-sql $D/p4_washes.sql --lab-sql $D/p4_appointments.sql --lab-sql $D/p4_racks.sql ${SQL_HEAT[@]+"${SQL_HEAT[@]}"} \
   --lab-sql $D/p4_yard.sql --lab-sql $D/p4_speed.sql --lab-sql $D/p4_flags.sql --lab-sql $D/p4_asked.sql ${LAST[@]+"${LAST[@]}"} --lab-sql $D/p4_quick.sql --lab-sql "$TMP/lab_dials.sql" --lab-sql $D/p4_air.sql --lab-sql "$START" "$@"

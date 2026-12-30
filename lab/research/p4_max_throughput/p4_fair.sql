@@ -6,12 +6,12 @@
 --      engine's own, the neutral order rule 14 starts from (0642): a car that has waited 90 minutes first, then the wait
 --      against the minutes of charge. score_day.py prints the waits by owner beside it.
 --   2. Cars sent out to riders. A car driving home was still counted as serving riders until it reached the gate, so its
---      replacement left up to half an hour late. Only cars that are out count now.
+--      replacement left up to half an hour late. Only cars that are out count now for the dispatcher; the service flow's rush test still counts cars driving home.
 --   3. Sensors. A car came home for dirty sensors at 0.35 on the twin's soil scale, and the arrival check cleaned them only from
 --      0.35 up, so a car at 0.30 left as it was and came back for it hours later. A car that is here for something else now has
 --      them cleaned from 0.20 (5 minutes, while it charges). The trip home for them keeps its own line, and most of those trips
 --      remain: a car that left clean reaches 0.35 after 220 to 390 km, which a large battery can drive on one charge.
---      And a clean the arrival check measured is done: a second random draw struck 2 of them off, and those cars left dirty.
+--      And a clean the arrival check measured is done: a second random draw struck 9 of 879 off, and those cars left dirty.
 --   4. Leaving. The twin marked 3 in 4 night arrivals "hold" by a random draw, and those cars left last. No car is marked now.
 INSERT INTO public.ottoq_policy_param_catalog (param_key, description, default_value, min_value, max_value, affects)
 VALUES ('lab_clean_here_from', 'LAB: soil at or above which a car already at the depot has its sensors cleaned; the trip home for it keeps sensor_soil_threshold.', 0.20, 0, 1, 'public.ottoq_arch_found_needs')

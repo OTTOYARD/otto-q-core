@@ -12,15 +12,20 @@
 --
 -- And one visit does the three: when one is due, another within a tenth of due is done with it.
 --
--- The hour of upkeep can move by days and a repair cannot. So upkeep that falls due within the next 5% of its interval (about 4 days) is
--- done on a visit the car makes anyway, when no other car needs a service bay: asked when the car is called home, and again each minute
--- while it stands finished at the depot between 10 PM and 5 AM. The second bay is then free for the repair nobody foresaw.
--- Until 2026-12-30 it was done at night whenever fewer than two cars had bay work. On the four one-minute days that began at 00:36 UTC that
--- day (runs e7c980c3, ee18d13c, fb02b9d0, e05d6a85), upkeep stood in front of four of the first six cars that waited over 30 minutes for a
--- bay. Work that is due is done on the car's next visit whatever the bays are doing (rule 9), and a car is called home for nothing else but
--- that work only at night: 14 of the 21 such calls on those days came between 6 AM and 10 PM, when riders wanted the car.
--- A car close to due has mostly had its upkeep already when a day begins, and the start says so: of the cars in those last 5%, the share
--- still to come falls from all of them to one in six.
+-- The hour of upkeep can move by days and a repair cannot. So upkeep is also done ahead, in the last tenth of its interval (about 9 days),
+-- when no other car needs a service bay: p4_bays.sql has the rule. Work that is due is done on the car's next visit whatever the bays are
+-- doing (rule 9), and a car is called home for nothing else but that work only at night: 14 of the 24 such calls on the four one-minute days
+-- that began at 00:36 UTC on 2026-12-30 (runs e7c980c3, ee18d13c, fb02b9d0, e05d6a85) came between 6 AM and 10 PM, when riders wanted the car.
+--
+-- The start is a depot that has worked this way for months, not a first day:
+--   A car close to due has mostly had its upkeep already. How many have not depends on the fleet, because the bays do it only when they are
+--   free: of the jobs in the first hundredth of that last tenth 63% are still to come at 450 cars, 85% at 650 and 97% at 750, and past
+--   the middle of it 0, 5 and 57% (the calculation of the two bays alone in p4_bays.sql; the table below).
+--   No car starts with an open fault. The twin's start gives 1 car in 200 one, 3 or 4 cars on every day tested, on top of the 2 to 6 that
+--   break down during the 24 hours counted. In a depot that has been at work a broken car is repaired the same day, so the 12 hours before
+--   the count begins make their own.
+--   And 3 in 5 of the cars that start with worn tires keep them. The twin starts about 1 car in 100 worn and wears no tire during a run, so
+--   the 24 hours counted had up to 5 new sets at 650 cars, against 3.3 for sets that last 28,000 miles at 143 miles a day.
 --
 -- One random draw is off. When a walk-around was not sure that a sensor needed a clean, the twin drew "send it to a service bay for a
 -- calibration" 3 times in 10 of what was left: 3 to 5 cars a day and a half that nothing had measured, and two of the six long waits. A
@@ -30,10 +35,17 @@ WITH q AS (
          twin.ottoq_sim_seeded_random(r.random_seed, 'pmphase:' || v.id::text) AS x
     FROM public.vehicles v JOIN public.ottoq_sim_runs r ON r.depot_id = v.home_depot_id
    WHERE r.run_by = 'ab_harness' AND r.status = 'running' AND v.category = 'autonomous'),
+left_to_do(fleet, share) AS (VALUES      -- the share of jobs still to come at each hundredth of the last tenth of the interval
+  (450, ARRAY[.63,.20,.04,.01,0,0,0,0,0,0]), (550, ARRAY[.70,.28,.09,.03,.01,.01,0,0,0,0]), (650, ARRAY[.85,.53,.28,.15,.09,.05,.02,.01,0,0]),
+  (750, ARRAY[.97,.94,.89,.79,.68,.57,.43,.28,.15,.05]), (850, ARRAY[.98,.99,.99,.99,.99,.99,.99,.96,.88,.67])),
+n AS (SELECT LEAST(850, GREATEST(450, count(*)))::numeric AS cars FROM q),
+s AS (SELECT g AS point, (SELECT l.share[g] + (h.share[g] - l.share[g]) * CASE WHEN h.fleet = l.fleet THEN 0 ELSE (n.cars - l.fleet) / (h.fleet - l.fleet) END
+                            FROM left_to_do l, left_to_do h WHERE l.fleet = (SELECT max(fleet) FROM left_to_do WHERE fleet <= n.cars) AND h.fleet = (SELECT min(fleet) FROM left_to_do WHERE fleet >= n.cars)) AS share
+        FROM n, generate_series(1, 10) g),
 u AS (
-  SELECT id, sim_run_id, sim_clock_start,
-         LEAST(CASE WHEN x > 0.95 AND twin.ottoq_sim_seeded_random(seed, 'pmdone:' || id::text) < 1 - exp(-36 * (x - 0.95)) THEN (x - 0.95) / 2 ELSE x END, most) AS at
-    FROM q),
+  SELECT q.id, q.sim_run_id, q.sim_clock_start,
+         LEAST(CASE WHEN x >= 0.9 AND twin.ottoq_sim_seeded_random(seed, 'pmdone:' || id::text) >= COALESCE(s.share, 0) THEN (x - 0.9) / 2 ELSE x END, most) AS at
+    FROM q LEFT JOIN s ON s.point = LEAST(10, 1 + floor((q.x - 0.9) * 100)::int)),
 c AS (UPDATE public.vehicles v SET config = COALESCE(v.config, '{}'::jsonb) || '{"pm_interval_km": 20000, "calib_interval_h": 1100}'::jsonb FROM u WHERE v.id = u.id RETURNING 1),
 p AS (UPDATE public.vehicle_need_profile n
          SET last_tire_rotation_at = u.sim_clock_start - make_interval(hours => (u.at * public.ottoq_tire_rotation_interval_h())::int),
@@ -43,20 +55,22 @@ INSERT INTO public.ottoq_vehicle_wear (vehicle_id, sim_run_id, drive_km_total, d
 SELECT u.id, u.sim_run_id, 0, 0, -round(u.at * 20000, 3), -round(u.at * 1100, 4), 0, 99, -1, u.sim_clock_start FROM u
 ON CONFLICT (vehicle_id, sim_run_id) DO UPDATE SET km_at_last_pm = EXCLUDED.km_at_last_pm, hours_at_last_calibration = EXCLUDED.hours_at_last_calibration;
 
+-- the start's faults and tires (above)
+UPDATE public.vehicle_need_profile p SET open_fault_codes = '{}', worst_fault_severity = 99
+  FROM public.vehicles v, public.ottoq_sim_runs r WHERE v.id = p.vehicle_id AND r.depot_id = v.home_depot_id AND r.run_by = 'ab_harness' AND r.status = 'running' AND v.category = 'autonomous' AND p.worst_fault_severity <> 99;
+UPDATE public.vehicle_need_profile p SET tire_tread_mm = 8.0
+  FROM public.vehicles v, public.ottoq_sim_runs r WHERE v.id = p.vehicle_id AND r.depot_id = v.home_depot_id AND r.run_by = 'ab_harness' AND r.status = 'running' AND v.category = 'autonomous'
+   AND public.ottoq_tire_replacement_due(p.tire_tread_mm) AND twin.ottoq_sim_seeded_random(r.random_seed, 'tiredone:' || v.id::text) < 0.4;
+
+-- due: what is due, and with it what is within a tenth of due
 CREATE OR REPLACE FUNCTION lab.upkeep_due(p_run uuid, p_car uuid, p_clock timestamptz, p_km numeric, p_pm_km numeric, p_hours numeric, p_calib_h numeric, OUT pm boolean, OUT calib boolean) LANGUAGE plpgsql STABLE
 SET search_path TO 'twin', 'ottoq', 'public', 'extensions' AS $f$
 DECLARE
-  v_pm numeric := COALESCE(p_km, 0) / NULLIF(p_pm_km, 0); v_calib numeric := COALESCE(p_hours, 0) / NULLIF(p_calib_h, 0); v_line numeric := 1;
-  v_tires boolean := COALESCE((SELECT ottoq_tire_rotation_ratio(n.last_tire_rotation_at, p_clock) FROM vehicle_need_profile n WHERE n.vehicle_id = p_car), 0) >= 1;
+  v_pm numeric := COALESCE(COALESCE(p_km, 0) / NULLIF(p_pm_km, 0), 0); v_calib numeric := COALESCE(COALESCE(p_hours, 0) / NULLIF(p_calib_h, 0), 0);
+  v_due boolean := GREATEST(v_pm, v_calib) >= 1 OR COALESCE((SELECT ottoq_tire_rotation_ratio(n.last_tire_rotation_at, p_clock) FROM vehicle_need_profile n WHERE n.vehicle_id = p_car), 0) >= 1;
 BEGIN
-  IF GREATEST(v_pm, v_calib) >= 0.95
-     AND NOT EXISTS (SELECT 1 FROM ottoq_visit_needs n CROSS JOIN LATERAL jsonb_array_elements(n.atoms) a
-                      WHERE n.sim_run_id = p_run AND n.vehicle_id <> p_car AND n.status IN ('open', 'in_progress') AND a->>'requires_bay' = 'service_bay'
-                        AND COALESCE(a->>'status', 'pending') NOT IN ('done', 'cancelled', 'skipped')) THEN
-    v_line := 0.95;
-  END IF;
-  pm := v_pm >= v_line OR ((v_calib >= v_line OR v_tires) AND v_pm >= 0.9);
-  calib := v_calib >= v_line OR ((v_pm >= v_line OR v_tires) AND v_calib >= 0.9);
+  pm := v_due AND v_pm >= 0.9;
+  calib := v_due AND v_calib >= 0.9;
 END $f$;
 SELECT lab.swap(lab.fn('ottoq', 'ottoq_derive_visit_needs'),
   '                 >= COALESCE(v_calib_int, public.ottoq_policy_get(COALESCE(p_sim_run_id, v_run), ''calib_interval_h'', 250));
@@ -67,14 +81,15 @@ SELECT lab.swap(lab.fn('ottoq', 'ottoq_derive_visit_needs'),
     COALESCE(v_calib_int, public.ottoq_policy_get(COALESCE(p_sim_run_id, v_run), ''calib_interval_h'', 250))) x;
 ');
 
--- asked again while the car stands at the depot at night: the engine's own check of a parked car then finds the work and puts it on the visit
+-- ahead: the one job of the one car whose turn it is (p4_bays.sql). The engine's own check of a car that stands finished finds it and puts it on the visit
+CREATE UNLOGGED TABLE IF NOT EXISTS lab.upkeep_turn (sim_run_id uuid PRIMARY KEY, vehicle_id uuid NOT NULL, pm boolean NOT NULL, calib boolean NOT NULL, at timestamptz NOT NULL);
 CREATE OR REPLACE FUNCTION lab.upkeep_here(p_run uuid, p_car uuid, p_clock timestamptz, p_pm numeric, p_calib numeric, OUT pm boolean, OUT calib boolean) LANGUAGE plpgsql STABLE
 SET search_path TO 'twin', 'ottoq', 'public', 'extensions' AS $f$
-DECLARE v_hour int := EXTRACT(HOUR FROM p_clock AT TIME ZONE 'America/Chicago')::int;
 BEGIN
   pm := false; calib := false;
-  IF GREATEST(COALESCE(p_pm, 0), COALESCE(p_calib, 0)) >= 0.95 AND (v_hour >= 22 OR v_hour < 5) THEN
-    SELECT x.pm, x.calib INTO pm, calib FROM lab.upkeep_due(p_run, p_car, p_clock, p_pm, 1, p_calib, 1) x;
+  IF GREATEST(COALESCE(p_pm, 0), COALESCE(p_calib, 0)) >= 0.9 THEN
+    SELECT t.pm AND p_pm >= 0.9, t.calib AND p_calib >= 0.9 INTO pm, calib FROM lab.upkeep_turn t WHERE t.sim_run_id = p_run AND t.vehicle_id = p_car;
+    pm := COALESCE(pm, false); calib := COALESCE(calib, false);
   END IF;
 END $f$;
 SELECT lab.swap(lab.fn('public', 'ottoq_card_work_owed'),

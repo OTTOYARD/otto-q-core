@@ -66,9 +66,9 @@ UPDATE public.vehicles v
  WHERE r.run_by = 'ab_harness' AND r.status = 'running' AND v.id = s.id;
 UPDATE public.vehicle_need_profile p SET last_wash_at = r.sim_clock_start - make_interval(secs => (s.wash_due * p.wash_interval_h * 3600)::int)
   FROM lab_seat s, public.ottoq_sim_runs r WHERE r.run_by = 'ab_harness' AND r.status = 'running' AND p.vehicle_id = s.id;
--- sensors as dirty as the car's hours out have made them: 0.0125 an hour on the twin's scale, measured on three finished one-minute days.
+-- sensors as dirty as the car's hours out have made them: 0.011 an hour on the twin's scale, measured on three finished one-minute days.
 -- With every car clean at 6 PM their trips home for it came in one wave, on the measured morning
-UPDATE public.ottoq_vehicle_wear w SET soil_index = round((LEAST(0.34, 0.0125 * s.out_min / 60.0 * COALESCE(NULLIF(v.config->>'soil_rate', '')::numeric, 1)))::numeric, 4)
+UPDATE public.ottoq_vehicle_wear w SET soil_index = round((LEAST(0.34, 0.011 * s.out_min / 60.0 * COALESCE(NULLIF(v.config->>'soil_rate', '')::numeric, 1)))::numeric, 4)
   FROM lab_seat s JOIN public.vehicles v ON v.id = s.id, public.ottoq_sim_runs r
  WHERE r.run_by = 'ab_harness' AND r.status = 'running' AND w.sim_run_id = r.sim_run_id AND w.vehicle_id = s.id AND s.place <> 'ready';
 """
