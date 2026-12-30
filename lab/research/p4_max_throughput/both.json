@@ -1,0 +1,922 @@
+[
+ {
+  "fleet": 450,
+  "day": "Wednesday",
+  "seed": 171717,
+  "air_c": 4.2,
+  "rules": 5.0,
+  "run": "00867e5e-9734-4601-9532-4cfc439fd482",
+  "full": {
+   "avg": 6.3,
+   "p95": 41.0,
+   "max": 87.0,
+   "within": 91.2,
+   "charges": 571,
+   "visits": 554,
+   "washes": 162,
+   "kwh_a_car": 94.1,
+   "battery_end": 71.9,
+   "own_cars": false,
+   "pass": false
+  },
+  "fast": {
+   "avg": 8.2,
+   "p95": 52,
+   "max": 93,
+   "within": 89.9,
+   "within_least": 80.8,
+   "within_most": 95.9,
+   "charges": 536,
+   "visits": 536,
+   "washes": 130,
+   "kwh_a_car": 94.6,
+   "battery_end": {
+    "avg": 69.1,
+    "least": 67.3,
+    "most": 70.5
+   },
+   "passes": 1,
+   "plays": 16
+  }
+ },
+ {
+  "fleet": 600,
+  "day": "Wednesday",
+  "seed": 171717,
+  "air_c": 27.1,
+  "rules": 5.0,
+  "run": "5dbe4dd4-f505-405e-b828-e24a608e5774",
+  "full": {
+   "avg": 1.3,
+   "p95": 6.0,
+   "max": 13.0,
+   "within": 100.0,
+   "charges": 597,
+   "visits": 579,
+   "washes": 210,
+   "kwh_a_car": 72.8,
+   "battery_end": 71.9,
+   "own_cars": false,
+   "pass": true
+  },
+  "fast": {
+   "avg": 3.14,
+   "p95": 14,
+   "max": 109,
+   "within": 98.2,
+   "within_least": 96.2,
+   "within_most": 100.0,
+   "charges": 579,
+   "visits": 580,
+   "washes": 160,
+   "kwh_a_car": 72.9,
+   "battery_end": {
+    "avg": 72.3,
+    "least": 71.1,
+    "most": 73.8
+   },
+   "passes": 16,
+   "plays": 16
+  }
+ },
+ {
+  "fleet": 650,
+  "day": "Wednesday",
+  "seed": 171717,
+  "air_c": 19.8,
+  "rules": 5.0,
+  "run": "2a3253e2-2f7a-4c70-94ca-465f0ce77e5f",
+  "full": {
+   "avg": 8.7,
+   "p95": 40.0,
+   "max": 90.0,
+   "within": 91.3,
+   "charges": 575,
+   "visits": 557,
+   "washes": 226,
+   "kwh_a_car": 68.2,
+   "battery_end": 67.6,
+   "own_cars": false,
+   "pass": false
+  },
+  "fast": {
+   "avg": 16.14,
+   "p95": 70,
+   "max": 227,
+   "within": 84.2,
+   "within_least": 62.0,
+   "within_most": 95.3,
+   "charges": 562,
+   "visits": 563,
+   "washes": 167,
+   "kwh_a_car": 68.3,
+   "battery_end": {
+    "avg": 68.5,
+    "least": 66.2,
+    "most": 69.8
+   },
+   "passes": 1,
+   "plays": 16
+  }
+ },
+ {
+  "fleet": 450,
+  "day": "Wednesday",
+  "seed": 171717,
+  "air_c": 4.2,
+  "rules": 6.0,
+  "run": "47d83c15-fd60-44d5-93b3-a52c50e04b01",
+  "full": {
+   "avg": 25.6,
+   "p95": 97.0,
+   "max": 143.0,
+   "within": 73.3,
+   "charges": 555,
+   "visits": 537,
+   "washes": 153,
+   "kwh_a_car": 94.4,
+   "battery_end": 69.87,
+   "own_cars": false,
+   "pass": false
+  },
+  "fast": {
+   "avg": 7.99,
+   "p95": 28,
+   "max": 72,
+   "within": 95.6,
+   "within_least": 82.4,
+   "within_most": 100.0,
+   "charges": 553,
+   "visits": 553,
+   "washes": 130,
+   "kwh_a_car": 95.1,
+   "battery_end": {
+    "avg": 69.3,
+    "least": 67.5,
+    "most": 71.3
+   },
+   "passes": 11,
+   "plays": 16
+  }
+ },
+ {
+  "fleet": 550,
+  "day": "Saturday",
+  "seed": 171717,
+  "air_c": 19.8,
+  "rules": 6.0,
+  "run": "cc74a87e-0279-471e-b080-2389607f12b8",
+  "full": {
+   "avg": 9.5,
+   "p95": 41.0,
+   "max": 174.0,
+   "within": 94.5,
+   "charges": 578,
+   "visits": 562,
+   "washes": 175,
+   "kwh_a_car": 84.6,
+   "battery_end": 57.75,
+   "own_cars": false,
+   "pass": false
+  },
+  "fast": {
+   "avg": 7.22,
+   "p95": 19,
+   "max": 79,
+   "within": 98.8,
+   "within_least": 94.6,
+   "within_most": 100.0,
+   "charges": 574,
+   "visits": 575,
+   "washes": 164,
+   "kwh_a_car": 84.4,
+   "battery_end": {
+    "avg": 58.8,
+    "least": 57.3,
+    "most": 59.8
+   },
+   "passes": 15,
+   "plays": 16
+  }
+ },
+ {
+  "fleet": 550,
+  "day": "Sunday",
+  "seed": 171717,
+  "air_c": 19.8,
+  "rules": 6.0,
+  "run": "f70fb0ce-6ded-46b5-95b4-605b0e37dfc4",
+  "full": {
+   "avg": 2.6,
+   "p95": 11.0,
+   "max": 20.0,
+   "within": 100.0,
+   "charges": 565,
+   "visits": 552,
+   "washes": 194,
+   "kwh_a_car": 65.1,
+   "battery_end": 79.4,
+   "own_cars": false,
+   "pass": true
+  },
+  "fast": {
+   "avg": 2.36,
+   "p95": 12,
+   "max": 24,
+   "within": 100.0,
+   "within_least": 99.8,
+   "within_most": 100.0,
+   "charges": 533,
+   "visits": 534,
+   "washes": 146,
+   "kwh_a_car": 64.5,
+   "battery_end": {
+    "avg": 76.3,
+    "least": 75.4,
+    "most": 77.3
+   },
+   "passes": 16,
+   "plays": 16
+  }
+ },
+ {
+  "fleet": 600,
+  "day": "Wednesday",
+  "seed": 171717,
+  "air_c": 27.1,
+  "rules": 6.0,
+  "run": "3510b12e-37d3-4319-b55e-e1a66988060e",
+  "full": {
+   "avg": 4.7,
+   "p95": 13.0,
+   "max": 34.0,
+   "within": 99.8,
+   "charges": 606,
+   "visits": 587,
+   "washes": 191,
+   "kwh_a_car": 72.8,
+   "battery_end": 72.2,
+   "own_cars": false,
+   "pass": true
+  },
+  "fast": {
+   "avg": 6.42,
+   "p95": 18,
+   "max": 92,
+   "within": 98.5,
+   "within_least": 95.6,
+   "within_most": 99.7,
+   "charges": 589,
+   "visits": 590,
+   "washes": 156,
+   "kwh_a_car": 73.0,
+   "battery_end": {
+    "avg": 71.9,
+    "least": 68.6,
+    "most": 73.3
+   },
+   "passes": 16,
+   "plays": 16
+  }
+ },
+ {
+  "fleet": 625,
+  "day": "Wednesday",
+  "seed": 271828,
+  "air_c": 19.8,
+  "rules": 6.0,
+  "run": "5a9a42d6-e855-470f-a8b7-acbced91c554",
+  "full": {
+   "avg": 4.5,
+   "p95": 13.0,
+   "max": 30.0,
+   "within": 100.0,
+   "charges": 586,
+   "visits": 573,
+   "washes": 198,
+   "kwh_a_car": 68.8,
+   "battery_end": 69.5,
+   "own_cars": false,
+   "pass": false
+  },
+  "fast": {
+   "avg": 4.61,
+   "p95": 15,
+   "max": 53,
+   "within": 99.6,
+   "within_least": 98.9,
+   "within_most": 100.0,
+   "charges": 592,
+   "visits": 592,
+   "washes": 167,
+   "kwh_a_car": 68.5,
+   "battery_end": {
+    "avg": 71.9,
+    "least": 71.2,
+    "most": 72.4
+   },
+   "passes": 16,
+   "plays": 16
+  }
+ },
+ {
+  "fleet": 625,
+  "day": "Wednesday",
+  "seed": 171717,
+  "air_c": 19.8,
+  "rules": 6.0,
+  "run": "9cd97ff3-6cdb-4299-aed1-c3fdb22fbcf9",
+  "full": {
+   "avg": 4.2,
+   "p95": 12.0,
+   "max": 23.0,
+   "within": 100.0,
+   "charges": 610,
+   "visits": 593,
+   "washes": 212,
+   "kwh_a_car": 68.6,
+   "battery_end": 73.08,
+   "own_cars": false,
+   "pass": true
+  },
+  "fast": {
+   "avg": 5.08,
+   "p95": 15,
+   "max": 46,
+   "within": 99.0,
+   "within_least": 98.1,
+   "within_most": 99.5,
+   "charges": 585,
+   "visits": 586,
+   "washes": 157,
+   "kwh_a_car": 68.5,
+   "battery_end": {
+    "avg": 71.9,
+    "least": 70.0,
+    "most": 73.0
+   },
+   "passes": 16,
+   "plays": 16
+  }
+ },
+ {
+  "fleet": 425,
+  "day": "Saturday",
+  "seed": 171717,
+  "air_c": 27.1,
+  "rules": 8.0,
+  "run": "5de93f0f-8b11-4c3e-9965-f49c61472e98",
+  "full": {
+   "avg": 3.3,
+   "p95": 11.0,
+   "max": 16.0,
+   "within": 100.0,
+   "charges": 571,
+   "visits": 547,
+   "washes": 161,
+   "kwh_a_car": 88.7,
+   "battery_end": 68.06,
+   "own_cars": false,
+   "pass": true
+  },
+  "fast": {
+   "avg": 1.83,
+   "p95": 9,
+   "max": 20,
+   "within": 100.0,
+   "within_least": 99.8,
+   "within_most": 100.0,
+   "charges": 538,
+   "visits": 538,
+   "washes": 139,
+   "kwh_a_car": 88.7,
+   "battery_end": {
+    "avg": 67.8,
+    "least": 66.4,
+    "most": 68.7
+   },
+   "passes": 16,
+   "plays": 16
+  }
+ },
+ {
+  "fleet": 475,
+  "day": "Friday",
+  "seed": 171717,
+  "air_c": 19.8,
+  "rules": 8.0,
+  "run": "ddd2edc1-87e7-46db-9b05-1918015c1a4e",
+  "full": {
+   "avg": 2.9,
+   "p95": 11.0,
+   "max": 16.0,
+   "within": 100.0,
+   "charges": 537,
+   "visits": 519,
+   "washes": 154,
+   "kwh_a_car": 83.4,
+   "battery_end": 63.91,
+   "own_cars": false,
+   "pass": true
+  },
+  "fast": {
+   "avg": 1.03,
+   "p95": 7,
+   "max": 18,
+   "within": 100.0,
+   "within_least": 99.6,
+   "within_most": 100.0,
+   "charges": 539,
+   "visits": 539,
+   "washes": 140,
+   "kwh_a_car": 83.3,
+   "battery_end": {
+    "avg": 66.4,
+    "least": 64.8,
+    "most": 68.1
+   },
+   "passes": 16,
+   "plays": 16
+  }
+ },
+ {
+  "fleet": 116,
+  "day": "Saturday",
+  "seed": 171717,
+  "air_c": 4.2,
+  "rules": 9.0,
+  "run": "66293674-c82f-45bf-b75b-d7a50c61c063",
+  "full": {
+   "avg": 0.0,
+   "p95": 0.0,
+   "max": 1.0,
+   "within": 100.0,
+   "charges": 181,
+   "visits": 177,
+   "washes": 41,
+   "kwh_a_car": 116.9,
+   "battery_end": 63.03,
+   "own_cars": false,
+   "pass": true
+  },
+  "fast": {
+   "avg": 0.0,
+   "p95": 0,
+   "max": 0,
+   "within": 100.0,
+   "within_least": 100.0,
+   "within_most": 100.0,
+   "charges": 175,
+   "visits": 175,
+   "washes": 37,
+   "kwh_a_car": 117.8,
+   "battery_end": {
+    "avg": 57.8,
+    "least": 55.7,
+    "most": 60.3
+   },
+   "passes": 16,
+   "plays": 16
+  }
+ },
+ {
+  "fleet": 425,
+  "day": "Saturday",
+  "seed": 171717,
+  "air_c": 27.1,
+  "rules": 9.0,
+  "run": "56c9f8fc-b8f8-40b0-b544-c462790486f5",
+  "full": {
+   "avg": 40.7,
+   "p95": 263.0,
+   "max": 811.0,
+   "within": 83.5,
+   "charges": 527,
+   "visits": 508,
+   "washes": 166,
+   "kwh_a_car": 88.4,
+   "battery_end": 64.28,
+   "own_cars": false,
+   "pass": false
+  },
+  "fast": {
+   "avg": 1.8,
+   "p95": 10,
+   "max": 21,
+   "within": 100.0,
+   "within_least": 100.0,
+   "within_most": 100.0,
+   "charges": 518,
+   "visits": 519,
+   "washes": 138,
+   "kwh_a_car": 88.5,
+   "battery_end": {
+    "avg": 66.5,
+    "least": 65.1,
+    "most": 67.6
+   },
+   "passes": 16,
+   "plays": 16
+  }
+ },
+ {
+  "fleet": 475,
+  "day": "Friday",
+  "seed": 271828,
+  "air_c": 19.8,
+  "rules": 9.0,
+  "run": "8b5e7104-1a9e-4bd9-97b6-6a860c1a8ee2",
+  "full": {
+   "avg": 23.2,
+   "p95": 126.0,
+   "max": 748.0,
+   "within": 82.2,
+   "charges": 534,
+   "visits": 528,
+   "washes": 188,
+   "kwh_a_car": 83.7,
+   "battery_end": 62.76,
+   "own_cars": false,
+   "pass": false
+  },
+  "fast": {
+   "avg": 1.15,
+   "p95": 8,
+   "max": 21,
+   "within": 100.0,
+   "within_least": 99.8,
+   "within_most": 100.0,
+   "charges": 547,
+   "visits": 547,
+   "washes": 146,
+   "kwh_a_car": 83.2,
+   "battery_end": {
+    "avg": 65.5,
+    "least": 64.6,
+    "most": 66.4
+   },
+   "passes": 16,
+   "plays": 16
+  }
+ },
+ {
+  "fleet": 475,
+  "day": "Saturday",
+  "seed": 271828,
+  "air_c": 19.8,
+  "rules": 9.0,
+  "run": "8b5e7104-1a9e-4bd9-97b6-6a860c1a8ee2",
+  "full": {
+   "avg": 31.5,
+   "p95": 206.0,
+   "max": 650.0,
+   "within": 80.3,
+   "charges": 559,
+   "visits": 552,
+   "washes": 142,
+   "kwh_a_car": 85.1,
+   "battery_end": 64.25,
+   "own_cars": false,
+   "pass": false
+  },
+  "fast": {
+   "avg": 1.27,
+   "p95": 8,
+   "max": 19,
+   "within": 100.0,
+   "within_least": 100.0,
+   "within_most": 100.0,
+   "charges": 548,
+   "visits": 549,
+   "washes": 90,
+   "kwh_a_car": 84.3,
+   "battery_end": {
+    "avg": 63.9,
+    "least": 62.5,
+    "most": 65.3
+   },
+   "passes": 16,
+   "plays": 16
+  }
+ },
+ {
+  "fleet": 475,
+  "day": "Friday",
+  "seed": 171717,
+  "air_c": 19.8,
+  "rules": 9.0,
+  "run": "c9a67dcb-00e6-43d7-93c9-b7a01b023be6",
+  "full": {
+   "avg": 22.8,
+   "p95": 143.0,
+   "max": 529.0,
+   "within": 85.6,
+   "charges": 555,
+   "visits": 539,
+   "washes": 164,
+   "kwh_a_car": 83.5,
+   "battery_end": 64.6,
+   "own_cars": false,
+   "pass": false
+  },
+  "fast": {
+   "avg": 1.17,
+   "p95": 7,
+   "max": 18,
+   "within": 100.0,
+   "within_least": 99.8,
+   "within_most": 100.0,
+   "charges": 543,
+   "visits": 544,
+   "washes": 142,
+   "kwh_a_car": 83.2,
+   "battery_end": {
+    "avg": 66.0,
+    "least": 65.1,
+    "most": 66.7
+   },
+   "passes": 16,
+   "plays": 16
+  }
+ },
+ {
+  "fleet": 475,
+  "day": "Saturday",
+  "seed": 171717,
+  "air_c": 19.8,
+  "rules": 9.0,
+  "run": "c9a67dcb-00e6-43d7-93c9-b7a01b023be6",
+  "full": {
+   "avg": 31.1,
+   "p95": 232.0,
+   "max": 483.0,
+   "within": 84.8,
+   "charges": 546,
+   "visits": 533,
+   "washes": 133,
+   "kwh_a_car": 84.1,
+   "battery_end": 64.34,
+   "own_cars": false,
+   "pass": false
+  },
+  "fast": {
+   "avg": 0.91,
+   "p95": 6,
+   "max": 17,
+   "within": 100.0,
+   "within_least": 100.0,
+   "within_most": 100.0,
+   "charges": 531,
+   "visits": 532,
+   "washes": 100,
+   "kwh_a_car": 84.2,
+   "battery_end": {
+    "avg": 63.4,
+    "least": 61.2,
+    "most": 64.3
+   },
+   "passes": 16,
+   "plays": 16
+  }
+ },
+ {
+  "fleet": 116,
+  "day": "Saturday",
+  "seed": 577215,
+  "air_c": 4.2,
+  "rules": 10.0,
+  "run": "03222382-8fde-49d0-82c3-ea3451152769",
+  "full": {
+   "avg": 0.0,
+   "p95": 0.0,
+   "max": 2.0,
+   "within": 100.0,
+   "charges": 176,
+   "visits": 172,
+   "washes": 31,
+   "kwh_a_car": 119.6,
+   "battery_end": 62.29,
+   "own_cars": true,
+   "pass": true
+  },
+  "fast": {
+   "avg": 0.0,
+   "p95": 0,
+   "max": 0,
+   "within": 100.0,
+   "within_least": 100.0,
+   "within_most": 100.0,
+   "charges": 167,
+   "visits": 167,
+   "washes": 31,
+   "kwh_a_car": 118.7,
+   "battery_end": {
+    "avg": 59.6,
+    "least": 57.9,
+    "most": 63.1
+   },
+   "passes": 16,
+   "plays": 16
+  }
+ },
+ {
+  "fleet": 400,
+  "day": "Saturday",
+  "seed": 314159,
+  "air_c": 27.1,
+  "rules": 10.0,
+  "run": "134975da-d921-409d-aeaf-d4d3102beddd",
+  "full": {
+   "avg": 3.7,
+   "p95": 12.0,
+   "max": 18.0,
+   "within": 100.0,
+   "charges": 523,
+   "visits": 510,
+   "washes": 138,
+   "kwh_a_car": 89.1,
+   "battery_end": 64.16,
+   "own_cars": true,
+   "pass": true
+  },
+  "fast": {
+   "avg": 2.4,
+   "p95": 11,
+   "max": 20,
+   "within": 100.0,
+   "within_least": 100.0,
+   "within_most": 100.0,
+   "charges": 514,
+   "visits": 515,
+   "washes": 158,
+   "kwh_a_car": 89.5,
+   "battery_end": {
+    "avg": 64.1,
+    "least": 63.0,
+    "most": 65.1
+   },
+   "passes": 16,
+   "plays": 16
+  }
+ },
+ {
+  "fleet": 450,
+  "day": "Friday",
+  "seed": 171717,
+  "air_c": 19.8,
+  "rules": 10.0,
+  "run": "591c3895-7d71-40eb-8ed9-d5a20e8e0af9",
+  "full": {
+   "avg": 2.4,
+   "p95": 10.0,
+   "max": 15.0,
+   "within": 100.0,
+   "charges": 546,
+   "visits": 531,
+   "washes": 172,
+   "kwh_a_car": 83.6,
+   "battery_end": 62.6,
+   "own_cars": true,
+   "pass": true
+  },
+  "fast": {
+   "avg": 1.71,
+   "p95": 9,
+   "max": 22,
+   "within": 100.0,
+   "within_least": 99.8,
+   "within_most": 100.0,
+   "charges": 539,
+   "visits": 540,
+   "washes": 166,
+   "kwh_a_car": 83.8,
+   "battery_end": {
+    "avg": 64.0,
+    "least": 62.5,
+    "most": 66.1
+   },
+   "passes": 16,
+   "plays": 16
+  }
+ },
+ {
+  "fleet": 450,
+  "day": "Saturday",
+  "seed": 171717,
+  "air_c": 19.8,
+  "rules": 10.0,
+  "run": "591c3895-7d71-40eb-8ed9-d5a20e8e0af9",
+  "full": {
+   "avg": 2.2,
+   "p95": 10.0,
+   "max": 17.0,
+   "within": 100.0,
+   "charges": 558,
+   "visits": 547,
+   "washes": 124,
+   "kwh_a_car": 84.4,
+   "battery_end": 61.24,
+   "own_cars": true,
+   "pass": true
+  },
+  "fast": {
+   "avg": 2.56,
+   "p95": 11,
+   "max": 21,
+   "within": 100.0,
+   "within_least": 99.8,
+   "within_most": 100.0,
+   "charges": 562,
+   "visits": 563,
+   "washes": 133,
+   "kwh_a_car": 84.9,
+   "battery_end": {
+    "avg": 63.0,
+    "least": 61.3,
+    "most": 64.6
+   },
+   "passes": 16,
+   "plays": 16
+  }
+ },
+ {
+  "fleet": 450,
+  "day": "Friday",
+  "seed": 271828,
+  "air_c": 19.8,
+  "rules": 10.0,
+  "run": "f8d39310-39c5-431c-914e-4f8df2ebb265",
+  "full": {
+   "avg": 2.3,
+   "p95": 12.0,
+   "max": 20.0,
+   "within": 100.0,
+   "charges": 549,
+   "visits": 535,
+   "washes": 170,
+   "kwh_a_car": 84.1,
+   "battery_end": 62.6,
+   "own_cars": true,
+   "pass": true
+  },
+  "fast": {
+   "avg": 1.77,
+   "p95": 9,
+   "max": 20,
+   "within": 100.0,
+   "within_least": 99.8,
+   "within_most": 100.0,
+   "charges": 550,
+   "visits": 551,
+   "washes": 170,
+   "kwh_a_car": 84.2,
+   "battery_end": {
+    "avg": 63.8,
+    "least": 62.3,
+    "most": 65.5
+   },
+   "passes": 16,
+   "plays": 16
+  }
+ },
+ {
+  "fleet": 450,
+  "day": "Saturday",
+  "seed": 271828,
+  "air_c": 19.8,
+  "rules": 10.0,
+  "run": "f8d39310-39c5-431c-914e-4f8df2ebb265",
+  "full": {
+   "avg": 3.1,
+   "p95": 11.0,
+   "max": 19.0,
+   "within": 100.0,
+   "charges": 567,
+   "visits": 552,
+   "washes": 119,
+   "kwh_a_car": 85.6,
+   "battery_end": 62.16,
+   "own_cars": true,
+   "pass": true
+  },
+  "fast": {
+   "avg": 3.17,
+   "p95": 12,
+   "max": 23,
+   "within": 100.0,
+   "within_least": 99.8,
+   "within_most": 100.0,
+   "charges": 565,
+   "visits": 566,
+   "washes": 125,
+   "kwh_a_car": 85.2,
+   "battery_end": {
+    "avg": 63.4,
+    "least": 62.0,
+    "most": 65.3
+   },
+   "passes": 16,
+   "plays": 16
+  }
+ }
+]

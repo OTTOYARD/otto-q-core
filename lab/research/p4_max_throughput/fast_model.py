@@ -191,7 +191,7 @@ class Rules:
     work_block_min: float = 45.0        # a rider's call, with the drive to it and the gap after it
     work_kw: float = 5.0                # what a working car draws, to size its drive home
     standby_kw: float = 0.5             # a car out with no rider to serve, parked
-    inside_kw: float = 0.0              # a car in the depot and off a charger: switched off (the engine). Above 0 it uses its battery there too
+    inside_kw: float = 0.0              # a car in the depot and off a charger: switched off (the engine). Above 0 it uses its battery there too, and a finished car that lost ten points goes back to a post
     charge_loss: float = 0.0            # share of the charger's energy that does not reach the battery (the engine loses none): a charge takes that much longer
     own_charge: bool = False            # True: each car charges at its own speed, as the engine draws it when a run starts (0.85 to 1.10 of its model's), and the plan does not know (sweep.py edge)
     own_charge_level: float = 1.0313    # ... times this, so that the average charge stays as long as it is in the full twin (compare_parts.py)
@@ -247,7 +247,8 @@ class Rules:
     wash_spread: bool = True            # each car has its own interval, 48 to 96 hours when the mean is 72; False: all the same
     flag_trips: float = 0.03            # riders' reports of a dirty car, a car a day: it comes home at once (an assumption)
     deep_clean_min: float = 10.8        # the arm's deep clean at the post, for those
-    wash_calls: bool = False            # True: a car whose wash is due is called home at once, at any hour
+    wash_calls: float = 0.0             # 0: a due wash waits for the car's next visit. 1: the car is called home at once when it is due. 2: and it may be called ahead, from 0.83 of its interval on, while chargers and wash bays have room
+    wash_room: int = 24                 # ... that is, while fewer cars than this at the depot or on their way still have a wash before them (3 bays wash 27 cars an hour)
     wash_trip: bool = False             # True: a due wash is its own trip at night; False: it is done on the next visit
     repeat_washes: bool = False         # the engine's rule has no memory of a wash already done that night
     sensor_trips: float = 0.0           # a day, at any battery (the old way: 0.06). 0: the dirt below decides
@@ -353,7 +354,7 @@ def _play(r: Rules, line: bool = False, end: bool = False) -> tuple:
     table = np.concatenate([charge_minutes(*kinds[k]) for k in names])
     cap = np.array([kinds[k][0] for k in names], float)
     room = n * r.days * 8 if r.days < 10 else n * r.days * 2 + 5000
-    v, hours, states, tot = np.zeros((room, 17)), np.zeros((24, 8)), np.zeros(11), np.zeros(10)
+    v, hours, states, tot = np.zeros((room, 18)), np.zeros((24, 8)), np.zeros(11), np.zeros(10)
     trace = np.zeros((r.days * 288, 6)) if line else None
     riders = np.concatenate([_DAYS[r.riders_by][k] for k in lead(r.demand, r.days) + ["midweek", DOW[r.next_day - 1] if r.next_day else "midweek"]])
     airs, wxs, burns = list(r.airs) or [r.air_mean] * r.days, list(r.wxs) or [r.weather] * r.days, list(r.burns) or [r.plan_burn_kw] * r.days
@@ -363,7 +364,7 @@ def _play(r: Rules, line: bool = False, end: bool = False) -> tuple:
     air, slow, warm = (np.concatenate([one[a][k] for a in airs + airs[-1:]]) for k in range(3))
     wx, burn = np.array(wxs + wxs[-1:], float), np.array(burns + burns[-1:], float)
     final = np.zeros((n, 7)) if end else None
-    dirt0 = np.array([[x["soil"], x["soil_rate"], 60 * x.get("wash_h", 0)] for x in begin], float) if begin and all("soil" in x for x in begin) else None      # the engine's own cars, as dirty as they were, each with its own time between washes
+    dirt0 = np.array([[x["soil"], x["soil_rate"], 60 * x.get("wash_h", 0), x.get("use", 0), x.get("speed", 0)] for x in begin], float) if begin and all("soil" in x for x in begin) else None      # the engine's own cars: as dirty as they were, each with its own time between washes, its own thirst and its own charging speed
     k = lib().fast_run(d(p), n, len(names), d(table), d(cap), i32(model), d(riders), d(air), d(slow), d(warm), d(wx), d(burn), d(np.array(dirt + dirt[-1:], float)), d(soc), i32(st), d(left), d(washed), d(v), room,
                        d(hours), d(states), d(tot), d(trace) if line else None, d(final) if end else None, d(dirt0) if dirt0 is not None else None)
     return n, v[:k], hours, states, tot, trace, final, [names[m] for m in model]
@@ -404,7 +405,7 @@ def run_days(r: Rules) -> dict:
         rows.append(dict(sensors=len(o), sensor_held_mean=round(float(held.mean()), 1) if len(o) else 0.0, sensor_held_max=top(held), sensor_over_30=int((clean > 30).sum()), sensor_within_30_pct=pct(clean), sensor_wait_mean=round(float(clean.mean()), 1) if len(o) else 0.0,
                          sensor_idle_mean=round(float(due_idle[o].mean()), 1) if len(o) else 0.0, day=names[k], visits=len(i), charges=len(w), over_30=int((w > 30).sum()), within_30_pct=pct(w), wait_mean=round(float(w.mean()), 2) if len(w) else 0.0, wait_max=top(w), wait_p95=round(float(np.percentile(w, 95)), 1) if len(w) else 0.0,
                          gate_within_30_pct=pct(g), gate_wait_mean=round(float(g.mean()), 2) if len(g) else 0.0, gate_wait_max=top(g), street_cars=int((street[a] > 0).sum()),
-                         washes=len(ws), wash_over_30=int((ws > 30).sum()), wash_within_30_pct=pct(ws), wash_wait_max=top(ws), bays=len(bs), bay_over_30=int((bs > 30).sum()),
+                         washes=len(ws), wash_over_30=int((ws > 30).sum()), wash_within_30_pct=pct(ws), wash_wait_max=top(ws), wash_due_over_30=int((v[i, 17] > 30).sum()), bays=len(bs), bay_over_30=int((bs > 30).sum()),
                          riders_served_8am_10pm_pct=round(float(riders[k]), 2), flat=int((soc_in[i] <= 0.05).sum()), under_5=int((soc_in[i] < 5).sum()), over_60=int((w > 60).sum())))
     m = day >= 0
     H = dict(zip(("out", "asked", "met", "inside", "parked_out", "waiting", "charging", "held"), hours.T))
@@ -520,10 +521,11 @@ def check(scores: str = "", starts: str = "", out: str = "") -> None:
               f"{span([x['within_30_pct'] for x in rows], '{:.1f}')}% of {span([x['charges'] for x in rows])} | {span([x['visits'] for x in rows])} | {span([x['posts_charging'] for x in rows], '{:.1f}')} | "
               f"{span([x['kwh_a_car'] for x in rows], '{:.1f}')} | {span(stock, '{:.1f}')}", flush=True)
         ok = [min(x["within_30_pct"], x["wash_within_30_pct"]) >= 95 and x["riders_served_8am_10pm_pct"] >= 97 and not x["flat"] for x in rows]
+        ends = dict(avg=round(sum(stock) / len(stock), 1), least=round(min(stock), 1), most=round(max(stock), 1))
         done.append(dict(fleet=s["fleet"], day=day, seed=int(s["db"].removeprefix("ottoq_cap_normal_day_").split("_")[1]), air_c=kw["air_mean"], rules=s["rules"].get("rules"), run=s["run"],
-                         full=dict(avg=c["mean"], p95=c["p95"], max=c["max"], within=c["within_30_pct"], charges=c["n"], visits=s["visits"], washes=s["washes"], kwh_a_car=used, **{"pass": s["pass"]}),
+                         full=dict(avg=c["mean"], p95=c["p95"], max=c["max"], within=c["within_30_pct"], charges=c["n"], visits=s["visits"], washes=s["washes"], kwh_a_car=used, battery_end=s["battery_stock_pct"][1], own_cars=all("use" in x for x in begin["cars"]), **{"pass": s["pass"]}),
                          fast=dict(avg=round(mean("wait_mean"), 2), p95=round(mean("wait_p95")), max=round(mean("wait_max")), within=round(mean("within_30_pct"), 1), within_least=float(min(x["within_30_pct"] for x in rows)),
-                                   within_most=float(max(x["within_30_pct"] for x in rows)), charges=round(mean("charges")), visits=round(mean("visits")), washes=round(mean("wash_jobs")), kwh_a_car=round(float(mean("kwh_a_car")), 1), passes=sum(map(bool, ok)), plays=len(ok))))
+                                   within_most=float(max(x["within_30_pct"] for x in rows)), charges=round(mean("charges")), visits=round(mean("visits")), washes=round(mean("wash_jobs")), kwh_a_car=round(float(mean("kwh_a_car")), 1), battery_end=ends, passes=sum(map(bool, ok)), plays=len(ok))))
     if out:
         json.dump(sorted(done, key=lambda x: (x["rules"] or 0, x["fleet"], x["run"], x["day"])), open(out, "w"), indent=1, default=float)
 

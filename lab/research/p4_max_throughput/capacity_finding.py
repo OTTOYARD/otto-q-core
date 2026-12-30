@@ -22,7 +22,9 @@ def near_the_mark(d: dict, n: int) -> str:
     w = d["all_weeks"]
     rows = sorted(w["rows"], key=lambda x: x["fleet"])
     at, under = next(x for x in rows if x["fleet"] == n), [x for x in rows if x["fleet"] < n]
-    return (f"{n} is the edge itself: over all {w['weeks']} weeks played there it holds on {at['held_pct']:g} of 100 {w['day'].capitalize()}s, the hardest day" + (f", and {under[-1]['fleet']} cars on {under[-1]['held_pct']:g}" if under else "") + ". ")
+    back = next((x for x in (d.get("easy") or {}).get("rows", []) if x["what"].startswith("a car drives to the riders first")), None)
+    return (f"{n} is the edge itself: over all {w['weeks']} weeks played there it holds on {at['held_pct']:g} of 100 {w['day'].capitalize()}s, the hardest day" + (f", and {under[-1]['fleet']} cars on {under[-1]['held_pct']:g}" if under else "") + ". "
+            + (f"With the minutes of the drive back to the riders counted, the most is {back['largest']}. " if back and back["largest"] else ""))
 
 
 def main() -> None:
@@ -42,7 +44,7 @@ def main() -> None:
 
     names = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
     played = lambda k: sorted({x["day"] for x in k["levels"] if not x["arm"] and x["fleet"] == k["largest"]}, key=names.index)
-    week = "a whole week in the full twin" if len(played(mild)) == 7 else "weekends in the full twin" if played(mild) == list(names[4:]) else f"{at['days']} days in the full twin"
+    week = "all 7 weekdays, full twin" if len(played(mild)) == 7 else "weekends in the full twin" if played(mild) == list(names[4:]) else f"{at['days']} days in the full twin"
 
     def season(kind: str, words: str) -> str:
         k = by.get(kind)
@@ -58,14 +60,14 @@ def main() -> None:
     low = [x for x in d["margin"]["checks"] if x["largest"] < n and "both" not in x["if"]]      # the small errors that are enough to lower it
     if not d.get("all_weeks"):
         raise SystemExit("no word on how near the mark the size stands: play sweep.py all_weeks first")
-    title = f"In simulation, the standard depot looks after about {n} cars through a mild week ({week}), nearly every charge started within {minutes} minutes. The size to promise is {promise['fleet']}"
+    title = f"In simulation, one standard depot looks after about {n} cars in a mild week ({week}): {least} in 100 charges start within {minutes} minutes of a free car's arrival. The size to promise is {promise['fleet']}"
     summary = (
         f"Simulated days in the lab: production's engine with the lab's planner, minute by minute (the full twin), and a fast model of the same depot for whole weeks. {site['posts']} fast chargers, {site['wash_bays']} wash bays, {site['service_bays']} service bays. "
-        f"A day holds when at least {least} of 100 charges and washes start within {minutes} minutes, riders get at least 97% of the car-hours they ask for (counted up to 90% of the fleet; on a cold day, 97% of what the same cars would give with a charger for each), and no car runs flat. A fleet holds when each day of the week does so {least} times in 100. "
+        f"A day holds when at least {least} of 100 charges and washes start within {minutes} minutes of when the car is at the depot and free for them (the drive home comes before that, and a wash that falls due on the road waits for the next visit), riders get at least 97% of the car-hours they ask for (up to 90% of the fleet; in the cold, 97% of what the same cars would give with a charger each), and no car runs flat. A fleet holds when each day of the week does so {least} times in 100. "
         f"In a mild week {n} cars hold: {q['days_pass']:,} of {q['days']:,} days in the fast model, and {at['days']} day{'s' if at['days'] > 1 else ''} in the full twin with {at['charge_within']:g}% of charges within {minutes} minutes, {at['avg']:g} minutes on average, {at['max']:g} at most. "
         + (f"{mild['first_that_fails']} cars do not. " if mild["first_that_fails"] else "")
         + near_the_mark(d, n) + (f"It is " + ", and ".join(f"{x['largest']} if {x['if']}" for x in low) + ". " if low else "")
-        + f"With {len(off['inputs'])} unmeasured inputs off at once, {plan['fleet']} cars, the size to plan with, hold in {plan['cases']} of {plan['of']} cases, and {promise['fleet']}, the size to promise, in {promise['cases']} (fast model, chargers and wash bays only). "
+        + f"With {len(off['inputs'])} unmeasured inputs off at once, {plan['fleet']} cars, the size to plan with, hold in {plan['cases']} of {plan['of']} cases, and {promise['fleet']}, the size to promise, in {'all ' if promise['cases'] == promise['of'] else ''}{promise['cases']} (fast model, chargers and wash bays only). "
         + season("July week", "A week in July") + season("January week", "A week in January")
         + (f"Over {d['year']['years']} Nashville years in the fast model {n} cars hold on {year['days_pct']:g}% of the days" + (f", and the largest fleet played that holds on {least} of 100 days is {whole}. " if whole else ". ") if year else "")
         + (f"OTTO-Q calls some cars early here, before a rush, at 20% battery at most. With calls near 10% only it is {near['largest']} cars in the fast model. " if near and near["largest"] else "")

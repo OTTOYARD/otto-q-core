@@ -23,11 +23,11 @@ Three tests, and a size must pass them all:
   first_that_fails   the smallest size that fails a test, and which.
   few       the largest size, up to that one, at which fewer than one car a day waits over 30 minutes for anything: posts and washes from the fast model's days,
             the service bays from the long calculation.
-  year      three Nashville years, day after day, in the fast model: the share of their days that each size holds, and the share of its charges that start within
+  year      18 Nashville years, day after day, in the fast model: the share of their days that each size holds, and the share of its charges that start within
             30 minutes (sweeps/year.json, sweep.py year).
   limit     the sizes at the edge again over 144 weeks: only the rule for calling a car home before it is near 10% changes (sweeps/limit.json, sweep.py limit). A rule that
             fails at the smallest of them goes on down until a size holds.
-  all_weeks how near the mark the size stands: the three sizes at the edge on every mild week that was drawn to judge them, 432 in all, 96 of them by an independent reviewer
+  all_weeks how near the mark the size stands: the three sizes at the edge on every mild week that was drawn to judge them, 672 in all, 336 of them by two independent reviewers
             (sweeps/all_weeks.json, sweep.py all_weeks). The mark itself is read on 144 of them.
   easy      three things that the twin leaves out or takes the easy way, turned around: the drive back to the riders, due washes that call no car home, dirt that dries off a parked
             car (sweeps/kind.json, sweep.py kind, 144 weeks a size).
@@ -364,6 +364,29 @@ def seen(d: dict) -> str:
             f"the longest {max(v['longest_out_h'] for v in x)} hours, and {round(sum(v['not_seen'] for v in x) / len(x))} did not come to the depot in the 24 hours.")
 
 
+def over_a_year(doc: dict) -> str:
+    """What the size to promise, the size to plan with and the most do over a whole year, winter included."""
+    at = {x["fleet"]: x["days_pct"] for x in (doc.get("year") or {}).get("sizes", [])}
+    sizes = [(doc.get(k) or {}).get("fleet") for k in ("promise", "plan_with")] + [(doc.get("week") or {}).get("largest")]
+    if not all(n in at for n in sizes):
+        return ""
+    whole = max((n for n, v in at.items() if v >= 95), default=None)
+    return (f"Over a whole year with its winter, {sizes[0]} cars meet the standard on {at[sizes[0]]:g}% of the days, {sizes[1]} on {at[sizes[1]]:g}% and {sizes[2]} on {at[sizes[2]]:g}%."
+            + (f" {whole} is the largest size played that does so on 95 of 100 days of the year." if whole else ""))
+
+
+def chance_between(e: dict) -> str:
+    """All three changes at once can hold a size that the washes called ahead alone miss by a few days: then the size between them is chance, and the table says so."""
+    ahead, both = (next((x for x in e["rows"] if x["what"].startswith(w)), None) for w in ("a wash that falls due calls the car home, and", "all three"))
+    if not ahead or not both or not ahead["largest"] or not both["largest"] or both["largest"] <= ahead["largest"]:
+        return ""
+    one, two = (next((y["weakest"] for y in x["sizes"] if y["fleet"] == both["largest"]), None) for x in (ahead, both))
+    if not one or not two or one[0] != two[0]:
+        return ""
+    return (f"\n{both['largest']} cars hold with all three and not with the washes called ahead alone: {two[1]} and {one[1]} of {e['weeks']} {two[0].capitalize()}s, and the mark is {-(-e['weeks'] * 95 // 100)}. "
+            f"So chance decides between {ahead['largest']} and {both['largest']} cars there.\n")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--scores", default=os.path.join(HERE, "scores.jsonl"))
@@ -585,11 +608,13 @@ def main() -> None:
     if os.path.exists(path):         # three things that the twin leaves out or takes the easy way, turned around
         r, rows = json.load(open(path)), []
         weak = lambda x: min(((v["days_hold"], k) for k, v in x["week"].items()))[::-1]
+        names = {"a car whose wash is due is called home at once": "a wash that falls due calls the car home at that minute", "and before that, while chargers and wash bays have room": "a wash that falls due calls the car home, and a car may come for it ahead of time while chargers and wash bays have room",
+                 "all three, with the washes planned": "all three, with the washes called ahead"}
         for what in dict.fromkeys(x["what"] for x in r["rows"]):
             mine = sorted((x for x in r["rows"] if x["what"] == what), key=lambda x: x["fleet"])
             ok, past = [x for i, x in enumerate(mine) if all(y["holds"] for y in mine[: i + 1])], next((x for x in mine if not x["holds"]), None)
-            rows.append({"what": what, "largest": ok[-1]["fleet"] if ok else None, "weakest": weak(ok[-1]) if ok else None, "next": {"fleet": past["fleet"], "weakest": weak(past)} if past else None,
-                         "sizes": [{"fleet": x["fleet"], "pass": x["holds"], "weakest": weak(x), "riders": x["riders_pct"], "visits": x["visits_a_car"], "kwh": x["kwh_a_car"]} for x in mine]})
+            rows.append({"what": names.get(what, what), "largest": ok[-1]["fleet"] if ok else None, "weakest": weak(ok[-1]) if ok else None, "next": {"fleet": past["fleet"], "weakest": weak(past)} if past else None,
+                         "sizes": [{"fleet": x["fleet"], "pass": x["holds"], "weakest": weak(x), "riders": x["riders_pct"], "visits": x["visits_a_car"], "kwh": x["kwh_a_car"], "washes_on_time": x.get("wash_due_within_30_pct")} for x in mine]})
         doc["easy"] = {"kind": ORDER[0], "weeks": r["weeks"], "rows": rows}
     path = os.path.join(HERE, "sweeps", "crowds.json")
     if os.path.exists(path):         # many cars at once, at any hour
@@ -629,14 +654,16 @@ def main() -> None:
                         f"One car is {100 / x['fleet']:.1f}% of such a fleet, so that is not the depot, and the size is not taken for the limit.\n")
         if doc.get("all_weeks") and doc.get("week"):
             w, n, day = doc["all_weeks"], doc["week"]["largest"], doc["all_weeks"]["day"].capitalize()
+            back = next((x for x in (doc.get("easy") or {}).get("rows", []) if x["what"].startswith("a car drives to the riders first")), None)
             q = next(x for x in w["rows"] if x["fleet"] == n); judged, least = q["by_set"]["weeks"] + q["by_set"]["limit"], math.ceil(PASS / 100 * w["judge"])
             f.write(f"\n## How near the mark {n} cars stand\n\nA size at an edge is judged on {w['judge']} weeks. {n} cars hold on {judged} of those {w['judge']} {day}s" + (", the least that passes" if judged == least else f", where {least} pass")
-                    + f". So the sizes at the edge were played on every mild week that was drawn to judge them: those {w['judge']}, {w['sets']['more']} more, and {w['sets']['reviewer']} that an independent reviewer drew at the end. {day} is the day that decides. How many of them hold:\n\n"
-                    f"| cars | the {w['judge']} weeks that judge | {w['sets']['more']} more weeks | {w['sets']['reviewer']} weeks drawn by a reviewer | all {w['weeks']} weeks |\n|---|---|---|---|---|\n"
-                    + "".join(f"| {'**' + str(x['fleet']) + '**' if x['fleet'] == n else x['fleet']} | {x['by_set']['weeks'] + x['by_set']['limit']} | {x['by_set']['more']} | {x['by_set']['reviewer']} | {x['held']}: {x['held_pct']:.1f} in 100 |\n" for x in w["rows"]))
+                    + f". So the sizes at the edge were played on every mild week that was drawn to judge them: those {w['judge']}, {w['sets']['more']} more, {w['sets']['reviewer']} that an independent reviewer drew after that, and {w['sets']['second_reviewer']} that a second one fixed before the first of them was played. {day} is the day that decides. How many of them hold:\n\n"
+                    f"| cars | the {w['judge']} weeks that judge | {w['sets']['more']} more weeks | {w['sets']['reviewer']} weeks of a first reviewer | {w['sets']['second_reviewer']} weeks of a second reviewer | all {w['weeks']} weeks |\n|---|---|---|---|---|---|\n"
+                    + "".join(f"| {'**' + str(x['fleet']) + '**' if x['fleet'] == n else x['fleet']} | {x['by_set']['weeks'] + x['by_set']['limit']} | {x['by_set']['more']} | {x['by_set']['reviewer']} | {x['by_set']['second_reviewer']} | {x['held']}: {x['held_pct']:.1f} in 100 |\n" for x in w["rows"]))
             below, m = [x for x in w["rows"] if x["fleet"] < n], q["missed"]
             f.write(f"\nThe mark is {PASS:.0f} in 100. " + (f"With {n} cars about 1 {day} in {100 / (100 - q['held_pct']):.0f} misses it: **{n} is the edge itself**" if q["held_pct"] < 100 else f"With {n} cars no {day} misses it")
                     + (f", and {below[-1]['fleet']} cars hold with some room (1 in {100 / (100 - below[-1]['held_pct']):.0f} misses)" if below and below[-1]["held_pct"] < 100 else "") + ". "
+                    + (f"None of this counts the minutes of the drive back to the riders. With 11 to 12 minutes for it after each visit, the most is **{back['largest']}** cars. " if back and back["largest"] else "")
                     + (f"On the {m['n']} {day}s that {n} cars missed, {m['within_least']:.0f} to {m['within_most']:.0f} in 100 charges started within 30 minutes, and the longest wait of the day was {m['longest_least']:.0f} to {m['longest_most']:.0f} minutes. "
                        f"8 in 10 of those days had {m['air_low']:.0f} to {m['air_high']:.0f} °C outside: a cool day on which the cabins need heat, and the chargers have no hours left for it.\n" if m else "\n"))
         cold = next((d for d in out if d["kind"] == ORDER[-1]), None)
@@ -699,17 +726,19 @@ def main() -> None:
             f.write(f"\n**What one small error does to the {doc['week']['largest']} cars**, from the last two tables: " + "; ".join(f"{x['largest'] or 'none of the sizes played'} if {x['if']}" for x in doc["margin"]["checks"]) + ".\n")
         if "range" in doc:
             r = doc["range"]
-            f.write(f"\n## What to plan with, and what to promise\n\n**Plan with {doc['plan_with']['fleet']} cars, and promise {doc['promise']['fleet']}, while nobody has measured the inputs.** {doc['week']['largest']} is the most with every input as it stands in inputs.md. {len(r['inputs'])} of them nobody has measured for this depot. "
+            f.write(f"\n## What to plan with, and what to promise\n\n**In mild weather, plan with {doc['plan_with']['fleet']} cars and promise {doc['promise']['fleet']}, while nobody has measured the inputs.** {doc['week']['largest']} is the most with every input as it stands in inputs.md. {len(r['inputs'])} of them nobody has measured for this depot. "
                     f"Here they are off at the same time, for better or for worse: {r['sets']} cases, each with its own set of inputs drawn between a low and a high end, and the largest fleet that holds in a {r['kind']} in each case (the fast model, {r['weeks']} weeks a size). "
-                    f"{doc['plan_with']['fleet']} cars hold in {doc['plan_with']['cases']} of the {r['sets']} cases, and {doc['promise']['fleet']} in {doc['promise']['cases']}. 8 in 10 cases give {r['low']} to {r['high']}, the least is {r['least']} and the most {r['most']}.\n\n"
+                    f"{doc['plan_with']['fleet']} cars hold in {doc['plan_with']['cases']} of the {r['sets']} cases, and {doc['promise']['fleet']} in {'all ' if doc['promise']['cases'] == doc['promise']['of'] else ''}{doc['promise']['cases']}. 8 in 10 cases give {r['low']} to {r['high']}, the least is {r['least']} and the most {r['most']}. {over_a_year(doc)}\n\n"
                     "| fleet | " + " | ".join(str(x["fleet"]) for x in r["held"]) + " |\n|" + "---|" * (1 + len(r["held"])) + f"\n| holds in, of {r['sets']} cases | " + " | ".join(str(x["cases"]) for x in r["held"]) + " |\n\n"
                     f"Not in these cases: the two service bays (with twice the repairs they reach their limit at about {mark(bays_alone(os.path.join(HERE, 'sweeps', 'bays_alone.txt'), 'repairs twice as often')) or 'under 350'} cars), the riders at the busiest hour, the mix of cars, the early calls, the cold, and a depot where a car waits for a technician.\n\n"
                     "| input | low end | used here | high end | how much it moves the answer (-1 to 1) |\n|---|---|---|---|---|\n" + "".join(f"| {x['input']} | {x['low']:g} | {x['used']:g} | {x['high']:g} | {x['moves']:+.2f} |\n" for x in r["inputs"]))
         if doc.get("easy"):
             e = doc["easy"]
-            f.write(f"\n## Three things that the twin takes the easy way\n\nIn both programs a car that leaves the depot can take a rider at once, a wash that falls due on the road calls no car home, and dirt dries off the sensors of a parked car. Here each of them is turned around, and then all three. A {e['kind']}, {e['weeks']} weeks a size, the fast model:\n\n"
+            f.write(f"\n## Three things that the twin takes the easy way\n\nIn both programs a car that leaves the depot can take a rider at once, a wash that falls due on the road calls no car home, and dirt dries off the sensors of a parked car. Here each of them is turned around, and then all three. A {e['kind']}, {e['weeks']} weeks a size, the fast model.\n"
+                    "Called home at the very minute, the washes come in waves, mostly on a Tuesday, three days after the weekend's: the three wash bays are late then at sizes that the chargers carry with ease. So a second line lets OTTO-Q bring a car in ahead of time.\n\n"
                     "| what changes | largest fleet that holds | its weakest day | the next size |\n|---|---|---|---|\n"
                     + "".join(f"| {x['what']} | **{x['largest'] or 'none of the sizes played'}** | {str(x['weakest'][1]) + ' of ' + str(e['weeks']) + ' ' + x['weakest'][0].capitalize() + 's' if x['weakest'] else '-'} | {str(x['next']['fleet']) + ': ' + str(x['next']['weakest'][1]) + ' of ' + str(e['weeks']) + ' ' + x['next']['weakest'][0].capitalize() + 's' if x['next'] else '-'} |\n" for x in e["rows"])
+                    + chance_between(e)
                     + "\nThe miles of the drive back are in the days all the same: a car drives as many miles a day here as the published figure, which has every mile in it. Only its minutes are not.\n")
         if "planning" in doc:
             f.write(f"\n## What it is worth to plan each call home\n\nThe same depot, cars and riders in a {doc['planning']['kind']}, and only the way a car is called home changes. From the fourth line on, each line adds to the one above it.\n"
@@ -737,10 +766,14 @@ def main() -> None:
             f.write(f"| {b['fleet']} | {b['jobs_a_day'] if b['jobs_a_day'] is not None else '-'} | {str(b['late_pct']) + '%' if b['jobs_a_day'] is not None else 'the bays cannot keep up'} | {str(b['avg']) + ' min' if b['avg'] is not None else '-'} | {b['ahead_a_day'] if b['ahead_a_day'] is not None else '-'} | {b['busy_pct']:g}% | "
                     f"{f'{late} of {n} on {len(near)} day' + 's' * (len(near) > 1) if n else 'none yet'} | {f'{lo} to {hi}%' if n else '-'} |\n")
         if doc.get("both"):
-            f.write("\n## The same days in both programs\n\nEach full day played again in the fast model, from the same cars with the same batteries at 6 AM, the same riders and the same rules, 16 times with other chances. The share within 30 minutes is of all charges of the day. "
+            f.write("\n## The same days in both programs\n\nEach full day played again in the fast model, from the same cars with the same batteries at 6 AM, the same riders and the same rules, 16 times with other chances. On the days under rules 10 each car also keeps its own energy use and charging speed. The share within 30 minutes is of all charges of the day. "
                     f"Days of older rules stand here for this comparison only: they do not count for a size.\n\n"
                     "| rules | cars | day | full twin: average / 95th / longest wait | within 30 min | fast model: average / 95th / longest | within 30 min, the least and the most of 16 | the day passes in the full twin; in the fast model | run |\n|---|---|---|---|---|---|---|---|---|\n"
                     + "".join(f"| {x['rules']:g} | {x['fleet']} | {x['day']}, {x['air_c']:g} °C | {x['full']['avg']:.1f} / {x['full']['p95']:.0f} / {x['full']['max']:.0f} min | {x['full']['within']}% of {x['full']['charges']} | {x['fast']['avg']:.1f} / {x['fast']['p95']:.0f} / {x['fast']['max']:.0f} min | {x['fast']['within']}% ({x['fast']['within_least']} to {x['fast']['within_most']}) | {'yes' if x['full']['pass'] else 'no'}; {x['fast']['passes']} of {x['fast']['plays']} | `{x['run'][:8]}` |\n" for x in sorted(doc["both"], key=lambda x: (-x["rules"], x["air_c"], x["fleet"], x["run"]))))
+            own = [x for x in sorted(doc["both"], key=lambda x: (x["air_c"], x["fleet"], x["run"])) if x["full"].get("own_cars")]
+            if own:
+                f.write("\nThe energy of the same days, for the days whose cars bring their own energy use and charging speed:\n\n| cars | day | a car used: full twin / fast model | the fleet's battery at the end: full twin | fast model, and the least and the most of 16 | run |\n|---|---|---|---|---|---|\n"
+                        + "".join(f"| {x['fleet']} | {x['day']}, {x['air_c']:g} °C | {x['full']['kwh_a_car']:.1f} / {x['fast']['kwh_a_car']:.1f} kWh | {x['full']['battery_end']:.1f}% | {x['fast']['battery_end']['avg']:.1f}% ({x['fast']['battery_end']['least']:.1f} to {x['fast']['battery_end']['most']:.1f}) | `{x['run'][:8]}` |\n" for x in own))
         for d in out:
             if not d["levels"]:
                 continue

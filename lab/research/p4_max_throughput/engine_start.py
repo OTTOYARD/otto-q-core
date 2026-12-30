@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Export a finished lab day so the fast model can be checked against it like for like.
 
-Writes one JSON file: every car's model, battery, place and the dirt on its sensors at the start of the measured day (6 AM CT: 24 hours before the
+Writes one JSON file: every car's model, battery, place, the dirt on its sensors, its own thirst and its own charging speed at the start of the measured day (6 AM CT: 24 hours before the
 run ends, or the instant given, for the first days of a weekend). fast_model.py's `check` starts from the same cars and must land on the engine's answers for the day that follows
 (scores.jsonl holds those).
 
@@ -17,10 +17,11 @@ import psycopg
 # charged since it came in, the battery it came in with (its last packet)
 START = """
 WITH r AS (SELECT sim_run_id run, sim_clock_start began FROM ottoq_sim_runs WHERE run_by = 'ab_harness' ORDER BY started_at DESC LIMIT 1),
-v AS (SELECT id, make || ' ' || model AS model, battery_capacity_kwh AS kwh, COALESCE(NULLIF(config->>'soil_rate', '')::numeric, 1) AS rate FROM vehicles
+v AS (SELECT id, make || ' ' || model AS model, battery_capacity_kwh AS kwh, COALESCE(NULLIF(config->>'soil_rate', '')::numeric, 1) AS rate,
+              NULLIF(config->>'consumption_scalar', '')::numeric AS use, NULLIF(config->>'charge_curve_scalar', '')::numeric AS speed FROM vehicles
        WHERE home_depot_id = '11111111-1111-1111-1111-111111111111' AND category = 'autonomous')
 SELECT v.model, v.kwh, p.soc_pct, o.dispatched_at, o.returning_started_at, l.actual_return_at,
-       s.started_at, s.ended_at, s.soc_start, s.soc_end, w.done_at, n.next_wash, x.next_out, b.kind, q.soil, q.rate, pr.wash_interval_h, pr.last_wash_at, vb.came, vb.before, r.began
+       s.started_at, s.ended_at, s.soc_start, s.soc_end, w.done_at, n.next_wash, x.next_out, b.kind, q.soil, q.rate, pr.wash_interval_h, pr.last_wash_at, vb.came, vb.before, r.began, v.use, v.speed
   FROM v CROSS JOIN r
   LEFT JOIN LATERAL (SELECT soc_pct FROM ottoq_telemetry_packets t WHERE t.vehicle_id = v.id AND t.sim_run_id = r.run
         AND t.sim_clock_at <= %(at)s AND t.soc_pct IS NOT NULL ORDER BY t.sim_clock_at DESC LIMIT 1) p ON true
@@ -74,7 +75,7 @@ def main() -> None:
         rows = c.execute(START, {"at": at}).fetchall()
         target = float(c.execute("SELECT percentile_disc(0.5) WITHIN GROUP (ORDER BY target_soc) FROM vehicles WHERE category = 'autonomous'").fetchone()[0])
     cars = []
-    for model, kwh, soc, left, turned, back, s0, s1, a, b, washed, wash_next, next_out, bay, soil, rate, every, last, came, before, began in rows:
+    for model, kwh, soc, left, turned, back, s0, s1, a, b, washed, wash_next, next_out, bay, soil, rate, every, last, came, before, began, use, speed in rows:
         soc = float(soc if soc is not None else 50)
         if left is not None:
             place = "home" if turned is not None and turned <= at else "out"
@@ -94,7 +95,8 @@ def main() -> None:
         cars.append(dict(model=model, kwh=float(kwh), soc=round(soc, 1), place=place,
                          out_min=None if left is None else round((at - left).total_seconds() / 60),
                          washed_min=washed_ago(at, washed, wash_next, every, last, came, before, began), wash_h=float(every or 0),
-                         soil=round(float(soil or 0), 4), soil_rate=round(float(rate), 4)))      # the files of days before rules 10 that were not made again have no dirt: fast_model.py draws it
+                         soil=round(float(soil or 0), 4), soil_rate=round(float(rate), 4),
+                         use=round(float(use or 0), 4), speed=round(float(speed or 0), 4)))      # its own thirst and charging speed, as the engine drew them. The files of days before rules 10 that were not made again have no dirt: fast_model.py draws it
     json.dump(dict(db=db, at=at.isoformat(), target=target, cars=cars), open(out, "w"), indent=0)
     n: dict = {}
     for x in cars:

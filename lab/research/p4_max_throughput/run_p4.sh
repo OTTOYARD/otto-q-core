@@ -8,7 +8,7 @@
 #               month's AVERAGE air (4.2 and 27.1 C; one January day in six is 6 C colder or worse and holds far fewer cars). weekend: Friday 6 AM to Monday
 #               6 AM without a break, 84 hours with the evening before. mild, january, july: the average of a Tuesday, a Wednesday and a Thursday, every day alike
 #     --air     another average air for that day
-#     --rule    ahead: a car comes home to charge near 10%, or a little early, at 20% at most, when the posts will be full by the time it gets there. Any
+#     --rule    ahead: a car comes home to charge near 10%, or early, at 20% at most, when the day's plan, which keeps 3 posts free, moved its charge forward. Any
 #               other need (a rider's report, sensors that are due, a fault, a wash with its charge) calls it at any battery, and before such a rush a car
 #               whose sensors will be due before its battery may come a little early for that clean (from 0.25 of dirt; due at 0.35). strict: near 10%
 #               only, and nothing early.
@@ -58,6 +58,7 @@ if [ -n "$WEEKDAY" ]; then
   AT=$(date -u -d "$AT $K days" '+%Y-%m-%d %H:%M:%S+00'); SET+=(demand=${NAMES[$((K - 1))]}); WEEK=(--lab-sql $D/p4_week.sql)
 fi
 AIR=${AIR_SET:-$AIR}
+[ -z "$AIR_SET" ] || BURN=$(awk "BEGIN {b = 6.5 + 0.33 * (18 - $AIR); print (b < 6.5 ? 6.5 : b > 13 ? 13 : b)}")      # another air: the plan's kW follow it, by the fast model's rule (sweep.py, calendar); it gives 11 at January's average
 SET+=(air_mean=$AIR); LAB+=(lab_air_mean_c=$AIR lab_rules=$RULES)
 case $HEAT in cooled) SQL_HEAT=(--lab-sql $D/p4_cooled_pack.sql);; engine) SQL_HEAT=(); SET+=(cooled_pack=false);; *) echo "unknown heat rule: $HEAT" >&2; exit 2;; esac
 case $RULE in

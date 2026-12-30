@@ -12,7 +12,9 @@
 "washed_min": 2444,
 "wash_h": 84.0,
 "soil": 0.0454,
-"soil_rate": 0.677
+"soil_rate": 0.677,
+"use": 0.998,
+"speed": 0.893
 },
 {
 "model": "Lucid Gravity",
@@ -23,7 +25,9 @@
 "washed_min": 4743,
 "wash_h": 91.0,
 "soil": 0.2088,
-"soil_rate": 1.492
+"soil_rate": 1.492,
+"use": 1.1,
+"speed": 0.863
 },
 {
 "model": "Waymo Ojai",
@@ -34,7 +38,9 @@
 "washed_min": 2728,
 "wash_h": 77.0,
 "soil": 0.058,
-"soil_rate": 0.813
+"soil_rate": 0.813,
+"use": 1.148,
+"speed": 0.938
 },
 {
 "model": "Zoox Robotaxi",
@@ -45,7 +51,9 @@
 "washed_min": 901,
 "wash_h": 56.0,
 "soil": 0.0194,
-"soil_rate": 0.7
+"soil_rate": 0.7,
+"use": 0.912,
+"speed": 0.957
 },
 {
 "model": "Zoox Robotaxi",
@@ -56,7 +64,9 @@
 "washed_min": 1990,
 "wash_h": 79.0,
 "soil": 0.1508,
-"soil_rate": 0.857
+"soil_rate": 0.857,
+"use": 1.009,
+"speed": 1.046
 },
 {
 "model": "Zoox Robotaxi",
@@ -67,7 +77,9 @@
 "washed_min": 364,
 "wash_h": 90.0,
 "soil": 0.0,
-"soil_rate": 1.751
+"soil_rate": 1.751,
+"use": 0.933,
+"speed": 0.967
 },
 {
 "model": "Tesla Model Y",
@@ -78,7 +90,9 @@
 "washed_min": 3706,
 "wash_h": 70.0,
 "soil": 0.2079,
-"soil_rate": 1.746
+"soil_rate": 1.746,
+"use": 1.007,
+"speed": 0.947
 },
 {
 "model": "Zoox Robotaxi",
@@ -89,7 +103,9 @@
 "washed_min": 4602,
 "wash_h": 90.0,
 "soil": 0.0302,
-"soil_rate": 0.555
+"soil_rate": 0.555,
+"use": 0.987,
+"speed": 1.014
 },
 {
 "model": "Zoox Robotaxi",
@@ -100,7 +116,9 @@
 "washed_min": 2104,
 "wash_h": 83.0,
 "soil": 0.0,
-"soil_rate": 0.502
+"soil_rate": 0.502,
+"use": 1.0,
+"speed": 1.012
 },
 {
 "model": "Tesla Cybercab",
@@ -111,7 +129,9 @@
 "washed_min": 2548,
 "wash_h": 90.0,
 "soil": 0.0,
-"soil_rate": 0.517
+"soil_rate": 0.517,
+"use": 1.025,
+"speed": 0.88
 },
 {
 "model": "Zoox Robotaxi",
@@ -122,7 +142,9 @@
 "washed_min": 3285,
 "wash_h": 67.0,
 "soil": 0.0,
-"soil_rate": 0.568
+"soil_rate": 0.568,
+"use": 1.127,
+"speed": 0.998
 },
 {
 "model": "Zoox Robotaxi",
@@ -133,7 +155,9 @@
 "washed_min": 1241,
 "wash_h": 86.0,
 "soil": 0.1779,
-"soil_rate": 1.942
+"soil_rate": 1.942,
+"use": 1.141,
+"speed": 0.957
 },
 {
 "model": "Tesla Model Y",
@@ -144,7 +168,9 @@
 "washed_min": 1294,
 "wash_h": 55.0,
 "soil": 0.0,
-"soil_rate": 0.613
+"soil_rate": 0.613,
+"use": 1.053,
+"speed": 0.864
 },
 {
 "model": "Waymo Ojai",
@@ -155,7 +181,9 @@
 "washed_min": 1589,
 "wash_h": 54.0,
 "soil": 0.0308,
-"soil_rate": 0.642
+"soil_rate": 0.642,
+"use": 1.039,
+"speed": 0.964
 },
 {
 "model": "Waymo Ojai",
@@ -166,7 +194,9 @@
 "washed_min": 690,
 "wash_h": 79.0,
 "soil": 0.0299,
-"soil_rate": 0.848
+"soil_rate": 0.848,
+"use": 1.015,
+"speed": 1.062
 },
 {
 "model": "Zoox Robotaxi",
@@ -177,7 +207,9 @@
 "washed_min": 1364,
 "wash_h": 54.0,
 "soil": 0.0213,
-"soil_rate": 0.502
+"soil_rate": 0.502,
+"use": 1.039,
+"speed": 0.982
 },
 {
 "model": "Zoox Robotaxi",
@@ -188,7 +220,9 @@
 "washed_min": 1478,
 "wash_h": 77.0,
 "soil": 0.0642,
-"soil_rate": 0.76
+"soil_rate": 0.76,
+"use": 0.991,
+"speed": 0.957
 },
 {
 "model": "Waymo Ojai",
@@ -199,7 +233,9 @@
 "washed_min": 4906,
 "wash_h": 92.0,
 "soil": 0.28,
-"soil_rate": 1.715
+"soil_rate": 1.715,
+"use": 1.177,
+"speed": 1.057
 },
 {
 "model": "Zoox Robotaxi",
@@ -210,7 +246,9 @@
 "washed_min": 939,
 "wash_h": 69.0,
 "soil": 0.0415,
-"soil_rate": 0.676
+"soil_rate": 0.676,
+"use": 0.947,
+"speed": 1.018
 },
 {
 "model": "Waymo I-Pace",
@@ -221,7 +259,9 @@
 "washed_min": 4270,
 "wash_h": 83.0,
 "soil": 0.0735,
-"soil_rate": 1.047
+"soil_rate": 1.047,
+"use": 0.97,
+"speed": 0.902
 },
 {
 "model": "Zoox Robotaxi",
@@ -232,7 +272,9 @@
 "washed_min": 1677,
 "wash_h": 52.0,
 "soil": 0.0,
-"soil_rate": 0.77
+"soil_rate": 0.77,
+"use": 0.945,
+"speed": 0.923
 },
 {
 "model": "Zoox Robotaxi",
@@ -243,7 +285,9 @@
 "washed_min": 2028,
 "wash_h": 92.0,
 "soil": 0.0,
-"soil_rate": 0.523
+"soil_rate": 0.523,
+"use": 1.163,
+"speed": 0.92
 },
 {
 "model": "Waymo I-Pace",
@@ -254,7 +298,9 @@
 "washed_min": 254,
 "wash_h": 88.0,
 "soil": 0.0,
-"soil_rate": 1.159
+"soil_rate": 1.159,
+"use": 1.103,
+"speed": 0.997
 },
 {
 "model": "Zoox Robotaxi",
@@ -265,7 +311,9 @@
 "washed_min": 2241,
 "wash_h": 73.0,
 "soil": 0.1804,
-"soil_rate": 0.821
+"soil_rate": 0.821,
+"use": 0.93,
+"speed": 0.94
 },
 {
 "model": "Zoox VH6",
@@ -276,7 +324,9 @@
 "washed_min": 3907,
 "wash_h": 74.0,
 "soil": 0.1876,
-"soil_rate": 0.891
+"soil_rate": 0.891,
+"use": 1.102,
+"speed": 1.003
 },
 {
 "model": "Waymo Ojai",
@@ -287,7 +337,9 @@
 "washed_min": 2603,
 "wash_h": 78.0,
 "soil": 0.0141,
-"soil_rate": 0.728
+"soil_rate": 0.728,
+"use": 1.004,
+"speed": 1.059
 },
 {
 "model": "Tesla Model Y",
@@ -298,7 +350,9 @@
 "washed_min": 2411,
 "wash_h": 58.0,
 "soil": 0.1515,
-"soil_rate": 0.89
+"soil_rate": 0.89,
+"use": 0.975,
+"speed": 0.995
 },
 {
 "model": "Tesla Model Y",
@@ -309,7 +363,9 @@
 "washed_min": 4014,
 "wash_h": 79.0,
 "soil": 0.034,
-"soil_rate": 0.78
+"soil_rate": 0.78,
+"use": 0.931,
+"speed": 1.048
 },
 {
 "model": "Waymo I-Pace",
@@ -320,7 +376,9 @@
 "washed_min": 852,
 "wash_h": 76.0,
 "soil": 0.223,
-"soil_rate": 1.477
+"soil_rate": 1.477,
+"use": 0.914,
+"speed": 0.882
 },
 {
 "model": "Zoox Robotaxi",
@@ -331,7 +389,9 @@
 "washed_min": 1303,
 "wash_h": 73.0,
 "soil": 0.0049,
-"soil_rate": 0.526
+"soil_rate": 0.526,
+"use": 1.094,
+"speed": 0.874
 },
 {
 "model": "Tesla Model Y",
@@ -342,7 +402,9 @@
 "washed_min": 486,
 "wash_h": 88.0,
 "soil": 0.0,
-"soil_rate": 0.594
+"soil_rate": 0.594,
+"use": 1.123,
+"speed": 1.063
 },
 {
 "model": "Tesla Model Y",
@@ -353,7 +415,9 @@
 "washed_min": 2830,
 "wash_h": 66.0,
 "soil": 0.0,
-"soil_rate": 1.106
+"soil_rate": 1.106,
+"use": 1.051,
+"speed": 0.878
 },
 {
 "model": "Waymo I-Pace",
@@ -364,7 +428,9 @@
 "washed_min": 426,
 "wash_h": 70.0,
 "soil": 0.0,
-"soil_rate": 0.526
+"soil_rate": 0.526,
+"use": 1.038,
+"speed": 1.066
 },
 {
 "model": "Tesla Model Y",
@@ -375,7 +441,9 @@
 "washed_min": 317,
 "wash_h": 69.0,
 "soil": 0.0,
-"soil_rate": 0.628
+"soil_rate": 0.628,
+"use": 1.022,
+"speed": 0.939
 },
 {
 "model": "Waymo I-Pace",
@@ -386,7 +454,9 @@
 "washed_min": 818,
 "wash_h": 53.0,
 "soil": 0.0,
-"soil_rate": 0.517
+"soil_rate": 0.517,
+"use": 0.952,
+"speed": 1.071
 },
 {
 "model": "Zoox Robotaxi",
@@ -397,7 +467,9 @@
 "washed_min": 4599,
 "wash_h": 86.0,
 "soil": 0.3407,
-"soil_rate": 1.778
+"soil_rate": 1.778,
+"use": 1.15,
+"speed": 1.096
 },
 {
 "model": "Waymo Ojai",
@@ -408,7 +480,9 @@
 "washed_min": 1774,
 "wash_h": 57.0,
 "soil": 0.0881,
-"soil_rate": 0.96
+"soil_rate": 0.96,
+"use": 1.065,
+"speed": 0.931
 },
 {
 "model": "Zoox Robotaxi",
@@ -419,7 +493,9 @@
 "washed_min": 712,
 "wash_h": 51.0,
 "soil": 0.2396,
-"soil_rate": 1.995
+"soil_rate": 1.995,
+"use": 0.883,
+"speed": 1.074
 },
 {
 "model": "Waymo Ojai",
@@ -430,7 +506,9 @@
 "washed_min": 682,
 "wash_h": 93.0,
 "soil": 0.0618,
-"soil_rate": 0.781
+"soil_rate": 0.781,
+"use": 1.053,
+"speed": 0.899
 },
 {
 "model": "Tesla Model Y",
@@ -441,7 +519,9 @@
 "washed_min": 496,
 "wash_h": 77.0,
 "soil": 0.0021,
-"soil_rate": 0.848
+"soil_rate": 0.848,
+"use": 1.013,
+"speed": 0.9
 },
 {
 "model": "Lucid Gravity",
@@ -452,7 +532,9 @@
 "washed_min": 1190,
 "wash_h": 56.0,
 "soil": 0.1416,
-"soil_rate": 0.987
+"soil_rate": 0.987,
+"use": 0.955,
+"speed": 1.053
 },
 {
 "model": "Zoox Robotaxi",
@@ -463,7 +545,9 @@
 "washed_min": 2748,
 "wash_h": 54.0,
 "soil": 0.0864,
-"soil_rate": 1.284
+"soil_rate": 1.284,
+"use": 1.176,
+"speed": 1.065
 },
 {
 "model": "Waymo I-Pace",
@@ -474,7 +558,9 @@
 "washed_min": 4399,
 "wash_h": 83.0,
 "soil": 0.0097,
-"soil_rate": 0.502
+"soil_rate": 0.502,
+"use": 0.906,
+"speed": 0.886
 },
 {
 "model": "Waymo I-Pace",
@@ -485,7 +571,9 @@
 "washed_min": 4853,
 "wash_h": 91.0,
 "soil": 0.2882,
-"soil_rate": 1.275
+"soil_rate": 1.275,
+"use": 1.006,
+"speed": 0.988
 },
 {
 "model": "Tesla Model Y",
@@ -496,7 +584,9 @@
 "washed_min": 572,
 "wash_h": 67.0,
 "soil": 0.0,
-"soil_rate": 1.094
+"soil_rate": 1.094,
+"use": 1.057,
+"speed": 1.073
 },
 {
 "model": "Jaguar I-PACE AV",
@@ -507,7 +597,9 @@
 "washed_min": 499,
 "wash_h": 59.0,
 "soil": 0.0,
-"soil_rate": 1.772
+"soil_rate": 1.772,
+"use": 0.967,
+"speed": 1.031
 },
 {
 "model": "Waymo Ojai",
@@ -518,7 +610,9 @@
 "washed_min": 3672,
 "wash_h": 85.0,
 "soil": 0.0,
-"soil_rate": 0.642
+"soil_rate": 0.642,
+"use": 0.895,
+"speed": 0.902
 },
 {
 "model": "Waymo Ojai",
@@ -529,7 +623,9 @@
 "washed_min": 2758,
 "wash_h": 53.0,
 "soil": 0.0025,
-"soil_rate": 0.511
+"soil_rate": 0.511,
+"use": 1.032,
+"speed": 0.892
 },
 {
 "model": "Waymo Ojai",
@@ -540,7 +636,9 @@
 "washed_min": 2731,
 "wash_h": 48.0,
 "soil": 0.2838,
-"soil_rate": 1.636
+"soil_rate": 1.636,
+"use": 1.142,
+"speed": 0.898
 },
 {
 "model": "Zoox Robotaxi",
@@ -551,7 +649,9 @@
 "washed_min": 4277,
 "wash_h": 81.0,
 "soil": 0.2462,
-"soil_rate": 0.929
+"soil_rate": 0.929,
+"use": 0.999,
+"speed": 0.854
 },
 {
 "model": "Waymo I-Pace",
@@ -562,7 +662,9 @@
 "washed_min": 2221,
 "wash_h": 93.0,
 "soil": 0.0,
-"soil_rate": 0.508
+"soil_rate": 0.508,
+"use": 0.994,
+"speed": 1.059
 },
 {
 "model": "Zoox Robotaxi",
@@ -573,7 +675,9 @@
 "washed_min": 1175,
 "wash_h": 66.0,
 "soil": 0.0384,
-"soil_rate": 0.578
+"soil_rate": 0.578,
+"use": 1.104,
+"speed": 0.916
 },
 {
 "model": "Tesla Model Y",
@@ -584,7 +688,9 @@
 "washed_min": 3646,
 "wash_h": 85.0,
 "soil": 0.0,
-"soil_rate": 0.5
+"soil_rate": 0.5,
+"use": 1.059,
+"speed": 1.095
 },
 {
 "model": "Waymo I-Pace",
@@ -595,7 +701,9 @@
 "washed_min": 2252,
 "wash_h": 51.0,
 "soil": 0.0,
-"soil_rate": 0.812
+"soil_rate": 0.812,
+"use": 0.996,
+"speed": 1.046
 },
 {
 "model": "Zoox Robotaxi",
@@ -606,7 +714,9 @@
 "washed_min": 2727,
 "wash_h": 55.0,
 "soil": 0.0006,
-"soil_rate": 0.517
+"soil_rate": 0.517,
+"use": 1.1,
+"speed": 0.982
 },
 {
 "model": "Tesla Model Y",
@@ -617,7 +727,9 @@
 "washed_min": 1572,
 "wash_h": 54.0,
 "soil": 0.0,
-"soil_rate": 0.571
+"soil_rate": 0.571,
+"use": 0.91,
+"speed": 0.865
 },
 {
 "model": "Tesla Model Y",
@@ -628,7 +740,9 @@
 "washed_min": 3472,
 "wash_h": 65.0,
 "soil": 0.1951,
-"soil_rate": 1.247
+"soil_rate": 1.247,
+"use": 0.957,
+"speed": 1.079
 },
 {
 "model": "Tesla Model Y",
@@ -639,7 +753,9 @@
 "washed_min": 592,
 "wash_h": 51.0,
 "soil": 0.0195,
-"soil_rate": 1.42
+"soil_rate": 1.42,
+"use": 0.971,
+"speed": 0.867
 },
 {
 "model": "Waymo Ojai",
@@ -650,7 +766,9 @@
 "washed_min": 653,
 "wash_h": 84.0,
 "soil": 0.0208,
-"soil_rate": 0.726
+"soil_rate": 0.726,
+"use": 0.907,
+"speed": 0.978
 },
 {
 "model": "Lucid Gravity",
@@ -661,7 +779,9 @@
 "washed_min": 3248,
 "wash_h": 60.0,
 "soil": 0.005,
-"soil_rate": 0.512
+"soil_rate": 0.512,
+"use": 0.986,
+"speed": 0.908
 },
 {
 "model": "Tesla Model Y",
@@ -672,7 +792,9 @@
 "washed_min": 413,
 "wash_h": 67.0,
 "soil": 0.0,
-"soil_rate": 1.086
+"soil_rate": 1.086,
+"use": 1.065,
+"speed": 0.984
 },
 {
 "model": "Tesla Model Y",
@@ -683,7 +805,9 @@
 "washed_min": 1003,
 "wash_h": 56.0,
 "soil": 0.0915,
-"soil_rate": 1.023
+"soil_rate": 1.023,
+"use": 1.143,
+"speed": 0.995
 },
 {
 "model": "Waymo Ojai",
@@ -694,7 +818,9 @@
 "washed_min": 2036,
 "wash_h": 55.0,
 "soil": 0.2608,
-"soil_rate": 1.342
+"soil_rate": 1.342,
+"use": 0.883,
+"speed": 0.984
 },
 {
 "model": "Waymo Ojai",
@@ -705,7 +831,9 @@
 "washed_min": 3325,
 "wash_h": 95.0,
 "soil": 0.0051,
-"soil_rate": 0.557
+"soil_rate": 0.557,
+"use": 1.15,
+"speed": 1.015
 },
 {
 "model": "Waymo Ojai",
@@ -716,7 +844,9 @@
 "washed_min": 665,
 "wash_h": 70.0,
 "soil": 0.0,
-"soil_rate": 0.514
+"soil_rate": 0.514,
+"use": 0.88,
+"speed": 0.943
 },
 {
 "model": "Waymo Ojai",
@@ -727,7 +857,9 @@
 "washed_min": 678,
 "wash_h": 92.0,
 "soil": 0.0761,
-"soil_rate": 1.169
+"soil_rate": 1.169,
+"use": 1.105,
+"speed": 1.011
 },
 {
 "model": "Waymo Ojai",
@@ -738,7 +870,9 @@
 "washed_min": 3112,
 "wash_h": 55.0,
 "soil": 0.0,
-"soil_rate": 0.988
+"soil_rate": 0.988,
+"use": 1.025,
+"speed": 1.017
 },
 {
 "model": "Tesla Model Y",
@@ -749,7 +883,9 @@
 "washed_min": 2363,
 "wash_h": 52.0,
 "soil": 0.0,
-"soil_rate": 0.523
+"soil_rate": 0.523,
+"use": 0.944,
+"speed": 0.92
 },
 {
 "model": "Zoox Robotaxi",
@@ -760,7 +896,9 @@
 "washed_min": 2077,
 "wash_h": 86.0,
 "soil": 0.1544,
-"soil_rate": 1.171
+"soil_rate": 1.171,
+"use": 1.032,
+"speed": 0.962
 },
 {
 "model": "Waymo Ojai",
@@ -771,7 +909,9 @@
 "washed_min": 1729,
 "wash_h": 56.0,
 "soil": 0.1567,
-"soil_rate": 1.372
+"soil_rate": 1.372,
+"use": 0.939,
+"speed": 0.923
 },
 {
 "model": "Zoox Robotaxi",
@@ -782,7 +922,9 @@
 "washed_min": 3488,
 "wash_h": 78.0,
 "soil": 0.0,
-"soil_rate": 0.582
+"soil_rate": 0.582,
+"use": 1.166,
+"speed": 1.084
 },
 {
 "model": "Waymo Ojai",
@@ -793,7 +935,9 @@
 "washed_min": 816,
 "wash_h": 64.0,
 "soil": 0.2301,
-"soil_rate": 1.548
+"soil_rate": 1.548,
+"use": 0.933,
+"speed": 0.911
 },
 {
 "model": "Waymo I-Pace",
@@ -804,7 +948,9 @@
 "washed_min": 3238,
 "wash_h": 67.0,
 "soil": 0.0028,
-"soil_rate": 0.523
+"soil_rate": 0.523,
+"use": 1.149,
+"speed": 0.915
 },
 {
 "model": "Waymo Ojai",
@@ -815,7 +961,9 @@
 "washed_min": 1684,
 "wash_h": 71.0,
 "soil": 0.0,
-"soil_rate": 1.751
+"soil_rate": 1.751,
+"use": 0.906,
+"speed": 1.026
 },
 {
 "model": "Zoox Robotaxi",
@@ -826,7 +974,9 @@
 "washed_min": 4146,
 "wash_h": 83.0,
 "soil": 0.1067,
-"soil_rate": 1.182
+"soil_rate": 1.182,
+"use": 1.082,
+"speed": 1.014
 },
 {
 "model": "Zoox Robotaxi",
@@ -837,7 +987,9 @@
 "washed_min": 2978,
 "wash_h": 80.0,
 "soil": 0.0,
-"soil_rate": 0.937
+"soil_rate": 0.937,
+"use": 0.893,
+"speed": 0.894
 },
 {
 "model": "Zoox Robotaxi",
@@ -848,7 +1000,9 @@
 "washed_min": 3010,
 "wash_h": 56.0,
 "soil": 0.068,
-"soil_rate": 0.635
+"soil_rate": 0.635,
+"use": 1.001,
+"speed": 0.866
 },
 {
 "model": "Waymo Ojai",
@@ -859,7 +1013,9 @@
 "washed_min": 1132,
 "wash_h": 49.0,
 "soil": 0.0266,
-"soil_rate": 0.657
+"soil_rate": 0.657,
+"use": 0.948,
+"speed": 1.098
 },
 {
 "model": "Zoox Robotaxi",
@@ -870,7 +1026,9 @@
 "washed_min": 3744,
 "wash_h": 71.0,
 "soil": 0.0481,
-"soil_rate": 0.625
+"soil_rate": 0.625,
+"use": 1.097,
+"speed": 0.885
 },
 {
 "model": "Waymo I-Pace",
@@ -881,7 +1039,9 @@
 "washed_min": 3310,
 "wash_h": 87.0,
 "soil": 0.0247,
-"soil_rate": 0.532
+"soil_rate": 0.532,
+"use": 0.892,
+"speed": 1.058
 },
 {
 "model": "Tesla Model Y",
@@ -892,7 +1052,9 @@
 "washed_min": 1602,
 "wash_h": 51.0,
 "soil": 0.1348,
-"soil_rate": 0.987
+"soil_rate": 0.987,
+"use": 0.905,
+"speed": 1.055
 },
 {
 "model": "Waymo Ojai",
@@ -903,7 +1065,9 @@
 "washed_min": 1434,
 "wash_h": 73.0,
 "soil": 0.0561,
-"soil_rate": 0.756
+"soil_rate": 0.756,
+"use": 0.969,
+"speed": 0.898
 },
 {
 "model": "Zoox Robotaxi",
@@ -914,7 +1078,9 @@
 "washed_min": 2469,
 "wash_h": 77.0,
 "soil": 0.002,
-"soil_rate": 0.503
+"soil_rate": 0.503,
+"use": 1.092,
+"speed": 1.027
 },
 {
 "model": "Waymo I-Pace",
@@ -925,7 +1091,9 @@
 "washed_min": 3468,
 "wash_h": 65.0,
 "soil": 0.1916,
-"soil_rate": 1.165
+"soil_rate": 1.165,
+"use": 0.92,
+"speed": 1.069
 },
 {
 "model": "Zoox Robotaxi",
@@ -936,7 +1104,9 @@
 "washed_min": 2766,
 "wash_h": 95.0,
 "soil": 0.0,
-"soil_rate": 0.549
+"soil_rate": 0.549,
+"use": 0.908,
+"speed": 0.972
 },
 {
 "model": "Tesla Cybercab",
@@ -947,7 +1117,9 @@
 "washed_min": 3541,
 "wash_h": 61.0,
 "soil": 0.0,
-"soil_rate": 1.318
+"soil_rate": 1.318,
+"use": 0.937,
+"speed": 0.887
 },
 {
 "model": "Tesla Model Y",
@@ -958,7 +1130,9 @@
 "washed_min": 3927,
 "wash_h": 94.0,
 "soil": 0.0426,
-"soil_rate": 0.696
+"soil_rate": 0.696,
+"use": 1.03,
+"speed": 0.968
 },
 {
 "model": "Zoox Robotaxi",
@@ -969,7 +1143,9 @@
 "washed_min": 610,
 "wash_h": 64.0,
 "soil": 0.0,
-"soil_rate": 1.145
+"soil_rate": 1.145,
+"use": 1.108,
+"speed": 0.858
 },
 {
 "model": "Waymo Ojai",
@@ -980,7 +1156,9 @@
 "washed_min": 2950,
 "wash_h": 53.0,
 "soil": 0.2579,
-"soil_rate": 1.831
+"soil_rate": 1.831,
+"use": 1.169,
+"speed": 0.886
 },
 {
 "model": "Zoox Robotaxi",
@@ -991,7 +1169,9 @@
 "washed_min": 1915,
 "wash_h": 51.0,
 "soil": 0.0,
-"soil_rate": 0.823
+"soil_rate": 0.823,
+"use": 1.149,
+"speed": 1.015
 },
 {
 "model": "Tesla Model Y",
@@ -1002,7 +1182,9 @@
 "washed_min": 1227,
 "wash_h": 59.0,
 "soil": 0.063,
-"soil_rate": 0.8
+"soil_rate": 0.8,
+"use": 1.169,
+"speed": 1.016
 },
 {
 "model": "Tesla Model Y",
@@ -1013,7 +1195,9 @@
 "washed_min": 1070,
 "wash_h": 62.0,
 "soil": 0.1199,
-"soil_rate": 1.201
+"soil_rate": 1.201,
+"use": 1.022,
+"speed": 1.062
 },
 {
 "model": "Waymo I-Pace",
@@ -1024,7 +1208,9 @@
 "washed_min": 536,
 "wash_h": 64.0,
 "soil": 0.0,
-"soil_rate": 1.34
+"soil_rate": 1.34,
+"use": 1.157,
+"speed": 0.905
 },
 {
 "model": "Waymo Ojai",
@@ -1035,7 +1221,9 @@
 "washed_min": 3369,
 "wash_h": 89.0,
 "soil": 0.0433,
-"soil_rate": 0.708
+"soil_rate": 0.708,
+"use": 0.955,
+"speed": 1.05
 },
 {
 "model": "Waymo Ojai",
@@ -1046,7 +1234,9 @@
 "washed_min": 319,
 "wash_h": 71.0,
 "soil": 0.0,
-"soil_rate": 0.908
+"soil_rate": 0.908,
+"use": 0.909,
+"speed": 1.033
 },
 {
 "model": "Zoox Robotaxi",
@@ -1057,7 +1247,9 @@
 "washed_min": 2917,
 "wash_h": 59.0,
 "soil": 0.0,
-"soil_rate": 1.661
+"soil_rate": 1.661,
+"use": 0.998,
+"speed": 0.989
 },
 {
 "model": "Tesla Model Y",
@@ -1068,7 +1260,9 @@
 "washed_min": 4517,
 "wash_h": 90.0,
 "soil": 0.0651,
-"soil_rate": 0.813
+"soil_rate": 0.813,
+"use": 0.956,
+"speed": 1.014
 },
 {
 "model": "Waymo Ojai",
@@ -1079,7 +1273,9 @@
 "washed_min": 3134,
 "wash_h": 56.0,
 "soil": 0.3219,
-"soil_rate": 1.204
+"soil_rate": 1.204,
+"use": 0.893,
+"speed": 1.08
 },
 {
 "model": "Tesla Model Y",
@@ -1090,7 +1286,9 @@
 "washed_min": 334,
 "wash_h": 65.0,
 "soil": 0.0098,
-"soil_rate": 0.864
+"soil_rate": 0.864,
+"use": 1.013,
+"speed": 1.083
 },
 {
 "model": "Waymo I-Pace",
@@ -1101,7 +1299,9 @@
 "washed_min": 4584,
 "wash_h": 89.0,
 "soil": 0.1355,
-"soil_rate": 1.373
+"soil_rate": 1.373,
+"use": 1.074,
+"speed": 0.965
 },
 {
 "model": "Tesla Model Y",
@@ -1112,7 +1312,9 @@
 "washed_min": 703,
 "wash_h": 67.0,
 "soil": 0.0202,
-"soil_rate": 0.786
+"soil_rate": 0.786,
+"use": 1.086,
+"speed": 0.916
 },
 {
 "model": "Waymo Ojai",
@@ -1123,7 +1325,9 @@
 "washed_min": 3783,
 "wash_h": 72.0,
 "soil": 0.1793,
-"soil_rate": 1.486
+"soil_rate": 1.486,
+"use": 1.133,
+"speed": 1.055
 },
 {
 "model": "Lucid Gravity",
@@ -1134,7 +1338,9 @@
 "washed_min": 2228,
 "wash_h": 49.0,
 "soil": 0.0051,
-"soil_rate": 0.631
+"soil_rate": 0.631,
+"use": 0.891,
+"speed": 0.903
 },
 {
 "model": "Waymo Ojai",
@@ -1145,7 +1351,9 @@
 "washed_min": 3698,
 "wash_h": 67.0,
 "soil": 0.0,
-"soil_rate": 0.913
+"soil_rate": 0.913,
+"use": 1.061,
+"speed": 1.073
 },
 {
 "model": "Waymo Ojai",
@@ -1156,7 +1364,9 @@
 "washed_min": 100,
 "wash_h": 48.0,
 "soil": 0.0,
-"soil_rate": 0.506
+"soil_rate": 0.506,
+"use": 0.973,
+"speed": 0.944
 },
 {
 "model": "Tesla Model Y",
@@ -1167,7 +1377,9 @@
 "washed_min": 979,
 "wash_h": 50.0,
 "soil": 0.0,
-"soil_rate": 0.802
+"soil_rate": 0.802,
+"use": 1.017,
+"speed": 0.869
 },
 {
 "model": "Tesla Model Y",
@@ -1178,7 +1390,9 @@
 "washed_min": 4221,
 "wash_h": 79.0,
 "soil": 0.227,
-"soil_rate": 1.365
+"soil_rate": 1.365,
+"use": 1.104,
+"speed": 0.933
 },
 {
 "model": "Tesla Model Y",
@@ -1189,7 +1403,9 @@
 "washed_min": 3420,
 "wash_h": 73.0,
 "soil": 0.0,
-"soil_rate": 0.523
+"soil_rate": 0.523,
+"use": 0.99,
+"speed": 0.867
 },
 {
 "model": "Waymo Ojai",
@@ -1200,7 +1416,9 @@
 "washed_min": 3304,
 "wash_h": 66.0,
 "soil": 0.0005,
-"soil_rate": 0.501
+"soil_rate": 0.501,
+"use": 0.942,
+"speed": 0.992
 },
 {
 "model": "Zoox Robotaxi",
@@ -1211,7 +1429,9 @@
 "washed_min": 1496,
 "wash_h": 52.0,
 "soil": 0.1127,
-"soil_rate": 0.714
+"soil_rate": 0.714,
+"use": 1.178,
+"speed": 1.069
 },
 {
 "model": "Waymo Ojai",
@@ -1222,7 +1442,9 @@
 "washed_min": 4094,
 "wash_h": 82.0,
 "soil": 0.0794,
-"soil_rate": 1.135
+"soil_rate": 1.135,
+"use": 0.881,
+"speed": 1.012
 },
 {
 "model": "Tesla Model Y",
@@ -1233,7 +1455,9 @@
 "washed_min": 1127,
 "wash_h": 53.0,
 "soil": 0.0,
-"soil_rate": 0.663
+"soil_rate": 0.663,
+"use": 0.908,
+"speed": 0.898
 },
 {
 "model": "Zoox Robotaxi",
@@ -1244,7 +1468,9 @@
 "washed_min": 1384,
 "wash_h": 90.0,
 "soil": 0.0547,
-"soil_rate": 0.597
+"soil_rate": 0.597,
+"use": 0.91,
+"speed": 1.091
 },
 {
 "model": "Waymo I-Pace",
@@ -1255,7 +1481,9 @@
 "washed_min": 473,
 "wash_h": 96.0,
 "soil": 0.0,
-"soil_rate": 1.361
+"soil_rate": 1.361,
+"use": 1.113,
+"speed": 0.867
 },
 {
 "model": "Waymo Ojai",
@@ -1266,7 +1494,9 @@
 "washed_min": 1809,
 "wash_h": 59.0,
 "soil": 0.0364,
-"soil_rate": 0.633
+"soil_rate": 0.633,
+"use": 0.994,
+"speed": 0.991
 },
 {
 "model": "Tesla Model Y",
@@ -1277,7 +1507,9 @@
 "washed_min": 2607,
 "wash_h": 86.0,
 "soil": 0.2187,
-"soil_rate": 1.639
+"soil_rate": 1.639,
+"use": 1.081,
+"speed": 0.997
 },
 {
 "model": "Lucid Gravity",
@@ -1288,7 +1520,9 @@
 "washed_min": 2883,
 "wash_h": 53.0,
 "soil": 0.2658,
-"soil_rate": 1.681
+"soil_rate": 1.681,
+"use": 0.996,
+"speed": 0.897
 },
 {
 "model": "Lucid Gravity",
@@ -1299,7 +1533,9 @@
 "washed_min": 1746,
 "wash_h": 55.0,
 "soil": 0.1282,
-"soil_rate": 0.641
+"soil_rate": 0.641,
+"use": 1.013,
+"speed": 0.927
 },
 {
 "model": "Tesla Model Y",
@@ -1310,7 +1546,9 @@
 "washed_min": 2275,
 "wash_h": 96.0,
 "soil": 0.0659,
-"soil_rate": 0.915
+"soil_rate": 0.915,
+"use": 0.931,
+"speed": 0.955
 },
 {
 "model": "Zoox Robotaxi",
@@ -1321,7 +1559,9 @@
 "washed_min": 2438,
 "wash_h": 80.0,
 "soil": 0.239,
-"soil_rate": 0.966
+"soil_rate": 0.966,
+"use": 0.925,
+"speed": 1.062
 },
 {
 "model": "Zoox Robotaxi",
@@ -1332,7 +1572,9 @@
 "washed_min": 2446,
 "wash_h": 73.0,
 "soil": 0.1076,
-"soil_rate": 1.341
+"soil_rate": 1.341,
+"use": 0.987,
+"speed": 1.081
 },
 {
 "model": "Waymo Ojai",
@@ -1343,7 +1585,9 @@
 "washed_min": 625,
 "wash_h": 55.0,
 "soil": 0.0031,
-"soil_rate": 0.503
+"soil_rate": 0.503,
+"use": 0.957,
+"speed": 1.038
 },
 {
 "model": "Waymo Ojai",
@@ -1354,7 +1598,9 @@
 "washed_min": 685,
 "wash_h": 58.0,
 "soil": 0.0079,
-"soil_rate": 0.906
+"soil_rate": 0.906,
+"use": 1.177,
+"speed": 0.985
 },
 {
 "model": "Waymo I-Pace",
@@ -1365,7 +1611,9 @@
 "washed_min": 617,
 "wash_h": 80.0,
 "soil": 0.0823,
-"soil_rate": 1.374
+"soil_rate": 1.374,
+"use": 1.155,
+"speed": 0.937
 },
 {
 "model": "Tesla Model Y",
@@ -1376,7 +1624,9 @@
 "washed_min": 2411,
 "wash_h": 64.0,
 "soil": 0.0092,
-"soil_rate": 0.509
+"soil_rate": 0.509,
+"use": 0.936,
+"speed": 0.882
 },
 {
 "model": "Tesla Model Y",
@@ -1387,7 +1637,9 @@
 "washed_min": 1675,
 "wash_h": 69.0,
 "soil": 0.0,
-"soil_rate": 0.524
+"soil_rate": 0.524,
+"use": 1.0,
+"speed": 1.013
 },
 {
 "model": "Tesla Model Y",
@@ -1398,7 +1650,9 @@
 "washed_min": 1090,
 "wash_h": 88.0,
 "soil": 0.0,
-"soil_rate": 0.513
+"soil_rate": 0.513,
+"use": 0.91,
+"speed": 1.076
 },
 {
 "model": "Jaguar I-PACE AV",
@@ -1409,7 +1663,9 @@
 "washed_min": 4066,
 "wash_h": 69.0,
 "soil": 0.0,
-"soil_rate": 1.357
+"soil_rate": 1.357,
+"use": 1.021,
+"speed": 0.959
 },
 {
 "model": "Zoox Robotaxi",
@@ -1420,7 +1676,9 @@
 "washed_min": 1966,
 "wash_h": 65.0,
 "soil": 0.1064,
-"soil_rate": 0.692
+"soil_rate": 0.692,
+"use": 1.074,
+"speed": 0.956
 },
 {
 "model": "Tesla Model Y",
@@ -1431,7 +1689,9 @@
 "washed_min": 1002,
 "wash_h": 68.0,
 "soil": 0.006,
-"soil_rate": 0.57
+"soil_rate": 0.57,
+"use": 1.082,
+"speed": 0.943
 },
 {
 "model": "Waymo Ojai",
@@ -1442,7 +1702,9 @@
 "washed_min": 2679,
 "wash_h": 93.0,
 "soil": 0.2484,
-"soil_rate": 1.792
+"soil_rate": 1.792,
+"use": 0.982,
+"speed": 1.009
 },
 {
 "model": "Zoox Robotaxi",
@@ -1453,7 +1715,9 @@
 "washed_min": 3341,
 "wash_h": 67.0,
 "soil": 0.0049,
-"soil_rate": 0.503
+"soil_rate": 0.503,
+"use": 0.986,
+"speed": 1.075
 },
 {
 "model": "Tesla Model Y",
@@ -1464,7 +1728,9 @@
 "washed_min": 3048,
 "wash_h": 54.0,
 "soil": 0.0,
-"soil_rate": 1.209
+"soil_rate": 1.209,
+"use": 1.005,
+"speed": 0.977
 },
 {
 "model": "Waymo Ojai",
@@ -1475,7 +1741,9 @@
 "washed_min": 2054,
 "wash_h": 64.0,
 "soil": 0.0628,
-"soil_rate": 0.776
+"soil_rate": 0.776,
+"use": 1.005,
+"speed": 0.947
 },
 {
 "model": "Waymo I-Pace",
@@ -1486,7 +1754,9 @@
 "washed_min": 1990,
 "wash_h": 74.0,
 "soil": 0.0,
-"soil_rate": 0.515
+"soil_rate": 0.515,
+"use": 1.034,
+"speed": 1.062
 },
 {
 "model": "Lucid Gravity",
@@ -1497,7 +1767,9 @@
 "washed_min": 3289,
 "wash_h": 60.0,
 "soil": 0.1945,
-"soil_rate": 0.978
+"soil_rate": 0.978,
+"use": 1.169,
+"speed": 0.879
 },
 {
 "model": "Tesla Model Y",
@@ -1508,7 +1780,9 @@
 "washed_min": 4666,
 "wash_h": 96.0,
 "soil": 0.0,
-"soil_rate": 0.5
+"soil_rate": 0.5,
+"use": 0.98,
+"speed": 0.989
 },
 {
 "model": "Waymo I-Pace",
@@ -1519,7 +1793,9 @@
 "washed_min": 2724,
 "wash_h": 84.0,
 "soil": 0.0,
-"soil_rate": 1.079
+"soil_rate": 1.079,
+"use": 1.162,
+"speed": 0.932
 },
 {
 "model": "Waymo I-Pace",
@@ -1530,7 +1806,9 @@
 "washed_min": 1075,
 "wash_h": 65.0,
 "soil": 0.0,
-"soil_rate": 0.832
+"soil_rate": 0.832,
+"use": 1.104,
+"speed": 0.949
 },
 {
 "model": "Zoox Robotaxi",
@@ -1541,7 +1819,9 @@
 "washed_min": 414,
 "wash_h": 78.0,
 "soil": 0.0,
-"soil_rate": 1.182
+"soil_rate": 1.182,
+"use": 1.018,
+"speed": 1.0
 },
 {
 "model": "Lucid Gravity",
@@ -1552,7 +1832,9 @@
 "washed_min": 562,
 "wash_h": 75.0,
 "soil": 0.0,
-"soil_rate": 0.647
+"soil_rate": 0.647,
+"use": 1.007,
+"speed": 1.062
 },
 {
 "model": "Lucid Gravity",
@@ -1563,7 +1845,9 @@
 "washed_min": 329,
 "wash_h": 54.0,
 "soil": 0.0022,
-"soil_rate": 0.505
+"soil_rate": 0.505,
+"use": 1.106,
+"speed": 0.958
 },
 {
 "model": "Waymo Ojai",
@@ -1574,7 +1858,9 @@
 "washed_min": 3930,
 "wash_h": 92.0,
 "soil": 0.2343,
-"soil_rate": 1.462
+"soil_rate": 1.462,
+"use": 1.013,
+"speed": 1.014
 },
 {
 "model": "Zoox Robotaxi",
@@ -1585,7 +1871,9 @@
 "washed_min": 379,
 "wash_h": 63.0,
 "soil": 0.0,
-"soil_rate": 1.958
+"soil_rate": 1.958,
+"use": 0.929,
+"speed": 1.097
 },
 {
 "model": "Waymo I-Pace",
@@ -1596,7 +1884,9 @@
 "washed_min": 4394,
 "wash_h": 85.0,
 "soil": 0.1327,
-"soil_rate": 1.136
+"soil_rate": 1.136,
+"use": 0.983,
+"speed": 1.016
 },
 {
 "model": "Waymo Ojai",
@@ -1607,7 +1897,9 @@
 "washed_min": 3143,
 "wash_h": 78.0,
 "soil": 0.0,
-"soil_rate": 0.532
+"soil_rate": 0.532,
+"use": 0.909,
+"speed": 0.917
 },
 {
 "model": "Waymo I-Pace",
@@ -1618,7 +1910,9 @@
 "washed_min": 455,
 "wash_h": 71.0,
 "soil": 0.0147,
-"soil_rate": 0.868
+"soil_rate": 0.868,
+"use": 1.131,
+"speed": 1.045
 },
 {
 "model": "Lucid Gravity",
@@ -1629,7 +1923,9 @@
 "washed_min": 2627,
 "wash_h": 73.0,
 "soil": 0.0686,
-"soil_rate": 0.617
+"soil_rate": 0.617,
+"use": 1.139,
+"speed": 0.884
 },
 {
 "model": "Waymo Ojai",
@@ -1640,7 +1936,9 @@
 "washed_min": 705,
 "wash_h": 71.0,
 "soil": 0.009,
-"soil_rate": 0.775
+"soil_rate": 0.775,
+"use": 1.035,
+"speed": 1.07
 },
 {
 "model": "Zoox VH6",
@@ -1651,7 +1949,9 @@
 "washed_min": 2242,
 "wash_h": 86.0,
 "soil": 0.0,
-"soil_rate": 0.51
+"soil_rate": 0.51,
+"use": 1.108,
+"speed": 1.028
 },
 {
 "model": "Waymo Ojai",
@@ -1662,7 +1962,9 @@
 "washed_min": 692,
 "wash_h": 49.0,
 "soil": 0.0721,
-"soil_rate": 1.16
+"soil_rate": 1.16,
+"use": 1.046,
+"speed": 0.882
 },
 {
 "model": "Jaguar I-PACE AV",
@@ -1673,7 +1975,9 @@
 "washed_min": 3331,
 "wash_h": 54.0,
 "soil": 0.0,
-"soil_rate": 0.866
+"soil_rate": 0.866,
+"use": 1.138,
+"speed": 0.935
 },
 {
 "model": "Zoox Robotaxi",
@@ -1684,7 +1988,9 @@
 "washed_min": 96,
 "wash_h": 83.0,
 "soil": 0.0,
-"soil_rate": 0.5
+"soil_rate": 0.5,
+"use": 1.043,
+"speed": 0.969
 },
 {
 "model": "Tesla Model Y",
@@ -1695,7 +2001,9 @@
 "washed_min": 1357,
 "wash_h": 81.0,
 "soil": 0.0,
-"soil_rate": 1.01
+"soil_rate": 1.01,
+"use": 0.915,
+"speed": 0.98
 },
 {
 "model": "Waymo Ojai",
@@ -1706,7 +2014,9 @@
 "washed_min": 3756,
 "wash_h": 69.0,
 "soil": 0.2747,
-"soil_rate": 1.486
+"soil_rate": 1.486,
+"use": 1.002,
+"speed": 0.892
 },
 {
 "model": "Waymo I-Pace",
@@ -1717,7 +2027,9 @@
 "washed_min": 1946,
 "wash_h": 59.0,
 "soil": 0.0363,
-"soil_rate": 0.699
+"soil_rate": 0.699,
+"use": 0.943,
+"speed": 0.913
 },
 {
 "model": "Zoox Robotaxi",
@@ -1728,7 +2040,9 @@
 "washed_min": 1148,
 "wash_h": 59.0,
 "soil": 0.0,
-"soil_rate": 1.788
+"soil_rate": 1.788,
+"use": 1.04,
+"speed": 0.902
 },
 {
 "model": "Tesla Model Y",
@@ -1739,7 +2053,9 @@
 "washed_min": 199,
 "wash_h": 79.0,
 "soil": 0.0014,
-"soil_rate": 1.972
+"soil_rate": 1.972,
+"use": 1.057,
+"speed": 0.93
 },
 {
 "model": "Tesla Model Y",
@@ -1750,7 +2066,9 @@
 "washed_min": 625,
 "wash_h": 65.0,
 "soil": 0.0605,
-"soil_rate": 1.051
+"soil_rate": 1.051,
+"use": 0.888,
+"speed": 0.858
 },
 {
 "model": "Waymo Ojai",
@@ -1761,7 +2079,9 @@
 "washed_min": 2370,
 "wash_h": 67.0,
 "soil": 0.1704,
-"soil_rate": 1.548
+"soil_rate": 1.548,
+"use": 0.941,
+"speed": 0.98
 },
 {
 "model": "Lucid Gravity",
@@ -1772,7 +2092,9 @@
 "washed_min": 590,
 "wash_h": 95.0,
 "soil": 0.0015,
-"soil_rate": 0.5
+"soil_rate": 0.5,
+"use": 1.148,
+"speed": 0.961
 },
 {
 "model": "Zoox Robotaxi",
@@ -1783,7 +2105,9 @@
 "washed_min": 231,
 "wash_h": 51.0,
 "soil": 0.0,
-"soil_rate": 0.526
+"soil_rate": 0.526,
+"use": 0.949,
+"speed": 0.893
 },
 {
 "model": "Zoox Robotaxi",
@@ -1794,7 +2118,9 @@
 "washed_min": 3488,
 "wash_h": 64.0,
 "soil": 0.2848,
-"soil_rate": 1.518
+"soil_rate": 1.518,
+"use": 0.924,
+"speed": 1.096
 },
 {
 "model": "Lucid Gravity",
@@ -1805,7 +2131,9 @@
 "washed_min": 4464,
 "wash_h": 84.0,
 "soil": 0.2938,
-"soil_rate": 1.903
+"soil_rate": 1.903,
+"use": 0.905,
+"speed": 0.879
 },
 {
 "model": "Waymo Ojai",
@@ -1816,7 +2144,9 @@
 "washed_min": 4779,
 "wash_h": 91.0,
 "soil": 0.2392,
-"soil_rate": 1.208
+"soil_rate": 1.208,
+"use": 0.935,
+"speed": 1.051
 },
 {
 "model": "Zoox Robotaxi",
@@ -1827,7 +2157,9 @@
 "washed_min": 610,
 "wash_h": 55.0,
 "soil": 0.0,
-"soil_rate": 1.454
+"soil_rate": 1.454,
+"use": 1.013,
+"speed": 0.929
 },
 {
 "model": "Tesla Model Y",
@@ -1838,7 +2170,9 @@
 "washed_min": 639,
 "wash_h": 93.0,
 "soil": 0.0,
-"soil_rate": 0.635
+"soil_rate": 0.635,
+"use": 1.175,
+"speed": 0.948
 },
 {
 "model": "Zoox Robotaxi",
@@ -1849,7 +2183,9 @@
 "washed_min": 2365,
 "wash_h": 62.0,
 "soil": 0.0,
-"soil_rate": 0.885
+"soil_rate": 0.885,
+"use": 1.084,
+"speed": 0.904
 },
 {
 "model": "Zoox Robotaxi",
@@ -1860,7 +2196,9 @@
 "washed_min": 391,
 "wash_h": 49.0,
 "soil": 0.0,
-"soil_rate": 1.329
+"soil_rate": 1.329,
+"use": 1.083,
+"speed": 0.946
 },
 {
 "model": "Zoox Robotaxi",
@@ -1871,7 +2209,9 @@
 "washed_min": 3813,
 "wash_h": 78.0,
 "soil": 0.0782,
-"soil_rate": 1.018
+"soil_rate": 1.018,
+"use": 0.955,
+"speed": 0.935
 },
 {
 "model": "Tesla Model Y",
@@ -1882,7 +2222,9 @@
 "washed_min": 3070,
 "wash_h": 82.0,
 "soil": 0.004,
-"soil_rate": 0.51
+"soil_rate": 0.51,
+"use": 1.039,
+"speed": 0.941
 },
 {
 "model": "Jaguar I-PACE AV",
@@ -1893,7 +2235,9 @@
 "washed_min": 1174,
 "wash_h": 87.0,
 "soil": 0.0412,
-"soil_rate": 0.67
+"soil_rate": 0.67,
+"use": 1.126,
+"speed": 0.934
 },
 {
 "model": "Lucid Gravity",
@@ -1904,7 +2248,9 @@
 "washed_min": 2728,
 "wash_h": 53.0,
 "soil": 0.0465,
-"soil_rate": 0.564
+"soil_rate": 0.564,
+"use": 1.007,
+"speed": 1.042
 },
 {
 "model": "Tesla Model Y",
@@ -1915,7 +2261,9 @@
 "washed_min": 730,
 "wash_h": 80.0,
 "soil": 0.003,
-"soil_rate": 0.738
+"soil_rate": 0.738,
+"use": 1.122,
+"speed": 0.935
 },
 {
 "model": "Waymo Ojai",
@@ -1926,7 +2274,9 @@
 "washed_min": 1076,
 "wash_h": 86.0,
 "soil": 0.0442,
-"soil_rate": 1.665
+"soil_rate": 1.665,
+"use": 0.972,
+"speed": 0.982
 },
 {
 "model": "Zoox Robotaxi",
@@ -1937,7 +2287,9 @@
 "washed_min": 477,
 "wash_h": 86.0,
 "soil": 0.0826,
-"soil_rate": 1.988
+"soil_rate": 1.988,
+"use": 0.956,
+"speed": 0.954
 },
 {
 "model": "Zoox Robotaxi",
@@ -1948,7 +2300,9 @@
 "washed_min": 3631,
 "wash_h": 68.0,
 "soil": 0.0962,
-"soil_rate": 0.685
+"soil_rate": 0.685,
+"use": 1.165,
+"speed": 1.08
 },
 {
 "model": "Zoox Robotaxi",
@@ -1959,7 +2313,9 @@
 "washed_min": 1919,
 "wash_h": 88.0,
 "soil": 0.2957,
-"soil_rate": 1.187
+"soil_rate": 1.187,
+"use": 1.079,
+"speed": 0.923
 },
 {
 "model": "Tesla Model Y",
@@ -1970,7 +2326,9 @@
 "washed_min": 1819,
 "wash_h": 64.0,
 "soil": 0.0,
-"soil_rate": 0.851
+"soil_rate": 0.851,
+"use": 1.029,
+"speed": 0.986
 },
 {
 "model": "Waymo Ojai",
@@ -1981,7 +2339,9 @@
 "washed_min": 2914,
 "wash_h": 51.0,
 "soil": 0.0,
-"soil_rate": 0.924
+"soil_rate": 0.924,
+"use": 1.016,
+"speed": 0.898
 },
 {
 "model": "Tesla Model Y",
@@ -1992,7 +2352,9 @@
 "washed_min": 2387,
 "wash_h": 62.0,
 "soil": 0.0,
-"soil_rate": 0.517
+"soil_rate": 0.517,
+"use": 1.133,
+"speed": 0.95
 },
 {
 "model": "Zoox Robotaxi",
@@ -2003,7 +2365,9 @@
 "washed_min": 2567,
 "wash_h": 84.0,
 "soil": 0.0609,
-"soil_rate": 0.906
+"soil_rate": 0.906,
+"use": 1.14,
+"speed": 0.894
 },
 {
 "model": "Waymo I-Pace",
@@ -2014,7 +2378,9 @@
 "washed_min": 2841,
 "wash_h": 53.0,
 "soil": 0.084,
-"soil_rate": 0.835
+"soil_rate": 0.835,
+"use": 0.995,
+"speed": 1.056
 },
 {
 "model": "Zoox Robotaxi",
@@ -2025,7 +2391,9 @@
 "washed_min": 279,
 "wash_h": 76.0,
 "soil": 0.0,
-"soil_rate": 0.507
+"soil_rate": 0.507,
+"use": 0.959,
+"speed": 0.934
 },
 {
 "model": "Zoox Robotaxi",
@@ -2036,7 +2404,9 @@
 "washed_min": 3664,
 "wash_h": 80.0,
 "soil": 0.0,
-"soil_rate": 0.565
+"soil_rate": 0.565,
+"use": 0.929,
+"speed": 0.883
 },
 {
 "model": "Waymo Ojai",
@@ -2047,7 +2417,9 @@
 "washed_min": 705,
 "wash_h": 72.0,
 "soil": 0.0,
-"soil_rate": 0.636
+"soil_rate": 0.636,
+"use": 1.032,
+"speed": 1.092
 },
 {
 "model": "Waymo Ojai",
@@ -2058,7 +2430,9 @@
 "washed_min": 2860,
 "wash_h": 50.0,
 "soil": 0.0,
-"soil_rate": 0.544
+"soil_rate": 0.544,
+"use": 1.031,
+"speed": 1.067
 },
 {
 "model": "Waymo I-Pace",
@@ -2069,7 +2443,9 @@
 "washed_min": 2800,
 "wash_h": 81.0,
 "soil": 0.0,
-"soil_rate": 0.5
+"soil_rate": 0.5,
+"use": 0.956,
+"speed": 0.879
 },
 {
 "model": "Zoox Robotaxi",
@@ -2080,7 +2456,9 @@
 "washed_min": 3589,
 "wash_h": 72.0,
 "soil": 0.0699,
-"soil_rate": 0.899
+"soil_rate": 0.899,
+"use": 1.154,
+"speed": 0.993
 },
 {
 "model": "Tesla Model Y",
@@ -2091,7 +2469,9 @@
 "washed_min": 4186,
 "wash_h": 85.0,
 "soil": 0.0,
-"soil_rate": 1.642
+"soil_rate": 1.642,
+"use": 1.031,
+"speed": 0.992
 },
 {
 "model": "Zoox Robotaxi",
@@ -2102,7 +2482,9 @@
 "washed_min": 3128,
 "wash_h": 92.0,
 "soil": 0.038,
-"soil_rate": 0.653
+"soil_rate": 0.653,
+"use": 1.016,
+"speed": 1.035
 },
 {
 "model": "Waymo Ojai",
@@ -2113,7 +2495,9 @@
 "washed_min": 5036,
 "wash_h": 94.0,
 "soil": 0.0,
-"soil_rate": 1.703
+"soil_rate": 1.703,
+"use": 1.111,
+"speed": 0.924
 },
 {
 "model": "Waymo Ojai",
@@ -2124,7 +2508,9 @@
 "washed_min": 3846,
 "wash_h": 75.0,
 "soil": 0.0435,
-"soil_rate": 0.829
+"soil_rate": 0.829,
+"use": 1.026,
+"speed": 0.91
 },
 {
 "model": "Zoox Robotaxi",
@@ -2135,7 +2521,9 @@
 "washed_min": 88,
 "wash_h": 70.0,
 "soil": 0.0,
-"soil_rate": 0.6
+"soil_rate": 0.6,
+"use": 1.07,
+"speed": 0.966
 },
 {
 "model": "Waymo Ojai",
@@ -2146,7 +2534,9 @@
 "washed_min": 1536,
 "wash_h": 55.0,
 "soil": 0.0,
-"soil_rate": 0.509
+"soil_rate": 0.509,
+"use": 1.006,
+"speed": 1.034
 },
 {
 "model": "Waymo Ojai",
@@ -2157,7 +2547,9 @@
 "washed_min": 2811,
 "wash_h": 51.0,
 "soil": 0.2268,
-"soil_rate": 1.431
+"soil_rate": 1.431,
+"use": 0.987,
+"speed": 0.899
 },
 {
 "model": "Tesla Model Y",
@@ -2168,7 +2560,9 @@
 "washed_min": 1179,
 "wash_h": 55.0,
 "soil": 0.0,
-"soil_rate": 1.235
+"soil_rate": 1.235,
+"use": 0.98,
+"speed": 0.986
 },
 {
 "model": "Zoox Robotaxi",
@@ -2179,7 +2573,9 @@
 "washed_min": 584,
 "wash_h": 88.0,
 "soil": 0.0,
-"soil_rate": 1.402
+"soil_rate": 1.402,
+"use": 0.899,
+"speed": 0.88
 },
 {
 "model": "Zoox Robotaxi",
@@ -2190,7 +2586,9 @@
 "washed_min": 2922,
 "wash_h": 62.0,
 "soil": 0.0168,
-"soil_rate": 1.315
+"soil_rate": 1.315,
+"use": 1.108,
+"speed": 0.896
 },
 {
 "model": "Lucid Gravity",
@@ -2201,7 +2599,9 @@
 "washed_min": 1763,
 "wash_h": 69.0,
 "soil": 0.1132,
-"soil_rate": 1.713
+"soil_rate": 1.713,
+"use": 0.971,
+"speed": 1.055
 },
 {
 "model": "Waymo I-Pace",
@@ -2212,7 +2612,9 @@
 "washed_min": 68,
 "wash_h": 63.0,
 "soil": 0.0,
-"soil_rate": 0.859
+"soil_rate": 0.859,
+"use": 1.121,
+"speed": 0.935
 },
 {
 "model": "Waymo Ojai",
@@ -2223,7 +2625,9 @@
 "washed_min": 3448,
 "wash_h": 65.0,
 "soil": 0.0622,
-"soil_rate": 0.873
+"soil_rate": 0.873,
+"use": 1.133,
+"speed": 1.058
 },
 {
 "model": "Tesla Model Y",
@@ -2234,7 +2638,9 @@
 "washed_min": 432,
 "wash_h": 69.0,
 "soil": 0.0,
-"soil_rate": 0.949
+"soil_rate": 0.949,
+"use": 1.143,
+"speed": 0.934
 },
 {
 "model": "Zoox Robotaxi",
@@ -2245,7 +2651,9 @@
 "washed_min": 3096,
 "wash_h": 63.0,
 "soil": 0.0027,
-"soil_rate": 0.57
+"soil_rate": 0.57,
+"use": 0.936,
+"speed": 0.937
 },
 {
 "model": "Zoox Robotaxi",
@@ -2256,7 +2664,9 @@
 "washed_min": 3184,
 "wash_h": 77.0,
 "soil": 0.0,
-"soil_rate": 1.211
+"soil_rate": 1.211,
+"use": 0.977,
+"speed": 0.921
 },
 {
 "model": "Waymo Ojai",
@@ -2267,7 +2677,9 @@
 "washed_min": 762,
 "wash_h": 77.0,
 "soil": 0.1297,
-"soil_rate": 1.137
+"soil_rate": 1.137,
+"use": 1.005,
+"speed": 0.93
 },
 {
 "model": "Waymo Ojai",
@@ -2278,7 +2690,9 @@
 "washed_min": 1484,
 "wash_h": 54.0,
 "soil": 0.1154,
-"soil_rate": 1.203
+"soil_rate": 1.203,
+"use": 1.017,
+"speed": 1.003
 },
 {
 "model": "Tesla Model Y",
@@ -2289,7 +2703,9 @@
 "washed_min": 3168,
 "wash_h": 57.0,
 "soil": 0.0655,
-"soil_rate": 0.712
+"soil_rate": 0.712,
+"use": 0.98,
+"speed": 1.057
 },
 {
 "model": "Zoox Robotaxi",
@@ -2300,7 +2716,9 @@
 "washed_min": 633,
 "wash_h": 79.0,
 "soil": 0.086,
-"soil_rate": 1.77
+"soil_rate": 1.77,
+"use": 1.002,
+"speed": 1.051
 },
 {
 "model": "Lucid Gravity",
@@ -2311,7 +2729,9 @@
 "washed_min": 2528,
 "wash_h": 62.0,
 "soil": 0.0005,
-"soil_rate": 0.683
+"soil_rate": 0.683,
+"use": 1.048,
+"speed": 0.852
 },
 {
 "model": "Lucid Gravity",
@@ -2322,7 +2742,9 @@
 "washed_min": 2472,
 "wash_h": 74.0,
 "soil": 0.024,
-"soil_rate": 0.588
+"soil_rate": 0.588,
+"use": 0.952,
+"speed": 0.921
 },
 {
 "model": "Zoox Robotaxi",
@@ -2333,7 +2755,9 @@
 "washed_min": 34,
 "wash_h": 93.0,
 "soil": 0.0,
-"soil_rate": 0.588
+"soil_rate": 0.588,
+"use": 1.066,
+"speed": 1.098
 },
 {
 "model": "Waymo Ojai",
@@ -2344,7 +2768,9 @@
 "washed_min": 4156,
 "wash_h": 79.0,
 "soil": 0.1651,
-"soil_rate": 0.919
+"soil_rate": 0.919,
+"use": 0.979,
+"speed": 0.979
 },
 {
 "model": "Zoox Robotaxi",
@@ -2355,7 +2781,9 @@
 "washed_min": 640,
 "wash_h": 59.0,
 "soil": 0.0783,
-"soil_rate": 1.667
+"soil_rate": 1.667,
+"use": 0.922,
+"speed": 0.852
 },
 {
 "model": "Tesla Model Y",
@@ -2366,7 +2794,9 @@
 "washed_min": 3749,
 "wash_h": 68.0,
 "soil": 0.0,
-"soil_rate": 0.506
+"soil_rate": 0.506,
+"use": 1.024,
+"speed": 0.854
 },
 {
 "model": "Zoox Robotaxi",
@@ -2377,7 +2807,9 @@
 "washed_min": 389,
 "wash_h": 69.0,
 "soil": 0.002,
-"soil_rate": 1.467
+"soil_rate": 1.467,
+"use": 1.157,
+"speed": 1.031
 },
 {
 "model": "Zoox Robotaxi",
@@ -2388,7 +2820,9 @@
 "washed_min": 128,
 "wash_h": 94.0,
 "soil": 0.005,
-"soil_rate": 0.864
+"soil_rate": 0.864,
+"use": 0.903,
+"speed": 1.055
 },
 {
 "model": "Tesla Model Y",
@@ -2399,7 +2833,9 @@
 "washed_min": 158,
 "wash_h": 48.0,
 "soil": 0.0196,
-"soil_rate": 1.165
+"soil_rate": 1.165,
+"use": 0.999,
+"speed": 1.028
 },
 {
 "model": "Tesla Model Y",
@@ -2410,7 +2846,9 @@
 "washed_min": 1016,
 "wash_h": 52.0,
 "soil": 0.0,
-"soil_rate": 0.988
+"soil_rate": 0.988,
+"use": 0.958,
+"speed": 0.987
 },
 {
 "model": "Zoox Robotaxi",
@@ -2421,7 +2859,9 @@
 "washed_min": 588,
 "wash_h": 71.0,
 "soil": 0.0,
-"soil_rate": 1.586
+"soil_rate": 1.586,
+"use": 1.009,
+"speed": 0.953
 },
 {
 "model": "Zoox Robotaxi",
@@ -2432,7 +2872,9 @@
 "washed_min": 3004,
 "wash_h": 72.0,
 "soil": 0.0,
-"soil_rate": 0.508
+"soil_rate": 0.508,
+"use": 1.055,
+"speed": 1.004
 },
 {
 "model": "Tesla Model Y",
@@ -2443,7 +2885,9 @@
 "washed_min": 1032,
 "wash_h": 80.0,
 "soil": 0.2878,
-"soil_rate": 1.744
+"soil_rate": 1.744,
+"use": 0.924,
+"speed": 1.019
 },
 {
 "model": "Tesla Cybercab",
@@ -2454,7 +2898,9 @@
 "washed_min": 601,
 "wash_h": 57.0,
 "soil": 0.0122,
-"soil_rate": 1.864
+"soil_rate": 1.864,
+"use": 1.027,
+"speed": 0.928
 },
 {
 "model": "Jaguar I-PACE AV",
@@ -2465,7 +2911,9 @@
 "washed_min": 2976,
 "wash_h": 94.0,
 "soil": 0.2779,
-"soil_rate": 1.28
+"soil_rate": 1.28,
+"use": 0.893,
+"speed": 1.061
 },
 {
 "model": "Tesla Model Y",
@@ -2476,7 +2924,9 @@
 "washed_min": 640,
 "wash_h": 80.0,
 "soil": 0.0,
-"soil_rate": 0.501
+"soil_rate": 0.501,
+"use": 1.051,
+"speed": 1.059
 },
 {
 "model": "Waymo I-Pace",
@@ -2487,7 +2937,9 @@
 "washed_min": 5052,
 "wash_h": 95.0,
 "soil": 0.2581,
-"soil_rate": 1.366
+"soil_rate": 1.366,
+"use": 0.914,
+"speed": 0.902
 },
 {
 "model": "Tesla Model Y",
@@ -2498,7 +2950,9 @@
 "washed_min": 2794,
 "wash_h": 63.0,
 "soil": 0.0,
-"soil_rate": 0.879
+"soil_rate": 0.879,
+"use": 0.889,
+"speed": 0.875
 },
 {
 "model": "Tesla Model Y",
@@ -2509,7 +2963,9 @@
 "washed_min": 433,
 "wash_h": 90.0,
 "soil": 0.0,
-"soil_rate": 0.613
+"soil_rate": 0.613,
+"use": 1.174,
+"speed": 0.96
 },
 {
 "model": "Lucid Gravity",
@@ -2520,7 +2976,9 @@
 "washed_min": 3822,
 "wash_h": 71.0,
 "soil": 0.2085,
-"soil_rate": 0.99
+"soil_rate": 0.99,
+"use": 1.148,
+"speed": 1.078
 },
 {
 "model": "Zoox Robotaxi",
@@ -2531,7 +2989,9 @@
 "washed_min": 3654,
 "wash_h": 71.0,
 "soil": 0.0371,
-"soil_rate": 0.568
+"soil_rate": 0.568,
+"use": 0.937,
+"speed": 1.047
 },
 {
 "model": "Waymo Ojai",
@@ -2542,7 +3002,9 @@
 "washed_min": 731,
 "wash_h": 59.0,
 "soil": 0.002,
-"soil_rate": 0.515
+"soil_rate": 0.515,
+"use": 1.151,
+"speed": 1.038
 },
 {
 "model": "Tesla Model Y",
@@ -2553,7 +3015,9 @@
 "washed_min": 799,
 "wash_h": 51.0,
 "soil": 0.0,
-"soil_rate": 0.892
+"soil_rate": 0.892,
+"use": 1.064,
+"speed": 0.944
 },
 {
 "model": "Tesla Model Y",
@@ -2564,7 +3028,9 @@
 "washed_min": 4820,
 "wash_h": 92.0,
 "soil": 0.1137,
-"soil_rate": 0.999
+"soil_rate": 0.999,
+"use": 1.053,
+"speed": 0.998
 },
 {
 "model": "Jaguar I-PACE AV",
@@ -2575,7 +3041,9 @@
 "washed_min": 621,
 "wash_h": 95.0,
 "soil": 0.0985,
-"soil_rate": 1.504
+"soil_rate": 1.504,
+"use": 0.939,
+"speed": 0.961
 },
 {
 "model": "Zoox Robotaxi",
@@ -2586,7 +3054,9 @@
 "washed_min": 3882,
 "wash_h": 89.0,
 "soil": 0.0077,
-"soil_rate": 1.03
+"soil_rate": 1.03,
+"use": 1.021,
+"speed": 0.984
 },
 {
 "model": "Waymo I-Pace",
@@ -2597,7 +3067,9 @@
 "washed_min": 2874,
 "wash_h": 61.0,
 "soil": 0.0,
-"soil_rate": 1.324
+"soil_rate": 1.324,
+"use": 0.976,
+"speed": 0.876
 },
 {
 "model": "Lucid Gravity",
@@ -2608,7 +3080,9 @@
 "washed_min": 3469,
 "wash_h": 71.0,
 "soil": 0.1057,
-"soil_rate": 1.053
+"soil_rate": 1.053,
+"use": 0.917,
+"speed": 0.969
 },
 {
 "model": "Waymo Ojai",
@@ -2619,7 +3093,9 @@
 "washed_min": 1682,
 "wash_h": 52.0,
 "soil": 0.0233,
-"soil_rate": 0.634
+"soil_rate": 0.634,
+"use": 0.895,
+"speed": 0.862
 },
 {
 "model": "Tesla Model Y",
@@ -2630,7 +3106,9 @@
 "washed_min": 3255,
 "wash_h": 77.0,
 "soil": 0.0,
-"soil_rate": 1.222
+"soil_rate": 1.222,
+"use": 0.962,
+"speed": 1.066
 },
 {
 "model": "Zoox Robotaxi",
@@ -2641,7 +3119,9 @@
 "washed_min": 3378,
 "wash_h": 64.0,
 "soil": 0.2335,
-"soil_rate": 1.116
+"soil_rate": 1.116,
+"use": 0.923,
+"speed": 1.068
 },
 {
 "model": "Zoox Robotaxi",
@@ -2652,7 +3132,9 @@
 "washed_min": 4269,
 "wash_h": 93.0,
 "soil": 0.0,
-"soil_rate": 1.177
+"soil_rate": 1.177,
+"use": 1.085,
+"speed": 0.882
 },
 {
 "model": "Lucid Gravity",
@@ -2663,7 +3145,9 @@
 "washed_min": 3216,
 "wash_h": 94.0,
 "soil": 0.0408,
-"soil_rate": 0.628
+"soil_rate": 0.628,
+"use": 1.008,
+"speed": 0.928
 },
 {
 "model": "Waymo I-Pace",
@@ -2674,7 +3158,9 @@
 "washed_min": 2620,
 "wash_h": 50.0,
 "soil": 0.0035,
-"soil_rate": 0.553
+"soil_rate": 0.553,
+"use": 1.008,
+"speed": 0.948
 },
 {
 "model": "Zoox Robotaxi",
@@ -2685,7 +3171,9 @@
 "washed_min": 558,
 "wash_h": 65.0,
 "soil": 0.0,
-"soil_rate": 0.501
+"soil_rate": 0.501,
+"use": 0.911,
+"speed": 1.027
 },
 {
 "model": "Zoox Robotaxi",
@@ -2696,7 +3184,9 @@
 "washed_min": 1501,
 "wash_h": 95.0,
 "soil": 0.0152,
-"soil_rate": 1.824
+"soil_rate": 1.824,
+"use": 1.091,
+"speed": 0.851
 },
 {
 "model": "Zoox Robotaxi",
@@ -2707,7 +3197,9 @@
 "washed_min": 571,
 "wash_h": 65.0,
 "soil": 0.0,
-"soil_rate": 1.56
+"soil_rate": 1.56,
+"use": 1.092,
+"speed": 0.99
 },
 {
 "model": "Zoox Robotaxi",
@@ -2718,7 +3210,9 @@
 "washed_min": 2782,
 "wash_h": 58.0,
 "soil": 0.014,
-"soil_rate": 0.874
+"soil_rate": 0.874,
+"use": 1.171,
+"speed": 1.068
 },
 {
 "model": "Zoox Robotaxi",
@@ -2729,7 +3223,9 @@
 "washed_min": 2398,
 "wash_h": 51.0,
 "soil": 0.0,
-"soil_rate": 0.544
+"soil_rate": 0.544,
+"use": 0.97,
+"speed": 0.982
 },
 {
 "model": "Tesla Model Y",
@@ -2740,7 +3236,9 @@
 "washed_min": 1367,
 "wash_h": 61.0,
 "soil": 0.0,
-"soil_rate": 0.841
+"soil_rate": 0.841,
+"use": 0.922,
+"speed": 1.017
 },
 {
 "model": "Tesla Model Y",
@@ -2751,7 +3249,9 @@
 "washed_min": 2172,
 "wash_h": 82.0,
 "soil": 0.0739,
-"soil_rate": 1.08
+"soil_rate": 1.08,
+"use": 1.09,
+"speed": 1.076
 },
 {
 "model": "Tesla Model Y",
@@ -2762,7 +3262,9 @@
 "washed_min": 2755,
 "wash_h": 49.0,
 "soil": 0.196,
-"soil_rate": 1.185
+"soil_rate": 1.185,
+"use": 1.086,
+"speed": 1.02
 },
 {
 "model": "Waymo Ojai",
@@ -2773,7 +3275,9 @@
 "washed_min": 3003,
 "wash_h": 60.0,
 "soil": 0.0029,
-"soil_rate": 0.504
+"soil_rate": 0.504,
+"use": 0.903,
+"speed": 1.045
 },
 {
 "model": "Tesla Model Y",
@@ -2784,7 +3288,9 @@
 "washed_min": 3696,
 "wash_h": 69.0,
 "soil": 0.2091,
-"soil_rate": 1.476
+"soil_rate": 1.476,
+"use": 0.981,
+"speed": 0.909
 },
 {
 "model": "Zoox Robotaxi",
@@ -2795,7 +3301,9 @@
 "washed_min": 4127,
 "wash_h": 87.0,
 "soil": 0.0021,
-"soil_rate": 0.502
+"soil_rate": 0.502,
+"use": 1.017,
+"speed": 0.915
 },
 {
 "model": "Tesla Model Y",
@@ -2806,7 +3314,9 @@
 "washed_min": 3109,
 "wash_h": 92.0,
 "soil": 0.0,
-"soil_rate": 0.512
+"soil_rate": 0.512,
+"use": 1.139,
+"speed": 1.039
 },
 {
 "model": "Waymo Ojai",
@@ -2817,7 +3327,9 @@
 "washed_min": 96,
 "wash_h": 87.0,
 "soil": 0.0,
-"soil_rate": 0.977
+"soil_rate": 0.977,
+"use": 0.974,
+"speed": 1.037
 },
 {
 "model": "Waymo Ojai",
@@ -2828,7 +3340,9 @@
 "washed_min": 465,
 "wash_h": 53.0,
 "soil": 0.0211,
-"soil_rate": 1.82
+"soil_rate": 1.82,
+"use": 1.034,
+"speed": 1.091
 },
 {
 "model": "Waymo I-Pace",
@@ -2839,7 +3353,9 @@
 "washed_min": 4630,
 "wash_h": 85.0,
 "soil": 0.0,
-"soil_rate": 0.845
+"soil_rate": 0.845,
+"use": 1.17,
+"speed": 0.918
 },
 {
 "model": "Tesla Model Y",
@@ -2850,7 +3366,9 @@
 "washed_min": 3188,
 "wash_h": 57.0,
 "soil": 0.0,
-"soil_rate": 1.923
+"soil_rate": 1.923,
+"use": 0.905,
+"speed": 0.858
 },
 {
 "model": "Waymo Ojai",
@@ -2861,7 +3379,9 @@
 "washed_min": 3986,
 "wash_h": 79.0,
 "soil": 0.0788,
-"soil_rate": 1.027
+"soil_rate": 1.027,
+"use": 0.93,
+"speed": 0.996
 },
 {
 "model": "Waymo Ojai",
@@ -2872,7 +3392,9 @@
 "washed_min": 3294,
 "wash_h": 59.0,
 "soil": 0.0,
-"soil_rate": 1.089
+"soil_rate": 1.089,
+"use": 1.011,
+"speed": 1.073
 },
 {
 "model": "Tesla Model Y",
@@ -2883,7 +3405,9 @@
 "washed_min": 615,
 "wash_h": 78.0,
 "soil": 0.1406,
-"soil_rate": 1.77
+"soil_rate": 1.77,
+"use": 1.013,
+"speed": 0.929
 },
 {
 "model": "Zoox Robotaxi",
@@ -2894,7 +3418,9 @@
 "washed_min": 3885,
 "wash_h": 75.0,
 "soil": 0.2092,
-"soil_rate": 1.454
+"soil_rate": 1.454,
+"use": 0.916,
+"speed": 0.89
 },
 {
 "model": "Zoox Robotaxi",
@@ -2905,7 +3431,9 @@
 "washed_min": 3722,
 "wash_h": 75.0,
 "soil": 0.0,
-"soil_rate": 1.625
+"soil_rate": 1.625,
+"use": 1.155,
+"speed": 1.093
 },
 {
 "model": "Waymo Ojai",
@@ -2916,7 +3444,9 @@
 "washed_min": 3647,
 "wash_h": 72.0,
 "soil": 0.1407,
-"soil_rate": 1.251
+"soil_rate": 1.251,
+"use": 0.908,
+"speed": 1.013
 },
 {
 "model": "Jaguar I-PACE AV",
@@ -2927,7 +3457,9 @@
 "washed_min": 3384,
 "wash_h": 60.0,
 "soil": 0.0,
-"soil_rate": 1.886
+"soil_rate": 1.886,
+"use": 1.037,
+"speed": 0.863
 },
 {
 "model": "Tesla Model Y",
@@ -2938,7 +3470,9 @@
 "washed_min": 4403,
 "wash_h": 81.0,
 "soil": 0.0,
-"soil_rate": 1.871
+"soil_rate": 1.871,
+"use": 0.95,
+"speed": 0.852
 },
 {
 "model": "Lucid Gravity",
@@ -2949,7 +3483,9 @@
 "washed_min": 4272,
 "wash_h": 85.0,
 "soil": 0.021,
-"soil_rate": 0.585
+"soil_rate": 0.585,
+"use": 0.964,
+"speed": 1.039
 },
 {
 "model": "Waymo Ojai",
@@ -2960,7 +3496,9 @@
 "washed_min": 4099,
 "wash_h": 78.0,
 "soil": 0.1555,
-"soil_rate": 1.144
+"soil_rate": 1.144,
+"use": 1.083,
+"speed": 0.911
 },
 {
 "model": "Lucid Gravity",
@@ -2971,7 +3509,9 @@
 "washed_min": 699,
 "wash_h": 48.0,
 "soil": 0.2968,
-"soil_rate": 1.898
+"soil_rate": 1.898,
+"use": 0.959,
+"speed": 0.932
 },
 {
 "model": "Tesla Model Y",
@@ -2982,7 +3522,9 @@
 "washed_min": 1227,
 "wash_h": 58.0,
 "soil": 0.2763,
-"soil_rate": 1.429
+"soil_rate": 1.429,
+"use": 1.026,
+"speed": 0.977
 },
 {
 "model": "Tesla Cybercab",
@@ -2993,7 +3535,9 @@
 "washed_min": 3856,
 "wash_h": 71.0,
 "soil": 0.0664,
-"soil_rate": 0.94
+"soil_rate": 0.94,
+"use": 0.919,
+"speed": 0.89
 },
 {
 "model": "Waymo I-Pace",
@@ -3004,7 +3548,9 @@
 "washed_min": 296,
 "wash_h": 64.0,
 "soil": 0.0,
-"soil_rate": 1.27
+"soil_rate": 1.27,
+"use": 1.0,
+"speed": 0.935
 },
 {
 "model": "Waymo I-Pace",
@@ -3015,7 +3561,9 @@
 "washed_min": 1411,
 "wash_h": 56.0,
 "soil": 0.0019,
-"soil_rate": 0.587
+"soil_rate": 0.587,
+"use": 1.104,
+"speed": 0.855
 },
 {
 "model": "Waymo Ojai",
@@ -3026,7 +3574,9 @@
 "washed_min": 3224,
 "wash_h": 87.0,
 "soil": 0.1506,
-"soil_rate": 1.069
+"soil_rate": 1.069,
+"use": 1.077,
+"speed": 1.054
 },
 {
 "model": "Zoox Robotaxi",
@@ -3037,7 +3587,9 @@
 "washed_min": 2272,
 "wash_h": 76.0,
 "soil": 0.0987,
-"soil_rate": 1.082
+"soil_rate": 1.082,
+"use": 1.057,
+"speed": 1.082
 },
 {
 "model": "Zoox Robotaxi",
@@ -3048,7 +3600,9 @@
 "washed_min": 2224,
 "wash_h": 66.0,
 "soil": 0.0442,
-"soil_rate": 0.543
+"soil_rate": 0.543,
+"use": 1.158,
+"speed": 0.918
 },
 {
 "model": "Zoox VH6",
@@ -3059,7 +3613,9 @@
 "washed_min": 981,
 "wash_h": 64.0,
 "soil": 0.0424,
-"soil_rate": 0.682
+"soil_rate": 0.682,
+"use": 0.948,
+"speed": 1.01
 },
 {
 "model": "Zoox Robotaxi",
@@ -3070,7 +3626,9 @@
 "washed_min": 264,
 "wash_h": 87.0,
 "soil": 0.0,
-"soil_rate": 1.311
+"soil_rate": 1.311,
+"use": 1.13,
+"speed": 0.858
 },
 {
 "model": "Zoox Robotaxi",
@@ -3081,7 +3639,9 @@
 "washed_min": 297,
 "wash_h": 49.0,
 "soil": 0.0,
-"soil_rate": 1.988
+"soil_rate": 1.988,
+"use": 1.071,
+"speed": 1.052
 },
 {
 "model": "Waymo Ojai",
@@ -3092,7 +3652,9 @@
 "washed_min": 4108,
 "wash_h": 78.0,
 "soil": 0.2294,
-"soil_rate": 1.198
+"soil_rate": 1.198,
+"use": 0.894,
+"speed": 0.923
 },
 {
 "model": "Zoox Robotaxi",
@@ -3103,7 +3665,9 @@
 "washed_min": 2695,
 "wash_h": 53.0,
 "soil": 0.0037,
-"soil_rate": 0.52
+"soil_rate": 0.52,
+"use": 1.031,
+"speed": 0.882
 },
 {
 "model": "Waymo Ojai",
@@ -3114,7 +3678,9 @@
 "washed_min": 2082,
 "wash_h": 88.0,
 "soil": 0.0104,
-"soil_rate": 1.54
+"soil_rate": 1.54,
+"use": 0.924,
+"speed": 1.048
 },
 {
 "model": "Waymo Ojai",
@@ -3125,7 +3691,9 @@
 "washed_min": 711,
 "wash_h": 96.0,
 "soil": 0.0017,
-"soil_rate": 0.576
+"soil_rate": 0.576,
+"use": 1.156,
+"speed": 1.009
 },
 {
 "model": "Tesla Cybercab",
@@ -3136,7 +3704,9 @@
 "washed_min": 835,
 "wash_h": 80.0,
 "soil": 0.0,
-"soil_rate": 0.516
+"soil_rate": 0.516,
+"use": 0.937,
+"speed": 0.998
 },
 {
 "model": "Waymo Ojai",
@@ -3147,7 +3717,9 @@
 "washed_min": 2557,
 "wash_h": 84.0,
 "soil": 0.0,
-"soil_rate": 0.501
+"soil_rate": 0.501,
+"use": 1.11,
+"speed": 1.006
 },
 {
 "model": "Tesla Cybercab",
@@ -3158,7 +3730,9 @@
 "washed_min": 6,
 "wash_h": 82.0,
 "soil": 0.0,
-"soil_rate": 0.528
+"soil_rate": 0.528,
+"use": 1.166,
+"speed": 0.905
 },
 {
 "model": "Tesla Model Y",
@@ -3169,7 +3743,9 @@
 "washed_min": 604,
 "wash_h": 93.0,
 "soil": 0.0,
-"soil_rate": 1.314
+"soil_rate": 1.314,
+"use": 1.13,
+"speed": 0.897
 },
 {
 "model": "Tesla Model Y",
@@ -3180,7 +3756,9 @@
 "washed_min": 3038,
 "wash_h": 64.0,
 "soil": 0.0,
-"soil_rate": 0.567
+"soil_rate": 0.567,
+"use": 1.092,
+"speed": 1.029
 },
 {
 "model": "Tesla Cybercab",
@@ -3191,7 +3769,9 @@
 "washed_min": 3184,
 "wash_h": 71.0,
 "soil": 0.0,
-"soil_rate": 1.564
+"soil_rate": 1.564,
+"use": 1.106,
+"speed": 0.877
 },
 {
 "model": "Waymo I-Pace",
@@ -3202,7 +3782,9 @@
 "washed_min": 806,
 "wash_h": 84.0,
 "soil": 0.0,
-"soil_rate": 0.571
+"soil_rate": 0.571,
+"use": 1.177,
+"speed": 0.903
 },
 {
 "model": "Waymo Ojai",
@@ -3213,7 +3795,9 @@
 "washed_min": 1350,
 "wash_h": 70.0,
 "soil": 0.0112,
-"soil_rate": 0.515
+"soil_rate": 0.515,
+"use": 1.114,
+"speed": 0.991
 },
 {
 "model": "Tesla Model Y",
@@ -3224,7 +3808,9 @@
 "washed_min": 48,
 "wash_h": 75.0,
 "soil": 0.0,
-"soil_rate": 0.505
+"soil_rate": 0.505,
+"use": 1.153,
+"speed": 0.967
 },
 {
 "model": "Waymo Ojai",
@@ -3235,7 +3821,9 @@
 "washed_min": 3041,
 "wash_h": 59.0,
 "soil": 0.1437,
-"soil_rate": 1.401
+"soil_rate": 1.401,
+"use": 0.979,
+"speed": 1.091
 },
 {
 "model": "Waymo Ojai",
@@ -3246,7 +3834,9 @@
 "washed_min": 1744,
 "wash_h": 88.0,
 "soil": 0.0,
-"soil_rate": 0.704
+"soil_rate": 0.704,
+"use": 1.038,
+"speed": 1.029
 },
 {
 "model": "Tesla Model Y",
@@ -3257,7 +3847,9 @@
 "washed_min": 4058,
 "wash_h": 83.0,
 "soil": 0.0,
-"soil_rate": 0.525
+"soil_rate": 0.525,
+"use": 1.121,
+"speed": 0.88
 },
 {
 "model": "Waymo Ojai",
@@ -3268,7 +3860,9 @@
 "washed_min": 456,
 "wash_h": 85.0,
 "soil": 0.0,
-"soil_rate": 1.996
+"soil_rate": 1.996,
+"use": 0.886,
+"speed": 0.967
 },
 {
 "model": "Waymo I-Pace",
@@ -3279,7 +3873,9 @@
 "washed_min": 24,
 "wash_h": 77.0,
 "soil": 0.0,
-"soil_rate": 0.918
+"soil_rate": 0.918,
+"use": 1.083,
+"speed": 0.902
 },
 {
 "model": "Waymo I-Pace",
@@ -3290,7 +3886,9 @@
 "washed_min": 689,
 "wash_h": 72.0,
 "soil": 0.1601,
-"soil_rate": 1.149
+"soil_rate": 1.149,
+"use": 1.096,
+"speed": 1.086
 },
 {
 "model": "Waymo I-Pace",
@@ -3301,7 +3899,9 @@
 "washed_min": 2577,
 "wash_h": 66.0,
 "soil": 0.0389,
-"soil_rate": 0.589
+"soil_rate": 0.589,
+"use": 1.014,
+"speed": 0.953
 },
 {
 "model": "Waymo I-Pace",
@@ -3312,7 +3912,9 @@
 "washed_min": 528,
 "wash_h": 71.0,
 "soil": 0.0,
-"soil_rate": 0.697
+"soil_rate": 0.697,
+"use": 1.022,
+"speed": 0.977
 },
 {
 "model": "Waymo Ojai",
@@ -3323,7 +3925,9 @@
 "washed_min": 4882,
 "wash_h": 91.0,
 "soil": 0.1876,
-"soil_rate": 1.133
+"soil_rate": 1.133,
+"use": 1.113,
+"speed": 1.001
 },
 {
 "model": "Waymo Ojai",
@@ -3334,7 +3938,9 @@
 "washed_min": 3039,
 "wash_h": 78.0,
 "soil": 0.0863,
-"soil_rate": 0.865
+"soil_rate": 0.865,
+"use": 1.165,
+"speed": 0.957
 },
 {
 "model": "Waymo I-Pace",
@@ -3345,7 +3951,9 @@
 "washed_min": 5172,
 "wash_h": 96.0,
 "soil": 0.0,
-"soil_rate": 1.974
+"soil_rate": 1.974,
+"use": 0.962,
+"speed": 1.074
 },
 {
 "model": "Zoox Robotaxi",
@@ -3356,7 +3964,9 @@
 "washed_min": 290,
 "wash_h": 85.0,
 "soil": 0.0,
-"soil_rate": 1.847
+"soil_rate": 1.847,
+"use": 0.934,
+"speed": 1.092
 },
 {
 "model": "Waymo I-Pace",
@@ -3367,7 +3977,9 @@
 "washed_min": 2910,
 "wash_h": 67.0,
 "soil": 0.0022,
-"soil_rate": 0.663
+"soil_rate": 0.663,
+"use": 0.904,
+"speed": 0.999
 },
 {
 "model": "Waymo I-Pace",
@@ -3378,7 +3990,9 @@
 "washed_min": 4930,
 "wash_h": 93.0,
 "soil": 0.201,
-"soil_rate": 1.738
+"soil_rate": 1.738,
+"use": 1.051,
+"speed": 0.881
 },
 {
 "model": "Tesla Model Y",
@@ -3389,7 +4003,9 @@
 "washed_min": 243,
 "wash_h": 83.0,
 "soil": 0.0,
-"soil_rate": 0.576
+"soil_rate": 0.576,
+"use": 0.976,
+"speed": 0.961
 },
 {
 "model": "Tesla Model Y",
@@ -3400,7 +4016,9 @@
 "washed_min": 712,
 "wash_h": 89.0,
 "soil": 0.068,
-"soil_rate": 1.118
+"soil_rate": 1.118,
+"use": 1.155,
+"speed": 0.995
 },
 {
 "model": "Waymo I-Pace",
@@ -3411,7 +4029,9 @@
 "washed_min": 338,
 "wash_h": 75.0,
 "soil": 0.0,
-"soil_rate": 0.656
+"soil_rate": 0.656,
+"use": 1.01,
+"speed": 0.888
 },
 {
 "model": "Waymo I-Pace",
@@ -3422,7 +4042,9 @@
 "washed_min": 3367,
 "wash_h": 64.0,
 "soil": 0.0254,
-"soil_rate": 0.667
+"soil_rate": 0.667,
+"use": 1.052,
+"speed": 0.972
 },
 {
 "model": "Tesla Cybercab",
@@ -3433,7 +4055,9 @@
 "washed_min": 846,
 "wash_h": 70.0,
 "soil": 0.0,
-"soil_rate": 0.586
+"soil_rate": 0.586,
+"use": 0.935,
+"speed": 0.974
 },
 {
 "model": "Waymo I-Pace",
@@ -3444,7 +4068,9 @@
 "washed_min": 2239,
 "wash_h": 84.0,
 "soil": 0.0004,
-"soil_rate": 0.528
+"soil_rate": 0.528,
+"use": 1.173,
+"speed": 0.895
 },
 {
 "model": "Waymo I-Pace",
@@ -3455,7 +4081,9 @@
 "washed_min": 2376,
 "wash_h": 62.0,
 "soil": 0.0567,
-"soil_rate": 1.948
+"soil_rate": 1.948,
+"use": 1.097,
+"speed": 0.9
 },
 {
 "model": "Tesla Model Y",
@@ -3466,7 +4094,9 @@
 "washed_min": 671,
 "wash_h": 66.0,
 "soil": 0.2335,
-"soil_rate": 1.706
+"soil_rate": 1.706,
+"use": 1.069,
+"speed": 0.857
 },
 {
 "model": "Zoox Robotaxi",
@@ -3477,7 +4107,9 @@
 "washed_min": 2056,
 "wash_h": 77.0,
 "soil": 0.0011,
-"soil_rate": 0.502
+"soil_rate": 0.502,
+"use": 0.988,
+"speed": 1.099
 },
 {
 "model": "Jaguar I-PACE AV",
@@ -3488,7 +4120,9 @@
 "washed_min": 4347,
 "wash_h": 82.0,
 "soil": 0.0122,
-"soil_rate": 0.6
+"soil_rate": 0.6,
+"use": 1.13,
+"speed": 1.088
 },
 {
 "model": "Tesla Model Y",
@@ -3499,7 +4133,9 @@
 "washed_min": 3394,
 "wash_h": 70.0,
 "soil": 0.0079,
-"soil_rate": 0.706
+"soil_rate": 0.706,
+"use": 1.145,
+"speed": 1.055
 },
 {
 "model": "Tesla Cybercab",
@@ -3510,7 +4146,9 @@
 "washed_min": 2789,
 "wash_h": 67.0,
 "soil": 0.0074,
-"soil_rate": 0.522
+"soil_rate": 0.522,
+"use": 0.883,
+"speed": 1.014
 },
 {
 "model": "Tesla Model Y",
@@ -3521,7 +4159,9 @@
 "washed_min": 1921,
 "wash_h": 87.0,
 "soil": 0.0032,
-"soil_rate": 0.506
+"soil_rate": 0.506,
+"use": 1.131,
+"speed": 0.91
 },
 {
 "model": "Waymo Ojai",
@@ -3532,7 +4172,9 @@
 "washed_min": 4618,
 "wash_h": 88.0,
 "soil": 0.2062,
-"soil_rate": 1.57
+"soil_rate": 1.57,
+"use": 1.167,
+"speed": 0.924
 },
 {
 "model": "Waymo I-Pace",
@@ -3543,7 +4185,9 @@
 "washed_min": 3178,
 "wash_h": 73.0,
 "soil": 0.0,
-"soil_rate": 0.5
+"soil_rate": 0.5,
+"use": 1.079,
+"speed": 0.89
 },
 {
 "model": "Lucid Gravity",
@@ -3554,7 +4198,9 @@
 "washed_min": 698,
 "wash_h": 65.0,
 "soil": 0.0618,
-"soil_rate": 0.916
+"soil_rate": 0.916,
+"use": 1.155,
+"speed": 1.032
 },
 {
 "model": "Waymo I-Pace",
@@ -3565,7 +4211,9 @@
 "washed_min": 1578,
 "wash_h": 70.0,
 "soil": 0.0008,
-"soil_rate": 0.524
+"soil_rate": 0.524,
+"use": 1.063,
+"speed": 0.92
 },
 {
 "model": "Zoox Robotaxi",
@@ -3576,7 +4224,9 @@
 "washed_min": 3031,
 "wash_h": 95.0,
 "soil": 0.0274,
-"soil_rate": 0.702
+"soil_rate": 0.702,
+"use": 1.078,
+"speed": 0.982
 },
 {
 "model": "Waymo I-Pace",
@@ -3587,7 +4237,9 @@
 "washed_min": 3695,
 "wash_h": 78.0,
 "soil": 0.0,
-"soil_rate": 0.777
+"soil_rate": 0.777,
+"use": 0.973,
+"speed": 0.987
 },
 {
 "model": "Zoox Robotaxi",
@@ -3598,7 +4250,9 @@
 "washed_min": 4001,
 "wash_h": 78.0,
 "soil": 0.1315,
-"soil_rate": 0.761
+"soil_rate": 0.761,
+"use": 0.918,
+"speed": 0.887
 },
 {
 "model": "Tesla Model Y",
@@ -3609,7 +4263,9 @@
 "washed_min": 3934,
 "wash_h": 75.0,
 "soil": 0.0,
-"soil_rate": 0.588
+"soil_rate": 0.588,
+"use": 0.984,
+"speed": 0.92
 },
 {
 "model": "Waymo I-Pace",
@@ -3620,7 +4276,9 @@
 "washed_min": 913,
 "wash_h": 73.0,
 "soil": 0.085,
-"soil_rate": 0.724
+"soil_rate": 0.724,
+"use": 1.152,
+"speed": 0.917
 },
 {
 "model": "Tesla Model Y",
@@ -3631,7 +4289,9 @@
 "washed_min": 2718,
 "wash_h": 90.0,
 "soil": 0.3003,
-"soil_rate": 1.385
+"soil_rate": 1.385,
+"use": 0.89,
+"speed": 1.078
 },
 {
 "model": "Waymo Ojai",
@@ -3642,7 +4302,9 @@
 "washed_min": 4135,
 "wash_h": 80.0,
 "soil": 0.1962,
-"soil_rate": 1.366
+"soil_rate": 1.366,
+"use": 1.008,
+"speed": 0.887
 },
 {
 "model": "Zoox Robotaxi",
@@ -3653,7 +4315,9 @@
 "washed_min": 2030,
 "wash_h": 86.0,
 "soil": 0.0,
-"soil_rate": 1.547
+"soil_rate": 1.547,
+"use": 1.018,
+"speed": 0.913
 },
 {
 "model": "Tesla Model Y",
@@ -3664,7 +4328,9 @@
 "washed_min": 3425,
 "wash_h": 66.0,
 "soil": 0.0016,
-"soil_rate": 0.546
+"soil_rate": 0.546,
+"use": 1.007,
+"speed": 0.927
 },
 {
 "model": "Tesla Model Y",
@@ -3675,7 +4341,9 @@
 "washed_min": 3726,
 "wash_h": 71.0,
 "soil": 0.1458,
-"soil_rate": 1.05
+"soil_rate": 1.05,
+"use": 0.934,
+"speed": 0.915
 },
 {
 "model": "Tesla Model Y",
@@ -3686,7 +4354,9 @@
 "washed_min": 659,
 "wash_h": 83.0,
 "soil": 0.0065,
-"soil_rate": 0.735
+"soil_rate": 0.735,
+"use": 1.139,
+"speed": 0.958
 },
 {
 "model": "Zoox Robotaxi",
@@ -3697,7 +4367,9 @@
 "washed_min": 5045,
 "wash_h": 95.0,
 "soil": 0.2961,
-"soil_rate": 1.677
+"soil_rate": 1.677,
+"use": 1.125,
+"speed": 1.023
 },
 {
 "model": "Tesla Model Y",
@@ -3708,7 +4380,9 @@
 "washed_min": 696,
 "wash_h": 49.0,
 "soil": 0.0511,
-"soil_rate": 0.797
+"soil_rate": 0.797,
+"use": 0.995,
+"speed": 0.87
 },
 {
 "model": "Waymo Ojai",
@@ -3719,7 +4393,9 @@
 "washed_min": 1866,
 "wash_h": 50.0,
 "soil": 0.1684,
-"soil_rate": 1.728
+"soil_rate": 1.728,
+"use": 0.94,
+"speed": 0.992
 },
 {
 "model": "Tesla Cybercab",
@@ -3730,7 +4406,9 @@
 "washed_min": 1876,
 "wash_h": 52.0,
 "soil": 0.0,
-"soil_rate": 0.515
+"soil_rate": 0.515,
+"use": 1.175,
+"speed": 0.861
 },
 {
 "model": "Tesla Model Y",
@@ -3741,7 +4419,9 @@
 "washed_min": 423,
 "wash_h": 63.0,
 "soil": 0.0,
-"soil_rate": 0.859
+"soil_rate": 0.859,
+"use": 1.059,
+"speed": 0.941
 },
 {
 "model": "Waymo Ojai",
@@ -3752,7 +4432,9 @@
 "washed_min": 4306,
 "wash_h": 83.0,
 "soil": 0.1746,
-"soil_rate": 1.406
+"soil_rate": 1.406,
+"use": 1.169,
+"speed": 1.015
 },
 {
 "model": "Tesla Cybercab",
@@ -3763,7 +4445,9 @@
 "washed_min": 897,
 "wash_h": 67.0,
 "soil": 0.0033,
-"soil_rate": 0.678
+"soil_rate": 0.678,
+"use": 1.068,
+"speed": 1.075
 },
 {
 "model": "Waymo Ojai",
@@ -3774,7 +4458,9 @@
 "washed_min": 3654,
 "wash_h": 68.0,
 "soil": 0.1851,
-"soil_rate": 1.076
+"soil_rate": 1.076,
+"use": 1.062,
+"speed": 0.952
 },
 {
 "model": "Waymo Ojai",
@@ -3785,7 +4471,9 @@
 "washed_min": 3769,
 "wash_h": 68.0,
 "soil": 0.0,
-"soil_rate": 0.68
+"soil_rate": 0.68,
+"use": 1.14,
+"speed": 0.92
 },
 {
 "model": "Tesla Model Y",
@@ -3796,7 +4484,9 @@
 "washed_min": 4904,
 "wash_h": 91.0,
 "soil": 0.0,
-"soil_rate": 1.848
+"soil_rate": 1.848,
+"use": 0.915,
+"speed": 0.879
 },
 {
 "model": "Waymo Ojai",
@@ -3807,7 +4497,9 @@
 "washed_min": 2716,
 "wash_h": 50.0,
 "soil": 0.0742,
-"soil_rate": 0.809
+"soil_rate": 0.809,
+"use": 1.154,
+"speed": 0.918
 },
 {
 "model": "Waymo Ojai",
@@ -3818,7 +4510,9 @@
 "washed_min": 3059,
 "wash_h": 56.0,
 "soil": 0.0012,
-"soil_rate": 0.501
+"soil_rate": 0.501,
+"use": 1.096,
+"speed": 1.008
 },
 {
 "model": "Zoox Robotaxi",
@@ -3829,7 +4523,9 @@
 "washed_min": 86,
 "wash_h": 68.0,
 "soil": 0.0,
-"soil_rate": 1.474
+"soil_rate": 1.474,
+"use": 1.105,
+"speed": 0.931
 },
 {
 "model": "Zoox Robotaxi",
@@ -3840,7 +4536,9 @@
 "washed_min": 1417,
 "wash_h": 64.0,
 "soil": 0.0386,
-"soil_rate": 0.643
+"soil_rate": 0.643,
+"use": 0.947,
+"speed": 0.96
 },
 {
 "model": "Tesla Model Y",
@@ -3851,7 +4549,9 @@
 "washed_min": 2760,
 "wash_h": 50.0,
 "soil": 0.2081,
-"soil_rate": 1.371
+"soil_rate": 1.371,
+"use": 0.977,
+"speed": 0.973
 },
 {
 "model": "Waymo I-Pace",
@@ -3862,7 +4562,9 @@
 "washed_min": 2550,
 "wash_h": 70.0,
 "soil": 0.033,
-"soil_rate": 0.696
+"soil_rate": 0.696,
+"use": 1.097,
+"speed": 0.867
 },
 {
 "model": "Waymo Ojai",
@@ -3873,7 +4575,9 @@
 "washed_min": 4102,
 "wash_h": 75.0,
 "soil": 0.0,
-"soil_rate": 0.503
+"soil_rate": 0.503,
+"use": 0.957,
+"speed": 1.098
 },
 {
 "model": "Waymo I-Pace",
@@ -3884,7 +4588,9 @@
 "washed_min": 19,
 "wash_h": 74.0,
 "soil": 0.0,
-"soil_rate": 1.899
+"soil_rate": 1.899,
+"use": 1.061,
+"speed": 0.914
 },
 {
 "model": "Waymo I-Pace",
@@ -3895,7 +4601,9 @@
 "washed_min": 2003,
 "wash_h": 58.0,
 "soil": 0.0093,
-"soil_rate": 0.616
+"soil_rate": 0.616,
+"use": 1.158,
+"speed": 0.903
 },
 {
 "model": "Zoox Robotaxi",
@@ -3906,7 +4614,9 @@
 "washed_min": 2764,
 "wash_h": 55.0,
 "soil": 0.062,
-"soil_rate": 0.752
+"soil_rate": 0.752,
+"use": 0.992,
+"speed": 0.872
 },
 {
 "model": "Waymo I-Pace",
@@ -3917,7 +4627,9 @@
 "washed_min": 2166,
 "wash_h": 86.0,
 "soil": 0.0955,
-"soil_rate": 0.808
+"soil_rate": 0.808,
+"use": 0.949,
+"speed": 0.995
 },
 {
 "model": "Zoox Robotaxi",
@@ -3928,7 +4640,9 @@
 "washed_min": 2834,
 "wash_h": 50.0,
 "soil": 0.2954,
-"soil_rate": 1.898
+"soil_rate": 1.898,
+"use": 1.124,
+"speed": 1.009
 },
 {
 "model": "Tesla Cybercab",
@@ -3939,7 +4653,9 @@
 "washed_min": 3762,
 "wash_h": 83.0,
 "soil": 0.0,
-"soil_rate": 0.573
+"soil_rate": 0.573,
+"use": 1.15,
+"speed": 1.071
 },
 {
 "model": "Tesla Model Y",
@@ -3950,7 +4666,9 @@
 "washed_min": 1113,
 "wash_h": 58.0,
 "soil": 0.0,
-"soil_rate": 0.521
+"soil_rate": 0.521,
+"use": 1.037,
+"speed": 0.898
 },
 {
 "model": "Waymo Ojai",
@@ -3961,7 +4679,9 @@
 "washed_min": 2175,
 "wash_h": 72.0,
 "soil": 0.2654,
-"soil_rate": 1.755
+"soil_rate": 1.755,
+"use": 1.072,
+"speed": 0.889
 },
 {
 "model": "Waymo I-Pace",
@@ -3972,7 +4692,9 @@
 "washed_min": 2796,
 "wash_h": 48.0,
 "soil": 0.0,
-"soil_rate": 0.952
+"soil_rate": 0.952,
+"use": 0.899,
+"speed": 1.051
 },
 {
 "model": "Jaguar I-PACE AV",
@@ -3983,7 +4705,9 @@
 "washed_min": 2158,
 "wash_h": 49.0,
 "soil": 0.0,
-"soil_rate": 0.514
+"soil_rate": 0.514,
+"use": 1.013,
+"speed": 0.886
 },
 {
 "model": "Tesla Model Y",
@@ -3994,7 +4718,9 @@
 "washed_min": 2722,
 "wash_h": 91.0,
 "soil": 0.0,
-"soil_rate": 1.924
+"soil_rate": 1.924,
+"use": 1.04,
+"speed": 1.069
 },
 {
 "model": "Tesla Model Y",
@@ -4005,7 +4731,9 @@
 "washed_min": 507,
 "wash_h": 87.0,
 "soil": 0.0,
-"soil_rate": 1.567
+"soil_rate": 1.567,
+"use": 1.052,
+"speed": 0.93
 },
 {
 "model": "Tesla Cybercab",
@@ -4016,7 +4744,9 @@
 "washed_min": 1971,
 "wash_h": 59.0,
 "soil": 0.0,
-"soil_rate": 0.551
+"soil_rate": 0.551,
+"use": 1.037,
+"speed": 0.859
 },
 {
 "model": "Waymo I-Pace",
@@ -4027,7 +4757,9 @@
 "washed_min": 4740,
 "wash_h": 87.0,
 "soil": 0.0,
-"soil_rate": 0.541
+"soil_rate": 0.541,
+"use": 0.889,
+"speed": 0.929
 },
 {
 "model": "Tesla Model Y",
@@ -4038,7 +4770,9 @@
 "washed_min": 3577,
 "wash_h": 83.0,
 "soil": 0.0,
-"soil_rate": 0.568
+"soil_rate": 0.568,
+"use": 0.909,
+"speed": 0.952
 },
 {
 "model": "Waymo I-Pace",
@@ -4049,7 +4783,9 @@
 "washed_min": 162,
 "wash_h": 72.0,
 "soil": 0.0,
-"soil_rate": 1.068
+"soil_rate": 1.068,
+"use": 1.012,
+"speed": 0.879
 },
 {
 "model": "Waymo I-Pace",
@@ -4060,7 +4796,9 @@
 "washed_min": 4046,
 "wash_h": 92.0,
 "soil": 0.0,
-"soil_rate": 0.613
+"soil_rate": 0.613,
+"use": 0.923,
+"speed": 1.049
 },
 {
 "model": "Waymo I-Pace",
@@ -4071,7 +4809,9 @@
 "washed_min": 1287,
 "wash_h": 61.0,
 "soil": 0.0,
-"soil_rate": 0.537
+"soil_rate": 0.537,
+"use": 0.886,
+"speed": 1.031
 },
 {
 "model": "Waymo I-Pace",
@@ -4082,7 +4822,9 @@
 "washed_min": 617,
 "wash_h": 62.0,
 "soil": 0.0617,
-"soil_rate": 1.378
+"soil_rate": 1.378,
+"use": 1.008,
+"speed": 1.018
 },
 {
 "model": "Zoox Robotaxi",
@@ -4093,7 +4835,9 @@
 "washed_min": 1703,
 "wash_h": 68.0,
 "soil": 0.0,
-"soil_rate": 0.507
+"soil_rate": 0.507,
+"use": 1.049,
+"speed": 0.927
 },
 {
 "model": "Waymo I-Pace",
@@ -4104,7 +4848,9 @@
 "washed_min": 3182,
 "wash_h": 60.0,
 "soil": 0.0018,
-"soil_rate": 0.512
+"soil_rate": 0.512,
+"use": 1.04,
+"speed": 1.048
 },
 {
 "model": "Waymo I-Pace",
@@ -4115,7 +4861,9 @@
 "washed_min": 3572,
 "wash_h": 88.0,
 "soil": 0.0008,
-"soil_rate": 0.5
+"soil_rate": 0.5,
+"use": 0.929,
+"speed": 1.04
 },
 {
 "model": "Tesla Model Y",
@@ -4126,7 +4874,9 @@
 "washed_min": 3244,
 "wash_h": 58.0,
 "soil": 0.0,
-"soil_rate": 1.92
+"soil_rate": 1.92,
+"use": 0.902,
+"speed": 0.98
 },
 {
 "model": "Waymo Ojai",
@@ -4137,7 +4887,9 @@
 "washed_min": 3874,
 "wash_h": 94.0,
 "soil": 0.2494,
-"soil_rate": 1.19
+"soil_rate": 1.19,
+"use": 1.099,
+"speed": 0.967
 },
 {
 "model": "Waymo I-Pace",
@@ -4148,7 +4900,9 @@
 "washed_min": 1411,
 "wash_h": 50.0,
 "soil": 0.0,
-"soil_rate": 0.629
+"soil_rate": 0.629,
+"use": 1.095,
+"speed": 0.905
 },
 {
 "model": "Waymo I-Pace",
@@ -4159,7 +4913,9 @@
 "washed_min": 1896,
 "wash_h": 60.0,
 "soil": 0.104,
-"soil_rate": 1.028
+"soil_rate": 1.028,
+"use": 1.005,
+"speed": 1.044
 },
 {
 "model": "Tesla Model Y",
@@ -4170,7 +4926,9 @@
 "washed_min": 1180,
 "wash_h": 79.0,
 "soil": 0.0465,
-"soil_rate": 0.742
+"soil_rate": 0.742,
+"use": 0.944,
+"speed": 0.855
 },
 {
 "model": "Jaguar I-PACE AV",
@@ -4181,7 +4939,9 @@
 "washed_min": 3909,
 "wash_h": 94.0,
 "soil": 0.0348,
-"soil_rate": 0.578
+"soil_rate": 0.578,
+"use": 1.049,
+"speed": 0.857
 },
 {
 "model": "Jaguar I-PACE AV",
@@ -4192,7 +4952,9 @@
 "washed_min": 2599,
 "wash_h": 48.0,
 "soil": 0.0066,
-"soil_rate": 0.551
+"soil_rate": 0.551,
+"use": 1.003,
+"speed": 0.905
 },
 {
 "model": "Waymo I-Pace",
@@ -4203,7 +4965,9 @@
 "washed_min": 2015,
 "wash_h": 86.0,
 "soil": 0.0,
-"soil_rate": 1.665
+"soil_rate": 1.665,
+"use": 1.052,
+"speed": 0.876
 },
 {
 "model": "Tesla Model Y",
@@ -4214,7 +4978,9 @@
 "washed_min": 3123,
 "wash_h": 66.0,
 "soil": 0.0,
-"soil_rate": 0.741
+"soil_rate": 0.741,
+"use": 1.165,
+"speed": 1.064
 },
 {
 "model": "Waymo I-Pace",
@@ -4225,7 +4991,9 @@
 "washed_min": 191,
 "wash_h": 71.0,
 "soil": 0.0,
-"soil_rate": 0.506
+"soil_rate": 0.506,
+"use": 0.91,
+"speed": 1.04
 },
 {
 "model": "Zoox Robotaxi",
@@ -4236,7 +5004,9 @@
 "washed_min": 2510,
 "wash_h": 95.0,
 "soil": 0.0,
-"soil_rate": 0.929
+"soil_rate": 0.929,
+"use": 0.948,
+"speed": 0.945
 },
 {
 "model": "Waymo Ojai",
@@ -4247,7 +5017,9 @@
 "washed_min": 2838,
 "wash_h": 81.0,
 "soil": 0.1151,
-"soil_rate": 1.075
+"soil_rate": 1.075,
+"use": 0.998,
+"speed": 1.027
 },
 {
 "model": "Tesla Model Y",
@@ -4258,7 +5030,9 @@
 "washed_min": 2784,
 "wash_h": 91.0,
 "soil": 0.0,
-"soil_rate": 0.55
+"soil_rate": 0.55,
+"use": 0.988,
+"speed": 0.96
 },
 {
 "model": "Zoox Robotaxi",
@@ -4269,7 +5043,9 @@
 "washed_min": 3992,
 "wash_h": 78.0,
 "soil": 0.1649,
-"soil_rate": 1.233
+"soil_rate": 1.233,
+"use": 0.91,
+"speed": 1.072
 },
 {
 "model": "Zoox Robotaxi",
@@ -4280,7 +5056,9 @@
 "washed_min": 1893,
 "wash_h": 62.0,
 "soil": 0.2144,
-"soil_rate": 1.084
+"soil_rate": 1.084,
+"use": 0.943,
+"speed": 1.06
 },
 {
 "model": "Tesla Model Y",
@@ -4291,7 +5069,9 @@
 "washed_min": 2973,
 "wash_h": 80.0,
 "soil": 0.1336,
-"soil_rate": 1.509
+"soil_rate": 1.509,
+"use": 0.914,
+"speed": 1.005
 },
 {
 "model": "Tesla Cybercab",
@@ -4302,7 +5082,9 @@
 "washed_min": 1263,
 "wash_h": 49.0,
 "soil": 0.0,
-"soil_rate": 0.563
+"soil_rate": 0.563,
+"use": 1.075,
+"speed": 0.946
 },
 {
 "model": "Tesla Model Y",
@@ -4313,7 +5095,9 @@
 "washed_min": 1715,
 "wash_h": 79.0,
 "soil": 0.0,
-"soil_rate": 0.5
+"soil_rate": 0.5,
+"use": 0.918,
+"speed": 1.005
 },
 {
 "model": "Waymo Ojai",
@@ -4324,7 +5108,9 @@
 "washed_min": 2253,
 "wash_h": 70.0,
 "soil": 0.0018,
-"soil_rate": 0.501
+"soil_rate": 0.501,
+"use": 0.906,
+"speed": 0.939
 },
 {
 "model": "Tesla Model Y",
@@ -4335,7 +5121,9 @@
 "washed_min": 1314,
 "wash_h": 75.0,
 "soil": 0.0019,
-"soil_rate": 0.529
+"soil_rate": 0.529,
+"use": 0.892,
+"speed": 1.008
 },
 {
 "model": "Jaguar I-PACE AV",
@@ -4346,7 +5134,9 @@
 "washed_min": 565,
 "wash_h": 65.0,
 "soil": 0.0,
-"soil_rate": 1.205
+"soil_rate": 1.205,
+"use": 1.166,
+"speed": 1.017
 },
 {
 "model": "Waymo I-Pace",
@@ -4357,7 +5147,9 @@
 "washed_min": 3228,
 "wash_h": 61.0,
 "soil": 0.1506,
-"soil_rate": 1.584
+"soil_rate": 1.584,
+"use": 1.162,
+"speed": 0.966
 },
 {
 "model": "Tesla Cybercab",
@@ -4368,7 +5160,9 @@
 "washed_min": 738,
 "wash_h": 76.0,
 "soil": 0.0,
-"soil_rate": 0.503
+"soil_rate": 0.503,
+"use": 0.974,
+"speed": 0.858
 },
 {
 "model": "Zoox Robotaxi",
@@ -4379,7 +5173,9 @@
 "washed_min": 996,
 "wash_h": 48.0,
 "soil": 0.1138,
-"soil_rate": 0.819
+"soil_rate": 0.819,
+"use": 1.03,
+"speed": 1.028
 },
 {
 "model": "Waymo I-Pace",
@@ -4390,7 +5186,9 @@
 "washed_min": 791,
 "wash_h": 70.0,
 "soil": 0.0702,
-"soil_rate": 1.014
+"soil_rate": 1.014,
+"use": 0.989,
+"speed": 0.874
 },
 {
 "model": "Zoox Robotaxi",
@@ -4401,7 +5199,9 @@
 "washed_min": 186,
 "wash_h": 72.0,
 "soil": 0.0476,
-"soil_rate": 1.798
+"soil_rate": 1.798,
+"use": 1.149,
+"speed": 0.925
 },
 {
 "model": "Tesla Model Y",
@@ -4412,7 +5212,9 @@
 "washed_min": 1083,
 "wash_h": 84.0,
 "soil": 0.1495,
-"soil_rate": 1.275
+"soil_rate": 1.275,
+"use": 1.179,
+"speed": 0.962
 },
 {
 "model": "Tesla Model Y",
@@ -4423,7 +5225,9 @@
 "washed_min": 4995,
 "wash_h": 93.0,
 "soil": 0.0,
-"soil_rate": 0.935
+"soil_rate": 0.935,
+"use": 1.149,
+"speed": 1.08
 },
 {
 "model": "Waymo Ojai",
@@ -4434,7 +5238,9 @@
 "washed_min": 983,
 "wash_h": 60.0,
 "soil": 0.0564,
-"soil_rate": 0.743
+"soil_rate": 0.743,
+"use": 1.075,
+"speed": 0.909
 },
 {
 "model": "Waymo Ojai",
@@ -4445,7 +5251,9 @@
 "washed_min": 3886,
 "wash_h": 76.0,
 "soil": 0.1162,
-"soil_rate": 1.538
+"soil_rate": 1.538,
+"use": 1.032,
+"speed": 0.998
 },
 {
 "model": "Waymo Ojai",
@@ -4456,7 +5264,9 @@
 "washed_min": 3922,
 "wash_h": 92.0,
 "soil": 0.0363,
-"soil_rate": 0.586
+"soil_rate": 0.586,
+"use": 0.937,
+"speed": 0.884
 },
 {
 "model": "Zoox Robotaxi",
@@ -4467,7 +5277,9 @@
 "washed_min": 606,
 "wash_h": 86.0,
 "soil": 0.0065,
-"soil_rate": 0.988
+"soil_rate": 0.988,
+"use": 1.059,
+"speed": 0.862
 },
 {
 "model": "Tesla Model Y",
@@ -4478,7 +5290,9 @@
 "washed_min": 3653,
 "wash_h": 77.0,
 "soil": 0.0,
-"soil_rate": 1.536
+"soil_rate": 1.536,
+"use": 0.915,
+"speed": 0.972
 },
 {
 "model": "Zoox Robotaxi",
@@ -4489,7 +5303,9 @@
 "washed_min": 1086,
 "wash_h": 63.0,
 "soil": 0.199,
-"soil_rate": 1.734
+"soil_rate": 1.734,
+"use": 1.064,
+"speed": 1.045
 },
 {
 "model": "Lucid Gravity",
@@ -4500,7 +5316,9 @@
 "washed_min": 2160,
 "wash_h": 75.0,
 "soil": 0.0,
-"soil_rate": 0.552
+"soil_rate": 0.552,
+"use": 0.947,
+"speed": 1.068
 },
 {
 "model": "Jaguar I-PACE AV",
@@ -4511,7 +5329,9 @@
 "washed_min": 3508,
 "wash_h": 65.0,
 "soil": 0.187,
-"soil_rate": 1.515
+"soil_rate": 1.515,
+"use": 0.909,
+"speed": 1.051
 },
 {
 "model": "Waymo Ojai",
@@ -4522,7 +5342,9 @@
 "washed_min": 3833,
 "wash_h": 72.0,
 "soil": 0.1137,
-"soil_rate": 0.953
+"soil_rate": 0.953,
+"use": 1.151,
+"speed": 0.888
 },
 {
 "model": "Zoox Robotaxi",
@@ -4533,7 +5355,9 @@
 "washed_min": 1353,
 "wash_h": 77.0,
 "soil": 0.014,
-"soil_rate": 0.651
+"soil_rate": 0.651,
+"use": 1.116,
+"speed": 0.976
 },
 {
 "model": "Zoox Robotaxi",
@@ -4544,7 +5368,9 @@
 "washed_min": 2341,
 "wash_h": 65.0,
 "soil": 0.2943,
-"soil_rate": 1.183
+"soil_rate": 1.183,
+"use": 0.949,
+"speed": 1.063
 },
 {
 "model": "Waymo Ojai",
@@ -4555,7 +5381,9 @@
 "washed_min": 3233,
 "wash_h": 58.0,
 "soil": 0.2964,
-"soil_rate": 1.62
+"soil_rate": 1.62,
+"use": 0.929,
+"speed": 0.992
 },
 {
 "model": "Tesla Model Y",
@@ -4566,7 +5394,9 @@
 "washed_min": 1290,
 "wash_h": 94.0,
 "soil": 0.0004,
-"soil_rate": 0.522
+"soil_rate": 0.522,
+"use": 0.91,
+"speed": 0.907
 },
 {
 "model": "Waymo Ojai",
@@ -4577,7 +5407,9 @@
 "washed_min": 1304,
 "wash_h": 51.0,
 "soil": 0.0302,
-"soil_rate": 0.749
+"soil_rate": 0.749,
+"use": 0.913,
+"speed": 1.098
 },
 {
 "model": "Waymo Ojai",
@@ -4588,7 +5420,9 @@
 "washed_min": 5014,
 "wash_h": 95.0,
 "soil": 0.113,
-"soil_rate": 0.837
+"soil_rate": 0.837,
+"use": 1.038,
+"speed": 1.019
 },
 {
 "model": "Waymo I-Pace",
@@ -4599,7 +5433,9 @@
 "washed_min": 3596,
 "wash_h": 59.0,
 "soil": 0.0,
-"soil_rate": 1.06
+"soil_rate": 1.06,
+"use": 0.974,
+"speed": 0.892
 },
 {
 "model": "Zoox Robotaxi",
@@ -4610,7 +5446,9 @@
 "washed_min": 3930,
 "wash_h": 87.0,
 "soil": 0.001,
-"soil_rate": 0.508
+"soil_rate": 0.508,
+"use": 1.058,
+"speed": 0.924
 },
 {
 "model": "Tesla Model Y",
@@ -4621,7 +5459,9 @@
 "washed_min": 633,
 "wash_h": 74.0,
 "soil": 0.0455,
-"soil_rate": 1.469
+"soil_rate": 1.469,
+"use": 1.133,
+"speed": 0.858
 },
 {
 "model": "Tesla Model Y",
@@ -4632,7 +5472,9 @@
 "washed_min": 4954,
 "wash_h": 94.0,
 "soil": 0.0613,
-"soil_rate": 0.693
+"soil_rate": 0.693,
+"use": 0.945,
+"speed": 0.927
 },
 {
 "model": "Zoox VH6",
@@ -4643,7 +5485,9 @@
 "washed_min": 4037,
 "wash_h": 92.0,
 "soil": 0.0,
-"soil_rate": 0.633
+"soil_rate": 0.633,
+"use": 1.063,
+"speed": 0.927
 },
 {
 "model": "Zoox Robotaxi",
@@ -4654,7 +5498,9 @@
 "washed_min": 3356,
 "wash_h": 66.0,
 "soil": 0.1401,
-"soil_rate": 1.266
+"soil_rate": 1.266,
+"use": 1.041,
+"speed": 1.003
 },
 {
 "model": "Waymo I-Pace",
@@ -4665,7 +5511,9 @@
 "washed_min": 2078,
 "wash_h": 53.0,
 "soil": 0.121,
-"soil_rate": 0.874
+"soil_rate": 0.874,
+"use": 1.169,
+"speed": 0.858
 },
 {
 "model": "Lucid Gravity",
@@ -4676,7 +5524,9 @@
 "washed_min": 1044,
 "wash_h": 72.0,
 "soil": 0.1801,
-"soil_rate": 1.13
+"soil_rate": 1.13,
+"use": 0.953,
+"speed": 0.983
 },
 {
 "model": "Tesla Cybercab",
@@ -4687,7 +5537,9 @@
 "washed_min": 674,
 "wash_h": 89.0,
 "soil": 0.0985,
-"soil_rate": 1.387
+"soil_rate": 1.387,
+"use": 1.004,
+"speed": 0.853
 },
 {
 "model": "Jaguar I-PACE AV",
@@ -4698,7 +5550,9 @@
 "washed_min": 398,
 "wash_h": 72.0,
 "soil": 0.0,
-"soil_rate": 0.839
+"soil_rate": 0.839,
+"use": 0.935,
+"speed": 0.929
 },
 {
 "model": "Waymo Ojai",
@@ -4709,7 +5563,9 @@
 "washed_min": 720,
 "wash_h": 51.0,
 "soil": 0.0,
-"soil_rate": 1.815
+"soil_rate": 1.815,
+"use": 1.002,
+"speed": 0.983
 },
 {
 "model": "Waymo I-Pace",
@@ -4720,7 +5576,9 @@
 "washed_min": 1763,
 "wash_h": 94.0,
 "soil": 0.0,
-"soil_rate": 0.579
+"soil_rate": 0.579,
+"use": 1.101,
+"speed": 0.969
 },
 {
 "model": "Waymo Ojai",
@@ -4731,7 +5589,9 @@
 "washed_min": 883,
 "wash_h": 54.0,
 "soil": 0.0,
-"soil_rate": 1.139
+"soil_rate": 1.139,
+"use": 0.894,
+"speed": 1.085
 },
 {
 "model": "Zoox Robotaxi",
@@ -4742,7 +5602,9 @@
 "washed_min": 1004,
 "wash_h": 79.0,
 "soil": 0.1054,
-"soil_rate": 0.748
+"soil_rate": 0.748,
+"use": 0.908,
+"speed": 0.867
 },
 {
 "model": "Zoox VH6",
@@ -4753,7 +5615,9 @@
 "washed_min": 2460,
 "wash_h": 79.0,
 "soil": 0.0014,
-"soil_rate": 0.501
+"soil_rate": 0.501,
+"use": 1.073,
+"speed": 0.873
 },
 {
 "model": "Zoox Robotaxi",
@@ -4764,7 +5628,9 @@
 "washed_min": 2529,
 "wash_h": 72.0,
 "soil": 0.0444,
-"soil_rate": 0.534
+"soil_rate": 0.534,
+"use": 1.135,
+"speed": 0.869
 },
 {
 "model": "Tesla Model Y",
@@ -4775,7 +5641,9 @@
 "washed_min": 510,
 "wash_h": 48.0,
 "soil": 0.0,
-"soil_rate": 0.592
+"soil_rate": 0.592,
+"use": 0.987,
+"speed": 0.88
 },
 {
 "model": "Zoox Robotaxi",
@@ -4786,7 +5654,9 @@
 "washed_min": 1010,
 "wash_h": 68.0,
 "soil": 0.0845,
-"soil_rate": 0.715
+"soil_rate": 0.715,
+"use": 1.045,
+"speed": 0.924
 },
 {
 "model": "Zoox VH6",
@@ -4797,7 +5667,9 @@
 "washed_min": 1205,
 "wash_h": 51.0,
 "soil": 0.0893,
-"soil_rate": 0.767
+"soil_rate": 0.767,
+"use": 1.1,
+"speed": 0.931
 },
 {
 "model": "Waymo I-Pace",
@@ -4808,7 +5680,9 @@
 "washed_min": 1435,
 "wash_h": 91.0,
 "soil": 0.0,
-"soil_rate": 0.513
+"soil_rate": 0.513,
+"use": 1.061,
+"speed": 1.059
 },
 {
 "model": "Jaguar I-PACE AV",
@@ -4819,7 +5693,9 @@
 "washed_min": 669,
 "wash_h": 75.0,
 "soil": 0.1685,
-"soil_rate": 1.544
+"soil_rate": 1.544,
+"use": 1.041,
+"speed": 1.095
 },
 {
 "model": "Zoox VH6",
@@ -4830,7 +5706,9 @@
 "washed_min": 3402,
 "wash_h": 96.0,
 "soil": 0.1008,
-"soil_rate": 0.832
+"soil_rate": 0.832,
+"use": 1.157,
+"speed": 1.009
 },
 {
 "model": "Zoox VH6",
@@ -4841,7 +5719,9 @@
 "washed_min": 1056,
 "wash_h": 59.0,
 "soil": 0.1358,
-"soil_rate": 0.836
+"soil_rate": 0.836,
+"use": 1.073,
+"speed": 1.063
 },
 {
 "model": "Zoox VH6",
@@ -4852,7 +5732,9 @@
 "washed_min": 4035,
 "wash_h": 78.0,
 "soil": 0.2086,
-"soil_rate": 0.989
+"soil_rate": 0.989,
+"use": 1.073,
+"speed": 0.981
 },
 {
 "model": "Zoox VH6",
@@ -4863,7 +5745,9 @@
 "washed_min": 296,
 "wash_h": 54.0,
 "soil": 0.0,
-"soil_rate": 0.813
+"soil_rate": 0.813,
+"use": 1.105,
+"speed": 1.097
 },
 {
 "model": "Zoox VH6",
@@ -4874,7 +5758,9 @@
 "washed_min": 3948,
 "wash_h": 75.0,
 "soil": 0.178,
-"soil_rate": 0.842
+"soil_rate": 0.842,
+"use": 1.14,
+"speed": 0.902
 },
 {
 "model": "Tesla Model Y",
@@ -4885,7 +5771,9 @@
 "washed_min": 565,
 "wash_h": 63.0,
 "soil": 0.0,
-"soil_rate": 1.24
+"soil_rate": 1.24,
+"use": 0.943,
+"speed": 1.062
 },
 {
 "model": "Zoox VH6",
@@ -4896,7 +5784,9 @@
 "washed_min": 3145,
 "wash_h": 67.0,
 "soil": 0.0,
-"soil_rate": 1.638
+"soil_rate": 1.638,
+"use": 1.161,
+"speed": 1.024
 },
 {
 "model": "Waymo I-Pace",
@@ -4907,7 +5797,9 @@
 "washed_min": 1416,
 "wash_h": 69.0,
 "soil": 0.0,
-"soil_rate": 0.52
+"soil_rate": 0.52,
+"use": 1.114,
+"speed": 1.061
 },
 {
 "model": "Tesla Model Y",
@@ -4918,7 +5810,9 @@
 "washed_min": 3821,
 "wash_h": 73.0,
 "soil": 0.0879,
-"soil_rate": 1.255
+"soil_rate": 1.255,
+"use": 1.156,
+"speed": 0.951
 },
 {
 "model": "Waymo I-Pace",
@@ -4929,7 +5823,9 @@
 "washed_min": 249,
 "wash_h": 65.0,
 "soil": 0.0,
-"soil_rate": 0.538
+"soil_rate": 0.538,
+"use": 1.116,
+"speed": 0.982
 },
 {
 "model": "Jaguar I-PACE AV",
@@ -4940,7 +5836,9 @@
 "washed_min": 461,
 "wash_h": 53.0,
 "soil": 0.0,
-"soil_rate": 1.036
+"soil_rate": 1.036,
+"use": 1.083,
+"speed": 1.077
 },
 {
 "model": "Zoox Robotaxi",
@@ -4951,7 +5849,9 @@
 "washed_min": 2695,
 "wash_h": 61.0,
 "soil": 0.0,
-"soil_rate": 0.534
+"soil_rate": 0.534,
+"use": 0.895,
+"speed": 1.091
 }
 ]
 }

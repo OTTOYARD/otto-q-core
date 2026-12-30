@@ -15,14 +15,14 @@ score_day.py judges a day of the full twin by the same lines, and by a few more 
 
 Usage: python3 sweep.py <name> [name ...]     THREADS=2 for two at a time. Writes sweeps/<name>.json
   weeks        a mild week (about 20 C), a week in July and one in January, 48 weeks a size: four runs of 12 weeks without a break
-  year         three Nashville years, day after day, by fleet size;   year_measured_heat: the same days with the cabin's heat as measured on two standing cars
+  year         18 Nashville years, day after day, by fleet size;   year_measured_heat: the same days with the cabin's heat as measured on two standing cars, for four sizes
   policy       what each habit of OTTO-Q's planner is worth over mild weeks
   target       the same weeks with cars charged to 90% and to 80%
   inputs       one input at a time set to another value;   miles, mix, january, data: the same for miles a day, the kinds of car, the cold and unloading data
   surge        10 to 80 cars called home in the same minute, and an evening without a transformer, by fleet size
   limit        the sizes at the edge again, 144 weeks each: only the rule for calling a car home before it is near 10% changes
   ways         the other ways of calling a car home at their own edges, over the same 144 weeks
-  all_weeks    the sizes at the edge on all 432 mild weeks that were drawn to judge them, 96 of them by an independent reviewer: each set by itself and all together, and every day that was missed
+  all_weeks    the sizes at the edge on all 672 mild weeks that were drawn to judge them, 336 of them by two independent reviewers: each set by itself and all together, and every day that was missed
   kind         three things that the twin leaves out or takes the easy way, turned around: the drive back to the riders, due washes that call no car, dirt that dries off a parked car
   edge         the sizes at the edge again, the same 144 weeks: only the charge changes (each car its own charging speed and thirst; 3% longer; a quicker change of cars)
   seasons      July and January at the sizes around the edge, 96 weeks more
@@ -98,7 +98,7 @@ def figures(xs: list) -> dict:
                 longest=round(sum(x["wait_max"] for x in xs) / len(xs), 1), longest_median=round(sorted(x["wait_max"] for x in xs)[len(xs) // 2], 1), longest_any_day=max(x["wait_max"] for x in xs), over_60_pct=round(100 * sum(x["over_60"] for x in xs) / c, 2),
                 worst_day_within_30_pct=min(x["within_30_pct"] for x in xs), gate_within_30_pct=round(sum(x["gate_within_30_pct"] * x["charges"] for x in xs) / c, 2), waited_in_the_city_a_day=round(sum(x["street_cars"] for x in xs) / len(xs), 2),
                 over_30_a_day=round(sum(x["over_30"] + x["wash_over_30"] for x in xs) / len(xs), 2), days_nobody_over_30_pct=round(100 * sum(x["wait_max"] <= 30 and x["wash_wait_max"] <= 30 for x in xs) / len(xs), 1),
-                days_riders_under_97_pct=share([dict(holds=x["riders_served_8am_10pm_pct"] < 97) for x in xs]), washes_a_day=round(w / len(xs), 1), wash_within_30_pct=round(100 * (1 - sum(x["wash_over_30"] for x in xs) / max(1, w)), 2), riders_pct=round(sum(x["riders_served_8am_10pm_pct"] for x in xs) / len(xs), 2),
+                days_riders_under_97_pct=share([dict(holds=x["riders_served_8am_10pm_pct"] < 97) for x in xs]), washes_a_day=round(w / len(xs), 1), wash_within_30_pct=round(100 * (1 - sum(x["wash_over_30"] for x in xs) / max(1, w)), 2), wash_due_within_30_pct=round(100 * (1 - sum(x["wash_due_over_30"] for x in xs) / max(1, w)), 1), riders_pct=round(sum(x["riders_served_8am_10pm_pct"] for x in xs) / len(xs), 2),
                 sensor_calls_a_day=round(z / len(xs), 1), sensor_within_30_pct=round(100 * (1 - sum(x["sensor_over_30"] for x in xs) / max(1, z)), 2), sensor_wait_mean=round(sum(x["sensor_wait_mean"] * x["sensors"] for x in xs) / max(1, z), 2),
                 sensor_held_mean=round(sum(x["sensor_held_mean"] * x["sensors"] for x in xs) / max(1, z), 1), sensor_held_max=max(x["sensor_held_max"] for x in xs),
                 flat=sum(x["flat"] for x in xs), under_5_a_day=round(sum(x["under_5"] for x in xs) / len(xs), 2))
@@ -174,7 +174,7 @@ INPUTS = {
     "3 chargers down, not 1.4": dict(posts_down=3.0), "no charger ever down": dict(posts_down=0.0), "28 chargers": dict(posts=28), "40 chargers": dict(posts=40),
     "no car late on its way home": dict(late_trips=0.0), "30 drives home in 100 late, not 18": dict(late_trips=0.30),
     "computer 0.7 kW, not 1.0": dict(accessory_kw=0.7), "computer 1.5 kW": dict(accessory_kw=1.5, plan_burn_kw=7.0), "computer 2 kW": dict(accessory_kw=2.0, plan_burn_kw=7.5),
-    "a car parked in the city 1.0 kW, not 0.5": dict(standby_kw=1.0), "a car parked in the city 1.5 kW": dict(standby_kw=1.5), "a car parked in the depot 0.5 kW, not 0": dict(inside_kw=0.5),
+    "a car parked in the city 1.0 kW, not 0.5": dict(standby_kw=1.0), "a car parked in the city 1.5 kW": dict(standby_kw=1.5), "a car parked in the depot 0.5 kW, not 0, and charged again at 90%": dict(inside_kw=0.5),
     "one tenth of the energy lost in charging, not 0": dict(charge_loss=0.10),
     "0.31 kWh a mile to move, not 0.28": dict(kwh_mile=0.31), "0.35 kWh a mile": dict(kwh_mile=0.35), "riders counted by their hours, not their trips": dict(riders_by="hours"),
     "riders ask for 80% of the fleet at the peak, not 90%": dict(peak=0.80), "home within 10 km, not 5": dict(home_radius_km=10.0), "wash every day, not every third": dict(wash_every_days=1.0),
@@ -223,18 +223,19 @@ def weeks(pool) -> dict:
     return out
 
 
-def year(pool, sizes=(200, 250, 300, 350, 400, 425, 450, 475, 500, 550), **more) -> dict:
-    """Three years in a row are three runs of 365 days, each with its own weather. `year_measured_heat` plays the same days with the cabin's heat as measured on two standing cars (see JANUARY)."""
+def year(pool, sizes=(200, 250, 275, 300, 350, 400, 425, 450, 475, 500, 550), years: int = 18, **more) -> dict:
+    """Each year is a run of 365 days with its own weather. The winter decides, and one winter is not like the next: the first 3 years drawn had a January 1.9 C too warm and no day under -10 C,
+    so there are 18, whose winters are the normal one on average (5.4 C). `year_measured_heat` plays the same days with the cabin's heat as measured on two standing cars (see JANUARY)."""
     rows, months = [], {}
     for n in sizes:
-        ys = list(pool.map(chain, [(dict(RULE, **more), n, "year", 500 + s, 365) for s in range(3)]))
+        ys = list(pool.map(chain, [(dict(RULE, **more), n, "year", 500 + s, 365) for s in range(years)]))
         x = together(ys)
         x["month"] = {m: figures([q for y in ys for q in y["days"] if q["month"] == m]) for m in range(1, 13)}
         bad = [[not q["holds"] for q in y["days"]] for y in ys]
         x["longest_bad_run_days"] = max(max((len(r) for r in "".join("x" if b else " " for b in q).split()), default=0) for q in bad)
         rows.append(x)
         print(f"{n} cars: {x['days_hold_pct']:5.1f}% of days hold, {x['within_30_pct']:5.1f}% of charges start within 30 minutes, average wait {x['wait_mean']:5.1f}; months " + " ".join(f"{m}:{v['days_hold_pct']:.0f}" for m, v in x["month"].items()) + f"; longest run of bad days {x['longest_bad_run_days']}", flush=True)
-    return dict(rules=dict(RULE, **more), years=3, rows=rows)
+    return dict(rules=dict(RULE, **more), years=years, rows=rows)
 
 
 def drawn(x: dict) -> dict:
@@ -322,12 +323,12 @@ def seasons(pool) -> dict:
     return dict(weeks=96, seasons=out)
 
 
-ALL_WEEKS = {"weeks": range(100, 104), "limit": range(700, 708), "more": range(900, 916), "reviewer": range(5000, 5008)}      # runs of 12 weeks. The first two are EDGE
+ALL_WEEKS = {"weeks": range(100, 104), "limit": range(700, 708), "more": range(900, 916), "reviewer": range(5000, 5008), "second_reviewer": range(9100, 9120)}      # runs of 12 weeks. The first two are EDGE
 
 
 def all_weeks(pool) -> dict:
-    """The three sizes at the edge on every mild week that was drawn to judge them: the 48 weeks of `weeks`, the 96 that `limit` puts beside them (450 cars missed the mark on those 96 alone, by one Saturday), 192 more, and 96 that
-    an independent reviewer drew after all of that. Each set by itself and all together, with every day that was missed: the air, the share in time and the longest wait."""
+    """The three sizes at the edge on every mild week that was drawn to judge them: the 48 weeks of `weeks`, the 96 that `limit` puts beside them (450 cars missed the mark on those 96 alone, by one Saturday), 192 more, 96 that
+    an independent reviewer drew after all of that, and 240 that a second one fixed before the first of them was played. Each set by itself and all together, with every day that was missed: the air, the share in time and the longest wait."""
     runs, rows = [(name, run) for name, some in ALL_WEEKS.items() for run in some], []
     for n in (425, 450, 475):
         got = list(pool.map(chain, [(dict(RULE), n, "mild", run, 84) for _, run in runs]))
@@ -390,12 +391,13 @@ def open_edge(got: dict) -> int:
     return 0 if n in got else n
 
 
-KIND = {"as it is": {}, "a car drives to the riders first, 11 to 12 minutes after each visit": dict(drive_back=1.0), "a car whose wash is due is called home at once": dict(wash_calls=True),
-        "a parked car keeps its dirt": dict(dry_parked=0.0), "all three": dict(drive_back=1.0, wash_calls=True, dry_parked=0.0)}
+KIND = {"as it is": {}, "a car drives to the riders first, 11 to 12 minutes after each visit": dict(drive_back=1.0), "a car whose wash is due is called home at once": dict(wash_calls=1.0),
+        "and before that, while chargers and wash bays have room": dict(wash_calls=2.0), "a parked car keeps its dirt": dict(dry_parked=0.0), "all three, with the washes planned": dict(drive_back=1.0, wash_calls=2.0, dry_parked=0.0)}
 
 
 def kind(pool, sizes=(425, 450)) -> dict:
-    """Three things that the twin leaves out or takes the easy way, turned around one by one and all together, on the 144 weeks of `limit`: 25 cars at a time until one size holds and the next one does not."""
+    """Three things that the twin leaves out or takes the easy way, turned around one by one and all together, on the 144 weeks of `limit`: 25 cars at a time until one size holds and the next one does not.
+    A due wash that calls its car home is played in two ways: called at the very minute, and called ahead as well while chargers and wash bays have room."""
     rows = []
     for what, more in KIND.items():
         todo, mine = [*sizes], []
@@ -499,7 +501,7 @@ def main() -> None:
             print(f"\n=== {name}", flush=True)
             to = os.path.join(folder, name + ".json")
             if name in ("weeks", "year", "year_measured_heat", "surge", "range", "limit", "edge", "seasons", "wear", "crowds", "ways", "all_weeks", "cases", "kind"):
-                done = {"weeks": weeks, "year": year, "year_measured_heat": lambda p: year(p, (200, 250, 300, 350, 400, 475), cabin=0.65), "surge": surge, "range": together_off, "cases": cases, "limit": limit, "ways": ways, "kind": kind, "all_weeks": all_weeks, "edge": edge, "seasons": seasons, "wear": wear, "crowds": crowds}[name](pool)
+                done = {"weeks": weeks, "year": year, "year_measured_heat": lambda p: year(p, (275, 350, 425, 450), cabin=0.65), "surge": surge, "range": together_off, "cases": cases, "limit": limit, "ways": ways, "kind": kind, "all_weeks": all_weeks, "edge": edge, "seasons": seasons, "wear": wear, "crowds": crowds}[name](pool)
                 json.dump(done, open(to + ".part", "w"), indent=0, default=clean)
             else:
                 season, start, arms = ARMS[name]

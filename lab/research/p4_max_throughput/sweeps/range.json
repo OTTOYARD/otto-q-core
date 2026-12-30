@@ -1,0 +1,1504 @@
+{
+"ranges": {
+"miles_a_day": [
+125,
+143,
+170
+],
+"kwh_mile": [
+0.25,
+0.28,
+0.33
+],
+"accessory_kw": [
+0.6,
+1.0,
+1.6
+],
+"standby_kw": [
+0.3,
+0.5,
+1.0
+],
+"charge_minutes": [
+0.9,
+1.0,
+1.2
+],
+"changeover_minutes": [
+0.8,
+1.0,
+1.6
+],
+"posts_down": [
+0.5,
+1.4,
+3.0
+],
+"late_trips": [
+0.1,
+0.18,
+0.3
+],
+"home_radius_km": [
+3.0,
+5.0,
+10.0
+],
+"wash_every_days": [
+1.5,
+3.0,
+5.0
+],
+"wash_min": [
+5.0,
+6.5,
+10.0
+],
+"repairs": [
+0.5,
+1.0,
+2.0
+],
+"flag_trips": [
+0.01,
+0.03,
+0.1
+],
+"soil_per_km": [
+0.0008,
+0.0016,
+0.0032
+],
+"battery_holds": [
+0.9,
+1.0,
+1.0
+]
+},
+"sets": [
+{
+"inputs": {
+"miles_a_day": 148.4905,
+"kwh_mile": 0.2922,
+"accessory_kw": 0.9052,
+"standby_kw": 0.621,
+"charge_minutes": 0.9896,
+"changeover_minutes": 1.4033,
+"posts_down": 1.5115,
+"late_trips": 0.2643,
+"home_radius_km": 4.8937,
+"wash_every_days": 3.0362,
+"wash_min": 5.8685,
+"repairs": 0.7512,
+"flag_trips": 0.0271,
+"soil_per_km": 0.0022,
+"battery_holds": 0.9578
+},
+"holds": 350,
+"kwh_a_car": 74.0,
+"rows": [
+{
+"fleet": 350,
+"days": 168,
+"days_hold": 166,
+"within_30_pct": 99.83,
+"wait_mean": 1.09
+},
+{
+"fleet": 375,
+"days": 168,
+"days_hold": 163,
+"within_30_pct": 99.51,
+"wait_mean": 2.1
+},
+{
+"fleet": 400,
+"days": 168,
+"days_hold": 122,
+"within_30_pct": 94.93,
+"wait_mean": 5.95
+}
+]
+},
+{
+"inputs": {
+"miles_a_day": 154.8179,
+"kwh_mile": 0.2913,
+"accessory_kw": 1.2979,
+"standby_kw": 0.6323,
+"charge_minutes": 1.0546,
+"changeover_minutes": 1.2896,
+"posts_down": 1.1059,
+"late_trips": 0.1836,
+"home_radius_km": 6.3375,
+"wash_every_days": 2.0437,
+"wash_min": 7.5461,
+"repairs": 1.0391,
+"flag_trips": 0.0262,
+"soil_per_km": 0.0026,
+"battery_holds": 0.9887
+},
+"holds": 275,
+"kwh_a_car": 81.8,
+"rows": [
+{
+"fleet": 275,
+"days": 168,
+"days_hold": 167,
+"within_30_pct": 99.98,
+"wait_mean": 0.85
+},
+{
+"fleet": 300,
+"days": 168,
+"days_hold": 163,
+"within_30_pct": 99.73,
+"wait_mean": 1.91
+},
+{
+"fleet": 400,
+"days": 168,
+"days_hold": 26,
+"within_30_pct": 61.12,
+"wait_mean": 44.04
+}
+]
+},
+{
+"inputs": {
+"miles_a_day": 146.794,
+"kwh_mile": 0.2809,
+"accessory_kw": 1.2053,
+"standby_kw": 0.664,
+"charge_minutes": 1.0229,
+"changeover_minutes": 0.9311,
+"posts_down": 2.026,
+"late_trips": 0.2052,
+"home_radius_km": 8.8413,
+"wash_every_days": 4.2081,
+"wash_min": 5.6571,
+"repairs": 1.2238,
+"flag_trips": 0.0602,
+"soil_per_km": 0.0024,
+"battery_holds": 0.9603
+},
+"holds": 325,
+"kwh_a_car": 77.2,
+"rows": [
+{
+"fleet": 325,
+"days": 168,
+"days_hold": 166,
+"within_30_pct": 99.88,
+"wait_mean": 1.09
+},
+{
+"fleet": 350,
+"days": 168,
+"days_hold": 160,
+"within_30_pct": 99.27,
+"wait_mean": 2.13
+},
+{
+"fleet": 400,
+"days": 168,
+"days_hold": 89,
+"within_30_pct": 88.36,
+"wait_mean": 13.33
+}
+]
+},
+{
+"inputs": {
+"miles_a_day": 136.4985,
+"kwh_mile": 0.2566,
+"accessory_kw": 1.1191,
+"standby_kw": 0.4039,
+"charge_minutes": 0.9655,
+"changeover_minutes": 0.9773,
+"posts_down": 1.8219,
+"late_trips": 0.2231,
+"home_radius_km": 3.7917,
+"wash_every_days": 2.2559,
+"wash_min": 8.1693,
+"repairs": 0.5571,
+"flag_trips": 0.0569,
+"soil_per_km": 0.0013,
+"battery_holds": 0.9361
+},
+"holds": 475,
+"kwh_a_car": 67.1,
+"rows": [
+{
+"fleet": 400,
+"days": 168,
+"days_hold": 168,
+"within_30_pct": 99.95,
+"wait_mean": 0.38
+},
+{
+"fleet": 475,
+"days": 168,
+"days_hold": 167,
+"within_30_pct": 99.91,
+"wait_mean": 1.04
+},
+{
+"fleet": 500,
+"days": 168,
+"days_hold": 161,
+"within_30_pct": 99.14,
+"wait_mean": 2.06
+}
+]
+},
+{
+"inputs": {
+"miles_a_day": 141.4808,
+"kwh_mile": 0.3046,
+"accessory_kw": 0.7656,
+"standby_kw": 0.4826,
+"charge_minutes": 0.945,
+"changeover_minutes": 1.043,
+"posts_down": 2.1344,
+"late_trips": 0.2311,
+"home_radius_km": 5.0351,
+"wash_every_days": 4.3433,
+"wash_min": 6.3453,
+"repairs": 1.3173,
+"flag_trips": 0.0385,
+"soil_per_km": 0.0021,
+"battery_holds": 0.9531
+},
+"holds": 375,
+"kwh_a_car": 71.2,
+"rows": [
+{
+"fleet": 375,
+"days": 168,
+"days_hold": 167,
+"within_30_pct": 99.99,
+"wait_mean": 0.74
+},
+{
+"fleet": 400,
+"days": 168,
+"days_hold": 162,
+"within_30_pct": 99.81,
+"wait_mean": 1.45
+}
+]
+},
+{
+"inputs": {
+"miles_a_day": 134.8846,
+"kwh_mile": 0.2706,
+"accessory_kw": 1.1371,
+"standby_kw": 0.4648,
+"charge_minutes": 1.0925,
+"changeover_minutes": 1.2462,
+"posts_down": 1.2091,
+"late_trips": 0.1561,
+"home_radius_km": 7.997,
+"wash_every_days": 2.737,
+"wash_min": 6.1261,
+"repairs": 1.2661,
+"flag_trips": 0.0615,
+"soil_per_km": 0.0014,
+"battery_holds": 0.994
+},
+"holds": 400,
+"kwh_a_car": 69.8,
+"rows": [
+{
+"fleet": 400,
+"days": 168,
+"days_hold": 167,
+"within_30_pct": 99.87,
+"wait_mean": 0.79
+},
+{
+"fleet": 425,
+"days": 168,
+"days_hold": 166,
+"within_30_pct": 99.67,
+"wait_mean": 1.3
+}
+]
+},
+{
+"inputs": {
+"miles_a_day": 157.6757,
+"kwh_mile": 0.2888,
+"accessory_kw": 1.1654,
+"standby_kw": 0.3632,
+"charge_minutes": 1.0077,
+"changeover_minutes": 1.0854,
+"posts_down": 1.8639,
+"late_trips": 0.1125,
+"home_radius_km": 4.7888,
+"wash_every_days": 2.5434,
+"wash_min": 7.6456,
+"repairs": 0.9749,
+"flag_trips": 0.0393,
+"soil_per_km": 0.002,
+"battery_holds": 0.9672
+},
+"holds": 350,
+"kwh_a_car": 79.7,
+"rows": [
+{
+"fleet": 350,
+"days": 168,
+"days_hold": 167,
+"within_30_pct": 99.78,
+"wait_mean": 2.61
+},
+{
+"fleet": 375,
+"days": 168,
+"days_hold": 151,
+"within_30_pct": 98.28,
+"wait_mean": 4.54
+},
+{
+"fleet": 400,
+"days": 168,
+"days_hold": 100,
+"within_30_pct": 90.03,
+"wait_mean": 12.86
+}
+]
+},
+{
+"inputs": {
+"miles_a_day": 158.4946,
+"kwh_mile": 0.3081,
+"accessory_kw": 0.9269,
+"standby_kw": 0.7694,
+"charge_minutes": 1.1454,
+"changeover_minutes": 1.178,
+"posts_down": 1.6024,
+"late_trips": 0.1295,
+"home_radius_km": 4.4639,
+"wash_every_days": 3.4468,
+"wash_min": 5.2532,
+"repairs": 0.7145,
+"flag_trips": 0.0163,
+"soil_per_km": 0.0012,
+"battery_holds": 0.9969
+},
+"holds": 300,
+"kwh_a_car": 80.3,
+"rows": [
+{
+"fleet": 300,
+"days": 168,
+"days_hold": 167,
+"within_30_pct": 99.87,
+"wait_mean": 0.92
+},
+{
+"fleet": 325,
+"days": 168,
+"days_hold": 166,
+"within_30_pct": 99.89,
+"wait_mean": 1.21
+},
+{
+"fleet": 350,
+"days": 168,
+"days_hold": 164,
+"within_30_pct": 99.43,
+"wait_mean": 2.1
+},
+{
+"fleet": 400,
+"days": 168,
+"days_hold": 119,
+"within_30_pct": 94.78,
+"wait_mean": 7.7
+}
+]
+},
+{
+"inputs": {
+"miles_a_day": 145.4379,
+"kwh_mile": 0.2645,
+"accessory_kw": 1.0399,
+"standby_kw": 0.4258,
+"charge_minutes": 1.0965,
+"changeover_minutes": 1.152,
+"posts_down": 1.5797,
+"late_trips": 0.1995,
+"home_radius_km": 5.3136,
+"wash_every_days": 2.9329,
+"wash_min": 9.0119,
+"repairs": 1.1526,
+"flag_trips": 0.0921,
+"soil_per_km": 0.0023,
+"battery_holds": 0.9446
+},
+"holds": 350,
+"kwh_a_car": 70.0,
+"rows": [
+{
+"fleet": 350,
+"days": 168,
+"days_hold": 166,
+"within_30_pct": 99.62,
+"wait_mean": 1.84
+},
+{
+"fleet": 375,
+"days": 168,
+"days_hold": 141,
+"within_30_pct": 97.13,
+"wait_mean": 4.44
+},
+{
+"fleet": 400,
+"days": 168,
+"days_hold": 99,
+"within_30_pct": 89.58,
+"wait_mean": 12.47
+}
+]
+},
+{
+"inputs": {
+"miles_a_day": 138.8302,
+"kwh_mile": 0.298,
+"accessory_kw": 0.9741,
+"standby_kw": 0.5956,
+"charge_minutes": 1.0485,
+"changeover_minutes": 1.1213,
+"posts_down": 2.554,
+"late_trips": 0.1597,
+"home_radius_km": 4.0586,
+"wash_every_days": 4.8845,
+"wash_min": 7.2668,
+"repairs": 0.9441,
+"flag_trips": 0.0312,
+"soil_per_km": 0.0011,
+"battery_holds": 0.963
+},
+"holds": 325,
+"kwh_a_car": 72.1,
+"rows": [
+{
+"fleet": 325,
+"days": 168,
+"days_hold": 167,
+"within_30_pct": 99.89,
+"wait_mean": 0.6
+},
+{
+"fleet": 350,
+"days": 168,
+"days_hold": 165,
+"within_30_pct": 99.77,
+"wait_mean": 0.86
+},
+{
+"fleet": 375,
+"days": 168,
+"days_hold": 164,
+"within_30_pct": 99.56,
+"wait_mean": 1.27
+},
+{
+"fleet": 400,
+"days": 168,
+"days_hold": 161,
+"within_30_pct": 99.3,
+"wait_mean": 2.23
+}
+]
+},
+{
+"inputs": {
+"miles_a_day": 151.7745,
+"kwh_mile": 0.2684,
+"accessory_kw": 1.4955,
+"standby_kw": 0.4351,
+"charge_minutes": 1.0675,
+"changeover_minutes": 1.4854,
+"posts_down": 2.3831,
+"late_trips": 0.2513,
+"home_radius_km": 6.1669,
+"wash_every_days": 3.8949,
+"wash_min": 6.9073,
+"repairs": 1.4565,
+"flag_trips": 0.0422,
+"soil_per_km": 0.0018,
+"battery_holds": 0.9342
+},
+"holds": 275,
+"kwh_a_car": 79.5,
+"rows": [
+{
+"fleet": 275,
+"days": 168,
+"days_hold": 168,
+"within_30_pct": 99.99,
+"wait_mean": 0.61
+},
+{
+"fleet": 300,
+"days": 168,
+"days_hold": 164,
+"within_30_pct": 99.67,
+"wait_mean": 1.45
+},
+{
+"fleet": 400,
+"days": 168,
+"days_hold": 51,
+"within_30_pct": 71.92,
+"wait_mean": 32.49
+}
+]
+},
+{
+"inputs": {
+"miles_a_day": 139.9107,
+"kwh_mile": 0.305,
+"accessory_kw": 0.8719,
+"standby_kw": 0.6696,
+"charge_minutes": 1.0797,
+"changeover_minutes": 1.0142,
+"posts_down": 1.3677,
+"late_trips": 0.1515,
+"home_radius_km": 7.725,
+"wash_every_days": 4.0102,
+"wash_min": 7.3523,
+"repairs": 1.0058,
+"flag_trips": 0.0352,
+"soil_per_km": 0.0018,
+"battery_holds": 0.9822
+},
+"holds": 375,
+"kwh_a_car": 73.2,
+"rows": [
+{
+"fleet": 375,
+"days": 168,
+"days_hold": 168,
+"within_30_pct": 99.99,
+"wait_mean": 0.83
+},
+{
+"fleet": 400,
+"days": 168,
+"days_hold": 160,
+"within_30_pct": 99.16,
+"wait_mean": 2.15
+}
+]
+},
+{
+"inputs": {
+"miles_a_day": 137.9263,
+"kwh_mile": 0.294,
+"accessory_kw": 1.076,
+"standby_kw": 0.8626,
+"charge_minutes": 0.9721,
+"changeover_minutes": 1.0357,
+"posts_down": 1.4818,
+"late_trips": 0.1931,
+"home_radius_km": 5.6667,
+"wash_every_days": 1.8697,
+"wash_min": 7.8134,
+"repairs": 0.8126,
+"flag_trips": 0.0298,
+"soil_per_km": 0.0017,
+"battery_holds": 0.9913
+},
+"holds": 425,
+"kwh_a_car": 74.5,
+"rows": [
+{
+"fleet": 400,
+"days": 168,
+"days_hold": 168,
+"within_30_pct": 99.96,
+"wait_mean": 0.6
+},
+{
+"fleet": 425,
+"days": 168,
+"days_hold": 167,
+"within_30_pct": 99.92,
+"wait_mean": 1.0
+},
+{
+"fleet": 450,
+"days": 168,
+"days_hold": 159,
+"within_30_pct": 99.07,
+"wait_mean": 2.04
+},
+{
+"fleet": 500,
+"days": 168,
+"days_hold": 116,
+"within_30_pct": 93.73,
+"wait_mean": 7.37
+}
+]
+},
+{
+"inputs": {
+"miles_a_day": 131.167,
+"kwh_mile": 0.3186,
+"accessory_kw": 0.7309,
+"standby_kw": 0.7413,
+"charge_minutes": 0.9757,
+"changeover_minutes": 0.9169,
+"posts_down": 2.0976,
+"late_trips": 0.185,
+"home_radius_km": 6.9093,
+"wash_every_days": 2.3113,
+"wash_min": 6.5064,
+"repairs": 0.7708,
+"flag_trips": 0.0744,
+"soil_per_km": 0.0019,
+"battery_holds": 0.9175
+},
+"holds": 400,
+"kwh_a_car": 70.4,
+"rows": [
+{
+"fleet": 400,
+"days": 168,
+"days_hold": 167,
+"within_30_pct": 99.9,
+"wait_mean": 1.12
+},
+{
+"fleet": 425,
+"days": 168,
+"days_hold": 162,
+"within_30_pct": 99.57,
+"wait_mean": 1.86
+}
+]
+},
+{
+"inputs": {
+"miles_a_day": 153.6738,
+"kwh_mile": 0.2736,
+"accessory_kw": 1.0279,
+"standby_kw": 0.3809,
+"charge_minutes": 1.1862,
+"changeover_minutes": 0.9687,
+"posts_down": 1.7657,
+"late_trips": 0.214,
+"home_radius_km": 4.5732,
+"wash_every_days": 2.995,
+"wash_min": 5.75,
+"repairs": 1.3633,
+"flag_trips": 0.0552,
+"soil_per_km": 0.0027,
+"battery_holds": 0.964
+},
+"holds": 275,
+"kwh_a_car": 73.3,
+"rows": [
+{
+"fleet": 275,
+"days": 168,
+"days_hold": 167,
+"within_30_pct": 99.91,
+"wait_mean": 1.28
+},
+{
+"fleet": 300,
+"days": 168,
+"days_hold": 150,
+"within_30_pct": 98.2,
+"wait_mean": 3.24
+},
+{
+"fleet": 400,
+"days": 168,
+"days_hold": 18,
+"within_30_pct": 48.97,
+"wait_mean": 69.36
+}
+]
+},
+{
+"inputs": {
+"miles_a_day": 145.0571,
+"kwh_mile": 0.2672,
+"accessory_kw": 1.2781,
+"standby_kw": 0.6451,
+"charge_minutes": 1.1163,
+"changeover_minutes": 1.1604,
+"posts_down": 1.4504,
+"late_trips": 0.2105,
+"home_radius_km": 7.2856,
+"wash_every_days": 3.3238,
+"wash_min": 8.0361,
+"repairs": 1.4208,
+"flag_trips": 0.0815,
+"soil_per_km": 0.0013,
+"battery_holds": 0.9927
+},
+"holds": 275,
+"kwh_a_car": 74.5,
+"rows": [
+{
+"fleet": 275,
+"days": 168,
+"days_hold": 168,
+"within_30_pct": 99.99,
+"wait_mean": 0.21
+},
+{
+"fleet": 300,
+"days": 168,
+"days_hold": 166,
+"within_30_pct": 99.79,
+"wait_mean": 0.44
+},
+{
+"fleet": 325,
+"days": 168,
+"days_hold": 166,
+"within_30_pct": 99.69,
+"wait_mean": 0.59
+},
+{
+"fleet": 350,
+"days": 168,
+"days_hold": 166,
+"within_30_pct": 99.88,
+"wait_mean": 0.61
+},
+{
+"fleet": 375,
+"days": 168,
+"days_hold": 163,
+"within_30_pct": 99.38,
+"wait_mean": 1.22
+},
+{
+"fleet": 400,
+"days": 168,
+"days_hold": 155,
+"within_30_pct": 98.58,
+"wait_mean": 2.63
+}
+]
+},
+{
+"inputs": {
+"miles_a_day": 142.9655,
+"kwh_mile": 0.2992,
+"accessory_kw": 0.8196,
+"standby_kw": 0.6977,
+"charge_minutes": 1.0168,
+"changeover_minutes": 1.0738,
+"posts_down": 0.8598,
+"late_trips": 0.1971,
+"home_radius_km": 4.6855,
+"wash_every_days": 3.3125,
+"wash_min": 6.733,
+"repairs": 1.1044,
+"flag_trips": 0.0504,
+"soil_per_km": 0.0021,
+"battery_holds": 0.9476
+},
+"holds": 375,
+"kwh_a_car": 72.2,
+"rows": [
+{
+"fleet": 375,
+"days": 168,
+"days_hold": 168,
+"within_30_pct": 99.99,
+"wait_mean": 0.88
+},
+{
+"fleet": 400,
+"days": 168,
+"days_hold": 162,
+"within_30_pct": 99.4,
+"wait_mean": 2.13
+}
+]
+},
+{
+"inputs": {
+"miles_a_day": 132.9737,
+"kwh_mile": 0.2785,
+"accessory_kw": 0.7063,
+"standby_kw": 0.594,
+"charge_minutes": 0.9979,
+"changeover_minutes": 1.1034,
+"posts_down": 2.4436,
+"late_trips": 0.2437,
+"home_radius_km": 5.8446,
+"wash_every_days": 2.7112,
+"wash_min": 6.6353,
+"repairs": 1.2164,
+"flag_trips": 0.0517,
+"soil_per_km": 0.0014,
+"battery_holds": 0.9955
+},
+"holds": 500,
+"kwh_a_car": 64.0,
+"rows": [
+{
+"fleet": 400,
+"days": 168,
+"days_hold": 168,
+"within_30_pct": 100.0,
+"wait_mean": 0.34
+},
+{
+"fleet": 500,
+"days": 168,
+"days_hold": 167,
+"within_30_pct": 99.72,
+"wait_mean": 1.74
+},
+{
+"fleet": 525,
+"days": 168,
+"days_hold": 150,
+"within_30_pct": 97.74,
+"wait_mean": 4.14
+}
+]
+},
+{
+"inputs": {
+"miles_a_day": 143.5588,
+"kwh_mile": 0.2772,
+"accessory_kw": 1.186,
+"standby_kw": 0.5175,
+"charge_minutes": 1.003,
+"changeover_minutes": 1.309,
+"posts_down": 1.6989,
+"late_trips": 0.177,
+"home_radius_km": 7.5574,
+"wash_every_days": 3.77,
+"wash_min": 6.5923,
+"repairs": 1.0691,
+"flag_trips": 0.0491,
+"soil_per_km": 0.0026,
+"battery_holds": 0.9987
+},
+"holds": 325,
+"kwh_a_car": 74.4,
+"rows": [
+{
+"fleet": 325,
+"days": 168,
+"days_hold": 168,
+"within_30_pct": 99.99,
+"wait_mean": 1.01
+},
+{
+"fleet": 350,
+"days": 168,
+"days_hold": 163,
+"within_30_pct": 99.56,
+"wait_mean": 1.88
+},
+{
+"fleet": 400,
+"days": 168,
+"days_hold": 103,
+"within_30_pct": 90.7,
+"wait_mean": 10.41
+}
+]
+},
+{
+"inputs": {
+"miles_a_day": 159.4639,
+"kwh_mile": 0.2615,
+"accessory_kw": 0.876,
+"standby_kw": 0.7637,
+"charge_minutes": 1.042,
+"changeover_minutes": 1.2542,
+"posts_down": 1.1765,
+"late_trips": 0.237,
+"home_radius_km": 5.7634,
+"wash_every_days": 4.1362,
+"wash_min": 7.1664,
+"repairs": 1.1729,
+"flag_trips": 0.021,
+"soil_per_km": 0.002,
+"battery_holds": 0.9715
+},
+"holds": 375,
+"kwh_a_car": 72.8,
+"rows": [
+{
+"fleet": 375,
+"days": 168,
+"days_hold": 167,
+"within_30_pct": 99.85,
+"wait_mean": 1.44
+},
+{
+"fleet": 400,
+"days": 168,
+"days_hold": 142,
+"within_30_pct": 97.05,
+"wait_mean": 4.06
+}
+]
+},
+{
+"inputs": {
+"miles_a_day": 150.2045,
+"kwh_mile": 0.2871,
+"accessory_kw": 1.2361,
+"standby_kw": 0.7083,
+"charge_minutes": 1.0333,
+"changeover_minutes": 1.3369,
+"posts_down": 2.238,
+"late_trips": 0.1706,
+"home_radius_km": 4.2057,
+"wash_every_days": 2.8908,
+"wash_min": 8.2689,
+"repairs": 1.7935,
+"flag_trips": 0.0196,
+"soil_per_km": 0.0016,
+"battery_holds": 0.9881
+},
+"holds": 350,
+"kwh_a_car": 78.8,
+"rows": [
+{
+"fleet": 350,
+"days": 168,
+"days_hold": 167,
+"within_30_pct": 99.86,
+"wait_mean": 1.02
+},
+{
+"fleet": 375,
+"days": 168,
+"days_hold": 163,
+"within_30_pct": 99.4,
+"wait_mean": 2.04
+},
+{
+"fleet": 400,
+"days": 168,
+"days_hold": 139,
+"within_30_pct": 97.06,
+"wait_mean": 4.46
+}
+]
+},
+{
+"inputs": {
+"miles_a_day": 142.2592,
+"kwh_mile": 0.2821,
+"accessory_kw": 1.421,
+"standby_kw": 0.8246,
+"charge_minutes": 1.0576,
+"changeover_minutes": 0.8688,
+"posts_down": 0.5629,
+"late_trips": 0.204,
+"home_radius_km": 7.2068,
+"wash_every_days": 3.5363,
+"wash_min": 6.9981,
+"repairs": 1.0307,
+"flag_trips": 0.0341,
+"soil_per_km": 0.0009,
+"battery_holds": 0.9406
+},
+"holds": 350,
+"kwh_a_car": 79.2,
+"rows": [
+{
+"fleet": 350,
+"days": 168,
+"days_hold": 167,
+"within_30_pct": 99.83,
+"wait_mean": 0.67
+},
+{
+"fleet": 375,
+"days": 168,
+"days_hold": 161,
+"within_30_pct": 99.43,
+"wait_mean": 1.17
+},
+{
+"fleet": 400,
+"days": 168,
+"days_hold": 155,
+"within_30_pct": 98.67,
+"wait_mean": 2.2
+}
+]
+},
+{
+"inputs": {
+"miles_a_day": 126.7364,
+"kwh_mile": 0.3009,
+"accessory_kw": 0.9892,
+"standby_kw": 0.552,
+"charge_minutes": 1.0738,
+"changeover_minutes": 0.9995,
+"posts_down": 0.9775,
+"late_trips": 0.1648,
+"home_radius_km": 5.4835,
+"wash_every_days": 2.8299,
+"wash_min": 7.6819,
+"repairs": 1.7698,
+"flag_trips": 0.0313,
+"soil_per_km": 0.0019,
+"battery_holds": 0.9748
+},
+"holds": 425,
+"kwh_a_car": 69.2,
+"rows": [
+{
+"fleet": 400,
+"days": 168,
+"days_hold": 168,
+"within_30_pct": 99.99,
+"wait_mean": 0.73
+},
+{
+"fleet": 425,
+"days": 168,
+"days_hold": 168,
+"within_30_pct": 99.94,
+"wait_mean": 1.13
+},
+{
+"fleet": 450,
+"days": 168,
+"days_hold": 163,
+"within_30_pct": 99.52,
+"wait_mean": 2.04
+}
+]
+},
+{
+"inputs": {
+"miles_a_day": 162.0619,
+"kwh_mile": 0.2867,
+"accessory_kw": 1.0038,
+"standby_kw": 0.5771,
+"charge_minutes": 1.1063,
+"changeover_minutes": 0.9418,
+"posts_down": 1.8996,
+"late_trips": 0.1795,
+"home_radius_km": 6.5837,
+"wash_every_days": 3.7368,
+"wash_min": 6.4248,
+"repairs": 1.1097,
+"flag_trips": 0.0234,
+"soil_per_km": 0.0017,
+"battery_holds": 0.9865
+},
+"holds": 325,
+"kwh_a_car": 79.2,
+"rows": [
+{
+"fleet": 325,
+"days": 168,
+"days_hold": 167,
+"within_30_pct": 99.96,
+"wait_mean": 0.97
+},
+{
+"fleet": 350,
+"days": 168,
+"days_hold": 162,
+"within_30_pct": 99.47,
+"wait_mean": 1.89
+},
+{
+"fleet": 400,
+"days": 168,
+"days_hold": 104,
+"within_30_pct": 90.62,
+"wait_mean": 11.05
+}
+]
+},
+{
+"inputs": {
+"miles_a_day": 165.9008,
+"kwh_mile": 0.2835,
+"accessory_kw": 1.0654,
+"standby_kw": 0.5584,
+"charge_minutes": 0.9947,
+"changeover_minutes": 1.0101,
+"posts_down": 1.0342,
+"late_trips": 0.1365,
+"home_radius_km": 5.1921,
+"wash_every_days": 3.5168,
+"wash_min": 6.1922,
+"repairs": 1.2975,
+"flag_trips": 0.0717,
+"soil_per_km": 0.0023,
+"battery_holds": 0.983
+},
+"holds": 325,
+"kwh_a_car": 80.5,
+"rows": [
+{
+"fleet": 325,
+"days": 168,
+"days_hold": 168,
+"within_30_pct": 99.98,
+"wait_mean": 1.6
+},
+{
+"fleet": 350,
+"days": 168,
+"days_hold": 159,
+"within_30_pct": 99.24,
+"wait_mean": 2.81
+},
+{
+"fleet": 400,
+"days": 168,
+"days_hold": 82,
+"within_30_pct": 86.27,
+"wait_mean": 16.2
+}
+]
+},
+{
+"inputs": {
+"miles_a_day": 155.9557,
+"kwh_mile": 0.2852,
+"accessory_kw": 0.9506,
+"standby_kw": 0.4924,
+"charge_minutes": 1.1258,
+"changeover_minutes": 1.0648,
+"posts_down": 1.2842,
+"late_trips": 0.218,
+"home_radius_km": 6.7124,
+"wash_every_days": 3.1034,
+"wash_min": 8.5408,
+"repairs": 1.5685,
+"flag_trips": 0.0448,
+"soil_per_km": 0.0029,
+"battery_holds": 0.9253
+},
+"holds": 250,
+"kwh_a_car": 75.6,
+"rows": [
+{
+"fleet": 250,
+"days": 168,
+"days_hold": 168,
+"within_30_pct": 100.0,
+"wait_mean": 0.43
+},
+{
+"fleet": 275,
+"days": 168,
+"days_hold": 166,
+"within_30_pct": 99.9,
+"wait_mean": 1.6
+},
+{
+"fleet": 300,
+"days": 168,
+"days_hold": 134,
+"within_30_pct": 96.54,
+"wait_mean": 4.5
+},
+{
+"fleet": 400,
+"days": 168,
+"days_hold": 0,
+"within_30_pct": 39.85,
+"wait_mean": 85.76
+}
+]
+},
+{
+"inputs": {
+"miles_a_day": 150.7203,
+"kwh_mile": 0.2959,
+"accessory_kw": 1.0877,
+"standby_kw": 0.8089,
+"charge_minutes": 0.9851,
+"changeover_minutes": 1.3625,
+"posts_down": 1.9487,
+"late_trips": 0.2531,
+"home_radius_km": 6.0096,
+"wash_every_days": 2.6211,
+"wash_min": 5.9748,
+"repairs": 0.9243,
+"flag_trips": 0.0645,
+"soil_per_km": 0.0016,
+"battery_holds": 0.9528
+},
+"holds": 350,
+"kwh_a_car": 79.0,
+"rows": [
+{
+"fleet": 350,
+"days": 168,
+"days_hold": 167,
+"within_30_pct": 99.98,
+"wait_mean": 0.8
+},
+{
+"fleet": 375,
+"days": 168,
+"days_hold": 162,
+"within_30_pct": 99.45,
+"wait_mean": 1.64
+},
+{
+"fleet": 400,
+"days": 168,
+"days_hold": 137,
+"within_30_pct": 96.97,
+"wait_mean": 4.21
+}
+]
+},
+{
+"inputs": {
+"miles_a_day": 149.273,
+"kwh_mile": 0.2747,
+"accessory_kw": 1.3474,
+"standby_kw": 0.527,
+"charge_minutes": 0.9578,
+"changeover_minutes": 1.4366,
+"posts_down": 1.6518,
+"late_trips": 0.2813,
+"home_radius_km": 3.2714,
+"wash_every_days": 3.1402,
+"wash_min": 8.8566,
+"repairs": 0.8653,
+"flag_trips": 0.0674,
+"soil_per_km": 0.0018,
+"battery_holds": 0.97
+},
+"holds": 375,
+"kwh_a_car": 77.7,
+"rows": [
+{
+"fleet": 375,
+"days": 168,
+"days_hold": 166,
+"within_30_pct": 99.92,
+"wait_mean": 1.21
+},
+{
+"fleet": 400,
+"days": 168,
+"days_hold": 148,
+"within_30_pct": 98.05,
+"wait_mean": 3.26
+}
+]
+},
+{
+"inputs": {
+"miles_a_day": 135.1906,
+"kwh_mile": 0.2724,
+"accessory_kw": 1.2521,
+"standby_kw": 0.9285,
+"charge_minutes": 0.9356,
+"changeover_minutes": 1.1274,
+"posts_down": 2.6531,
+"late_trips": 0.1729,
+"home_radius_km": 9.1052,
+"wash_every_days": 3.6504,
+"wash_min": 8.411,
+"repairs": 1.6579,
+"flag_trips": 0.0473,
+"soil_per_km": 0.0024,
+"battery_holds": 0.9197
+},
+"holds": 325,
+"kwh_a_car": 73.5,
+"rows": [
+{
+"fleet": 325,
+"days": 168,
+"days_hold": 168,
+"within_30_pct": 99.98,
+"wait_mean": 0.68
+},
+{
+"fleet": 350,
+"days": 168,
+"days_hold": 166,
+"within_30_pct": 99.79,
+"wait_mean": 1.24
+},
+{
+"fleet": 400,
+"days": 168,
+"days_hold": 125,
+"within_30_pct": 95.0,
+"wait_mean": 6.14
+}
+]
+},
+{
+"inputs": {
+"miles_a_day": 144.0322,
+"kwh_mile": 0.3137,
+"accessory_kw": 0.8277,
+"standby_kw": 0.501,
+"charge_minutes": 0.93,
+"changeover_minutes": 1.2255,
+"posts_down": 1.3331,
+"late_trips": 0.1399,
+"home_radius_km": 5.4125,
+"wash_every_days": 3.2356,
+"wash_min": 7.0722,
+"repairs": 1.5071,
+"flag_trips": 0.0371,
+"soil_per_km": 0.0015,
+"battery_holds": 0.9809
+},
+"holds": 425,
+"kwh_a_car": 74.6,
+"rows": [
+{
+"fleet": 400,
+"days": 168,
+"days_hold": 168,
+"within_30_pct": 100.0,
+"wait_mean": 0.72
+},
+{
+"fleet": 425,
+"days": 168,
+"days_hold": 168,
+"within_30_pct": 99.98,
+"wait_mean": 1.04
+},
+{
+"fleet": 450,
+"days": 168,
+"days_hold": 166,
+"within_30_pct": 99.72,
+"wait_mean": 1.72
+}
+]
+},
+{
+"inputs": {
+"miles_a_day": 140.546,
+"kwh_mile": 0.2789,
+"accessory_kw": 1.392,
+"standby_kw": 0.5327,
+"charge_minutes": 1.014,
+"changeover_minutes": 1.2004,
+"posts_down": 0.9299,
+"late_trips": 0.1495,
+"home_radius_km": 6.4429,
+"wash_every_days": 2.4719,
+"wash_min": 9.4585,
+"repairs": 0.8978,
+"flag_trips": 0.0411,
+"soil_per_km": 0.0016,
+"battery_holds": 0.978
+},
+"holds": 400,
+"kwh_a_car": 76.8,
+"rows": [
+{
+"fleet": 400,
+"days": 168,
+"days_hold": 166,
+"within_30_pct": 99.89,
+"wait_mean": 1.5
+},
+{
+"fleet": 425,
+"days": 168,
+"days_hold": 156,
+"within_30_pct": 98.72,
+"wait_mean": 2.75
+}
+]
+},
+{
+"inputs": {
+"miles_a_day": 147.3176,
+"kwh_mile": 0.325,
+"accessory_kw": 0.9642,
+"standby_kw": 0.4564,
+"charge_minutes": 1.032,
+"changeover_minutes": 0.8824,
+"posts_down": 1.3937,
+"late_trips": 0.1897,
+"home_radius_km": 8.2324,
+"wash_every_days": 2.184,
+"wash_min": 6.7843,
+"repairs": 1.5321,
+"flag_trips": 0.0771,
+"soil_per_km": 0.0015,
+"battery_holds": 0.977
+},
+"holds": 350,
+"kwh_a_car": 79.9,
+"rows": [
+{
+"fleet": 350,
+"days": 168,
+"days_hold": 168,
+"within_30_pct": 99.98,
+"wait_mean": 0.48
+},
+{
+"fleet": 375,
+"days": 168,
+"days_hold": 164,
+"within_30_pct": 99.75,
+"wait_mean": 1.0
+},
+{
+"fleet": 400,
+"days": 168,
+"days_hold": 155,
+"within_30_pct": 98.93,
+"wait_mean": 2.28
+}
+]
+}
+],
+"median": 350,
+"one_in_ten_below": 275,
+"one_in_ten_above": 425,
+"least": 250,
+"most": 500,
+"moves": {
+"miles_a_day": -0.63,
+"charge_minutes": -0.52,
+"wash_every_days": -0.37,
+"soil_per_km": -0.36,
+"accessory_kw": -0.34,
+"repairs": -0.24,
+"kwh_mile": 0.16,
+"wash_min": 0.16,
+"home_radius_km": -0.15,
+"posts_down": -0.14,
+"changeover_minutes": -0.11,
+"battery_holds": 0.05,
+"flag_trips": 0.03,
+"late_trips": -0.02,
+"standby_kw": 0.01
+}
+}
