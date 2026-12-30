@@ -1,5 +1,9 @@
 # P4: how many cars can the standard depot look after in a day?
 
+> **The figures in this file no longer count (2026-12-30).** They come from older rules. An independent check then found that cars with dirty
+> sensors waited out in the city for hours, and that no table counted that wait. The rule is corrected in the code beside this file (rules 10),
+> and the days are being played again. Until the new tables are here, quote no fleet size from this folder.
+
 The question (Chase, 2026-12-28 to 2026-12-30): with the standard depot as it is (30 fast chargers, 3 wash bays, 2 service bays, the
 arm at the post), how large a ride-hail fleet can it keep serviced, with "20 to 30 minutes or 30 minutes max for a charge or service to
 occur", while cars stay out earning until they really need to come home?

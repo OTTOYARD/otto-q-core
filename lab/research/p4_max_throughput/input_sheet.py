@@ -34,7 +34,8 @@ def read(db: str) -> dict:
                                          FROM ottoq_sim_runs WHERE sim_run_id = {RUN}""").fetchone()
         day = (t1, t1)
         # a trip: out of the gate, called, back at the gate
-        trips = c.execute("""SELECT extract(epoch FROM returning_started_at - dispatched_at) / 3600.0, extract(epoch FROM actual_return_at - returning_started_at) / 60.0, miles_driven::float
+        trips = c.execute("""SELECT extract(epoch FROM returning_started_at - dispatched_at) / 3600.0, extract(epoch FROM actual_return_at - returning_started_at) / 60.0, miles_driven::float,
+                                      (return_evidence->'lab_appointment'->>'drive_min')::float          -- what the planner took this drive to be, when it made the appointment
                                FROM ottoq_vehicle_dispatches WHERE sim_run_id = %s AND actual_return_at > %s - interval '24 hours' AND actual_return_at <= %s AND returning_started_at IS NOT NULL""", (run, *day)).fetchall()
         # a charge that ran to its end: minutes with power, battery before and after, energy, by car
         charges = c.execute("""SELECT v.make || ' ' || v.model, v.battery_capacity_kwh::float, v.inlet_max_kw::float, extract(epoch FROM s.ended_at - s.started_at) / 60.0, s.soc_start::float, s.soc_end::float, s.energy_delivered_kwh::float
@@ -58,8 +59,12 @@ def sheet(days: list[dict]) -> dict:
     by = {}
     for m, kwh, kw, mins, s0, s1, e in charges:
         by.setdefault((m, float(kwh), float(kw or 0)), []).append((mins, s0, s1, e))
+    kept = [(float(x[1]) - x[3], x[3]) for x in trips if x[3] is not None]          # minutes past the plan, and the plan
+    late = [x for x, _ in kept if x > 3]
     out = {"days": [{"db": d["db"], "run": d["run"], "fleet": d["fleet"]} for d in days],
            "trips_home_a_car_a_day": round(len(trips) / n, 2), "hours_out_before_the_call": shape(f(trips, 0)), "minutes_from_the_call_to_the_gate": shape(f(trips, 1)), "miles_a_trip": shape(f(trips, 2)),
+           "drives_against_the_plan": {"n": len(kept), "planned_min": round(sum(p for _, p in kept) / len(kept), 1), "over_it_on_average_min": round(sum(x for x, _ in kept) / len(kept), 1), "within_2_min_pct": round(100 * sum(abs(x) <= 2 for x, _ in kept) / len(kept)),
+                                       "late_pct": round(100 * len(late) / len(kept)), "late_by_on_average_min": round(sum(late) / max(1, len(late)))} if kept else None,
            "charge": {"minutes": shape(f(charges, 3)), "battery_at_the_plug": shape(f(charges, 4)), "battery_when_done": shape(f(charges, 5)), "kwh": shape(f(charges, 6))},
            "charge_by_car": [{"car": m, "battery_kwh": kwh, "peak_kw": kw, "cars_in_100": round(100 * cars.get((m, kwh, kw), 0) / n, 1), "charges": len(xs), "minutes": round(sum(float(x[0]) for x in xs) / len(xs), 1),
                               "from_pct": round(sum(float(x[1]) for x in xs) / len(xs), 1), "to_pct": round(sum(float(x[2]) for x in xs) / len(xs), 1), "kwh": round(sum(float(x[3]) for x in xs) / len(xs), 1)}
@@ -75,8 +80,10 @@ def sheet(days: list[dict]) -> dict:
             bay.setdefault(atom or "not named", []).append(float(m))
     out["service_bay_jobs"] = {k: shape(v) for k, v in sorted(bay.items(), key=lambda kv: -len(kv[1]))}
     # the same in words, for input_table.py
+    p = out["drives_against_the_plan"]
     span = lambda x: f"{x['mean']:.0f} minutes on average, {x['p5']:.0f} to {x['p95']:.0f} for 90 of 100"
-    out["say"] = {"charge": span(out["charge"]["minutes"]), "home": span(out["minutes_from_the_call_to_the_gate"]).replace("minutes on average", "minutes from the call to the gate on average"), "trips": f"{out['trips_home_a_car_a_day']} a car a day"}
+    out["say"] = {"charge": span(out["charge"]["minutes"]), "home": span(out["minutes_from_the_call_to_the_gate"]).replace("minutes on average", "minutes from the call to the gate on average"), "trips": f"{out['trips_home_a_car_a_day']} a car a day",
+                  "plan": f"{p['within_2_min_pct']} of 100 drives took the planned minutes, and {p['late_pct']} took longer, by {p['late_by_on_average_min']} minutes on average" if p else "not measured"}
     return out
 
 
@@ -94,6 +101,7 @@ def main() -> None:
     print("out before the call:", w(s["hours_out_before_the_call"], " h"))
     print("from the call to the gate:", w(s["minutes_from_the_call_to_the_gate"], " min"))
     print("miles a trip:", w(s["miles_a_trip"], ""))
+    print("drives home against the plan:", s["drives_against_the_plan"])
     for k, u in (("minutes", " min"), ("battery_at_the_plug", "%"), ("battery_when_done", "%"), ("kwh", " kWh")):
         print("charge,", k.replace("_", " ") + ":", w(s["charge"][k], u))
     for x in s["charge_by_car"]:

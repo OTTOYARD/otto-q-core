@@ -7,7 +7,7 @@ replica is copied for each size, and only the hours after the surge are played.
 
 Usage: /var/tmp/ottoq_lab_venv/bin/python -I continue_day.py FROM_DB TO_TAG --ticks N [--surge CARS] [--sql FILE ...] [--set key=value ...]
   FROM_DB   a kept replica nobody is using. It is not changed
-  TO_TAG    the copy is FROM_DB with this tag added
+  TO_TAG    the copy is FROM_DB with this tag added. With - there is no copy: the run goes on where it is (a weekend that goes on to a whole week)
   --surge   that many of the emptiest cars on the road are called home in the first tick (surge_now.sql)
   --sql     lab files run on the copy before the first tick; --set: run-scoped dials set after them
 The step of the clock is the one the day was started with. Touches the lab server only.
@@ -34,13 +34,15 @@ def main() -> None:
     ap.add_argument("--sql", action="append", default=[])
     ap.add_argument("--set", action="append", default=[], metavar="key=value")
     a = ap.parse_args()
-    db = f"{a.source}_{a.tag}"
+    here = a.tag == "-"
+    db = a.source if here else f"{a.source}_{a.tag}"
     if not a.source.startswith("ottoq_cap_") or len(db) > 63:
         sys.exit(f"not a lab replica, or a name over 63 letters: {db}")
     with psycopg.connect(host=HOST, port=PORT, user="postgres", dbname="postgres", autocommit=True) as admin:
-        if admin.execute("SELECT count(*) FROM pg_database WHERE datname = %s", (db,)).fetchone()[0]:
-            sys.exit(f"{db} is there already")
-        admin.execute(f'CREATE DATABASE "{db}" TEMPLATE "{a.source}" STRATEGY FILE_COPY')
+        if not here:
+            if admin.execute("SELECT count(*) FROM pg_database WHERE datname = %s", (db,)).fetchone()[0]:
+                sys.exit(f"{db} is there already")
+            admin.execute(f'CREATE DATABASE "{db}" TEMPLATE "{a.source}" STRATEGY FILE_COPY')
     with psycopg.connect(host=HOST, port=PORT, user="postgres", dbname=db) as c:
         run, clock = c.execute("SELECT sim_run_id, sim_clock_current FROM ottoq_sim_runs WHERE run_by = 'ab_harness' AND status = 'running' ORDER BY started_at DESC LIMIT 1").fetchone()
         c.execute("SELECT set_config('lab_dial.epoch', '1', false)")       # this session remembers the dials it reads (p4_quick.sql)

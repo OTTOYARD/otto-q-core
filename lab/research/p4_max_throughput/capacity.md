@@ -1,5 +1,9 @@
 # Capacity of the standard depot: 30 fast chargers, 3 wash bays, 2 service bays
 
+> **The figures in this file no longer count (2026-12-30).** They come from older rules. An independent check then found that cars with dirty
+> sensors waited out in the city for hours, and that no table counted that wait. The rule is corrected in the code beside this file (rules 10),
+> and the days are being played again. Until the new tables are here, quote no fleet size from this folder.
+
 Simulated days, 24 hours each (6 AM to 6 AM Central). Written by capacity_table.py.
 The standard is 30 minutes at most for a charge or a service to start. A size holds when it passes three tests:
 

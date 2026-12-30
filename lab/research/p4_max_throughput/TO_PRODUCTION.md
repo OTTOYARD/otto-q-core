@@ -1,5 +1,9 @@
 # From the lab to the live twin
 
+> **The figures in this file no longer count (2026-12-30).** They come from older rules. An independent check then found that cars with dirty
+> sensors waited out in the city for hours, and that no table counted that wait. The rule is corrected in the code beside this file (rules 10),
+> and the days are being played again. Until the new tables are here, quote no fleet size from this folder.
+
 **Nothing on this page is applied. Each part needs Chase's go-ahead.** The capacity in `capacity.md` is what the depot does with OTTO-Q as the lab files make
 it. Production's OTTO-Q does not do these things yet, so production would not reach that number today.
 

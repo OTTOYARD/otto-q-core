@@ -17,45 +17,71 @@ def text(s: str) -> str:
     return "'" + s.replace("'", "''") + "'"
 
 
+def near_the_mark(d: dict, n: int) -> str:
+    """How near the mark the size stands, on every mild week that was drawn to judge it."""
+    w = d["all_weeks"]
+    rows = sorted(w["rows"], key=lambda x: x["fleet"])
+    at, under = next(x for x in rows if x["fleet"] == n), [x for x in rows if x["fleet"] < n]
+    return (f"{n} is the edge itself: over all {w['weeks']} weeks played there it holds on {at['held_pct']:g} of 100 {w['day'].capitalize()}s, the hardest day" + (f", and {under[-1]['fleet']} cars on {under[-1]['held_pct']:g}" if under else "") + ". ")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--in", dest="src", default=os.path.join(HERE, "capacity.json"))
     ap.add_argument("--out", default=os.path.join(HERE, "..", "findings", "P4.sql"))
     a = ap.parse_args()
     d = json.load(open(a.src))
-    held = [k for k in d["days"] if k["largest"]]
-    if not held:
-        raise SystemExit("no kind of day has a size that passes")
-    first = next((k for k in held if k["kind"] == "mild weekday"), held[0])
-    at = {z["fleet"]: z for z in first["sizes"]}[first["largest"]]
-    site, n = d["site"], first["largest"]
-    others = "; ".join(f"{k['kind']} {k['largest']}" + ("" if k["first_that_fails"] else " (the largest size tested)") for k in held if k is not first)
-    q = next((x for x in first["chance"] if x["fleet"] == n), None)
-    week = d.get("week", {}).get("largest")
-    most = max((x["fleet"] for x in d.get("year", {}).get("sizes", []) if x["days_pct"] >= d["pass_pct"]), default=None)      # the size for nearly every day of a year
-    title = f"In the twin, the standard depot looks after {n} cars on a {first['kind']}" + (f", and {week} on every day of a mild week" if week else "") + f", with nearly every charge started within {d['standard_min']} minutes"
+    by = {k["kind"]: k for k in d["days"]}
+    mild = by["mild week"]
+    n = mild["largest"]
+    if not n:
+        raise SystemExit("no fleet has passed a mild week in both instruments")
+    site, least, minutes = d["site"], f"{d['pass_pct']:g}", d["standard_min"]
+    at = {z["fleet"]: z for z in mild["sizes"]}[n]
+    q = next(x for x in mild["chance"] if x["fleet"] == n)
+
+    names = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+    played = lambda k: sorted({x["day"] for x in k["levels"] if not x["arm"] and x["fleet"] == k["largest"]}, key=names.index)
+    week = "a whole week in the full twin" if len(played(mild)) == 7 else "weekends in the full twin" if played(mild) == list(names[4:]) else f"{at['days']} days in the full twin"
+
+    def season(kind: str, words: str) -> str:
+        k = by.get(kind)
+        size = k and (k["largest"] or k["holds_in_the_fast_model"])
+        return f"{words}: {size} cars in the fast model" + (f", and a {', a '.join(played(k))} in the full twin. " if k["largest"] else ". ") if size else ""
+    year = next((x for x in d["year"]["sizes"] if x["fleet"] == n), None)
+    whole = max((x["fleet"] for x in d["year"]["sizes"] if x["days_pct"] >= d["pass_pct"]), default=None)
+    near = next((x for x in d.get("planning", {}).get("steps", []) if x["what"].startswith("OTTO-Q calls each car near 10%")), None)
+    off = d.get("range")
+    promise, plan, margin = d.get("promise") or {}, d.get("plan_with") or {}, (d.get("margin") or {}).get("fleet")
+    if not promise.get("fleet") or not plan.get("fleet") or not margin:
+        raise SystemExit("no size to promise in capacity.json: play sweep.py range, cases, edge and wear first")
+    low = [x for x in d["margin"]["checks"] if x["largest"] < n and "both" not in x["if"]]      # the small errors that are enough to lower it
+    if not d.get("all_weeks"):
+        raise SystemExit("no word on how near the mark the size stands: play sweep.py all_weeks first")
+    title = f"In simulation, the standard depot looks after about {n} cars through a mild week ({week}), nearly every charge started within {minutes} minutes. The size to promise is {promise['fleet']}"
     summary = (
-        f"Simulated days in the lab: production's engine with the lab's planner, minute by minute, and a fast model of the same depot for many days of each size. The depot has {site['posts']} fast chargers, {site['wash_bays']} wash bays and {site['service_bays']} service bays. "
-        f"A size passes when at least {d['pass_pct']:g} of 100 charges and washes start within {d['standard_min']} minutes, on at least {d['pass_pct']:g} of 100 days, and no car leaves with work open. "
-        f"On a {first['kind']}, {n} cars{'' if first['first_that_fails'] else ' (the largest size tested)'} pass: " + (f"{q['days_pass']} of {q['days']} days in the fast model, and " if q else "")
-        + f"{at['days']} day{'s' if at['days'] > 1 else ''} in the full twin with {at['charge_within']:g}% of charges within {d['standard_min']} minutes, {at['avg']:g} minutes on average, {at['max']:g} at most. "
-        + (f"One fleet for every day of a mild week: {week} cars. " if week else "")
-        + (f"Fewer than one car a day waits longer than {d['standard_min']} minutes up to {first['few']} cars. " if first["few"] else "")
-        + (f"Largest size by kind of day: {others}. " if others else "")
-        + (f"On at least {d['pass_pct']:g}% of the days of a Nashville year: {most} cars. " if most else "")
+        f"Simulated days in the lab: production's engine with the lab's planner, minute by minute (the full twin), and a fast model of the same depot for whole weeks. {site['posts']} fast chargers, {site['wash_bays']} wash bays, {site['service_bays']} service bays. "
+        f"A day holds when at least {least} of 100 charges and washes start within {minutes} minutes, riders get at least 97% of the car-hours they ask for (counted up to 90% of the fleet; on a cold day, 97% of what the same cars would give with a charger for each), and no car runs flat. A fleet holds when each day of the week does so {least} times in 100. "
+        f"In a mild week {n} cars hold: {q['days_pass']:,} of {q['days']:,} days in the fast model, and {at['days']} day{'s' if at['days'] > 1 else ''} in the full twin with {at['charge_within']:g}% of charges within {minutes} minutes, {at['avg']:g} minutes on average, {at['max']:g} at most. "
+        + (f"{mild['first_that_fails']} cars do not. " if mild["first_that_fails"] else "")
+        + near_the_mark(d, n) + (f"It is " + ", and ".join(f"{x['largest']} if {x['if']}" for x in low) + ". " if low else "")
+        + f"With {len(off['inputs'])} unmeasured inputs off at once, {plan['fleet']} cars, the size to plan with, hold in {plan['cases']} of {plan['of']} cases, and {promise['fleet']}, the size to promise, in {promise['cases']} (fast model, chargers and wash bays only). "
+        + season("July week", "A week in July") + season("January week", "A week in January")
+        + (f"Over {d['year']['years']} Nashville years in the fast model {n} cars hold on {year['days_pct']:g}% of the days" + (f", and the largest fleet played that holds on {least} of 100 days is {whole}. " if whole else ". ") if year else "")
+        + (f"OTTO-Q calls some cars early here, before a rush, at 20% battery at most. With calls near 10% only it is {near['largest']} cars in the fast model. " if near and near["largest"] else "")
         + (f"The two service bays reach their limit at about {d['bays']['largest']} cars, by a calculation of {d['bays']['days']:,} days. " if d.get("bays") and d["bays"].get("largest") else "")
-        + "The live depot does not have this planner yet, so it holds fewer cars today. No figure is from a real depot.")
+        + "Today's software does not have this planner yet and would not reach this number. OTTO-Q has not run a real depot.")
     runs = sorted({x["run"] for k in d["days"] for x in k["levels"]} | {s["run"] for s in d["surge"]})
     body = json.dumps({"capacity": d}, indent=1, ensure_ascii=False)
     if len(title) > 200 or len(summary) > 2000:                                         # the table's own limits
         raise SystemExit(f"title {len(title)} of 200 characters, summary {len(summary)} of 2,000")
     with open(a.out, "w") as f:
         f.write("-- lab/research/findings/P4.sql -- what the research wing would publish to public.ottoq_research_findings (0793) for Phase 4: how many cars the\n"
-                "-- standard depot looks after in a day. Written by lab/research/p4_max_throughput/capacity_finding.py from capacity.json. Idempotent: re-running it\n"
+                "-- standard depot looks after. Written by lab/research/p4_max_throughput/capacity_finding.py from capacity.json. Idempotent: re-running it\n"
                 "-- updates the finding in place (keyed by depot and slug). Twin depot only (rule 8). NOT APPLIED: applying it to production is a person's step.\n"
                 "INSERT INTO public.ottoq_research_findings\n  (slug, phase, item, kind, status, title, summary, metrics, evidence, run_ids, measured_at)\nVALUES\n"
                 f"  ('p4-capacity-curve', 'P4', 'P4.1', 'measurement', 'measured',\n   {text(title)},\n   {text(summary)},\n   {text(body)}::jsonb,\n"
-                f"   {text('otto-q-core lab/research/p4_max_throughput: capacity.md, scores.jsonl, surge.jsonl, sweeps/chance.json, sweeps/year.json, sweeps/bays_alone.txt; run_p4.sh plays one day')},\n"
+                f"   {text('otto-q-core lab/research/p4_max_throughput: capacity.md, scores.jsonl, surge.jsonl, sweeps/weeks.json, sweeps/year.json, sweeps/edge.json, sweeps/wear.json, sweeps/cases.json, sweeps/bays_alone.txt; run_p4.sh plays one day or one weekend')},\n"
                 f"   ARRAY[{', '.join(text(r) for r in runs)}]::text[], {text(d['read_at'])})\n"
                 "ON CONFLICT (depot_id, slug) DO UPDATE SET\n  phase = EXCLUDED.phase, item = EXCLUDED.item, kind = EXCLUDED.kind, status = EXCLUDED.status,\n"
                 "  title = EXCLUDED.title, summary = EXCLUDED.summary, metrics = EXCLUDED.metrics, evidence = EXCLUDED.evidence,\n"

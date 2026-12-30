@@ -3,8 +3,8 @@
 
 A lab day begins with every car at 86 to 99% battery, so its first day is not a day a depot ever has, and the second still
 carries the bunching of the first. fast_model.py plays five days of the same fleet and hands over each car as it stands at
-6 PM: out (battery, hours out), driving home, on a post part way through its charge, or ready, and how long since its last
-wash. The engine starts from there, runs twelve hours to settle into its own ways, and is measured over the next 24 (6 AM
+6 PM: out (battery, hours out), driving home, on a post part way through its charge, or ready, how long since its last
+wash, and how dirty its sensors are. The engine starts from there, runs twelve hours to settle into its own ways, and is measured over the next 24 (6 AM
 to 6 AM Central).
 
   a car on a post begins at the gate with the battery it had reached, so the posts are taken at once and open at spread times
@@ -19,23 +19,24 @@ from dataclasses import fields, replace
 import fast_model as f
 
 HEAD = """-- Settled start: {n} cars at 6 PM, {what}. Written by settle.py {argv}. LAB ONLY.
-CREATE TEMP TABLE lab_settled (m text, k int, place text, soc numeric, out_min numeric, wash_due numeric, home_in numeric) ON COMMIT DROP;
+CREATE TEMP TABLE lab_settled (m text, k int, place text, soc numeric, out_min numeric, wash_due numeric, home_in numeric, soil numeric) ON COMMIT DROP;
 INSERT INTO lab_settled VALUES
 {rows};
 CREATE TEMP TABLE lab_seat ON COMMIT DROP AS
 WITH r AS (SELECT sim_run_id, random_seed FROM public.ottoq_sim_runs WHERE run_by = 'ab_harness' AND status = 'running'),
-e AS (SELECT q.*, row_number() OVER (PARTITION BY q.m ORDER BY md5(q.id::text || r.random_seed::text)) AS k
-        FROM (SELECT v.id, v.fleet_operator_id, v.battery_capacity_kwh AS kwh, v.target_soc,
+-- the two fleets are matched model by model and, within a model, in the order in which their cars gather dirt (the twin draws that rate at random, like all else about a car)
+e AS (SELECT q.*, row_number() OVER (PARTITION BY q.m ORDER BY q.dirt_rate, md5(q.id::text || r.random_seed::text)) AS k
+        FROM (SELECT v.id, v.fleet_operator_id, v.battery_capacity_kwh AS kwh, v.target_soc, COALESCE(NULLIF(v.config->>'soil_rate', '')::numeric, 1) AS dirt_rate,
                      CASE WHEN v.make || ' ' || v.model = 'Jaguar I-PACE AV' THEN 'Waymo I-Pace' WHEN v.make = 'Zoox' THEN 'Zoox Robotaxi'
                           WHEN v.make || ' ' || v.model = 'Tesla Cybercab' THEN 'Tesla Cybercab 48'
                           WHEN v.make = 'Tesla' AND v.battery_capacity_kwh <> 75 THEN 'Model Y, other battery' ELSE v.make || ' ' || v.model END AS m      -- fast_model.py's MODELS
                 FROM public.vehicles v WHERE v.home_depot_id = '11111111-1111-1111-1111-111111111111' AND v.category = 'autonomous') q, r),
-j AS (SELECT e.id, e.fleet_operator_id, e.kwh, e.target_soc, s.place, s.soc, s.out_min, s.wash_due, s.home_in,
+j AS (SELECT e.id, e.fleet_operator_id, e.kwh, e.target_soc, s.place, s.soc, s.out_min, s.wash_due, s.home_in, s.soil,
              row_number() OVER (PARTITION BY (e.id IS NULL), (s.k IS NULL) ORDER BY e.id, s.m, s.k) AS q
         FROM e FULL JOIN lab_settled s ON s.m = e.m AND s.k = e.k)
-SELECT id, fleet_operator_id, kwh, target_soc, place, soc, out_min, wash_due, home_in FROM j WHERE id IS NOT NULL AND place IS NOT NULL
+SELECT id, fleet_operator_id, kwh, target_soc, place, soc, out_min, wash_due, home_in, soil FROM j WHERE id IS NOT NULL AND place IS NOT NULL
 UNION ALL   -- a car or two more of one model than the fast model had: the nearest thing to hand
-SELECT a.id, a.fleet_operator_id, a.kwh, a.target_soc, b.place, b.soc, b.out_min, b.wash_due, b.home_in
+SELECT a.id, a.fleet_operator_id, a.kwh, a.target_soc, b.place, b.soc, b.out_min, b.wash_due, b.home_in, b.soil
   FROM j a JOIN j b ON b.q = a.q AND b.id IS NULL WHERE a.place IS NULL AND a.id IS NOT NULL;
 DO $$ BEGIN
   IF (SELECT count(*) FROM lab_seat) <> (SELECT count(*) FROM public.vehicles WHERE home_depot_id = '11111111-1111-1111-1111-111111111111' AND category = 'autonomous') THEN
@@ -66,11 +67,10 @@ UPDATE public.vehicles v
  WHERE r.run_by = 'ab_harness' AND r.status = 'running' AND v.id = s.id;
 UPDATE public.vehicle_need_profile p SET last_wash_at = r.sim_clock_start - make_interval(secs => (s.wash_due * p.wash_interval_h * 3600)::int)
   FROM lab_seat s, public.ottoq_sim_runs r WHERE r.run_by = 'ab_harness' AND r.status = 'running' AND p.vehicle_id = s.id;
--- sensors as dirty as the car's hours out have made them: 0.011 an hour on the twin's scale, measured on three finished one-minute days.
--- With every car clean at 6 PM their trips home for it came in one wave, on the measured morning
-UPDATE public.ottoq_vehicle_wear w SET soil_index = round((LEAST(0.34, 0.011 * s.out_min / 60.0 * COALESCE(NULLIF(v.config->>'soil_rate', '')::numeric, 1)))::numeric, 4)
-  FROM lab_seat s JOIN public.vehicles v ON v.id = s.id, public.ottoq_sim_runs r
- WHERE r.run_by = 'ab_harness' AND r.status = 'running' AND w.sim_run_id = r.sim_run_id AND w.vehicle_id = s.id AND s.place <> 'ready';
+-- sensors as dirty as the settled car's are. With every car clean at 6 PM their trips home for it came in one wave, on the measured morning. (Until rules 9 it
+-- was 0.011 for each hour out, 0.34 at most: many cars stood just under the limit at 6 PM, and those that were sent home soon after came in a wave too.)
+UPDATE public.ottoq_vehicle_wear w SET soil_index = s.soil
+  FROM lab_seat s, public.ottoq_sim_runs r WHERE r.run_by = 'ab_harness' AND r.status = 'running' AND w.sim_run_id = r.sim_run_id AND w.vehicle_id = s.id;
 """
 
 
@@ -84,11 +84,11 @@ def main() -> None:
     cars = f.run(replace(f.Rules(fleet=n, seed=seed, days=6, stop_min=720), **kw), end=True)
     seen: dict = {}
     rows, places = [], {}
-    for c in cars:
+    for c in sorted(cars, key=lambda c: c["soil_rate"]):
         m = "Waymo I-Pace" if c["model"].startswith("I-Pace,") else "Zoox Robotaxi" if c["model"].startswith("Zoox,") else c["model"]      # the what-if curves
         seen[m] = seen.get(m, 0) + 1
         places.setdefault(c["place"], []).append(c["soc"])
-        rows.append(f"  ('{m}', {seen[m]}, '{c['place']}', {c['soc']}, {c['out_min']}, {c['wash_due']}, {c['home_in']})")
+        rows.append(f"  ('{m}', {seen[m]}, '{c['place']}', {c['soc']}, {c['out_min']}, {c['wash_due']}, {c['home_in']}, {c['soil']})")
     what = ", ".join(f"{len(v)} {k} at {sum(v) / len(v):.0f}%" for k, v in sorted(places.items(), key=lambda q: -len(q[1])))
     print(HEAD.format(n=n, what=what, argv=" ".join(sys.argv[1:]), rows=",\n".join(rows)))
 

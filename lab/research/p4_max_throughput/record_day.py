@@ -114,9 +114,9 @@ def follow(db: str, out: str) -> None:
 
 
 SCORE = ("charge_wait", "wash_wait", "bay_wait", "any_wait_within_30_pct", "over_30", "never_plugged", "visits", "visits_per_car", "departures", "washes",
-         "gate_to_ready", "hours_pct", "rider_hours_met_pct", "posts_charging", "charges", "kwh_per_car", "miles_per_car", "battery_stock_pct", "why",
+         "gate_to_ready", "hours_pct", "rider_hours_met_pct", "met_of_all_riders_pct", "posts_charging", "charges", "kwh_per_car", "miles_per_car", "battery_stock_pct", "why",
          "emptiest_at_gate_pct", "towed_or_stranded", "left_short", "left_with_work_open", "most_resting_elsewhere", "most_inside", "from", "to",
-         "pass", "fails_on", "rules", "most_resting_elsewhere_day", "most_resting_elsewhere_night", "longest_out_h", "cars_not_seen")
+         "pass", "fails_on", "rules", "left_with_one_or_two_small_codes_open", "most_resting_elsewhere_day", "most_resting_elsewhere_night", "most_parked_in_the_city_day", "most_parked_in_the_city_night", "longest_out_h", "cars_not_seen")
 
 
 def pack(src: str, name: str, scores: str, start: str | None, hours: float, out: str) -> None:
@@ -124,10 +124,11 @@ def pack(src: str, name: str, scores: str, start: str | None, hours: float, out:
     from datetime import datetime, timedelta
     lines = [json.loads(x) for x in open(src)]
     head = lines[0]["head"]
-    score = next((r for r in map(json.loads, reversed(open(scores).readlines())) if r["run"] == head["run"]), None)
-    if score is None:
-        raise SystemExit(f"no score for run {head['run']} in {scores}: score the day first")
     clock = lambda x: datetime.fromisoformat(x.replace("Z", "+00:00"))
+    # a weekend has one score a day, all under one run: the day is the one that starts at --from
+    score = next((r for r in map(json.loads, reversed(open(scores).readlines())) if r["run"] == head["run"] and (start is None or clock(r["from"]) == clock(start))), None)
+    if score is None:
+        raise SystemExit(f"no score for run {head['run']}{' from ' + start if start else ''} in {scores}: score the day first")
     lo = clock(start) if start else clock(score["from"])
     hi = lo + timedelta(hours=hours)
     car = {r["id"]: i for i, r in enumerate(head["roster"])}
@@ -206,7 +207,7 @@ def main() -> None:
     b.add_argument("src")
     b.add_argument("--name", required=True)
     b.add_argument("--score", default="scores.jsonl")
-    b.add_argument("--from", dest="start", help="an instant, UTC (2026-09-02T11:00:00+00:00); the start of the measured day by default")
+    b.add_argument("--from", dest="start", help="an instant, UTC (2026-09-02T11:00:00+00:00); the start of the day scored last by default. Give it for a day of a weekend")
     b.add_argument("--hours", type=float, default=24.0)
     b.add_argument("--out", required=True)
     x = ap.parse_args()

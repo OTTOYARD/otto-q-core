@@ -19,6 +19,8 @@
 -- The start is a depot that has worked this way for months, not a first day:
 --   A car close to due has mostly had its upkeep already. Of the jobs in the first hundredth of that last tenth 68% are still to come at 450 cars,
 --   77% at 650 and 85% at 750, of those in the third hundredth 4, 10 and 19%, and nearly none past the fifth (bays_alone.c; the table below).
+--   (Counted before a bay needed 3 minutes to change cars and before each weekday had its own hours. Counted again with both: 69, 20 and 5% in the first three
+--   hundredths at 425 cars and 71, 23 and 6% at 475, where the table gives 67, 18 and 4 and 69, 20 and 4. So the table stays.)
 --   Cars carry small trouble codes. The engine calls a car in for a repair at its third (dtc_debt_threshold), and only a repair or the maintenance
 --   clears them. Every lab car used to start with none, so no day ever showed such a repair. A car now starts with the codes it would have
 --   gathered since its last maintenance or repair at the engine's own rate, 0.0444 a car a day (141 counted in 3,225 car-days: 0.0437), less

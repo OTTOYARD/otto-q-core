@@ -13,6 +13,12 @@
 --   5. A service bay in use is free from the end of the job in it. The booking step read the end of the car's old plan
 --      step, up to an hour and a half later: on 2 September (run e7c980c3) a broken car waited 48 minutes beside two
 --      empty bays, and two more waited 67 and 50 behind it.
+--   6. A trouble code that comes after the car was called is repaired before the car leaves. A visit's work is written at the call, and the checks
+--      inside the depot read the car's need profile, where a code from the road is never written: 1 of 2,423 departures (550 cars, a Saturday,
+--      run cc74a87e) left with a safety-critical code open, beside an empty bay (rule 9).
+--   7. A car that had a collision and can still drive is looked at in a service bay. The twin wrote each collision down and did nothing else: the car
+--      worked on. (A car that has to be towed is put in the yard with no visit and stays there: the engine's own path, left as it is.)
+--   8. What each car leaves with is written down, so that a day can be checked for 6 without asking the engine's own checks.
 -- About one car at a time still has no stall of its own at night, for up to 12 minutes, while parking stalls are held for
 -- cars on a post. It costs nobody a wait.
 -- Every edit fails loudly if the text it replaces is not there exactly once.
@@ -97,3 +103,28 @@ SELECT lab.swap(lab.fn('ottoq', 'ottoq_stall_free_between'),
                      WHERE b2.sim_run_id = p_sim_run_id AND b2.stall_id = s.id AND s.stall_type::text = ''service_bay''
                        AND b2.vehicle_id = s.current_vehicle_id AND b2.state = ''active'' AND upper(b2.during) > g.now_sim),
                    (SELECT min(l.planned_end_sim)');
+
+-- 6. a code that comes on the way home, or a third small one, is work the car owes: what the car still owes is read from the run's own ledger of open codes as well
+--    (the check at the charger puts it on the visit, and the check at the door holds the car until it is done)
+SELECT lab.swap(lab.fn('public', 'ottoq_card_work_owed'),
+  'p.worst_fault_severity, p.item_retrieval_pending, p.brake_wear_pct,',
+  'LEAST(p.worst_fault_severity, CASE WHEN w.worst_open_dtc_rank <= 1 THEN 1 WHEN w.open_dtc_count >= 3 THEN 3 END)::smallint AS worst_fault_severity, p.item_retrieval_pending, p.brake_wear_pct,');
+
+-- 7. a collision (10.3 in a million miles, 53 in 100 of them towed: the twin's own draw, from what Waymo filed) counts as a serious fault of that car: it is called home at once
+--    and gets a repair of the engine's own length, 30 to 119 minutes. How long a real one takes nobody has measured for us. A towed car gets no visit from the engine, so it gets
+--    no repair either: it stands in the yard and works no more on that run, as if it had gone to a body shop
+CREATE OR REPLACE FUNCTION lab.after_collision() RETURNS trigger LANGUAGE plpgsql AS $f$
+BEGIN
+  UPDATE public.ottoq_vehicle_wear SET worst_open_dtc_rank = LEAST(worst_open_dtc_rank, 1), open_dtc_count = open_dtc_count + 1 WHERE vehicle_id = NEW.vehicle_id AND sim_run_id = NEW.sim_run_id;
+  RETURN NULL;
+END $f$;
+CREATE TRIGGER lab_after_collision AFTER INSERT ON public.ottoq_vehicle_incidents FOR EACH ROW EXECUTE FUNCTION lab.after_collision();
+
+-- 8. the open codes of each car as it leaves
+CREATE TABLE lab.left_with (sim_run_id uuid, vehicle_id uuid, at timestamptz, codes integer, worst integer);
+CREATE OR REPLACE FUNCTION lab.note_leaving() RETURNS trigger LANGUAGE plpgsql AS $f$
+BEGIN
+  INSERT INTO lab.left_with SELECT NEW.sim_run_id, NEW.vehicle_id, NEW.dispatched_at, w.open_dtc_count, w.worst_open_dtc_rank FROM public.ottoq_vehicle_wear w WHERE w.vehicle_id = NEW.vehicle_id AND w.sim_run_id = NEW.sim_run_id;
+  RETURN NULL;
+END $f$;
+CREATE TRIGGER lab_note_leaving AFTER INSERT ON public.ottoq_vehicle_dispatches FOR EACH ROW EXECUTE FUNCTION lab.note_leaving();
