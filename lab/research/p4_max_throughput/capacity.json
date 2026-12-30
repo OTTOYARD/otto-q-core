@@ -1,6 +1,6 @@
 {
  "v": 4,
- "read_at": "2026-12-30T08:26:31+00:00",
+ "read_at": "2026-12-30T08:34:18+00:00",
  "standard_min": 30,
  "pass_pct": 95.0,
  "site": {
@@ -1810,6 +1810,71 @@
     "avg": 92.8,
     "max": 171,
     "within": 14.1
+   }
+  ]
+ },
+ "planning": {
+  "kind": "mild weekday",
+  "steps": [
+   {
+    "what": "The software today: a car comes home at 10% battery, and many come in waves at night",
+    "largest": 150,
+    "days": 24,
+    "days_pass": 24,
+    "next": {
+     "fleet": 175,
+     "days": 24,
+     "days_pass": 1,
+     "within": 89.17
+    }
+   },
+   {
+    "what": "Each car comes home near 10% battery, and nothing looks at the chargers first",
+    "largest": 425,
+    "days": 24,
+    "days_pass": 24,
+    "next": {
+     "fleet": 450,
+     "days": 24,
+     "days_pass": 19,
+     "within": 97.3
+    }
+   },
+   {
+    "what": "OTTO-Q calls each car near 10% battery, when a charger will be free for it",
+    "largest": 500,
+    "days": 24,
+    "days_pass": 24,
+    "next": {
+     "fleet": 525,
+     "days": 24,
+     "days_pass": 21,
+     "within": 98.15
+    }
+   },
+   {
+    "what": "OTTO-Q also checks each car once in 24 hours",
+    "largest": 600,
+    "days": 24,
+    "days_pass": 24,
+    "next": {
+     "fleet": 625,
+     "days": 24,
+     "days_pass": 18,
+     "within": 97.34
+    }
+   },
+   {
+    "what": "OTTO-Q also calls cars early before a busy hour, at 35% battery or less",
+    "largest": 625,
+    "days": 24,
+    "days_pass": 24,
+    "next": {
+     "fleet": 650,
+     "days": 24,
+     "days_pass": 22,
+     "within": 98.96
+    }
    }
   ]
  },

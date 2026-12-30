@@ -58,6 +58,12 @@ WORDS = {                                            # what a dial of the lab fi
     "late_cars": lambda v: "no car is late on its way home", "code_wait_min": lambda v: "a third small trouble code calls a car at once", "delay_reserve_min": lambda v: "a car keeps 5% at the gate in any weather",
     "early_min": lambda v: f"a car comes at most {v:g} minutes before its charger is free, not 15", "ahead_slack_min": lambda v: f"a busy hour is prepared {v:g} minutes ahead, not 60",
 }
+# How the cars are called home, step by step: the arm of sweeps/policy.json, and its words for the reader of the table
+CALLS = [("1", "The software today: a car comes home at 10% battery, and many come in waves at night"),
+         ("1c", "Each car comes home near 10% battery, and nothing looks at the chargers first"),
+         ("2", "OTTO-Q calls each car near 10% battery, when a charger will be free for it"),
+         ("4", "OTTO-Q also checks each car once in 24 hours"),
+         ("6", "OTTO-Q also calls cars early before a busy hour, at 35% battery or less")]
 # What every day here stands on, for the reader of the table (the cockpit draws these as they are: short, plain sentences). Where each comes from:
 # README.md, "What the number stands on".
 ASSUMES = [
@@ -314,6 +320,16 @@ def main() -> None:
             ok = [x["days_pass"] >= 0.95 * x["days"] for x in rows]
             doc["when_broken"].append({"what": what, "days": rows[0]["days"], "holds": max((x["fleet"] for i, x in enumerate(rows) if all(ok[:i + 1])), default=0),
                                        "rows": [{"fleet": x["fleet"], "days_pass": x["days_pass"], "within": x["within_30_pct"], "worst_day_within": x["worst_day_within_30_pct"], "avg": x["wait_mean"], "max": x["wait_max"], "over": x["cars_over_30"]} for x in rows]})
+    path = os.path.join(HERE, "sweeps", "policy.json")
+    if os.path.exists(path):         # what the planner is worth: the same depot, cars and riders, and only the way a car is called home changes
+        arms = json.load(open(path))
+        doc["planning"] = {"kind": ORDER[0], "steps": []}
+        for no, what in CALLS:
+            x = next(v for k, v in arms.items() if k.startswith(no + " "))
+            rows = sorted(x["rows"], key=lambda r: r["fleet"])
+            at, past = next((r for r in rows if r["fleet"] == x["holds"]), None), next((r for r in rows if r["fleet"] > (x["holds"] or 0)), None)
+            doc["planning"]["steps"].append({"what": what, "largest": x["holds"], "days": max(r["days"] for r in rows), "days_pass": at and at["days_pass"],
+                                             "next": past and {"fleet": past["fleet"], "days": past["days"], "days_pass": past["days_pass"], "within": past["within_30_pct"]}})
     held = {d["kind"]: d["largest"] for d in out}
     if all(held.get(k) for k in WEEK):
         doc["week"] = {"largest": min(held[k] for k in WEEK), "kinds": WEEK}         # one fleet, every day of a mild week
@@ -341,6 +357,10 @@ def main() -> None:
             f.write("\nIn the fast model only, no day of them played in the full twin: " + ", ".join(f"{d['kind']} {d['largest'] or 'none'}" for d in doc["fast_model_only"]) + ".\n")
         f.write(f"\n## The share of a year's days that a fleet holds\n\n{doc['year']['days']} days of a Nashville year in the fast model: each day's cold, heat and rain, and its riders by day of the week.\n\n| cars | " + " | ".join(str(x["fleet"]) for x in doc["year"]["sizes"]) + " |\n|" + "---|" * (len(doc["year"]["sizes"]) + 1)
                 + "\n| days it holds | " + " | ".join(f"{x['days_pct']:.0f}%" for x in doc["year"]["sizes"]) + " |\n")
+        if "planning" in doc:
+            f.write(f"\n## What it is worth to plan each call home\n\nThe same depot, cars and riders on a {doc['planning']['kind']}, and only the way a car is called home changes. Each line keeps the ones above it from the third on.\n"
+                    f"The fast model, {max(x['days'] for x in doc['planning']['steps'])} days a size around the limit.\n\n| how a car is called home | largest fleet that holds | the next size |\n|---|---|---|\n"
+                    + "".join(f"| {x['what']} | **{x['largest'] or 'none'}** | " + (f"{x['next']['fleet']}: {x['next']['days_pass']} of {x['next']['days']} days, {x['next']['within']:.1f}% within 30 minutes" if x["next"] else "-") + " |\n" for x in doc["planning"]["steps"]))
         f.write("\n## The wait by fleet size, fast model, 48 days a size\n\nAverage / longest wait for a post on the average day, and how many of 48 days pass.\n\n")
         kinds = [d for d in out + doc["fast_model_only"] if d["chance"]]
         f.write("| cars | " + " | ".join(d["kind"] for d in kinds) + " |\n|" + "---|" * (len(kinds) + 1) + "\n")

@@ -27,6 +27,19 @@ In the fast model only, no day of them played in the full twin: mild Friday 575,
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | days it holds | 97% | 96% | 95% | 94% | 92% | 92% | 91% | 89% | 86% | 84% | 81% | 78% | 70% | 59% | 50% | 41% | 33% | 23% | 11% | 3% | 0% | 0% | 0% | 0% | 0% |
 
+## What it is worth to plan each call home
+
+The same depot, cars and riders on a mild weekday, and only the way a car is called home changes. Each line keeps the ones above it from the third on.
+The fast model, 24 days a size around the limit.
+
+| how a car is called home | largest fleet that holds | the next size |
+|---|---|---|
+| The software today: a car comes home at 10% battery, and many come in waves at night | **150** | 175: 1 of 24 days, 89.2% within 30 minutes |
+| Each car comes home near 10% battery, and nothing looks at the chargers first | **425** | 450: 19 of 24 days, 97.3% within 30 minutes |
+| OTTO-Q calls each car near 10% battery, when a charger will be free for it | **500** | 525: 21 of 24 days, 98.2% within 30 minutes |
+| OTTO-Q also checks each car once in 24 hours | **600** | 625: 18 of 24 days, 97.3% within 30 minutes |
+| OTTO-Q also calls cars early before a busy hour, at 35% battery or less | **625** | 650: 22 of 24 days, 99.0% within 30 minutes |
+
 ## The wait by fleet size, fast model, 48 days a size
 
 Average / longest wait for a post on the average day, and how many of 48 days pass.

@@ -2,7 +2,7 @@
 """The data files of the one-page capacity brief (index.html beside this file), from capacity.json and the fast model's sweeps. No figure is typed.
 
 Usage: python3 -I make_brief.py [--capacity ../capacity.json] [--out-dir data]
-Writes one file a dataset, {"rows": [...], "meta": [...]}: headline, waits, kinds, year, hours, planner, surge, outage, broken, range, needs, bays, assumptions, outside. The page is an artifact of the "Data"
+Writes one file a dataset, {"rows": [...], "meta": [...]}: headline, waits, kinds, year, hours, calls, planner, surge, outage, broken, range, needs, bays, assumptions, outside. The page is an artifact of the "Data"
 type on claude.ai: each file goes up as an attached file of the dataset with its name, and index.html as the page.
 A row that the table does not have is left out, never filled in. The rows of `outside` are other people's published figures: each has its address and the
 day it was read.
@@ -131,6 +131,9 @@ def main() -> None:
     out = [{"input": what, "in these days": used, "if it is": other, "cars": got(g, arm), "against": base_size, "difference": got(g, arm) - base_size} for what, used, other, g, arm in RANGE if got(g, arm) and base_size]
     write("range", sorted(out, key=lambda r: r["cars"]), "The largest fleet on a mild weekday if one input is different, all others as they are. The fast model, 24 days for each size around the limit. Steps of 25 cars.")
     write("planner", sorted(rows, key=lambda r: (r["cars"], r["planner"] != "yes", r["rule"])), "The same depot, cars and day under other rules for calling a car home. One simulated day a row.")
+    write("calls", [{"step": i + 1, "how a car is called home": x["what"], "cars": x["largest"], "days that met the standard": x["days_pass"], "of days": x["days"], "next size, fails": x["next"] and x["next"]["fleet"],
+                     "days the next size met it": x["next"] and x["next"]["days_pass"], "days of the next size": x["next"] and x["next"]["days"]} for i, x in enumerate(c.get("planning", {}).get("steps", [])) if x["largest"]],
+          "The largest fleet that met the standard on a mild weekday, by the way a car is called home. The depot, the cars and the riders are the same. From the third row on, each row keeps the rule above it. The fast model, 24 days for each size around the limit.")
     write("bays", [{"cars": b["fleet"], "over 30 minutes": b["late_pct"], "jobs a day": b["jobs_a_day"]} for b in c["bays"]["sizes"] if b["jobs_a_day"]], "The 2 service bays alone, a calculation of 2,000 days for each size: of the jobs that come by themselves, the share that waits over 30 minutes.")
     write("assumptions", [{"no": i + 1, "assumption": s} for i, s in enumerate(c["assumes"])], "What every simulated day stands on.")
     write("outside", OUTSIDE, "Figures that others have published, for scale. Each has its address and the day it was read.")

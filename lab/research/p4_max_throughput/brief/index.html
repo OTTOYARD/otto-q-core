@@ -92,8 +92,10 @@
 </section>
 
 <section id="planner" data-embeddable>
-<h2>Planning each call home is what lets the chargers hold more cars</h2>
-<p class="sub">Each car comes home when a charger will be free for it, so <span data-draw="n" data-f="one" data-source="headline" data-field="chargers in use" data-row="0">—</span> of the 30 chargers work at any time, day and night. Below, the same depot, cars and day, with other rules for the call.</p>
+<h2>Planning each call home takes the same chargers from <span data-draw="n" data-source="calls" data-field="cars" data-where="step=1">—</span> cars to <span data-draw="n" data-source="calls" data-field="cars" data-where="step=5">—</span></h2>
+<p class="sub">Each car comes home when a charger will be free for it, so <span data-draw="n" data-f="one" data-source="headline" data-field="chargers in use" data-row="0">—</span> of the 30 chargers work at any time, day and night. The largest fleet on a mild weekday, by the way a car is called home. From the third bar on, each adds one rule to the bar above it.</p>
+<div class="chart short" data-draw="calls" data-source="calls"></div>
+<p class="sub">One such day each, played in full, minute by minute:</p>
 <div class="scroll"><table data-source="planner" data-row-key="rule,cars">
 <thead><tr><th data-field="cars" class="num">Cars</th><th data-field="rule">When a car comes home</th><th data-field="within 30 minutes" class="num">Charger within 30 min</th><th data-field="average" class="num">Average wait</th><th data-field="longest" class="num">Longest wait</th></tr></thead>
 <tbody data-draw="planner"></tbody></table></div>
@@ -203,23 +205,32 @@ dash.draw('broken', (p) => { const all = rows('broken') || [], of = (s) => all.f
 dash.draw('outage', (p) => { const r = (rows('outage') || [])[0];
   p.textContent = r ? `A transformer fails: on a day with ${F.int(+r.cars)} cars, ${r['chargers stopped']} of the 30 chargers stopped from ${r.from} to ${r.to}. Still ${F.one(+r['within 30 minutes'])} in 100 charges of that day started within 30 minutes. Without the failure it was ${F.one(+r['within 30 minutes without it'])}. The longest wait was ${F.int(+r.longest)} min, not ${F.int(+r['longest without it'])}, and riders got ${F.one(+r['rider hours met'])}% of the car-hours they asked for.` : ''; });
 
-// one bar a row, its name above it and its value at its end
+// one bar a row, its name above it (on two lines where one is too narrow) and its value at its end
 function bars(el, data, name, value, words, more, label, hot) {
   if (!el.clientWidth) return;
   el.replaceChildren();
-  const W = el.clientWidth, R = 46, H = data.length * R, X = d3.scaleLinear().domain([0, d3.max(data, value)]).range([0, W - 84]);
-  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', label), t = tip(el);
-  data.forEach((r, i) => {
-    const g = svg.append('g').attr('transform', `translate(0,${i * R})`), w = Math.max(2, X(value(r)));
-    g.append('text').attr('y', 13).text(name(r));
-    g.append('path').attr('d', `M0,19h${Math.max(0, w - 4)}q4,0 4,4v8q0,4 -4,4h${-Math.max(0, w - 4)}z`).style('fill', hot && hot(r) ? 'var(--cds-chart-status-critical)' : dash.colors[0]);
-    g.append('text').attr('class', 'strong').attr('x', w + 8).attr('y', 32).text(words(r));
-    g.append('rect').attr('width', W).attr('height', R).attr('fill', 'transparent').on('pointermove pointerdown', () => t.show(w, i * R + 22, more(r))).on('pointerleave', () => t.hide());
+  const W = el.clientWidth, X = d3.scaleLinear().domain([0, d3.max(data, value)]).range([0, W - 84]);
+  const svg = d3.select(el).append('svg').attr('role', 'img').attr('aria-label', label).attr('width', W), t = tip(el), probe = svg.append('text');
+  const lines = (s) => s.split(' ').reduce((out, w) => { const next = out.length ? `${out[out.length - 1]} ${w}` : w; probe.text(next);
+    if (out.length && probe.node().getComputedTextLength() > W - 2) out.push(w); else out.splice(-1, 1, next); return out; }, []);
+  let y = 0;
+  data.forEach((r) => {
+    const names = lines(name(r)), up = 16 * (names.length - 1), top = y, R = 46 + up, g = svg.append('g').attr('transform', `translate(0,${top})`), w = Math.max(2, X(value(r)));
+    names.forEach((s, i) => g.append('text').attr('y', 13 + 16 * i).text(s));
+    g.append('path').attr('d', `M0,${19 + up}h${Math.max(0, w - 4)}q4,0 4,4v8q0,4 -4,4h${-Math.max(0, w - 4)}z`).style('fill', hot && hot(r) ? 'var(--cds-chart-status-critical)' : dash.colors[0]);
+    g.append('text').attr('class', 'strong').attr('x', w + 8).attr('y', 32 + up).text(words(r));
+    g.append('rect').attr('width', W).attr('height', R).attr('fill', 'transparent').on('pointermove pointerdown', () => t.show(w, top + up + 22, more(r))).on('pointerleave', () => t.hide());
+    y += R;
   });
+  probe.remove();
+  svg.attr('viewBox', `0 0 ${W} ${y}`).attr('height', y);
 }
 dash.draw('kinds', (el) => { if (failed(el, 'kinds')) return; const d = rows('kinds');
   bars(el, d, (r) => r.day, (r) => +r.largest, (r) => `${F.int(+r.largest)} cars`, (r) => [r.day, r['of days'] ? `${F.int(+r.largest)} cars met the standard on ${r['days that met the standard']} of ${r['of days']} days` : `${F.int(+r.largest)} cars met the standard`, r['next size, fails'] ? `${r['next size, fails']} cars did not` : 'No larger fleet was tested', r['under one a day'] ? `Up to ${r['under one a day']} cars, fewer than 1 car a day waited over 30 minutes` : ''].filter(Boolean),
     'The largest fleet that met the standard, by kind of day: ' + d.map((r) => `${r.day}, ${r.largest}`).join('. ')); });
+dash.draw('calls', (el) => { if (failed(el, 'calls')) return; const d = [...rows('calls')].sort((a, b) => a.step - b.step);
+  bars(el, d, (r) => r['how a car is called home'], (r) => +r.cars, (r) => `${F.int(+r.cars)} cars`, (r) => [`${F.int(+r.cars)} cars`, `Met the standard on ${r['days that met the standard']} of ${r['of days']} days`, ...(r['next size, fails'] ? [`${F.int(+r['next size, fails'])} cars met it on ${r['days the next size met it']} of ${r['days of the next size']}`] : [])],
+    'The largest fleet that met the standard, by the way a car is called home: ' + d.map((r) => `${r['how a car is called home']}, ${r.cars}`).join('. ')); });
 dash.draw('hours', (el) => { if (failed(el, 'hours')) return; const d = rows('hours'), T = (n) => n >= 60 ? `${Math.floor(n / 60)} h ${n % 60} min` : `${n} min`;
   bars(el, d, (r) => r.part, (r) => +r['minutes a day'], (r) => T(+r['minutes a day']), (r) => [r.part, `${T(+r['minutes a day'])} a day`, `${F.one(+r['share of the day'])}% of the day`],
     'Where the 24 hours of an average car go: ' + d.map((r) => `${r.part}, ${T(+r['minutes a day'])}`).join('. '), (r) => r.part.startsWith('In line')); });
@@ -237,12 +248,13 @@ dash.draw('range', (el) => { if (failed(el, 'range')) return;
   el.replaceChildren();
   const d = [...rows('range')].sort((a, b) => a.cars - b.cars), base = +d[0].against, W = el.clientWidth, R = 46, H = d.length * R + 6, X = d3.scaleLinear().domain([Math.min(base, d3.min(d, (r) => +r.cars)), Math.max(base, d3.max(d, (r) => +r.cars))]).range([44, W - 44]);
   const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', `The largest fleet if one input is different, against ${base}: ` + d.map((r) => `${r.input} ${r['if it is']}, ${r.cars}`).join('. ')), t = tip(el);
+  for (let i = 0; i < d.length; i++) svg.append('line').attr('class', 'axis').attr('x1', X(base)).attr('x2', X(base)).attr('y1', i * R + 17).attr('y2', i * R + 37);
   d.forEach((r, i) => { const v = +r.cars, up = v >= base, a = X(base), b = X(v), y = i * R, w = Math.abs(b - a), k = Math.min(4, w);
     svg.append('text').attr('x', 0).attr('y', y + 13).text(`${r.input}: ${r['if it is']}, not ${r['in these days']}`);
     if (w) svg.append('path').attr('d', up ? `M${a},${y + 19}h${w - k}q${k},0 ${k},${k}v${16 - 2 * k}q0,${k} ${-k},${k}h${k - w}z` : `M${a},${y + 19}h${k - w}q${-k},0 ${-k},${k}v${16 - 2 * k}q0,${k} ${k},${k}h${w - k}z`).style('fill', up ? dash.colors[0] : dash.colors[1]);
     svg.append('text').attr('class', 'strong').attr('x', up ? b + 8 : b - 8).attr('y', y + 32).attr('text-anchor', up ? 'start' : 'end').text(F.int(v));
     svg.append('rect').attr('y', y).attr('width', W).attr('height', R).attr('fill', 'transparent').on('pointermove pointerdown', () => t.show(Math.min(a, b), y + 22, [`${F.int(v)} cars`, `${r.input}: ${r['if it is']}, not ${r['in these days']}`, v === base ? 'No change' : `${F.int(Math.abs(v - base))} cars ${up ? 'more' : 'fewer'}`])).on('pointerleave', () => t.hide()); });
-  svg.append('line').attr('class', 'axis').attr('x1', X(base)).attr('x2', X(base)).attr('y1', 16).attr('y2', H); });
+  });
 
 dash.draw('planner', (body) => {
   const d = rows('planner');
