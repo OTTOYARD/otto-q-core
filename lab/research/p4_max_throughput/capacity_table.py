@@ -16,7 +16,7 @@ leaves out what a row does not have.
   bays     the two service bays are judged by the long calculation, 2,000 days of the two bays alone (sweeps/bays_alone.txt, the block
            "The rules here"): of the jobs that come by themselves (repairs, tires, upkeep that had fallen due) at most 5 in 100 may wait over
            30 minutes. Only about 15 such jobs come in a day, so an engine day cannot tell 5 in 100 from 15: a depot with 20 in 100 late
-           would pass such a day two times in three. The engine days are the check on the calculation: all days of within 50 cars of a
+           would pass such a day two times in five. The engine days are the check on the calculation: all days of within 50 cars of a
            size together, how many of their jobs were late, the range that count leaves open (95 in 100, Wilson), and whether the calculated
            share lies inside it. A size also fails when the days themselves show it: even the low end of that range is over 5 in 100.
   largest  of the base arm's days of one kind: the largest fleet that passed with no smaller fleet of that kind failing under it.
@@ -163,7 +163,7 @@ def level(s: dict, usual: dict) -> dict:
         "gate_to_ready": s["gate_to_ready"]["mean"], "visits": s["visits"], "visits_a_car": s["visits_per_car"], "washes": s["washes"], "charges": s["charges"],
         "hours": {"out": h.get("out", 0), "ready": h.get("ready, not needed yet", 0), "charging": h.get("charging", 0), "home": h.get("driving home", 0),
                   "work": h.get("being cleaned, checked or repaired", 0), "waiting": h.get("waiting", 0), "towed": h.get("being towed", 0)},
-        "rider_hours_met": s["rider_hours_met_pct"], "posts_charging": s["posts_charging"], "miles_a_car": s["miles_per_car"], "kwh_a_car": s["kwh_per_car"],
+        "rider_hours_met": s["rider_hours_met_pct"], "posts_charging": s["posts_charging"], "miles_a_car": s["miles_per_car"], "kwh_a_car": s["kwh_per_car"], "mwh_a_day": s["chargers_mwh_a_day"], "peak_kw": s["chargers_peak_kw"], "grid_peak_kw": s["grid_peak_kw"],
         "battery": s["battery_stock_pct"], "rest_day": s["most_resting_elsewhere_day"], "rest_night": s["most_resting_elsewhere_night"],
         "upkeep": {"ahead": s["upkeep_ahead"], "done": sum(s["upkeep_done"].values()), "needed": s["upkeep_needed"]}, "broke_down_inside": len(s["broke_down_inside"]),
         "gate_hour": s["gate_busiest_hour"], "longest_out_h": s["longest_out_h"], "out_over_25h": s["cars_out_over_25_h"], "not_seen": s["cars_not_seen"], "at_gate_under_5": s["at_gate_under_5_pct"], "why": s["why"],
@@ -281,11 +281,11 @@ def main() -> None:
                     f"Fewer than one car a day waited over 30 minutes for anything up to {d['few'] or 'no size tested'}{' cars' if d['few'] else ''}. "
                     + (f"Service bays, all days together: {d['bay']['within']}% of the {d['bay']['n']} jobs that came by themselves started within 30 minutes, the longest wait {d['bay']['max']} minutes ({d['bay']['planned']} jobs more were upkeep done ahead). " if d["bay"] else "")
                     + (seen(d) if d["largest"] else "") + "\n\n"
-                    "| cars | rules | pass | charge wait: average / 95th / longest | within 30 | wash: average / longest | bay within 30 | over 30 min: charge, wash, bay | upkeep done / the schedule needs | riders' hours met | out + ready | posts charging | miles a car | battery | run |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n")
+                    "| cars | rules | pass | charge wait: average / 95th / longest | within 30 | wash: average / longest | bay within 30 | over 30 min: charge, wash, bay | upkeep done / the schedule needs | riders' hours met | out + ready | posts charging | energy a day / highest quarter hour | miles a car | battery | run |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n")
             for x in d["levels"]:
                 c, w, b, h = x["charge"], x["wash"], x["bay_came"], x["hours"]
                 f.write(f"| {x['fleet']} | {x['arm'] or 'base'} | {'yes' if x['pass'] else 'no: ' + ', '.join(x['fails_on'])} | {c['avg']} / {c['p95']} / {c['max']} min | {c['within']}% of {c['n']} | "
-                        f"{w['avg']} / {w['max']} min | {b['within'] if b else '-'}% of {b['n'] if b else 0} | {x['over']['charge']}, {x['over']['wash']}, {x['bay_late']} | {x['upkeep']['done']} / {x['upkeep']['needed']:g} | {x['rider_hours_met']}% | {round(h['out'] + h['ready'], 1)}% | {x['posts_charging']} | {x['miles_a_car']} | "
+                        f"{w['avg']} / {w['max']} min | {b['within'] if b else '-'}% of {b['n'] if b else 0} | {x['over']['charge']}, {x['over']['wash']}, {x['bay_late']} | {x['upkeep']['done']} / {x['upkeep']['needed']:g} | {x['rider_hours_met']}% | {round(h['out'] + h['ready'], 1)}% | {x['posts_charging']} | {x['mwh_a_day']} MWh / {round(x['peak_kw'] / 1000, 1)} MW | {x['miles_a_car']} | "
                         f"{x['battery'][0]} to {x['battery'][1]}% | `{x['run'][:8]}` |\n")
         if surge:
             f.write("\n## Many cars at once\n\nThe emptiest cars on the road are called home in one minute, at 5 PM on a normal day.\n\n"

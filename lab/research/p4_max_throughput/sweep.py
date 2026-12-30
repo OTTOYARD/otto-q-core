@@ -2,11 +2,11 @@
 """Sweep the fast model over fleets, inputs and policies, many seeds each, and find the largest fleet that passes.
 
 The pass line is Chase's: no charge or service waits longer than 30 minutes. A fleet passes when, on the average of its
-seeds, at least 95 of 100 charges, 95 of 100 washes and 95 of 100 of all jobs together (charges, washes and service-bay work)
-start within 30 minutes of asking, no car is left waiting at the end of the day, and riders get at least 97% of the car-hours
-they ask for from 8 AM to 10 PM (score_day.py's rule). Beside it stands the stricter size: the largest fleet at which
-fewer than one car a day waits longer than 30 minutes for a post or a wash. The service bays' own share is written beside
-both: they have a few jobs a day, and a fault does not come by appointment.
+seeds, at least 95 of 100 charges and 95 of 100 washes start within 30 minutes of asking, no car is left waiting at the end of
+the day, and riders get at least 97% of the car-hours they ask for from 8 AM to 10 PM (score_day.py's rule). Beside it stands
+the stricter size: the largest fleet at which fewer than one car a day waits longer than 30 minutes for a post or a wash.
+The two service bays are not judged here: they have about 15 jobs a day, which 12 days cannot judge. bays_alone.c does, over
+2,000 days; a size counts only when both say so.
 
 Usage: python3 sweep.py <name> [name ...]      (names: see ARMS; "all" for every one)     writes sweeps/<name>.json
 """
@@ -24,7 +24,7 @@ MEANS = ("visits_a_car", "wait_mean", "wait_p95", "wait_max", "within_30_pct", "
 
 
 def passes(x: dict) -> bool:
-    return bool(min(x["within_30_pct"], x["wash_within_30_pct"], x["every_wait_within_30_pct"]) >= 95 and x["riders_served_8am_10pm_pct"] >= 97 and x["never_plugged"] < 0.5)
+    return bool(min(x["within_30_pct"], x["wash_within_30_pct"]) >= 95 and x["riders_served_8am_10pm_pct"] >= 97 and x["never_plugged"] < 0.5)
 
 
 def mean(xs: list[dict]) -> dict:

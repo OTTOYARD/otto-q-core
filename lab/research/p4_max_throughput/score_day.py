@@ -167,6 +167,10 @@ def read(db: str, hours: float) -> dict:
         asked = c.execute("""SELECT g, public.ottoq_deploy_target_now(%s, %s, g) FROM generate_series(%s::timestamptz, %s::timestamptz - interval '5 min', interval '5 min') g""",
                           (run, TWIN, lo, t1)).fetchall()
         outcomes = c.execute("""SELECT vehicle_id::text, arrived_at, departed_at, soc_out, target_soc, needed_open_at_departure FROM public.ottoq_visit_outcomes(%s)""", (run,)).fetchall()
+        # the site's meter, minute by minute: what the chargers drew, and what the utility saw with the site battery's help
+        power = c.execute("""SELECT avg(ev), max(ev15), max(grid15) FROM (SELECT total_ev_charging_kw AS ev,
+                                    avg(total_ev_charging_kw) OVER w AS ev15, avg(grid_import_kw) OVER w AS grid15 FROM site_energy_snapshots
+                                     WHERE sim_run_id = %s AND "timestamp" > %s WINDOW w AS (ORDER BY "timestamp" RANGE BETWEEN interval '14 minutes 59 seconds' PRECEDING AND CURRENT ROW)) q""", (run, lo)).fetchone()
         faults = c.execute("SELECT count(*) FROM ottoq_vehicle_dispatches WHERE sim_run_id = %s AND status IN ('towed', 'stranded', 'incident')", (run,)).fetchone()[0]
         # the miles the cars drove, from their own speed readings: avg skips the 3% of readings lost on the way, count keeps them. (A trip's miles
         # spread evenly over the trip, as this file had it until 2026-12-30, loses the day's miles of a car that works by day and stands by night:
@@ -433,6 +437,8 @@ def read(db: str, hours: float) -> dict:
         "posts_charging": round(posts_busy, 1), "posts_held": round(held, 1), "charges": sum(1 for v in ids for x in sess[v] if x[0] >= lo),
         "kwh_per_car": round(sum(x[4] * overlap(x[0], x[1], lo, t1) / max(1e-9, mins(x[0], x[1])) for v in ids for x in sess[v]) / len(ids) * 24 / H, 1),
         "miles_per_car": round(miles / len(ids) * 24 / H, 1),
+        "chargers_mwh_a_day": round(float(power[0]) * 24 / 1000, 1) if power[0] is not None else None, "chargers_peak_kw": round(float(power[1])) if power[1] is not None else None,
+        "grid_peak_kw": round(float(power[2])) if power[2] is not None else None,
         "battery_stock_pct": stock, "battery_stock_change_kwh_per_car": round(stock_kwh / len(ids), 1),
         "why": {k: {"visits": m, "battery_at_call": round(sum(r["soc_call"] for r in day if r["why"] == k and r["soc_call"] is not None) / max(1, sum(1 for r in day if r["why"] == k and r["soc_call"] is not None)), 1),
                     "battery_at_plug": round(sum(r["soc_in"] for r in day if r["why"] == k and r["soc_in"] is not None) / max(1, sum(1 for r in day if r["why"] == k and r["soc_in"] is not None)), 1),
@@ -455,7 +461,7 @@ def line(d: dict) -> str:
             f"    by owner: " + ", ".join(f"{o} {x['mean']} avg {x['max']} longest of {x['n']}" for o, x in d["charge_wait_by_owner"].items()) + "\n"
             f"  wash wait    avg {w['mean']}  95th {w['p95']}  longest {w['max']}  within 30: {w['within_30_pct']}% of {w['n']}   bay wait avg {b['mean']} longest {b['max']} within 30: {b['within_30_pct']}% of {b['n']} (not planned ahead: {d['bay_wait_not_planned']['within_30_pct']}% of {d['bay_wait_not_planned']['n']}; still waiting at the end {d['never_in_a_bay']})\n"
             f"  every wait within 30: {d['any_wait_within_30_pct']}%   gate to ready avg {d['gate_to_ready']['mean']} 95th {d['gate_to_ready']['p95']}   standing idle in it avg {d['idle_before_ready']['mean']}   gate to leaving avg {d['gate_to_leaving']['mean']}\n"
-            f"  visits {d['visits']} ({d['visits_per_car']} a car), departures {d['departures']}, washes {d['washes']} ({d['washes_per_car']} a car), charges {d['charges']}, posts charging {d['posts_charging']} held {d['posts_held']}, {d['kwh_per_car']} kWh and {d['miles_per_car']} miles a car, fleet battery {d['battery_stock_pct'][0]}% -> {d['battery_stock_pct'][1]}% ({d['battery_stock_change_kwh_per_car']:+} kWh a car)\n"
+            f"  visits {d['visits']} ({d['visits_per_car']} a car), departures {d['departures']}, washes {d['washes']} ({d['washes_per_car']} a car), charges {d['charges']}, posts charging {d['posts_charging']} held {d['posts_held']}, {d['kwh_per_car']} kWh and {d['miles_per_car']} miles a car, chargers {d['chargers_mwh_a_day']} MWh a day and {d['chargers_peak_kw']} kW in their highest quarter hour, fleet battery {d['battery_stock_pct'][0]}% -> {d['battery_stock_pct'][1]}% ({d['battery_stock_change_kwh_per_car']:+} kWh a car)\n"
             f"  hours: {d['hours_pct']}   rider hours met {d['rider_hours_met_pct']}% (worst hour {min(d['rider_hours_met_by_hour'])}%)\n"
             f"  most inside {d['most_inside']} (over {PLACES} on {d['over_places_ticks']} ticks), most without a stall {d['most_without_a_stall']} ({d['car_hours_without_a_stall']} car-hours), most resting elsewhere: day {d['most_resting_elsewhere_day']}, night {d['most_resting_elsewhere_night']}\n"
             f"  gate, busiest hour: {g['in']} in, {g['out']} out, {g['both']} both ways; longest off site {d['longest_out_h']} h, {d['cars_out_over_25_h']} cars over 25 h, {d['cars_not_seen']} not at the depot all day\n"

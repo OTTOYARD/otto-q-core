@@ -217,9 +217,9 @@ class Rules:
     wash_trip: bool = False             # True: a due wash is its own trip at night; False: it is done on the next visit
     repeat_washes: bool = False         # the engine's rule has no memory of a wash already done that night
     sensor_trips: float = 0.06          # a day
-    fault_trips: float = 0.0154         # called home for a repair: serious trouble codes 0.0066, a third small code 0.0088 (bays_alone.c)
+    fault_trips: float = 0.019          # called home for a repair, for each day on the road: 0.0154 a day of 24 hours (serious trouble codes 0.0066, a third small code 0.0088, bays_alone.c), a car being out 81% of it
     stale_trips: float = 0.0            # the engine's lost-contact trips, minutes after leaving
-    bay_a_day: float = 0.024            # cars a car a day that need a service bay by themselves: those, repairs found at the depot 0.003, tires 0.0051, body work 0.0005
+    bay_a_day: float = 0.0296           # cars that need a service bay by themselves, for each day on the road: 0.024 a day of 24 hours (those, repairs found at the depot 0.003, tires 0.0051, body work 0.0005)
     upkeep_a_day: float = 0.0245        # upkeep jobs a car a day done ahead, on a finished car in an empty bay: maintenance and calibration, each once a quarter
     release_per_5min: float = 20.0
     count_homebound: bool = False       # True: the dispatcher counts a car driving home as still out (the engine; p4_fair.sql)

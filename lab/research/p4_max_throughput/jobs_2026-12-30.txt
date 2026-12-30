@@ -5,11 +5,16 @@
 600 171717 f5jul --day july
 REC=1 600 171717 s5 --day mild --ticks 1379
 675 171717 f5 --day mild
+# the headline size on other seeds, and the size under it: the fast model says 650 sits on the mark (95.4 in 100 over 48 days), 625 well inside it (99.5)
+650 271828 f5 --day mild
+625 271828 f5 --day mild
 550 171717 f5sat --day saturday
 600 171717 f5fri --day friday
 475 171717 f5jan --day january
-350 171717 f5jsat --day january_saturday
 625 171717 f5 --day mild
+650 314159 f5 --day mild
+625 314159 f5 --day mild
+350 171717 f5jsat --day january_saturday
 # the curve: waits against the size of the fleet on one kind of day, from easy to full
 300 171717 f5 --day mild
 400 171717 f5 --day mild
