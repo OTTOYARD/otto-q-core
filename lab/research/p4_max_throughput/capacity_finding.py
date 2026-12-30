@@ -30,13 +30,19 @@ def main() -> None:
     at = {z["fleet"]: z for z in first["sizes"]}[first["largest"]]
     site, n = d["site"], first["largest"]
     others = "; ".join(f"{k['kind']} {k['largest']}" + ("" if k["first_that_fails"] else " (the largest size tested)") for k in held if k is not first)
-    title = f"In the twin, the standard depot looks after {n} cars on a {first['kind']}, and almost every charge starts within 30 minutes"
+    q = next((x for x in first["chance"] if x["fleet"] == n), None)
+    week = d.get("week", {}).get("largest")
+    most = max((x["fleet"] for x in d.get("year", {}).get("sizes", []) if x["days_pct"] >= d["pass_pct"]), default=None)      # the size for nearly every day of a year
+    title = f"In the twin, the standard depot looks after {n} cars on a {first['kind']}" + (f", and {week} on every day of a mild week" if week else "") + f", with nearly every charge started within {d['standard_min']} minutes"
     summary = (
-        f"Simulated days in the lab, on production's engine with the lab's planner. The depot has {site['posts']} fast chargers, {site['wash_bays']} wash bays and {site['service_bays']} service bays. "
-        f"A size passes when at least {d['pass_pct']:g} of 100 charges and washes start within {d['standard_min']} minutes and no car leaves with work open. "
-        f"On a {first['kind']}, {n} cars{'' if first['first_that_fails'] else ' (the largest size tested)'} pass over {at['days']} simulated day{'s' if at['days'] > 1 else ''}: {at['charge_within']:g}% of charges within {d['standard_min']} minutes, {at['avg']:g} minutes on average, {at['max']:g} at most. "
+        f"Simulated days in the lab: production's engine with the lab's planner, minute by minute, and a fast model of the same depot for many days of each size. The depot has {site['posts']} fast chargers, {site['wash_bays']} wash bays and {site['service_bays']} service bays. "
+        f"A size passes when at least {d['pass_pct']:g} of 100 charges and washes start within {d['standard_min']} minutes, on at least {d['pass_pct']:g} of 100 days, and no car leaves with work open. "
+        f"On a {first['kind']}, {n} cars{'' if first['first_that_fails'] else ' (the largest size tested)'} pass: " + (f"{q['days_pass']} of {q['days']} days in the fast model, and " if q else "")
+        + f"{at['days']} day{'s' if at['days'] > 1 else ''} in the full twin with {at['charge_within']:g}% of charges within {d['standard_min']} minutes, {at['avg']:g} minutes on average, {at['max']:g} at most. "
+        + (f"One fleet for every day of a mild week: {week} cars. " if week else "")
         + (f"Fewer than one car a day waits longer than {d['standard_min']} minutes up to {first['few']} cars. " if first["few"] else "")
         + (f"Largest size by kind of day: {others}. " if others else "")
+        + (f"On at least {d['pass_pct']:g}% of the days of a Nashville year: {most} cars. " if most else "")
         + (f"The two service bays reach their limit at about {d['bays']['largest']} cars, by a calculation of {d['bays']['days']:,} days. " if d.get("bays") and d["bays"].get("largest") else "")
         + "The live depot does not have this planner yet, so it holds fewer cars today. No figure is from a real depot.")
     runs = sorted({x["run"] for k in d["days"] for x in k["levels"]} | {s["run"] for s in d["surge"]})
@@ -49,7 +55,7 @@ def main() -> None:
                 "-- updates the finding in place (keyed by depot and slug). Twin depot only (rule 8). NOT APPLIED: applying it to production is a person's step.\n"
                 "INSERT INTO public.ottoq_research_findings\n  (slug, phase, item, kind, status, title, summary, metrics, evidence, run_ids, measured_at)\nVALUES\n"
                 f"  ('p4-capacity-curve', 'P4', 'P4.1', 'measurement', 'measured',\n   {text(title)},\n   {text(summary)},\n   {text(body)}::jsonb,\n"
-                f"   {text('otto-q-core lab/research/p4_max_throughput: capacity.md, scores.jsonl, surge.jsonl, sweeps/bays_alone.txt; run_p4.sh plays one day')},\n"
+                f"   {text('otto-q-core lab/research/p4_max_throughput: capacity.md, scores.jsonl, surge.jsonl, sweeps/chance.json, sweeps/year.json, sweeps/bays_alone.txt; run_p4.sh plays one day')},\n"
                 f"   ARRAY[{', '.join(text(r) for r in runs)}]::text[], {text(d['read_at'])})\n"
                 "ON CONFLICT (depot_id, slug) DO UPDATE SET\n  phase = EXCLUDED.phase, item = EXCLUDED.item, kind = EXCLUDED.kind, status = EXCLUDED.status,\n"
                 "  title = EXCLUDED.title, summary = EXCLUDED.summary, metrics = EXCLUDED.metrics, evidence = EXCLUDED.evidence,\n"

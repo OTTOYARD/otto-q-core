@@ -1,27 +1,25 @@
-# The final days, one minute a tick, under rules 5: "[REC=1] <fleet> <seed> <tag> [run_p4.sh arguments]", in the order they are played, four at a time.
-# The largest size the fast model gives for each kind of day, and one half day: every "many cars at once" test goes on from a mild 600-car day at 4:59 PM,
-# and so does the rest of that day itself (continue_day.py). First, started by hand: REC=1 650 171717 f5 --day mild
-450 171717 f5jan --day january
-600 171717 f5jul --day july
-REC=1 600 171717 s5 --day mild --ticks 1379
-675 171717 f5 --day mild
-# the headline size on another seed, and the size under it: the fast model says 650 sits on the mark (95.4 in 100 over 48 days), 625 well inside it (99.5)
-650 271828 f5 --day mild
-625 271828 f5 --day mild
-# what the planner is worth: 600 cars that come home at about 10% with nobody looking at the posts, 550 called home for their battery only, 300 as OTTO-Q calls them today
-600 171717 f5np --day mild --rule strict --what-if no_planning
-550 171717 f5sat --day saturday
-550 171717 f5str --day mild --rule strict
-475 171717 f5jan --day january
-600 171717 f5fri --day friday
-300 171717 f5td --day mild --rule checkin --what-if todays_calls
-300 171717 f5 --day mild
-# early calls at 20% battery or less, not 35
-650 171717 f5cap --day mild --early 20
-# more seeds, the hardest average day of the year, and the curve between 300 and 600
-625 171717 f5 --day mild
-650 314159 f5 --day mild
-625 314159 f5 --day mild
-350 171717 f5jsat --day january_saturday
-500 171717 f5 --day mild
-400 171717 f5 --day mild
+# The final days, one minute a tick, under rules 6: "[REC=1] <fleet> <seed> <tag> [run_p4.sh arguments]", in the order they are played, four at a time.
+# First the sizes that the fast model says hold on nearly every day of their kind: a normal weekday, a Saturday, a July and a January weekday.
+REC=1 625 171717 f6 --day mild
+REC=1 550 171717 f6sat --day saturday
+600 171717 f6jul --day july
+450 171717 f6jan --day january
+# the other days of the week, the hardest average day of the year, and the normal weekday again with other chances
+625 271828 f6 --day mild
+550 171717 f6sun --day sunday
+350 171717 f6jsat --day january_saturday
+575 171717 f6fri --day friday
+# what the planner is worth: the same normal weekday with nobody looking at the posts, and 300 cars as OTTO-Q calls them today; then a second Saturday
+625 171717 f6np --day mild --rule strict --what-if no_planning
+300 171717 f6td --day mild --rule checkin --what-if todays_calls
+550 271828 f6sat --day saturday
+625 314159 f6 --day mild
+# the size of the first goal on a normal weekday, the next size up, and a second July and January
+350 171717 f6 --day mild
+650 171717 f6 --day mild
+450 271828 f6jan --day january
+600 271828 f6jul --day july
+# if we are wrong: more miles, one operator's two models, a thirstier computer
+575 171717 f6m157 --day mild --miles 157
+550 171717 f6way --day mild --what-if all_waymo
+575 171717 f6c15 --day mild --what-if computer_15

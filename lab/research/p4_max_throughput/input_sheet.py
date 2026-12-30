@@ -74,6 +74,9 @@ def sheet(days: list[dict]) -> dict:
         if k == "service":
             bay.setdefault(atom or "not named", []).append(float(m))
     out["service_bay_jobs"] = {k: shape(v) for k, v in sorted(bay.items(), key=lambda kv: -len(kv[1]))}
+    # the same in words, for input_table.py
+    span = lambda x: f"{x['mean']:.0f} minutes on average, {x['p5']:.0f} to {x['p95']:.0f} for 90 of 100"
+    out["say"] = {"charge": span(out["charge"]["minutes"]), "home": span(out["minutes_from_the_call_to_the_gate"]).replace("minutes on average", "minutes from the call to the gate on average"), "trips": f"{out['trips_home_a_car_a_day']} a car a day"}
     return out
 
 

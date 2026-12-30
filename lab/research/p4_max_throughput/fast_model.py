@@ -154,6 +154,7 @@ class Rules:
     yard_legal: bool = True             # a finished car with no stall and no rider goes back out and parks near riders
     tick: int = 1                       # minutes between depot decisions
     before_charge: float = 2.0          # post held: car in, arm connects
+    post_min: float = 0.0               # a car keeps its post at least this long, to unload what its sensors recorded (0: it need not)
     after_charge: float = 3.7           # post held: arm disconnects, car out, and the end of its cabin clean (328 change-overs of the first one-minute days with a car waiting at the gate)
     plan_before: float = 2.0            # what the plan allows for the two (run_p4.sh's lab_change_before_min and lab_change_after_min at one minute a tick)
     plan_after: float = 3.0
@@ -161,7 +162,8 @@ class Rules:
     wash_min: float = 6.5               # bay held a car, in and out included (the engine's robotic_wash_min)
     wash_while_waiting: bool = True     # a car in the line for a post that is due a wash takes a free bay
     service_min: float = 37.0           # a service bay held a car: tires 12 minutes, body work 60, a repair found at the depot 76, in the shares of bays_alone.c
-    repair_min: float = 76.0            # ... a car called home for a repair, one in eight 45 minutes longer
+    repair_min: float = 74.5            # ... a repair, on average: any length from 40 to 160% of this as likely (30 to 119 minutes, as the engine draws it) ...
+    repair_twice: float = 0.08          # ... and this share is not passed by the technician and is done again
     upkeep_min: float = 59.0            # ... upkeep ahead: calibration 60, maintenance 40, brakes with one in five
     bay_first: bool = True              # an empty service bay comes before the charge and before a wash (p4_bays.sql); False: the engine's present order
     posts_down: float = 1.4             # posts out for repair, on average (eight engine days: 0.6 to 2.0)
@@ -172,6 +174,7 @@ class Rules:
     accessory_kw: float = 1.0           # self-driving computer and sensors, always on
     traction: float = 1.0               # scales the energy a mile
     kwh_mile: float = 0.28              # moving the car, before the computer and the cabin
+    cabin: float = 1.0                  # scales what a degree of heat or cold costs the cabin (0.15 kW for each degree outside 17 to 27 C, on top of 0.5: the engine's formula; sweep.py's "january" has the measured cars)
     # the road
     road_flat: bool = False             # False: miles follow riders; True: every car out drives all the time (the engine)
     miles_a_day: float = 143.0          # a car a day, fleet average
@@ -182,14 +185,17 @@ class Rules:
     home_kmh: float = 17.64             # 16.8 on the average hour (p4_road.sql): 1.05 of it, and 0.75 of it at 7, 8, 16 and 17 h
     finish_ride_share: float = 0.36     # called cars with a rider aboard, who is dropped off first ...
     finish_ride_min: float = 17.0       # ... in up to this many minutes
+    late_trips: float = 0.18            # drives home that meet a delay, as the twin's own card for a trip has it: 65% of them 5 to 20 minutes, 25% 20 to 45, 10% 45 to 90 (p4_late.sql)
+    weather: float = 1.0                # cold and rain: this many times as many delays, and heavier ones (the twin's card: 1 + 0.6 x cold + 1.0 x rain, 1 on a dry day over 5 C)
     peak: float = 0.90                  # the most of the fleet riders ask for at once
     own_drive: bool = True              # the plan knows where each car is and whether it has a rider; False: one average drive for all
     rider_aboard: float = 0.52          # share of its working time a car has a rider aboard (California, Q3 2026: 47.9% of miles empty)
-    early_min: float = 5.0              # a called car may reach the gate this long before its post opens
+    early_min: float = 15.0             # a called car may reach the gate this long before its post opens
     plan_burn_kw: float = 6.5           # what a working car draws at most, to size its last drive home
     # when a car comes home
     call_at: float = 8.5                # battery at which a car may be called home to charge, plus what its own drive home uses (1.5 points on average)
-    floor: float = 5.0                  # battery a car keeps when it reaches the gate
+    floor: float = 5.0                  # battery a car keeps when it reaches the gate ...
+    delay_reserve_min: float = 90.0     # ... or more: what this many minutes of standing in traffic would use in this hour's weather, and 1% (p4_appointments.sql). 0: always the floor
     timing_appointment: bool = True     # True: called for a post that will be open on arrival; False: called at call_at
     timer_h: float = 24.0               # a daily check-in for a car that has been out this long (0: none)
     timer_slack_h: float = 6.0          # ... with appointments, called for an open post within this many hours more
@@ -202,7 +208,7 @@ class Rules:
     busy_target: float = 0.0            # while cars wait for a post, charges stop here (0: never)
     look_ahead_h: float = 0.0           # plan the charges of the hours ahead, as late as they can be, and start a rush early (0: no; 24 covers a day)
     ahead_spare_posts: float = 3.0      # ... on all but this many posts
-    ahead_slack_min: float = 30.0       # ... a car may come this long before its latest minute
+    ahead_slack_min: float = 60.0       # ... a car may come this long before its latest minute
     ahead_max_battery: float = 100.0    # ... never above this battery
     # the day
     air_mean: float = 19.8              # outside air, average of the day, C (the lab's September day; January 4.2, July 27.1 in Nashville, NOAA normals)
@@ -217,14 +223,17 @@ class Rules:
     wash_trip: bool = False             # True: a due wash is its own trip at night; False: it is done on the next visit
     repeat_washes: bool = False         # the engine's rule has no memory of a wash already done that night
     sensor_trips: float = 0.06          # a day
-    fault_trips: float = 0.019          # called home for a repair, for each day on the road: 0.0154 a day of 24 hours (serious trouble codes 0.0066, a third small code 0.0088, bays_alone.c), a car being out 81% of it
+    fault_trips: float = 0.0082         # called home at once for a repair, for each day on the road: 0.0066 serious trouble codes a day of 24 hours (bays_alone.c), a car being out 81% of it
+    code_trips: float = 0.0109          # a third small trouble code, the same way: 0.0088. The car works on until a service bay is open for it ...
+    code_wait_min: float = 240.0        # ... for this long at most (p4_bays.sql). 0: called at once, as the engine does today
     stale_trips: float = 0.0            # the engine's lost-contact trips, minutes after leaving
-    bay_a_day: float = 0.0296           # cars that need a service bay by themselves, for each day on the road: 0.024 a day of 24 hours (those, repairs found at the depot 0.003, tires 0.0051, body work 0.0005)
-    upkeep_a_day: float = 0.0245        # upkeep jobs a car a day done ahead, on a finished car in an empty bay: maintenance and calibration, each once a quarter
+    bay_a_day: float = 0.0296           # cars that need a service bay by themselves, for each day on the road: 0.024 a day of 24 hours (those two, repairs found at the depot 0.003, tires 0.0051, body work 0.0005)
+    upkeep_a_day: float = 0.0222        # upkeep jobs a car a day done ahead, on a finished car in an empty bay: maintenance and calibration, each once in 90 days
     release_per_5min: float = 20.0
     count_homebound: bool = False       # True: the dispatcher counts a car driving home as still out (the engine; p4_fair.sql)
-    surge_pct: float = 0.0              # at surge_hour of the measured day, this share of the fleet comes home at once, empty
+    surge_pct: float = 0.0              # at surge_hour of the measured day, this share of the fleet comes home at once ...
     surge_hour: int = 17
+    surge_empty: bool = True            # ... True: any cars on the road, all at the call line's battery. False: the emptiest cars on the road, as they are (continue_day.py --surge)
     mix: str = "lab"
     stop_min: int = 0                   # end this many minutes before the last day does (to hand the engine a settled fleet)
     start: str = ""                     # a file from engine_start.py: begin with those cars, as they stood at 6 AM
@@ -232,7 +241,7 @@ class Rules:
     @staticmethod
     def engine(**kw) -> "Rules":
         """The engine as it stands: rh6 and rh7 lab days, on the five-minute tick."""
-        base = dict(tick=5, before_charge=5.0, after_charge=5.0, plan_before=5.0, plan_after=5.0, repair_h=0.0, wait_floor_min=0.0, service_min=55.0, repair_min=55.0, fault_trips=0.012, bay_a_day=0.030, upkeep_a_day=0.0, bay_first=False, wash_min=10.0, target=80.0, accessory_kw=0.3, road_flat=True,
+        base = dict(tick=5, before_charge=5.0, after_charge=5.0, plan_before=5.0, plan_after=5.0, repair_h=0.0, wait_floor_min=0.0, service_min=55.0, repair_min=55.0, repair_twice=0.0, late_trips=0.0, delay_reserve_min=0.0, fault_trips=0.012, code_trips=0.0, bay_a_day=0.030, upkeep_a_day=0.0, bay_first=False, wash_min=10.0, target=80.0, accessory_kw=0.3, road_flat=True,
                     timing_appointment=False, yard_legal=False, wash_trip=True, repeat_washes=True, stale_trips=0.03, posts_down=1.5,
                     timer_h=25.0, finish_ride_share=0.0, wash_while_waiting=False, session_fault=0.0, own_drive=False, rider_aboard=0.0,
                     call_at=10.0, home_kmh=13.75,
@@ -370,6 +379,9 @@ def of_day(s: dict) -> dict:
               cooled_pack=bool(r.get("battery_cooled_while_charging")), look_ahead_h=ahead, ahead_max_battery=r.get("ahead_max_pct", 100.0), timer_h=r.get("checkin_h", 0),
               demand={4: "friday", 5: "saturday", 6: "sunday"}.get(datetime.fromisoformat(s["from"]).astimezone(ZoneInfo("America/Chicago")).weekday(), "midweek"))
     kw["miles_a_day"] = 143.0 * r.get("work_kmh", 16.8) / 16.8
+    kw.update(early_min=r.get("early_min", 5.0), ahead_slack_min=r.get("ahead_slack_min", 30.0))
+    if not r.get("late_cars"):                              # the days before rules 6
+        kw.update(late_trips=0.0, code_wait_min=0.0, delay_reserve_min=0.0)
     if r.get("whatif_computer_15"):
         kw["accessory_kw"] = 1.5
     return kw

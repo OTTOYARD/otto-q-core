@@ -75,6 +75,14 @@ SELECT lab.swap(lab.fn('ottoq', 'ottoq_place_unplaced_vehicles'),
      LIMIT GREATEST(p_max, 1)
   LOOP
     v_disp :=');
+--    and a car that is parked while it still counts as "at the gate" was seen by no step that fills a service bay (14 of 674 arrivals on a 650-car day;
+--    one stood 81 minutes beside an empty bay). It stands in a stall, so it is staged
+SELECT lab.swap(lab.fn('ottoq', 'ottoq_place_unplaced_vehicles'),
+  '             SET current_stall_id = v_stall, last_state_change = p_clock
+           WHERE id = v_rec.id;',
+  '             SET current_stall_id = v_stall, last_state_change = p_clock,
+                 current_state = CASE WHEN current_state = ''arrived_at_gate'' THEN ''staged_awaiting_service''::public.vehicle_state ELSE current_state END
+           WHERE id = v_rec.id;');
 
 -- 4. the Cybercab
 UPDATE public.vehicles SET battery_capacity_kwh = 47.6

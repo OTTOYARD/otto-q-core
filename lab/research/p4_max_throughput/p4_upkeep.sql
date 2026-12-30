@@ -5,8 +5,8 @@
 -- exist yet was graded for calibration by the wall clock, which sent a few to the bays for nothing.
 --
 -- The schedule is CLAUDE.md rule 15: a car goes to a service bay about once a quarter for scheduled work, and otherwise only for
--- a real fault. So maintenance falls due every 20,000 km and calibration every 1,100 hours of driving, 89 and 88 days at what the
--- 600-car lab day drove (224 km and 12.5 hours a car a day), and the tire rotation keeps its own quarter. (The engine's own
+-- a real fault. So maintenance falls due every 21,750 km and calibration every 1,280 hours of driving, 90 days at what a car drives over a week
+-- of lab days (143 miles and 13.5 hours on a midweek day, 5% more on the average day of the week), and the tire rotation keeps its own quarter. (The engine's own
 -- intervals, 6,520 to 9,492 km and 180 to 320 hours, bring a car in every 15 to 40 days; they are Chase's to set.) Every car
 -- starts at its own drawn point in the quarter, the same point for all three jobs.
 --
@@ -17,8 +17,8 @@
 -- the car's next visit whatever the bays are doing, and a car out on the road is called home for it at any hour (rule 9).
 --
 -- The start is a depot that has worked this way for months, not a first day:
---   A car close to due has mostly had its upkeep already. Of the jobs in the first hundredth of that last tenth 67% are still to come at 450 cars,
---   75% at 650 and 82% at 750, of those in the third hundredth 3, 8 and 14%, and nearly none past the fifth (bays_alone.c; the table below).
+--   A car close to due has mostly had its upkeep already. Of the jobs in the first hundredth of that last tenth 68% are still to come at 450 cars,
+--   77% at 650 and 85% at 750, of those in the third hundredth 4, 10 and 19%, and nearly none past the fifth (bays_alone.c; the table below).
 --   Cars carry small trouble codes. The engine calls a car in for a repair at its third (dtc_debt_threshold), and only a repair or the maintenance
 --   clears them. Every lab car used to start with none, so no day ever showed such a repair. A car now starts with the codes it would have
 --   gathered since its last maintenance or repair at the engine's own rate, 0.0444 a car a day (141 counted in 3,225 car-days: 0.0437), less
@@ -41,8 +41,8 @@ WITH q AS (
     FROM public.vehicles v JOIN public.ottoq_sim_runs r ON r.depot_id = v.home_depot_id
    WHERE r.run_by = 'ab_harness' AND r.status = 'running' AND v.category = 'autonomous'),
 left_to_do(fleet, share) AS (VALUES      -- the share of jobs still to come at each hundredth of the last tenth of the interval (sweeps/bays_alone.txt, the rules here)
-  (350, ARRAY[.65,.15,.02,0,0,0,0,0,0,0]), (450, ARRAY[.67,.17,.03,.01,0,0,0,0,0,0]), (550, ARRAY[.71,.22,.05,.01,0,0,0,0,0,0]), (650, ARRAY[.75,.27,.08,.02,.01,0,0,0,0,0]),
-  (700, ARRAY[.78,.32,.10,.03,.01,0,0,0,0,0]), (750, ARRAY[.82,.38,.14,.05,.02,.01,0,0,0,0]), (850, ARRAY[.92,.57,.29,.13,.05,.02,.01,0,0,0])),
+  (350, ARRAY[.65,.16,.03,.01,0,0,0,0,0,0]), (450, ARRAY[.68,.19,.04,.01,0,0,0,0,0,0]), (550, ARRAY[.72,.23,.06,.02,0,0,0,0,0,0]), (600, ARRAY[.74,.26,.08,.02,.01,0,0,0,0,0]),
+  (650, ARRAY[.77,.30,.10,.03,.01,0,0,0,0,0]), (700, ARRAY[.81,.36,.13,.05,.01,0,0,0,0,0]), (750, ARRAY[.85,.44,.19,.08,.03,.01,0,0,0,0]), (850, ARRAY[.98,.71,.46,.28,.15,.07,.03,.01,.01,0])),
 n AS (SELECT LEAST(850, GREATEST(350, count(*)))::numeric AS cars FROM q),
 s AS (SELECT g AS point, (SELECT l.share[g] + (h.share[g] - l.share[g]) * CASE WHEN h.fleet = l.fleet THEN 0 ELSE (n.cars - l.fleet) / (h.fleet - l.fleet) END
                             FROM left_to_do l, left_to_do h WHERE l.fleet = (SELECT max(fleet) FROM left_to_do WHERE fleet <= n.cars) AND h.fleet = (SELECT min(fleet) FROM left_to_do WHERE fleet >= n.cars)) AS share
@@ -51,17 +51,17 @@ u AS (
   SELECT q.id, q.sim_run_id, q.sim_clock_start, q.seed,
          CASE WHEN x >= 0.9 AND twin.ottoq_sim_seeded_random(seed, 'pmdone:' || id::text) >= COALESCE(s.share, 0) THEN (x - 0.9) / 2 ELSE x END AS at
     FROM q LEFT JOIN s ON s.point = LEAST(10, 1 + floor((q.x - 0.9) * 100)::int)),
-c AS (UPDATE public.vehicles v SET config = COALESCE(v.config, '{}'::jsonb) || '{"pm_interval_km": 20000, "calib_interval_h": 1100}'::jsonb FROM u WHERE v.id = u.id RETURNING 1),
+c AS (UPDATE public.vehicles v SET config = COALESCE(v.config, '{}'::jsonb) || '{"pm_interval_km": 21750, "calib_interval_h": 1280}'::jsonb FROM u WHERE v.id = u.id RETURNING 1),
 p AS (UPDATE public.vehicle_need_profile n
          SET last_tire_rotation_at = u.sim_clock_start - make_interval(hours => (u.at * public.ottoq_tire_rotation_interval_h())::int),
-             pm_interval_km = 20000, calib_interval_h = 1100, last_calibration_at = u.sim_clock_start - make_interval(hours => (u.at * 1100)::int)
+             pm_interval_km = 21750, calib_interval_h = 1280, last_calibration_at = u.sim_clock_start - make_interval(hours => (u.at * 1280)::int)
         FROM u WHERE n.vehicle_id = u.id RETURNING 1),
 codes AS (      -- as many as a Poisson draw gives for the days since the maintenance, or since a repair (0.0096 a car a day) if that was later, less every third
   SELECT u.id, (SELECT count(*) FROM (SELECT sum(exp(-l.l) * l.l ^ k / factorial(k)) OVER (ORDER BY k) AS upto FROM generate_series(0, 20) k) z
                  WHERE z.upto <= twin.ottoq_sim_seeded_random(u.seed, 'codes:' || u.id::text)) % 3 AS n, twin.ottoq_sim_seeded_random(u.seed, 'codegrade:' || u.id::text) AS g
-    FROM u CROSS JOIN LATERAL (SELECT 0.0444 * LEAST(89 * u.at, -ln(GREATEST(0.000001, twin.ottoq_sim_seeded_random(u.seed, 'repaired:' || u.id::text))) / 0.0096)::numeric AS l) l)
+    FROM u CROSS JOIN LATERAL (SELECT 0.0444 * LEAST(90 * u.at, -ln(GREATEST(0.000001, twin.ottoq_sim_seeded_random(u.seed, 'repaired:' || u.id::text))) / 0.0096)::numeric AS l) l)
 INSERT INTO public.ottoq_vehicle_wear (vehicle_id, sim_run_id, drive_km_total, drive_hours_total, km_at_last_pm, hours_at_last_calibration, soil_index, open_dtc_count, worst_open_dtc_rank, last_advanced_tick, last_advanced_sim_clock)
-SELECT u.id, u.sim_run_id, 0, 0, -round(u.at * 20000, 3), -round(u.at * 1100, 4), 0, c.n,
+SELECT u.id, u.sim_run_id, 0, 0, -round(u.at * 21750, 3), -round(u.at * 1280, 4), 0, c.n,
        CASE WHEN c.n = 0 THEN 99 WHEN c.g < 1 - 0.52 ^ c.n THEN 2 WHEN c.g < 1 - 0.22 ^ c.n THEN 3 ELSE 4 END,       -- of the small codes counted 48% were rank 2, 30% rank 3 and 22% rank 4
        -1, u.sim_clock_start FROM u JOIN codes c ON c.id = u.id
 ON CONFLICT (vehicle_id, sim_run_id) DO UPDATE SET km_at_last_pm = EXCLUDED.km_at_last_pm, hours_at_last_calibration = EXCLUDED.hours_at_last_calibration,
@@ -73,6 +73,10 @@ UPDATE public.vehicle_need_profile p SET open_fault_codes = '{}', worst_fault_se
 UPDATE public.vehicle_need_profile p SET tire_tread_mm = 8.0
   FROM public.vehicles v, public.ottoq_sim_runs r WHERE v.id = p.vehicle_id AND r.depot_id = v.home_depot_id AND r.run_by = 'ab_harness' AND r.status = 'running' AND v.category = 'autonomous'
    AND public.ottoq_tire_replacement_due(p.tire_tread_mm) AND twin.ottoq_sim_seeded_random(r.random_seed, 'tiredone:' || v.id::text) < 0.4;
+-- the twin takes that for new tires fitted this minute, and puts the old set in a rack
+DELETE FROM public.ottoq_wheel_sets s USING public.vehicle_need_profile p, public.vehicles v, public.ottoq_sim_runs r
+ WHERE v.id = s.vehicle_id AND p.vehicle_id = v.id AND r.depot_id = v.home_depot_id AND r.run_by = 'ab_harness' AND r.status = 'running' AND v.category = 'autonomous'
+   AND p.tire_tread_mm = 8.0 AND twin.ottoq_sim_seeded_random(r.random_seed, 'tiredone:' || v.id::text) < 0.4;
 
 -- due: what is due, and with it what is within a tenth of due
 CREATE OR REPLACE FUNCTION lab.upkeep_due(p_run uuid, p_car uuid, p_clock timestamptz, p_km numeric, p_pm_km numeric, p_hours numeric, p_calib_h numeric, OUT pm boolean, OUT calib boolean) LANGUAGE plpgsql STABLE
