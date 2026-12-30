@@ -43,6 +43,7 @@ def main() -> None:
         admin.execute(f'CREATE DATABASE "{db}" TEMPLATE "{a.source}" STRATEGY FILE_COPY')
     with psycopg.connect(host=HOST, port=PORT, user="postgres", dbname=db) as c:
         run, clock = c.execute("SELECT sim_run_id, sim_clock_current FROM ottoq_sim_runs WHERE run_by = 'ab_harness' AND status = 'running' ORDER BY started_at DESC LIMIT 1").fetchone()
+        c.execute("SELECT set_config('lab_dial.epoch', '1', false)")       # this session remembers the dials it reads (p4_quick.sql)
         if a.surge:
             c.execute("SELECT set_config('lab.surge_cars', %s, false)", (str(a.surge),))
         for f in ([os.path.join(HERE, "surge_now.sql")] if a.surge else []) + a.sql:

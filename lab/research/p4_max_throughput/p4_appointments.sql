@@ -21,8 +21,9 @@
 --                       turns it off
 --      Within a line no owner goes before another (rule 14): the order reads battery and hours only.
 -- Calls for a fault, a rider's report, lost contact, a due service or dirty sensors stay the engine's own. The engine's
--- battery line and wash wave no longer call anybody; nor do its night wave and fixed 24-hour timer in a run with the dials
--- overnight_recall_enabled = 0 and timer_backstop_min = 1800. Its critical-battery call stays as a net under this one.
+-- battery line and wash wave no longer call anybody; nor does its night wave in a run with the dial overnight_recall_enabled = 0.
+-- Its critical-battery call stays as a net under this one, and so does its fixed timer, at 48 hours (timer_backstop_min = 2880).
+-- At 30 hours the timer called one car in seven on a 650-car day, in bunches and with no post open.
 INSERT INTO public.ottoq_policy_param_catalog (param_key, description, default_value, min_value, max_value, affects) VALUES
   ('lab_call_at_pct', 'LAB: battery at or under which a car may be called home to charge, plus what its own drive home uses.', 8.5, 0, 100, 'lab.appointments'),
   ('lab_floor_pct', 'LAB: battery a car keeps when it reaches the gate.', 5, 0, 50, 'lab.appointments'),
@@ -222,7 +223,7 @@ BEGIN
   SELECT count(*) INTO v_inside FROM vehicles WHERE home_depot_id = v_depot AND category = 'autonomous' AND current_state::text NOT IN ('deployed', 'en_route_to_depot');
   v_room := ottoq_policy_get(p_run, 'lab_yard_places', 131)::int - v_inside - v_homebound;
   IF v_night AND ottoq_policy_get(p_run, 'lab_night_calls', 1) >= 1 THEN
-    v_extra := GREATEST(0, LEAST(v_room, v_out + v_homebound - v_asked - 2));
+    v_extra := GREATEST(0, LEAST(v_room, v_out - v_asked - 2));                        -- a car driving home serves nobody
   END IF;
   FOR r IN
     WITH outside AS MATERIALIZED (

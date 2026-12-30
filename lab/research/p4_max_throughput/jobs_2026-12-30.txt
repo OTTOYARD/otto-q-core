@@ -1,11 +1,11 @@
-# The final days, one minute a tick: "[REC=1] <fleet> <seed> <tag> [run_p4.sh arguments]", in the order they are played, four at a time.
-# In play since 2026-12-30 00:36 UTC, from commit 9c00bd5: 650 f1 (mild weekday), 450 f1jan, 550 f1jul, 500 f1sat, seed 171717.
-# A mild 600-car day to 4:59 PM: every "many cars at once" test goes on from it (continue_day.py)
-600 171717 s0 --day mild --ticks 1379
+# The final days, one minute a tick, under rules 3: "[REC=1] <fleet> <seed> <tag> [run_p4.sh arguments]", in the order they are played, four at a time.
+# A mild 600-car day to 4:59 PM. Every "many cars at once" test goes on from it, and so does the rest of the day itself (continue_day.py)
+REC=1 600 171717 s0 --day mild --ticks 1379
 # the sizes on both sides of the fast model's limit
-REC=1 675 171717 f2 --day mild
+675 171717 f2 --day mild
 600 171717 f2jul --day july
 475 171717 f2jan --day january
+REC=1 650 171717 f2 --day mild
+550 171717 f2sat --day saturday
 350 171717 f2jsat --day january_saturday
-575 171717 f2sat --day saturday
-700 171717 f2 --day mild
+450 171717 f2jan --day january

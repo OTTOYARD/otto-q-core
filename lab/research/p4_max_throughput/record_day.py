@@ -2,7 +2,8 @@
 """Record a lab day the way the cockpit would have seen it, so that a day with hundreds of cars can be played back.
 
   follow   while an engine day runs, read public.ottoq_twin_snapshot (the function the cockpit itself reads) once after
-           every tick and write what changed, one JSON line a tick. Read-only: the run cannot tell it is watched.
+           every tick and write what changed, one JSON line a tick. Read-only: the run cannot tell it is watched. Started again
+           on the same file, it goes on from the last line: also on a copy of the day made by continue_day.py, which keeps the run.
   pack     turn those lines, the depot's layout and the day's score into the one file the cockpit's recorded-day page plays.
 
 Only what the yard draws is kept: each car's state, stall and battery; its bay seat; the arm's work in its cabin; the timed
@@ -65,9 +66,20 @@ def diff(a: dict, b: dict) -> dict:
     return {**{k: v for k, v in b.items() if a.get(k) != v}, **{k: None for k in a if k not in b}}
 
 
+def put(now: dict, line: dict) -> None:
+    """Bring a full picture up to date with one recorded line."""
+    for p in now:
+        for k, v in line[p].items():
+            now[p].pop(k, None) if v is None else now[p].__setitem__(k, v)
+
+
 def follow(db: str, out: str) -> None:
     import psycopg
-    last, seen, wrote = None, {"cars": {}, "legs": {}, "stalls": {}}, 0
+    last, seen, wrote, first = None, {"cars": {}, "legs": {}, "stalls": {}}, 0, None
+    for line in open(out) if os.path.exists(out) else ():
+        x = json.loads(line)
+        first, last = first or x["head"]["run"], x["k"]
+        put(seen, x)
     with psycopg.connect(host=HOST, port=PORT, user="postgres", dbname=db, autocommit=True) as c, open(out, "a") as f:
         c.execute("SET default_transaction_read_only = on")
         c.execute("SET timezone = 'UTC'")
@@ -75,6 +87,8 @@ def follow(db: str, out: str) -> None:
         while run is None:
             r = c.execute("SELECT sim_run_id FROM ottoq_sim_runs WHERE run_by = 'ab_harness' ORDER BY started_at DESC LIMIT 1").fetchone()
             run = r[0] if r else time.sleep(2)
+        if first and first != str(run):
+            raise SystemExit(f"{out} holds run {first}, and {db} is run {run}")
         while True:
             tick, status = c.execute("SELECT tick_count, status FROM ottoq_sim_runs WHERE sim_run_id = %s", (run,)).fetchone()
             if status != "running":        # the last frame of a finished run is an emptied depot, so it is not kept
@@ -88,7 +102,8 @@ def follow(db: str, out: str) -> None:
             now = prune(s)
             asked = c.execute("SELECT public.ottoq_deploy_target_now(%s, %s, %s)", (run, TWIN, s["run"]["sim_clock"])).fetchone()[0]
             line = {"k": s["run"]["tick_count"], "t": s["run"]["sim_clock"], "asked": int(asked or 0), **{p: diff(seen[p], now[p]) for p in now}}
-            if last is None:
+            if first is None:
+                first = str(run)
                 layout = c.execute("SELECT public.ottoq_twin_depot_layout(%s)", (TWIN,)).fetchone()[0]
                 line["head"] = {"run": str(run), "db": db, "seed": s["run"]["seed"], "layout": layout, "arm": (s.get("arm") or {}).get("timings"),
                                 "roster": [{k: v.get(k) for k in ("id", "av_id", "make", "model", "platform", "port")} for v in s["fleet"]["vehicles"]]}
@@ -165,9 +180,7 @@ def pack(src: str, name: str, scores: str, start: str | None, hours: float, out:
         t = clock(x["t"])
         if t > hi:
             break
-        for p in now:
-            for k, v in x[p].items():
-                now[p].pop(k, None) if v is None else now[p].__setitem__(k, v)
+        put(now, x)
         if t < lo:
             continue
         # the first kept tick carries everything, the rest what changed

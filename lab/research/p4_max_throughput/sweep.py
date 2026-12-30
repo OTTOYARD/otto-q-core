@@ -4,8 +4,9 @@
 The pass line is Chase's: no charge or service waits longer than 30 minutes. A fleet passes when, on the average of its
 seeds, at least 95 of 100 charges, 95 of 100 washes and 95 of 100 of all jobs together (charges, washes and service-bay work)
 start within 30 minutes of asking, no car is left waiting at the end of the day, and riders get no more than a point less of
-the car-hours they ask for from 8 AM to 10 PM than with 100 cars. The service bays' own share is written beside it: they have a
-few jobs a day, and a fault does not come by appointment.
+the car-hours they ask for from 8 AM to 10 PM than with 100 cars. Beside it stands the stricter size: the largest fleet at which
+fewer than one car a day waits longer than 30 minutes for a post or a wash. The service bays' own share is written beside
+both: they have a few jobs a day, and a fault does not come by appointment.
 
 Usage: python3 sweep.py <name> [name ...]      (names: see ARMS; "all" for every one)     writes sweeps/<name>.json
 """
@@ -29,7 +30,10 @@ def passes(x: dict, riders: float) -> bool:
 
 def mean(xs: list[dict], riders: float) -> dict:
     y = {k: round(sum(x[k] for x in xs) / len(xs), 2) for k in MEANS}
-    y["longest_any_seed"] = max(x["wait_max"] for x in xs)
+    y["longest_any_seed"] = max(max(x["wait_max"], x["wash_wait_max"]) for x in xs)
+    y["days_over_30"] = sum(max(x["wait_max"], x["wash_wait_max"]) > 30 for x in xs)      # days on which some car waited longer than that for a post or a wash
+    y["cars_over_30_a_day"] = round(sum(x["charges"] * (100 - x["within_30_pct"]) / 100 + x["wash_jobs"] * (100 - x["wash_within_30_pct"]) / 100 for x in xs) / len(xs), 2)
+    y["days"] = len(xs)
     y["fleet"] = xs[0]["fleet"]
     why: dict = {}
     for x in xs:
@@ -42,7 +46,8 @@ def mean(xs: list[dict], riders: float) -> dict:
 
 
 def sweep(kw: dict, pool) -> list[dict]:
-    """Every 100 cars with 4 seeds until two sizes in a row fail; the 50 between; then every 25 cars around the limit, and 300, with 12 seeds."""
+    """Every 100 cars with 4 seeds until two sizes in a row fail; the 50 between; every 25 cars around the limit, and 300, with 12 seeds;
+    then down from the limit, 25 cars at a time, until fewer than one car a day waits over 30 minutes at two sizes in a row."""
     def play(fleets, seeds):
         res = list(pool.map(lambda j: f.run(f.Rules(fleet=j[0], seed=j[1], **kw)), [(n, s) for n in fleets for s in seeds]))
         return [mean(res[i: i + len(seeds)], riders) for i in range(0, len(res), len(seeds))]
@@ -58,6 +63,12 @@ def sweep(kw: dict, pool) -> list[dict]:
     top = largest(sorted(rows.values(), key=lambda x: x["fleet"])) or 50
     near = sorted({n for n in (300, 400, top - 25, top, top + 25, top + 50) if n > 0})
     rows.update((x["fleet"], x) for x in play(near, SEEDS))
+    n, clean = largest(sorted(rows.values(), key=lambda x: x["fleet"])), 0
+    while n >= 50 and clean < 2:
+        if n not in rows or rows[n]["days"] < len(SEEDS):
+            rows[n] = play([n], SEEDS)[0]
+        clean = clean + 1 if rows[n]["pass"] and rows[n]["cars_over_30_a_day"] < 1 else 0
+        n -= 25
     return sorted(rows.values(), key=lambda x: x["fleet"])
 
 
@@ -71,14 +82,20 @@ def largest(rows: list[dict]) -> int:
     return best
 
 
+def under_one(rows: list[dict]) -> int:
+    """The largest fleet that passes and leaves fewer than one car a day over 30 minutes for a post or a wash, with the size 25 cars below it the same."""
+    ok = {x["fleet"] for x in rows if x["pass"] and x["cars_over_30_a_day"] < 1 and x["days"] == len(SEEDS)}
+    return max((n for n in ok if n - 25 in ok), default=0)
+
+
 LULL = dict(lull=True)
 AHEAD = dict(look_ahead_h=24.0, ahead_max_battery=35.0)
 STRICT = dict(night_surplus=False, timer_h=0.0)
 # the measured day: average January and July weather in Nashville (NOAA normals 1991-2020), the lab's September day for "mild"
 DAYS = {
     "mild weekday, 20 C": dict(), "July weekday, 27 C": dict(air_mean=27.1), "heat wave, 32 C": dict(air_mean=32.0),
-    "January weekday, 4 C": dict(air_mean=4.2, plan_burn_kw=9.0), "cold snap, -5 C": dict(air_mean=-5.0, plan_burn_kw=11.0),
-    "mild Friday": dict(demand="friday"), "mild Saturday": dict(demand="saturday"), "January Saturday": dict(demand="saturday", air_mean=4.2, plan_burn_kw=9.0),
+    "January weekday, 4 C": dict(air_mean=4.2, plan_burn_kw=11.0), "cold snap, -5 C": dict(air_mean=-5.0, plan_burn_kw=13.0),
+    "mild Friday": dict(demand="friday"), "mild Saturday": dict(demand="saturday"), "January Saturday": dict(demand="saturday", air_mean=4.2, plan_burn_kw=11.0),
 }
 ARMS = {
     "days_strict": {k: dict(v, **STRICT) for k, v in DAYS.items()},                        # called for battery only, near 10%
@@ -112,9 +129,9 @@ ARMS = {
         "100%, 90% while cars wait": dict(busy_target=90.0), "100%, 80% while cars wait": dict(busy_target=80.0)}.items()},
     "miles": {f"{m} miles a day": dict(AHEAD, miles_a_day=float(m)) for m in (100, 125, 143, 157, 172, 208)},
     "inputs": {k: dict(v, **AHEAD) for k, v in {
-        "base": dict(), "10 min of post change-over, not 4.5": dict(before_charge=5.0, after_charge=5.0), "7 min": dict(before_charge=3.5, after_charge=3.5),
-        "2 posts down": dict(posts_down=2.0), "no post ever down": dict(posts_down=0.0), "28 posts": dict(posts=28), "40 posts": dict(posts=40),
-        "computer 0.7 kW, not 1.0": dict(accessory_kw=0.7), "computer 1.3 kW": dict(accessory_kw=1.3), "computer 1.5 kW": dict(accessory_kw=1.5), "computer 2 kW": dict(accessory_kw=2.0, plan_burn_kw=7.5),
+        "base": dict(), "10 min of post change-over, not 5.7": dict(before_charge=5.0, after_charge=5.0, plan_before=5.0, plan_after=5.0), "8 min": dict(before_charge=4.0, after_charge=4.0, plan_before=4.0, plan_after=4.0),
+        "3 posts down, not 1.4": dict(posts_down=3.0), "no post ever down": dict(posts_down=0.0), "a repair takes 6 hours, not 1.8": dict(repair_h=6.0), "first come, first served": dict(wait_floor_min=0.0), "28 posts": dict(posts=28), "40 posts": dict(posts=40),
+        "computer 0.7 kW, not 1.0": dict(accessory_kw=0.7), "computer 1.3 kW": dict(accessory_kw=1.3), "computer 1.5 kW": dict(accessory_kw=1.5, plan_burn_kw=7.0), "computer 2 kW": dict(accessory_kw=2.0, plan_burn_kw=7.5),
         "parked car 1.0 kW, not 0.5": dict(standby_kw=1.0), "parked car 1.5 kW": dict(standby_kw=1.5),
         "0.31 kWh a mile to move, not 0.28": dict(kwh_mile=0.31), "0.35 kWh a mile": dict(kwh_mile=0.35),
         "riders ask for 80% of the fleet at the peak, not 90%": dict(peak=0.80), "100% at the peak": dict(peak=1.0),
@@ -131,12 +148,12 @@ ARMS = {
 
 
 def show(name: str, rows: list[dict]) -> None:
-    best = largest(rows)
-    print(f"\n{name}: largest fleet that passes = {best}")
+    best, clean = largest(rows), under_one(rows)
+    print(f"\n{name}: largest fleet that passes = {best}; with fewer than one car a day over 30 minutes for a post or a wash = {clean}")
     for x in rows:
-        if x["fleet"] in (300, best, best + 25, best + 75):
+        if x["fleet"] in (300, clean, best, best + 25, best + 75):
             w = ", ".join(f"{k} {c:.0f}@{s:.0f}" for k, (c, s) in list(x["why"].items())[:4])
-            print(f"  {x['fleet']:4d} {'pass' if x['pass'] else 'FAIL'} avg {x['wait_mean']:5.1f}  95th {x['wait_p95']:5.0f}  longest {x['longest_any_seed']:4.0f}  in30 {x['within_30_pct']:5.1f}  "
+            print(f"  {x['fleet']:4d} {'pass' if x['pass'] else 'FAIL'} avg {x['wait_mean']:5.1f}  95th {x['wait_p95']:5.0f}  longest {x['longest_any_seed']:4.0f}  over 30: {x['cars_over_30_a_day']:5.1f} a day, {x['days_over_30']} of {x['days']} days  in30 {x['within_30_pct']:5.1f}  "
                   f"wash30 {x['wash_within_30_pct']:5.1f}  bay30 {x['bay_within_30_pct']:5.1f} of {x['bay_jobs']:.0f}  riders {x['riders_served_8am_10pm_pct']:5.1f}  posts {x['posts_charging']:4.1f}+{x['posts_held']:.1f}  visits/car {x['visits_a_car']:.2f}  kWh {x['kwh_a_car']:.0f}  {w}")
 
 
@@ -151,7 +168,7 @@ def main() -> None:
                 rows = sweep(kw, pool)
                 show(arm, rows)
                 sys.stdout.flush()
-                done[arm] = dict(rules=kw, largest=largest(rows), rows=rows)
+                done[arm] = dict(rules=kw, largest=largest(rows), largest_under_one_a_day=under_one(rows), rows=rows)
                 json.dump(done, open(os.path.join(f.HERE, "sweeps", name + ".json"), "w"), indent=0)
 
 

@@ -153,12 +153,16 @@ class Rules:
     yard_legal: bool = True             # a finished car with no stall and no rider goes back out and parks near riders
     tick: int = 1                       # minutes between depot decisions
     before_charge: float = 2.0          # post held: car in, arm connects
-    after_charge: float = 2.5           # post held: arm disconnects, car out, and the end of its cabin clean (64% of cars, 2.3 minutes)
+    after_charge: float = 3.7           # post held: arm disconnects, car out, and the end of its cabin clean (328 change-overs of the first one-minute days with a car waiting at the gate)
+    plan_before: float = 2.0            # what the plan allows for the two (run_p4.sh's lab_change_before_min and lab_change_after_min at one minute a tick)
+    plan_after: float = 3.0
+    wait_floor_min: float = 90.0        # the line for a post: a car that waited this long goes first; the others by (wait + charge) / charge. 0: first come, first served
     wash_min: float = 6.5               # bay held a car, in and out included (the engine's robotic_wash_min)
     wash_while_waiting: bool = True     # a car in the line for a post that is due a wash takes a free bay
-    service_min: float = 55.0           # bay held a car: a fault's repair 73 minutes, a quarterly visit about 100, new tires 12
-    posts_down: float = 0.7             # posts out for repair, on average
-    session_fault: float = 0.01         # charges that stop early; the car goes back to the front of the line
+    service_min: float = 40.0           # bay held a car, all jobs together, as the engine's days have it
+    posts_down: float = 1.4             # posts out for repair, on average (eight engine days: 0.6 to 2.0)
+    repair_h: float = 1.8               # hours a post stays out, on average (the engine's days: 66 to 169 minutes). 0: the number out is drawn anew each hour
+    session_fault: float = 0.035        # charges that stop early; the car goes back to the front of the line (the engine's days: 3.1 to 3.7%)
     # the car
     target: float = 100.0               # charge to
     accessory_kw: float = 1.0           # self-driving computer and sensors, always on
@@ -211,7 +215,7 @@ class Rules:
     sensor_trips: float = 0.06          # a day
     fault_trips: float = 0.012
     stale_trips: float = 0.0            # the engine's lost-contact trips, minutes after leaving
-    bay_a_day: float = 0.030            # cars a car a day that need a service bay: quarterly upkeep 0.011, faults 0.012 (they come home for it), worn tires 0.007
+    bay_a_day: float = 0.041            # cars a car a day that need a service bay: quarterly upkeep, faults (0.012: they come home for it), worn tires
     release_per_5min: float = 20.0
     count_homebound: bool = False       # True: the dispatcher counts a car driving home as still out (the engine; p4_fair.sql)
     surge_pct: float = 0.0              # at surge_hour of the measured day, this share of the fleet comes home at once, empty
@@ -223,7 +227,7 @@ class Rules:
     @staticmethod
     def engine(**kw) -> "Rules":
         """The engine as it stands: rh6 and rh7 lab days, on the five-minute tick."""
-        base = dict(tick=5, before_charge=5.0, after_charge=5.0, wash_min=10.0, target=80.0, accessory_kw=0.3, road_flat=True,
+        base = dict(tick=5, before_charge=5.0, after_charge=5.0, plan_before=5.0, plan_after=5.0, repair_h=0.0, wait_floor_min=0.0, service_min=55.0, bay_a_day=0.030, wash_min=10.0, target=80.0, accessory_kw=0.3, road_flat=True,
                     timing_appointment=False, yard_legal=False, wash_trip=True, repeat_washes=True, stale_trips=0.03, posts_down=1.5,
                     timer_h=25.0, finish_ride_share=0.0, wash_while_waiting=False, session_fault=0.0, own_drive=False, rider_aboard=0.0,
                     call_at=10.0, home_kmh=13.75,
@@ -292,7 +296,7 @@ def run(r: Rules, line: bool = False, end: bool = False) -> dict:
     table = np.concatenate([charge_minutes(*MODELS[k]) for k in names])
     cap = np.array([MODELS[k][0] for k in names], float)
     room = n * r.days * 8
-    v, hours, states, tot = np.zeros((room, 13)), np.zeros((24, 8)), np.zeros(11), np.zeros(8)
+    v, hours, states, tot = np.zeros((room, 14)), np.zeros((24, 8)), np.zeros(11), np.zeros(8)
     trace = np.zeros((r.days * 288, 6)) if line else None
     lead = WEEK[r.demand]
     riders = np.concatenate([_DAYS["midweek"]] * max(0, r.days - len(lead)) + [_DAYS[k] for k in lead][-r.days:] + [_DAYS["midweek"]])
@@ -312,7 +316,8 @@ def read(r: Rules, n: int, v: np.ndarray, hours, states, tot, trace) -> dict:
     why, soc_called, called, gate, soc_in, asked, plug, wash, bay, done, left = v[:, :11].T
     day = gate >= m0
     ask = day & (asked >= 0)
-    waits = np.where(plug[ask] >= 0, plug[ask], end) - gate[ask]
+    again = v[:, 13][day & (v[:, 13] >= 0)]                 # a post failed under the car: from the cut to its next post, a wait of its own
+    waits = np.concatenate([np.where(plug[ask] >= 0, plug[ask], end) - gate[ask], again])
     washes, bays = wash[day & (wash >= 0)], bay[day & (bay >= 0)]
     turns = (done - gate)[day & (done >= 0)]
     away = (left - done)[(left >= m0) & (done >= 0)]
@@ -324,7 +329,7 @@ def read(r: Rules, n: int, v: np.ndarray, hours, states, tot, trace) -> dict:
     s = day & (why == WHY.index("surge"))
     sw = np.where(plug[s] >= 0, plug[s], end) - gate[s]
     out = {
-        "fleet": n, "seed": r.seed, "visits": int(day.sum()), "visits_a_car": round(day.sum() / n, 2), "charges": int(ask.sum()),
+        "fleet": n, "seed": r.seed, "visits": int(day.sum()), "visits_a_car": round(day.sum() / n, 2), "charges": int(ask.sum()), "second_posts": len(again), "second_post_max": pct(again, 100),
         "departures": int((left >= m0).sum()),
         "wait_mean": mean(waits), "wait_p95": pct(waits, 95), "wait_max": pct(waits, 100), "within_30_pct": round(100 * float(np.mean(waits <= 30)), 1) if len(waits) else 100.0,
         "within_10_pct": round(100 * float(np.mean(waits <= 10)), 1) if len(waits) else 100.0,
@@ -349,26 +354,43 @@ def read(r: Rules, n: int, v: np.ndarray, hours, states, tot, trace) -> dict:
     return out
 
 
-def check() -> None:
-    """Play the lab days again from the same cars, and set the answers side by side."""
-    days = {x["db"]: x for x in map(json.loads, open(os.path.join(HERE, "days.jsonl")))}
-    for path in sorted(glob.glob(os.path.join(HERE, "starts", "*.json")), key=lambda q: int(os.path.basename(q).split("_")[0])):
+def of_day(s: dict) -> dict:
+    """The rules of a scored engine day (a row of scores.jsonl), in this model's names."""
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    r = s["rules"]
+    ahead = r.get("look_ahead_h", 0)
+    kw = dict(days=1, tick=max(1, round(r["minutes_a_tick"])), target=r["charge_target_pct"], air_mean=r.get("air_mean_c", 19.8), plan_burn_kw=r.get("plan_burn_kw", 6.5), standby_kw=r.get("standby_kw", 0.5),
+              cooled_pack=bool(r.get("battery_cooled_while_charging")), look_ahead_h=ahead, ahead_max_battery=r.get("ahead_max_pct", 100.0), timer_h=r.get("checkin_h", 0),
+              demand={4: "friday", 5: "saturday", 6: "sunday"}.get(datetime.fromisoformat(s["from"]).astimezone(ZoneInfo("America/Chicago")).weekday(), "midweek"))
+    kw["miles_a_day"] = 143.0 * r.get("work_kmh", 16.8) / 16.8
+    if r.get("whatif_computer_15"):
+        kw["accessory_kw"] = 1.5
+    return kw
+
+
+def check(scores: str = "", starts: str = "") -> None:
+    """Play the engine's finished days again from the same cars at 6 AM, eight times each, and set the answers side by side.
+    starts/ holds the cars (engine_start.py), scores.jsonl the engine's answers (score_day.py)."""
+    days = {x["db"]: x for x in map(json.loads, open(scores or os.path.join(HERE, "scores.jsonl"))) if "rules" in x}
+    print("day | cars | run | | average wait | 95th | longest | within 30 | visits | posts charging | kWh a car | battery at the end")
+    for path in sorted(glob.glob(os.path.join(starts or os.path.join(HERE, "starts"), "*.json"))):
         db = json.load(open(path))["db"]
-        e = days.get(db)
-        if e is None:
+        s = days.get(db)
+        if s is None:
             continue
-        s = e["steady"]
-        rows = [run(Rules.engine(start=path, days=1, seed=k)) for k in range(1, 9)]
-        avg = lambda k: sum(x[k] for x in rows) / len(rows)
-        span = lambda k: f"{min(x[k] for x in rows):.0f}-{max(x[k] for x in rows):.0f}"
-        print(f"{e['fleet']} cars, {db}")
-        print(f"   engine: visits {s['visits']}, average wait {s['wait_from_gate_min']['mean']}, 95th {s['wait_from_gate_min']['p95']}, longest {s['wait_from_gate_min']['max']}, "
-              f"in 30 min {s['within_contract_wait_pct']}%, posts charging {e['post_states']['mean_posts_all_day']['charging']}, riders 8-10 {e['demand']['demand_met_8am_to_10pm_ct_pct']}%")
-        print(f"   fast  : visits {avg('visits'):.0f} ({span('visits')}), average wait {avg('wait_mean'):.1f} ({span('wait_mean')}), 95th {span('wait_p95')}, longest {span('wait_max')}, "
-              f"in 30 min {avg('within_30_pct'):.1f}%, posts charging {avg('posts_charging'):.1f}, riders 8-10 {avg('riders_served_8am_10pm_pct'):.1f}%")
-        a, b = [h["at_gate"] for h in e["by_hour"][24:]], [round(sum(c) / len(rows)) for c in zip(*(x["arrivals_by_hour"] for x in rows))]
-        print("   engine, arrivals from 6 AM:", a)
-        print("   fast  , arrivals from 6 AM:", b[6:] + b[:6])
+        kw = of_day(s)
+        rows = [run(Rules(start=path, seed=k, **kw)) for k in range(1, 9)]
+        left = [run(Rules(start=path, seed=k, **kw), end=True) for k in range(1, 9)]
+        cap = {k: v[0] for k, v in MODELS.items()}
+        stock = [100 * sum(x["soc"] / 100 * cap[x["model"]] for x in c) / sum(cap[x["model"]] for x in c) for c in left]
+        span = lambda xs, f="{:.0f}": f"{f.format(sum(xs) / len(xs))} ({f.format(min(xs))} to {f.format(max(xs))})"
+        c = s["charge_wait"]
+        name = f"{kw['demand']} {kw['air_mean']:g} C | {s['fleet']} | {s['run'][:8]}"
+        print(f"{name} | engine | {c['mean']} | {c['p95']} | {c['max']} | {c['within_30_pct']}% of {c['n']} | {s['visits']} | {s['posts_charging']} | {s['kwh_per_car']} | {s['battery_stock_pct'][1]}")
+        print(f"{name} | fast | {span([x['wait_mean'] for x in rows], '{:.1f}')} | {span([x['wait_p95'] for x in rows])} | {span([x['wait_max'] for x in rows])} | "
+              f"{span([x['within_30_pct'] for x in rows], '{:.1f}')}% of {span([x['charges'] for x in rows])} | {span([x['visits'] for x in rows])} | {span([x['posts_charging'] for x in rows], '{:.1f}')} | "
+              f"{span([x['kwh_a_car'] for x in rows], '{:.1f}')} | {span(stock, '{:.1f}')}")
 
 
 def main() -> None:
@@ -378,9 +400,11 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--engine", action="store_true")
     ap.add_argument("--set", action="append", default=[])
+    ap.add_argument("--scores", default="")
+    ap.add_argument("--starts", default="")
     a = ap.parse_args()
     if a.what == "check":
-        return check()
+        return check(a.scores, a.starts)
     kind, kw = {f.name: f.type for f in fields(Rules)}, {}
     for s in a.set:
         k, x = s.split("=", 1)

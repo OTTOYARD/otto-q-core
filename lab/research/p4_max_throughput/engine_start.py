@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Export a finished lab day so the fast model can be checked against it like for like.
 
-Writes one JSON file: every car's model, battery and place at the start of the measured day (6 AM CT, 24 hours in).
-fast_model.py's `check` starts from the same cars and must land on the engine's answers for the day that follows
-(days.jsonl holds those).
+Writes one JSON file: every car's model, battery and place at the start of the measured day (6 AM CT, 24 hours before the
+run ends). fast_model.py's `check` starts from the same cars and must land on the engine's answers for the day that follows
+(scores.jsonl holds those).
 
 Usage: /var/tmp/ottoq_lab_venv/bin/python -I engine_start.py <replica database> <out.json>
 Reads only.
@@ -49,7 +49,8 @@ def main() -> None:
     db, out = sys.argv[1], sys.argv[2]
     with psycopg.connect(host="/var/tmp", port=55433, user="postgres", dbname=db) as c:
         c.execute("SET default_transaction_read_only = on")
-        at = c.execute("SELECT date_trunc('hour', min(sim_clock_at)) + interval '24 hours' FROM ottoq_telemetry_packets").fetchone()[0]
+        # 24 hours before the end: score_day.py measures those same hours
+        at = c.execute("SELECT sim_clock_current - interval '24 hours' FROM ottoq_sim_runs WHERE run_by = 'ab_harness' ORDER BY started_at DESC LIMIT 1").fetchone()[0]
         rows = c.execute(START, {"at": at}).fetchall()
         target = float(c.execute("SELECT percentile_disc(0.5) WITHIN GROUP (ORDER BY target_soc) FROM vehicles WHERE category = 'autonomous'").fetchone()[0])
     cars = []

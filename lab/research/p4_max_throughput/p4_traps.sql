@@ -10,6 +10,11 @@
 --   3. Parking stalls held for a car that is not on them are given back. Overnight holds were never released when their
 --      car was placed elsewhere or had gone out again, and up to 88 of 101 parking stalls stood empty and booked.
 --   4. The Cybercab's battery is 47.6 kWh, not 75 (EPA certification, June 2026).
+--   5. A service bay in use is free from the end of the job in it. The booking step read the end of the car's old plan
+--      step, up to an hour and a half later: on 2 September (run e7c980c3) a broken car waited 48 minutes beside two
+--      empty bays, and two more waited 67 and 50 behind it.
+-- About one car at a time still has no stall of its own at night, for up to 12 minutes, while parking stalls are held for
+-- cars on a post. It costs nobody a wait.
 -- Every edit fails loudly if the text it replaces is not there exactly once.
 CREATE SCHEMA IF NOT EXISTS lab;
 CREATE OR REPLACE FUNCTION lab.swap(p_fn regprocedure, p_old text, p_new text) RETURNS void LANGUAGE plpgsql AS $f$
@@ -74,3 +79,13 @@ SELECT lab.swap(lab.fn('ottoq', 'ottoq_place_unplaced_vehicles'),
 -- 4. the Cybercab
 UPDATE public.vehicles SET battery_capacity_kwh = 47.6
  WHERE home_depot_id = '11111111-1111-1111-1111-111111111111' AND model ILIKE '%cybercab%';
+
+-- 5. a service bay's free time is read from the booking of the job in it
+SELECT lab.swap(lab.fn('ottoq', 'ottoq_stall_free_between'),
+  '                 COALESCE(
+                   (SELECT min(l.planned_end_sim)',
+  '                 COALESCE(
+                   (SELECT max(upper(b2.during)) FROM public.ottoq_stall_bookings b2
+                     WHERE b2.sim_run_id = p_sim_run_id AND b2.stall_id = s.id AND s.stall_type::text = ''service_bay''
+                       AND b2.vehicle_id = s.current_vehicle_id AND b2.state = ''active'' AND upper(b2.during) > g.now_sim),
+                   (SELECT min(l.planned_end_sim)');

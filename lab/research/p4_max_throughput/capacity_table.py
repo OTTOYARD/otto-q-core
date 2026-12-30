@@ -2,14 +2,20 @@
 """The capacity table: every finished lab day that counts, by kind of day and fleet size, and the largest fleet that met the
 standard on each kind of day.
 
-A day counts when it was run from the committed files at one minute a tick, with the battery cooled while it charges
-(run_p4.sh --step 1). Its rows are score_day.py's (scores.jsonl; the newest row of a run wins), so every figure here has the run it
-came from. Nothing is worked out twice: this file picks, sorts and names, and leaves out what a row does not have.
+A day counts when it was run from the committed files at one minute a tick (run_p4.sh --step 1), under the newest rules of those
+files (their number is RULES in run_p4.sh, and each run keeps the one it had). Its rows are score_day.py's (scores.jsonl; the newest
+row of a run wins), so every figure here has the run it came from. Nothing is worked out twice: this file picks, sorts and names, and
+leaves out what a row does not have.
 
   arm      the rules of the day: when a car is called home (look ahead, daily check, battery only), the charge target, and any lab
            dial that is not at its own default. The base arm is the one the headline uses: look ahead, 100%, no other change.
+  passes   a size is judged on all its days together: of all its charges, of all its washes, and of all its jobs, at least 95 in 100
+           started within 30 minutes. Everything else a day must do (nobody left at the gate, nobody short or with work open, riders
+           served, the battery stock kept) it must do on every one of them.
   largest  of the base arm's days of one kind: the largest fleet that passed with no smaller fleet of that kind failing under it.
            It is the largest size TESTED that passed. The true limit lies between it and the next size, which is given beside it.
+  few      the largest of those at which, on the average of its days, fewer than one car a day waited over 30 minutes for a post or a
+           wash. (A repair does not come by appointment and there are two service bays: those waits stand on their own, "bay".)
 
 Writes capacity.json (what the cockpit's Capacity tab and findings/P4.sql carry) and capacity.md.
 Usage: python3 -I capacity_table.py [--scores scores.jsonl] [--surge surge.jsonl] [--out-dir .] [--any]     (--any: also 5-minute days)
@@ -24,11 +30,13 @@ from zoneinfo import ZoneInfo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CT = ZoneInfo("America/Chicago")
+PASS = 95.0
+OVER = {"charge": "charge", "wash": "wash", "bay": "service bay"}      # a level's name for a kind of job, and score_day.py's
 MONTH = {1: "January", 7: "July", 9: "mild"}
 ORDER = ["mild weekday", "July weekday", "January weekday", "mild Friday", "mild Saturday", "January Saturday"]
 USUAL_AIR = {1: 4.2, 7: 27.1, 9: 19.8}             # the month's average day (run_p4.sh)
 # dials that say what KIND of day it is or follow from it, so they name no arm
-OF_THE_DAY = {"air_mean_c", "plan_burn_kw"}
+OF_THE_DAY = {"air_mean_c", "plan_burn_kw", "rules"}
 BASE = {"look_ahead_h": 24, "ahead_max_pct": 35, "checkin_h": 24, "charge_target_pct": 100}
 WORDS = {                                            # what a dial of the lab files means, when a day changes it
     "whatif_all_waymo": lambda v: "one operator's two car models, half each", "whatif_ipace_slow": lambda v: "one car model takes 2 hours for its last 20%",
@@ -95,7 +103,7 @@ def level(s: dict, usual: dict) -> dict:
     h = s["hours_pct"]
     return {
         "fleet": s["fleet"], "run": s["run"], "seed": int(s["db"].removeprefix("ottoq_cap_normal_day_").split("_")[1]), "arm": arm(s, usual), "pass": s["pass"], "fails_on": s["fails_on"],
-        "charge": wait(s["charge_wait"]), "wash": wait(s["wash_wait"]), "bay": wait(s["bay_wait"]), "every_job_within": s["any_wait_within_30_pct"], "over": s["over_30"],
+        "charge": wait(s["charge_wait"]), "wash": wait(s["wash_wait"]), "bay": wait(s["bay_wait"]), "every_job_within": s["any_wait_within_30_pct"], "over": s["over_30_by_job"], "by_owner": {o: wait(w) for o, w in s["charge_wait_by_owner"].items()},
         "gate_to_ready": s["gate_to_ready"]["mean"], "visits": s["visits"], "visits_a_car": s["visits_per_car"], "washes": s["washes"], "charges": s["charges"],
         "hours": {"out": h.get("out", 0), "ready": h.get("ready, not needed yet", 0), "charging": h.get("charging", 0), "home": h.get("driving home", 0),
                   "work": h.get("being cleaned, checked or repaired", 0), "waiting": h.get("waiting", 0), "towed": h.get("being towed", 0)},
@@ -103,6 +111,20 @@ def level(s: dict, usual: dict) -> dict:
         "battery": s["battery_stock_pct"], "rest_day": s["most_resting_elsewhere_day"], "rest_night": s["most_resting_elsewhere_night"],
         "gate_hour": s["gate_busiest_hour"], "longest_out_h": s["longest_out_h"], "not_seen": s["cars_not_seen"], "at_gate_under_5": s["at_gate_under_5_pct"], "why": s["why"],
     }
+
+
+def together(fleet: int, days: list[dict]) -> dict:
+    """One fleet size of one kind of day, judged on all its days."""
+    def share(k: str) -> float:
+        n = sum(x[k]["n"] for x in days if x[k])
+        return round(100 - 100 * sum(x["over"][OVER[k]] for x in days) / n, 2) if n else 100.0
+    jobs = sum(x[k]["n"] for x in days for k in OVER if x[k])
+    every = round(100 - 100 * sum(sum(x["over"].values()) for x in days) / max(1, jobs), 2)
+    other = sorted({f for x in days for f in x["fails_on"] if f not in ("charge", "wash", "every job")})
+    low = [name for name, s in (("charge", share("charge")), ("wash", share("wash")), ("every job", every)) if s < PASS]
+    return {"fleet": fleet, "days": len(days), "pass": not other and not low, "fails_on": low + other, "charge_within": share("charge"), "wash_within": share("wash"), "every_job_within": every,
+            "over_a_day": round(sum(x["over"]["charge"] + x["over"]["wash"] for x in days) / len(days), 2), "avg": round(sum(x["charge"]["avg"] * x["charge"]["n"] for x in days) / max(1, sum(x["charge"]["n"] for x in days)), 1),
+            "max": max(x["charge"]["max"] for x in days)}
 
 
 def main() -> None:
@@ -115,9 +137,11 @@ def main() -> None:
     newest = {}
     for s in map(json.loads, open(a.scores)):
         newest[s["run"]] = s
-    counts = [s for s in newest.values() if "rules" in s and (a.any or (s["rules"]["minutes_a_tick"] == 1 and s["hours"] >= 23.9))]
+    rules = max((s["rules"].get("rules", 0) for s in newest.values() if "rules" in s), default=0)
+    counts = [s for s in newest.values() if "rules" in s and "over_30_by_job" in s and s["hours"] >= 23.9 and (a.any or (s["rules"]["minutes_a_tick"] == 1 and s["rules"].get("rules", 0) == rules))]
     if not counts:
         raise SystemExit("no day that counts in " + a.scores)
+    print(f"{len(counts)} days under rules {rules:g}")
     # a lab dial's usual value: what most of the days ran with
     usual = {}
     for k in {k for s in counts for k in s["rules"]}:
@@ -130,40 +154,52 @@ def main() -> None:
     for k in sorted(days, key=lambda k: (ORDER.index(k) if k in ORDER else 99, k)):
         d = days[k]
         d["levels"].sort(key=lambda x: (x["arm"] != "", x["arm"], x["fleet"], x["seed"]))
-        size = {}
+        size, sizes = {}, []
         for x in d["levels"]:
             if not x["arm"]:
-                size.setdefault(x["fleet"], []).append(x["pass"])
-        best, first_fail = None, None
+                size.setdefault(x["fleet"], []).append(x)
         for f in sorted(size):
-            if not all(size[f]):
-                first_fail = f
+            sizes.append(together(f, size[f]))
+        best = first_fail = few = None
+        for z in sizes:
+            if not z["pass"]:
+                first_fail = z["fleet"]
                 break
-            best = f
-        out.append({"kind": k, "air_c": d["air_c"], "largest": best, "first_that_fails": first_fail, "levels": d["levels"]})
+            best = z["fleet"]
+        for z in sizes:
+            if not z["pass"] or z["over_a_day"] >= 1:
+                break
+            few = z["fleet"]
+        bays = [x["bay"] for x in d["levels"] if x["bay"]]
+        jobs = sum(b["n"] for b in bays)
+        out.append({"kind": k, "air_c": d["air_c"], "largest": best, "few": few, "first_that_fails": first_fail, "days_at_largest": len(size.get(best, [])), "sizes": sizes,
+                    "bay": {"n": jobs, "days": len(bays), "within": round(sum(b["n"] * b["within"] for b in bays) / jobs, 1), "max": max(b["max"] for b in bays)} if jobs else None, "levels": d["levels"]})
     surge = []
     if os.path.exists(a.surge):
         got = {}
         for s in map(json.loads, open(a.surge)):
             if isinstance(s.get("rules"), dict):  # the older lines (2026-12-28, other rules, a 5-minute clock) have none
-                got[s["run"]] = s
+                got[s["db"]] = s                  # every surge goes on from one day, so they share its run
         surge = sorted(({"run": s["run"], "fleet": s["fleet"], "cars": s["surge_cars"], "battery": s["battery_when_called"], "avg": s["called"]["avg"], "p95": s["called"]["p95"], "max": s["called"]["max"],
                          "within": round(100 * s["called"]["within_30"] / max(1, s["called"]["n"]), 1), "others_max": s["others"].get("max"), "clear_min": s["clear_min"]} for s in got.values()),
                        key=lambda x: (x["fleet"], x["cars"]))
     site = {"posts": 30, "wash_bays": 3, "service_bays": 2}
-    doc = {"v": 2, "read_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "standard_min": 30, "pass_pct": 95, "site": site, "days": out, "surge": surge, "assumes": ASSUMES}
+    doc = {"v": 3, "read_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "standard_min": 30, "pass_pct": PASS, "site": site, "days": out, "surge": surge, "assumes": ASSUMES}
     json.dump(doc, open(os.path.join(a.out_dir, "capacity.json"), "w"), indent=1)
     with open(os.path.join(a.out_dir, "capacity.md"), "w") as f:
         f.write("# Capacity of the standard depot: 30 fast chargers, 3 wash bays, 2 service bays\n\nSimulated lab days, 24 hours each (6 AM to 6 AM Central). Written by capacity_table.py; every row has its run.\n"
-                "A day passes when at least 95% of charges, of washes and of all jobs start within 30 minutes, no car is left at the gate, riders have at\nleast 97% of the car-hours they ask for from 8 AM to 10 PM, no car leaves short or with work open, and the fleet's battery does not end\n"
-                "more than 1 point under where it began.\n")
+                "A fleet size passes when at least 95% of its charges, of its washes and of all its jobs start within 30 minutes, over all its days together, and on every one of\n"
+                "them no car is left at the gate, none leaves short or with work open, none runs flat, riders have at least 97% of the car-hours they ask for from 8 AM to 10 PM,\n"
+                "and the fleet's battery ends the day at most 2.5 points under where it began (a settled fleet moves by 1 to 2 points a day by chance).\n")
         for d in out:
             f.write(f"\n## {d['kind']}, {d['air_c']:g} C average: largest fleet tested that passes: {d['largest'] or 'none'}" + (f" (the next size, {d['first_that_fails']}, fails)" if d["first_that_fails"] else "") + "\n\n"
-                    "| cars | rules | pass | charge wait: average / 95th / longest | within 30 | wash: average / longest | bay within 30 | riders' hours met | out + ready | posts charging | miles a car | battery | run |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n")
+                    f"Fewer than one car a day waited over 30 minutes for a charger or a wash up to {d['few'] or 'no size tested'}{' cars' if d['few'] else ''}. "
+                    + (f"Service bays, all days together: {d['bay']['within']}% of {d['bay']['n']} jobs started within 30 minutes, the longest wait {d['bay']['max']} minutes." if d["bay"] else "") + "\n\n"
+                    "| cars | rules | pass | charge wait: average / 95th / longest | within 30 | wash: average / longest | bay within 30 | cars over 30 min: charge, wash, bay | riders' hours met | out + ready | posts charging | miles a car | battery | run |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n")
             for x in d["levels"]:
                 c, w, b, h = x["charge"], x["wash"], x["bay"], x["hours"]
                 f.write(f"| {x['fleet']} | {x['arm'] or 'base'} | {'yes' if x['pass'] else 'no: ' + ', '.join(x['fails_on'])} | {c['avg']} / {c['p95']} / {c['max']} min | {c['within']}% of {c['n']} | "
-                        f"{w['avg']} / {w['max']} min | {b['within'] if b else '-'}% of {b['n'] if b else 0} | {x['rider_hours_met']}% | {round(h['out'] + h['ready'], 1)}% | {x['posts_charging']} | {x['miles_a_car']} | "
+                        f"{w['avg']} / {w['max']} min | {b['within'] if b else '-'}% of {b['n'] if b else 0} | {', '.join(str(n) for n in x['over'].values())} | {x['rider_hours_met']}% | {round(h['out'] + h['ready'], 1)}% | {x['posts_charging']} | {x['miles_a_car']} | "
                         f"{x['battery'][0]} to {x['battery'][1]}% | `{x['run'][:8]}` |\n")
         if surge:
             f.write("\n## Many cars at once\n\nThe emptiest cars on the road are called home in one minute, at 5 PM on a normal day.\n\n"
@@ -172,7 +208,7 @@ def main() -> None:
                 f.write(f"| {s['fleet']} | {s['cars']} | {s['battery']}% | {s['avg']} / {s['p95']} / {s['max']} min | {s['within']}% | {s['others_max']} min | {s['clear_min']} | `{s['run'][:8]}` |\n")
         f.write("\n## What these days stand on\n\n" + "".join(f"- {x}\n" for x in ASSUMES))
     for d in out:
-        print(d["kind"], "largest", d["largest"], "first fail", d["first_that_fails"], [(x["fleet"], x["arm"], x["pass"]) for x in d["levels"]])
+        print(d["kind"], "largest", d["largest"], "fewer than one car a day over 30", d["few"], "first fail", d["first_that_fails"], [(x["fleet"], x["arm"], x["pass"]) for x in d["levels"]])
 
 
 if __name__ == "__main__":
