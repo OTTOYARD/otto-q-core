@@ -51,6 +51,7 @@ BASE = {"look_ahead_h": 24, "ahead_max_pct": 35, "checkin_h": 24, "charge_target
 NEAR = 50             # cars: engine days within this many cars of a size are read together for the service bays
 WORDS = {                                            # what a dial of the lab files means, when a day changes it
     "whatif_all_waymo": lambda v: "one operator's two car models, half each", "whatif_ipace_slow": lambda v: "one car model takes 2 hours for its last 20%",
+    "whatif_no_planning": lambda v: "no look at the chargers before it comes", "whatif_todays_calls": lambda v: "OTTO-Q calls cars as it does today, at a 10% line",
     "whatif_computer_15": lambda v: "each car's computer uses 1.5 kW, not 1", "standby_kw": lambda v: f"a parked car uses {v:g} kW, not 0.5",
     "work_kmh": lambda v: f"{round(143 * v / 16.8):g} miles a car a day, not 143", "night_calls": lambda v: "no calls at night for cars that riders do not need",
 }
@@ -275,7 +276,7 @@ def main() -> None:
             n, late = sum(x["bay_came"]["n"] for x in near if x["bay_came"]), sum(x["bay_late"] for x in near)
             lo, hi = leaves_open(late, n)
             f.write(f"| {b['fleet']} | {b['jobs_a_day'] if b['jobs_a_day'] is not None else '-'} | {str(b['late_pct']) + '%' if b['jobs_a_day'] is not None else 'the bays cannot keep up'} | {str(b['avg']) + ' min' if b['avg'] is not None else '-'} | {b['ahead_a_day'] if b['ahead_a_day'] is not None else '-'} | {b['busy_pct']:g}% | "
-                    f"{f'{late} of {n} on {len(near)} days' if n else 'none yet'} | {f'{lo} to {hi}%' if n else '-'} |\n")
+                    f"{f'{late} of {n} on {len(near)} day' + 's' * (len(near) > 1) if n else 'none yet'} | {f'{lo} to {hi}%' if n else '-'} |\n")
         for d in out:
             f.write(f"\n## {d['kind']}, {d['air_c']:g} C average: largest fleet tested that passes: {d['largest'] or 'none'}" + (f" (the next size, {d['first_that_fails']}, fails)" if d["first_that_fails"] else "") + "\n\n"
                     f"Fewer than one car a day waited over 30 minutes for anything up to {d['few'] or 'no size tested'}{' cars' if d['few'] else ''}. "

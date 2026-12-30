@@ -5,17 +5,23 @@
 600 171717 f5jul --day july
 REC=1 600 171717 s5 --day mild --ticks 1379
 675 171717 f5 --day mild
-# the headline size on other seeds, and the size under it: the fast model says 650 sits on the mark (95.4 in 100 over 48 days), 625 well inside it (99.5)
+# the headline size on another seed, and the size under it: the fast model says 650 sits on the mark (95.4 in 100 over 48 days), 625 well inside it (99.5)
 650 271828 f5 --day mild
 625 271828 f5 --day mild
+# what the planner is worth: 600 cars that come home at about 10% with nobody looking at the posts, 550 called home for their battery only, 300 as OTTO-Q calls them today
+600 171717 f5np --day mild --rule strict --what-if no_planning
 550 171717 f5sat --day saturday
-600 171717 f5fri --day friday
+550 171717 f5str --day mild --rule strict
 475 171717 f5jan --day january
+600 171717 f5fri --day friday
+300 171717 f5td --day mild --rule checkin --what-if todays_calls
+300 171717 f5 --day mild
+# early calls at 20% battery or less, not 35
+650 171717 f5cap --day mild --early 20
+# more seeds, the hardest average day of the year, and the curve between 300 and 600
 625 171717 f5 --day mild
 650 314159 f5 --day mild
 625 314159 f5 --day mild
 350 171717 f5jsat --day january_saturday
-# the curve: waits against the size of the fleet on one kind of day, from easy to full
-300 171717 f5 --day mild
-400 171717 f5 --day mild
 500 171717 f5 --day mild
+400 171717 f5 --day mild

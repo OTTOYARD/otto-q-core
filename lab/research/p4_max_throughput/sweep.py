@@ -108,7 +108,9 @@ ARMS = {
     "days_90_warm": {k: dict(v, warm_battery=True, target=90.0, **AHEAD) for k, v in DAYS.items() if "air_mean" in v},
     "policy": {                                                                             # what each behaviour of the planner is worth, on the mild day
         "1 engine rules, right inputs: called at 10%, night calls paced": dict(timing_appointment=False, own_drive=False, call_at=10.0),
-        "2 appointments, called for the battery only, near 10%": dict(STRICT),
+        "1b ... without the night calls": dict(timing_appointment=False, own_drive=False, call_at=10.0, night_surplus=False),
+        "1c for the battery only, near 10%, and nobody looks at the posts": dict(STRICT, timing_appointment=False),
+        "2 for the battery only, near 10%, by appointment": dict(STRICT),
         "3 ... + cars no rider needs at night": dict(timer_h=0.0),
         "4 ... + daily check-in": dict(),
         "5 ... + called early before the posts fill, at or under 20% battery": dict(AHEAD, ahead_max_battery=20.0),

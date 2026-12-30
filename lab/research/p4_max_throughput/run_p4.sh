@@ -16,6 +16,8 @@
 #               degree of battery above 35: 1.21 times as long at 23 C, 2.07 times at 40 C (open finding G186)
 #     --miles   miles a car a day (143)
 #     --what-if whatif_<NAME>.sql: all_waymo, ipace_slow, computer_15. The run's record names it (dial lab_whatif_<NAME>)
+#               The two controls for the planner: no_planning (with --rule strict: a car comes home at about 10% whatever the posts are doing) and
+#               todays_calls (with --rule checkin: the engine's own calls and night wave, at a 10% line)
 #     --step    minutes a tick, 5 by default. At 1 the robots keep the depot's own times (a 6.5 minute wash, the arm's real
 #               release, the cabin clean's own lead); at 5 those are cut so that each still fits the ticks it needs. A post takes
 #               about 5 minutes to change over at 1 and up to 10 at 5, so near the limit a 5-minute day waits longer than it should:
@@ -59,6 +61,10 @@ for w in ${WHATIF[@]+"${WHATIF[@]}"}; do
     all_waymo)   SET+=(mix=waymo); FIRST+=(--lab-sql $D/whatif_all_waymo.sql);;
     ipace_slow)  SET+=(mix=lab_slowest_ipace); LAST+=(--lab-sql $D/whatif_ipace_slow.sql);;
     computer_15) SET+=(accessory_kw=1.5); BURN=$(awk "BEGIN {print $BURN + 0.5}"); LAST+=(--lab-sql $D/whatif_computer_15.sql);;
+    no_planning)  [ $RULE = strict ] || { echo "no_planning goes with --rule strict" >&2; exit 2; }
+                  SET+=(timing_appointment=false); LAB+=(lab_early_min=100000); LAST+=(--lab-sql $D/whatif_no_planning.sql);;
+    todays_calls) [ $RULE = checkin ] || { echo "todays_calls goes with --rule checkin" >&2; exit 2; }
+                  SET+=(timing_appointment=false own_drive=false call_at=10 timer_h=25); DIAL+=(--dial overnight_recall_enabled=1 --dial timer_backstop_min=1440); LAST+=(--lab-sql $D/whatif_todays_calls.sql);;
     *) echo "unknown what-if: $w" >&2; exit 2;; esac
   LAB+=(lab_whatif_$w=1); done
 SET+=(plan_burn_kw=$BURN); LAB+=(lab_plan_burn_kw=$BURN)
