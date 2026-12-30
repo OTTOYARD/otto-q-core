@@ -11,7 +11,7 @@ The two service bays are not judged here: they have about 15 jobs a day, which 2
 Usage: python3 sweep.py <name> [name ...]    a group of ARMS, 24 days a size around the limit; "all" for every group      writes sweeps/<name>.json
        python3 sweep.py chance               each kind of day, 48 days a size, none of them a day the rules were chosen on    writes sweeps/chance.json
        python3 sweep.py year                 the 365 days of a Nashville year, and the largest fleet each of them takes       writes sweeps/year.json
-       python3 sweep.py surge                10 to 80 cars called home in the same minute, by fleet size                      writes sweeps/surge.json
+       python3 sweep.py surge                10 to 80 cars called home in the same minute, and an evening without a transformer, by fleet size    writes sweeps/surge.json
 """
 import json
 import math
@@ -232,7 +232,15 @@ def surge(pool) -> dict:
             hours.append(dict(fleet=n, cars=10, hour=hour, days=len(xs), wait_mean=round(sum(x["wait_mean"] * x["cars"] for x in xs) / sum(x["cars"] for x in xs), 1), within_30_pct=round(100 * sum(x["within_30"] for x in xs) / sum(x["cars"] for x in xs), 1)))
         print(f"{n} cars, 10 at once: " + ", ".join(f"{r['hour']}:00 {r['within_30_pct']:.0f}%" for r in hours if r["fleet"] == n))
         sys.stdout.flush()
-    return dict(most_at_once=most, rows=rows, hours=hours)
+    outage = []                                                                         # a bad evening: one transformer (5 posts) out from 5 PM to 9 PM, and the whole site out from 5 PM to 6 PM
+    for what, kw in {"one transformer out for 4 hours": dict(trip_posts=5, trip_hours=4.0), "every charger out for 1 hour": dict(trip_posts=30, trip_hours=1.0)}.items():
+        for n in (200, 300, 350, 400, 450, 500, 550, 600, 625):
+            x = together(list(pool.map(lambda s: f.run(f.Rules(fleet=n, seed=s, **AHEAD, **kw)), SEEDS)))
+            outage.append(dict(what=what, fleet=n, days=x["days"], days_pass=x["days_pass"], within_30_pct=x["within_30_pct"], worst_day_within_30_pct=x["worst_day_within_30_pct"], wait_mean=x["wait_mean"],
+                               wait_max=x["wait_max"], cars_over_30=x["cars_over_30_a_day"], riders_pct=x["riders_served_8am_10pm_pct"], lowest_battery_any_day=x["lowest_battery_any_day"]))
+        print(f"{what}: " + ", ".join(f"{r['fleet']} cars {r['within_30_pct']:.1f}% ({r['days_pass']} of {r['days']} days pass)" for r in outage if r["what"] == what))
+        sys.stdout.flush()
+    return dict(most_at_once=most, rows=rows, hours=hours, outage=outage)
 
 
 def show(name: str, rows: list[dict]) -> None:

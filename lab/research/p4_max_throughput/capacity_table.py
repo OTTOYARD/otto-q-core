@@ -307,6 +307,13 @@ def main() -> None:
     if once:         # by fleet size, the fast model: the most cars that can be called home in one minute with 95 in 100 of them on a charger within 30 minutes
         doc["at_once"] = {"days": once["rows"][0]["days"], "most": [{"fleet": int(n), "cars": c} for n, c in once["most_at_once"].items()],
                           "rows": [{"fleet": x["fleet"], "cars": x["cars"], "battery": x["battery"], "avg": x["wait_mean"], "max": x["wait_max"], "within": x["within_30_pct"]} for x in once["rows"]]}
+    if once and once.get("outage"):         # an evening on which something breaks, by fleet size, the fast model: the largest fleet that still meets the standard, and every smaller one too
+        doc["when_broken"] = []
+        for what in dict.fromkeys(x["what"] for x in once["outage"]):
+            rows = sorted((x for x in once["outage"] if x["what"] == what), key=lambda x: x["fleet"])
+            ok = [x["days_pass"] >= 0.95 * x["days"] for x in rows]
+            doc["when_broken"].append({"what": what, "days": rows[0]["days"], "holds": max((x["fleet"] for i, x in enumerate(rows) if all(ok[:i + 1])), default=0),
+                                       "rows": [{"fleet": x["fleet"], "days_pass": x["days_pass"], "within": x["within_30_pct"], "worst_day_within": x["worst_day_within_30_pct"], "avg": x["wait_mean"], "max": x["wait_max"], "over": x["cars_over_30"]} for x in rows]})
     held = {d["kind"]: d["largest"] for d in out}
     if all(held.get(k) for k in WEEK):
         doc["week"] = {"largest": min(held[k] for k in WEEK), "kinds": WEEK}         # one fleet, every day of a mild week
@@ -365,6 +372,12 @@ def main() -> None:
             f.write("| cars in the fleet | " + " | ".join(f"{c} at once" for c in many) + " | the most at once with 95 in 100 within 30 minutes |\n|" + "---|" * (len(many) + 2) + "\n")
             for m in doc["at_once"]["most"]:
                 f.write(f"| {m['fleet']} | " + " | ".join(next(f"{x['avg']} min, {x['within']:.0f}" for x in doc["at_once"]["rows"] if x["fleet"] == m["fleet"] and x["cars"] == c) for c in many) + f" | **{m['cars'] or 'under ' + str(many[0])}** |\n")
+        if doc.get("when_broken"):
+            f.write(f"\n## When something breaks, by fleet size\n\nThe same mild weekday with a failure at 5 PM. The fast model, {doc['when_broken'][0]['days']} days a line: how many in 100 of the day's charges start within 30 minutes, the longest wait of the average day, and how many days pass.\n\n"
+                    "| cars in the fleet | " + " | ".join(b["what"] for b in doc["when_broken"]) + " |\n|" + "---|" * (len(doc["when_broken"]) + 1) + "\n")
+            for i, x in enumerate(doc["when_broken"][0]["rows"]):
+                f.write(f"| {x['fleet']} | " + " | ".join(f"{b['rows'][i]['within']:.1f}, {b['rows'][i]['max']:.0f} min, {b['rows'][i]['days_pass']}" for b in doc["when_broken"]) + " |\n")
+            f.write("| **the largest fleet that still holds** | " + " | ".join(f"**{b['holds'] or 'under ' + str(b['rows'][0]['fleet'])}**" for b in doc["when_broken"]) + " |\n")
         if surge:
             f.write("\n## Many cars at once, in the full twin\n\nThe same at 5 PM on a normal day of the full twin. This day was played under rules 5, where no car is late on its way home.\n\n"
                     "| fleet | cars called at once | battery | wait: average / 95th / longest | within 30 | longest wait of any other car | minutes until no car waits over 30 | run |\n|---|---|---|---|---|---|---|---|\n")

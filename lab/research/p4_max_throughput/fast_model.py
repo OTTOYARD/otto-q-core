@@ -234,6 +234,9 @@ class Rules:
     surge_pct: float = 0.0              # at surge_hour of the measured day, this share of the fleet comes home at once ...
     surge_hour: int = 17
     surge_empty: bool = True            # ... True: any cars on the road, all at the call line's battery. False: the emptiest cars on the road, as they are (continue_day.py --surge)
+    trip_posts: int = 0                 # a transformer fails: this many posts lose their power at trip_hour of the measured day (each has 5) ...
+    trip_hour: int = 17
+    trip_hours: float = 4.0             # ... for so long
     mix: str = "lab"
     stop_min: int = 0                   # end this many minutes before the last day does (to hand the engine a settled fleet)
     start: str = ""                     # a file from engine_start.py: begin with those cars, as they stood at 6 AM

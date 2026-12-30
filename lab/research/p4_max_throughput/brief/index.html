@@ -106,6 +106,7 @@
 <thead><tr><th data-field="cars">Cars in the fleet</th><th data-field="10 at once" class="num">10 at once</th><th data-field="20 at once" class="num">20 at once</th><th data-field="30 at once" class="num">30 at once</th><th data-field="40 at once" class="num">40 at once</th><th data-field="60 at once" class="num">60 at once</th></tr></thead>
 <tbody data-draw="surge"></tbody></table></div>
 <p class="note" data-draw="outage" data-source="outage"></p>
+<p class="note" data-draw="broken" data-source="broken"></p>
 </section>
 
 <section id="range" data-embeddable>
@@ -193,6 +194,12 @@ dash.draw('surge', (body) => { body.replaceChildren(...[...(rows('surge') || [])
   const a = document.createElement('td'); a.textContent = F.int(+r.cars); tr.append(a);
   for (const n of [10, 20, 30, 40, 60]) { const v = r[`${n} at once`], td = document.createElement('td'), ok = +v >= 95; td.className = ok ? 'num ok' : 'num'; td.textContent = v === undefined || v === null ? '—' : (ok ? '✓ ' : '') + F.int(Math.floor(+v)); tr.append(td); }
   return tr; })); });
+dash.draw('broken', (p) => { const all = rows('broken') || [], of = (s) => all.filter((r) => r.failure.startsWith(s)).sort((a, b) => a.cars - b.cars), one = of('one transformer'), every = of('every charger');
+  const said = [], best = one.length ? one[0]['largest that holds'] : null;
+  if (best) said.push(`In the fast model, a fleet of up to ${F.int(+best)} cars still meets the standard on an evening like that.`);
+  if (every.length) { const b = every[0]['largest that holds'], r = every[0];
+    said.push(b ? `With every charger out from 5 PM to 6 PM, a fleet of up to ${F.int(+b)} cars does.` : `With every charger out from 5 PM to 6 PM, no size does: at ${F.int(+r.cars)} cars, ${F.int(Math.floor(+r['within 30 minutes']))} in 100 charges of that day started within 30 minutes.`); }
+  p.textContent = said.join(' '); });
 dash.draw('outage', (p) => { const r = (rows('outage') || [])[0];
   p.textContent = r ? `A transformer fails: on a day with ${F.int(+r.cars)} cars, ${r['chargers stopped']} of the 30 chargers stopped from ${r.from} to ${r.to}. Still ${F.one(+r['within 30 minutes'])} in 100 charges of that day started within 30 minutes. Without the failure it was ${F.one(+r['within 30 minutes without it'])}. The longest wait was ${F.int(+r.longest)} min, not ${F.int(+r['longest without it'])}, and riders got ${F.one(+r['rider hours met'])}% of the car-hours they asked for.` : ''; });
 

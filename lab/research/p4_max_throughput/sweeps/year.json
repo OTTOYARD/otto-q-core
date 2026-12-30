@@ -1,0 +1,3681 @@
+{
+"share_of_days_pct": {
+"200": 96.7,
+"225": 96.2,
+"250": 95.3,
+"275": 94.0,
+"300": 92.3,
+"325": 91.8,
+"350": 91.0,
+"375": 89.3,
+"400": 86.3,
+"425": 83.8,
+"450": 80.8,
+"475": 77.8,
+"500": 69.9,
+"525": 59.2,
+"550": 50.4,
+"575": 41.1,
+"600": 32.6,
+"625": 23.0,
+"650": 11.2,
+"675": 2.7,
+"700": 0.0,
+"725": 0.0,
+"750": 0.0,
+"775": 0.0,
+"800": 0.0
+},
+"days": [
+{
+"month": 1,
+"day": 1,
+"riders": "midweek",
+"air": 7.9,
+"rain_mm": 0.0,
+"seed": 1000,
+"weather": 1.0,
+"takes": 500
+},
+{
+"month": 1,
+"day": 2,
+"riders": "friday",
+"air": 10.2,
+"rain_mm": 0.0,
+"seed": 1001,
+"weather": 1.0,
+"takes": 500
+},
+{
+"month": 1,
+"day": 3,
+"riders": "saturday",
+"air": 11.0,
+"rain_mm": 0.0,
+"seed": 1002,
+"weather": 1.0,
+"takes": 450
+},
+{
+"month": 1,
+"day": 4,
+"riders": "sunday",
+"air": 10.9,
+"rain_mm": 0.0,
+"seed": 1003,
+"weather": 1.0,
+"takes": 500
+},
+{
+"month": 1,
+"day": 5,
+"riders": "midweek",
+"air": 10.1,
+"rain_mm": 0.0,
+"seed": 1004,
+"weather": 1.0,
+"takes": 500
+},
+{
+"month": 1,
+"day": 6,
+"riders": "midweek",
+"air": 3.2,
+"rain_mm": 0.0,
+"seed": 1005,
+"weather": 1.07,
+"takes": 425
+},
+{
+"month": 1,
+"day": 7,
+"riders": "midweek",
+"air": 3.5,
+"rain_mm": 60,
+"seed": 1006,
+"weather": 2.06,
+"takes": 425
+},
+{
+"month": 1,
+"day": 8,
+"riders": "midweek",
+"air": -1.9,
+"rain_mm": 4.7,
+"seed": 1007,
+"weather": 1.59,
+"takes": 275
+},
+{
+"month": 1,
+"day": 9,
+"riders": "friday",
+"air": 1.7,
+"rain_mm": 0.0,
+"seed": 1008,
+"weather": 1.13,
+"takes": 200
+},
+{
+"month": 1,
+"day": 10,
+"riders": "saturday",
+"air": -1.8,
+"rain_mm": 0.0,
+"seed": 1009,
+"weather": 1.27,
+"takes": 150
+},
+{
+"month": 1,
+"day": 11,
+"riders": "sunday",
+"air": -1.4,
+"rain_mm": 7.5,
+"seed": 1010,
+"weather": 1.76,
+"takes": 250
+},
+{
+"month": 1,
+"day": 12,
+"riders": "midweek",
+"air": -2.5,
+"rain_mm": 0.0,
+"seed": 1011,
+"weather": 1.3,
+"takes": 275
+},
+{
+"month": 1,
+"day": 13,
+"riders": "midweek",
+"air": 4.5,
+"rain_mm": 6,
+"seed": 1012,
+"weather": 1.42,
+"takes": 450
+},
+{
+"month": 1,
+"day": 14,
+"riders": "midweek",
+"air": 4.4,
+"rain_mm": 24.8,
+"seed": 1013,
+"weather": 2.02,
+"takes": 425
+},
+{
+"month": 1,
+"day": 15,
+"riders": "midweek",
+"air": 3.1,
+"rain_mm": 0.0,
+"seed": 1014,
+"weather": 1.08,
+"takes": 425
+},
+{
+"month": 1,
+"day": 16,
+"riders": "friday",
+"air": 7.9,
+"rain_mm": 0.0,
+"seed": 1015,
+"weather": 1.0,
+"takes": 450
+},
+{
+"month": 1,
+"day": 17,
+"riders": "saturday",
+"air": 6.1,
+"rain_mm": 0.0,
+"seed": 1016,
+"weather": 1.0,
+"takes": 375
+},
+{
+"month": 1,
+"day": 18,
+"riders": "sunday",
+"air": 5.1,
+"rain_mm": 0.0,
+"seed": 1017,
+"weather": 1.0,
+"takes": 375
+},
+{
+"month": 1,
+"day": 19,
+"riders": "midweek",
+"air": 1.1,
+"rain_mm": 0.0,
+"seed": 1018,
+"weather": 1.16,
+"takes": 375
+},
+{
+"month": 1,
+"day": 20,
+"riders": "midweek",
+"air": 4.0,
+"rain_mm": 0.0,
+"seed": 1019,
+"weather": 1.04,
+"takes": 450
+},
+{
+"month": 1,
+"day": 21,
+"riders": "midweek",
+"air": 7.8,
+"rain_mm": 0.0,
+"seed": 1020,
+"weather": 1.0,
+"takes": 475
+},
+{
+"month": 1,
+"day": 22,
+"riders": "midweek",
+"air": 10.1,
+"rain_mm": 0.0,
+"seed": 1021,
+"weather": 1.0,
+"takes": 525
+},
+{
+"month": 1,
+"day": 23,
+"riders": "friday",
+"air": -1.0,
+"rain_mm": 10.9,
+"seed": 1022,
+"weather": 1.96,
+"takes": 150
+},
+{
+"month": 1,
+"day": 24,
+"riders": "saturday",
+"air": 1.0,
+"rain_mm": 0.0,
+"seed": 1023,
+"weather": 1.16,
+"takes": 150
+},
+{
+"month": 1,
+"day": 25,
+"riders": "sunday",
+"air": 7.0,
+"rain_mm": 0.0,
+"seed": 1024,
+"weather": 1.0,
+"takes": 400
+},
+{
+"month": 1,
+"day": 26,
+"riders": "midweek",
+"air": 5.6,
+"rain_mm": 0.0,
+"seed": 1025,
+"weather": 1.0,
+"takes": 475
+},
+{
+"month": 1,
+"day": 27,
+"riders": "midweek",
+"air": 6.0,
+"rain_mm": 0.0,
+"seed": 1026,
+"weather": 1.0,
+"takes": 475
+},
+{
+"month": 1,
+"day": 28,
+"riders": "midweek",
+"air": -2.3,
+"rain_mm": 0.0,
+"seed": 1027,
+"weather": 1.29,
+"takes": 275
+},
+{
+"month": 1,
+"day": 29,
+"riders": "midweek",
+"air": -3.7,
+"rain_mm": 0.0,
+"seed": 1028,
+"weather": 1.35,
+"takes": 250
+},
+{
+"month": 1,
+"day": 30,
+"riders": "friday",
+"air": -7.4,
+"rain_mm": 2.9,
+"seed": 1029,
+"weather": 1.69,
+"takes": 150
+},
+{
+"month": 1,
+"day": 31,
+"riders": "saturday",
+"air": -2.9,
+"rain_mm": 0.0,
+"seed": 1030,
+"weather": 1.32,
+"takes": 150
+},
+{
+"month": 2,
+"day": 1,
+"riders": "sunday",
+"air": -0.1,
+"rain_mm": 0.0,
+"seed": 1031,
+"weather": 1.2,
+"takes": 250
+},
+{
+"month": 2,
+"day": 2,
+"riders": "midweek",
+"air": -0.5,
+"rain_mm": 0.0,
+"seed": 1032,
+"weather": 1.22,
+"takes": 350
+},
+{
+"month": 2,
+"day": 3,
+"riders": "midweek",
+"air": -8.4,
+"rain_mm": 9.3,
+"seed": 1033,
+"weather": 2.16,
+"takes": 150
+},
+{
+"month": 2,
+"day": 4,
+"riders": "midweek",
+"air": -5.9,
+"rain_mm": 0.0,
+"seed": 1034,
+"weather": 1.44,
+"takes": 225
+},
+{
+"month": 2,
+"day": 5,
+"riders": "midweek",
+"air": -5.5,
+"rain_mm": 0.0,
+"seed": 1035,
+"weather": 1.42,
+"takes": 225
+},
+{
+"month": 2,
+"day": 6,
+"riders": "friday",
+"air": -10.3,
+"rain_mm": 0.0,
+"seed": 1036,
+"weather": 1.6,
+"takes": 150
+},
+{
+"month": 2,
+"day": 7,
+"riders": "saturday",
+"air": -4.6,
+"rain_mm": 3.7,
+"seed": 1037,
+"weather": 1.63,
+"takes": 150
+},
+{
+"month": 2,
+"day": 8,
+"riders": "sunday",
+"air": 0.7,
+"rain_mm": 0.0,
+"seed": 1038,
+"weather": 1.17,
+"takes": 275
+},
+{
+"month": 2,
+"day": 9,
+"riders": "midweek",
+"air": 2.4,
+"rain_mm": 0.0,
+"seed": 1039,
+"weather": 1.1,
+"takes": 400
+},
+{
+"month": 2,
+"day": 10,
+"riders": "midweek",
+"air": 6.5,
+"rain_mm": 2.3,
+"seed": 1040,
+"weather": 1.15,
+"takes": 475
+},
+{
+"month": 2,
+"day": 11,
+"riders": "midweek",
+"air": -2.1,
+"rain_mm": 15.1,
+"seed": 1041,
+"weather": 2.28,
+"takes": 250
+},
+{
+"month": 2,
+"day": 12,
+"riders": "midweek",
+"air": -6.4,
+"rain_mm": 0.0,
+"seed": 1042,
+"weather": 1.45,
+"takes": 225
+},
+{
+"month": 2,
+"day": 13,
+"riders": "friday",
+"air": -1.4,
+"rain_mm": 0.0,
+"seed": 1043,
+"weather": 1.26,
+"takes": 150
+},
+{
+"month": 2,
+"day": 14,
+"riders": "saturday",
+"air": 0.2,
+"rain_mm": 12.7,
+"seed": 1044,
+"weather": 2.04,
+"takes": 150
+},
+{
+"month": 2,
+"day": 15,
+"riders": "sunday",
+"air": 1.0,
+"rain_mm": 0.0,
+"seed": 1045,
+"weather": 1.16,
+"takes": 275
+},
+{
+"month": 2,
+"day": 16,
+"riders": "midweek",
+"air": 7.4,
+"rain_mm": 0.0,
+"seed": 1046,
+"weather": 1.0,
+"takes": 500
+},
+{
+"month": 2,
+"day": 17,
+"riders": "midweek",
+"air": 10.6,
+"rain_mm": 0.0,
+"seed": 1047,
+"weather": 1.0,
+"takes": 550
+},
+{
+"month": 2,
+"day": 18,
+"riders": "midweek",
+"air": -0.4,
+"rain_mm": 0.0,
+"seed": 1048,
+"weather": 1.22,
+"takes": 350
+},
+{
+"month": 2,
+"day": 19,
+"riders": "midweek",
+"air": 4.5,
+"rain_mm": 0.0,
+"seed": 1049,
+"weather": 1.02,
+"takes": 450
+},
+{
+"month": 2,
+"day": 20,
+"riders": "friday",
+"air": 3.6,
+"rain_mm": 15.1,
+"seed": 1050,
+"weather": 2.06,
+"takes": 300
+},
+{
+"month": 2,
+"day": 21,
+"riders": "saturday",
+"air": 4.5,
+"rain_mm": 2.3,
+"seed": 1051,
+"weather": 1.17,
+"takes": 350
+},
+{
+"month": 2,
+"day": 22,
+"riders": "sunday",
+"air": 4.9,
+"rain_mm": 0.0,
+"seed": 1052,
+"weather": 1.0,
+"takes": 350
+},
+{
+"month": 2,
+"day": 23,
+"riders": "midweek",
+"air": 1.3,
+"rain_mm": 0.3,
+"seed": 1053,
+"weather": 1.17,
+"takes": 375
+},
+{
+"month": 2,
+"day": 24,
+"riders": "midweek",
+"air": -2.1,
+"rain_mm": 0.0,
+"seed": 1054,
+"weather": 1.28,
+"takes": 275
+},
+{
+"month": 2,
+"day": 25,
+"riders": "midweek",
+"air": 1.8,
+"rain_mm": 0.0,
+"seed": 1055,
+"weather": 1.13,
+"takes": 400
+},
+{
+"month": 2,
+"day": 26,
+"riders": "midweek",
+"air": 3.7,
+"rain_mm": 24.8,
+"seed": 1056,
+"weather": 2.05,
+"takes": 425
+},
+{
+"month": 2,
+"day": 27,
+"riders": "friday",
+"air": 6.3,
+"rain_mm": 0.0,
+"seed": 1057,
+"weather": 1.0,
+"takes": 425
+},
+{
+"month": 2,
+"day": 28,
+"riders": "saturday",
+"air": 3.6,
+"rain_mm": 6,
+"seed": 1058,
+"weather": 1.46,
+"takes": 350
+},
+{
+"month": 3,
+"day": 1,
+"riders": "sunday",
+"air": 4.4,
+"rain_mm": 0.0,
+"seed": 1059,
+"weather": 1.02,
+"takes": 375
+},
+{
+"month": 3,
+"day": 2,
+"riders": "midweek",
+"air": -1.3,
+"rain_mm": 0.0,
+"seed": 1060,
+"weather": 1.25,
+"takes": 325
+},
+{
+"month": 3,
+"day": 3,
+"riders": "midweek",
+"air": -1.7,
+"rain_mm": 0.0,
+"seed": 1061,
+"weather": 1.27,
+"takes": 325
+},
+{
+"month": 3,
+"day": 4,
+"riders": "midweek",
+"air": 6.1,
+"rain_mm": 0.0,
+"seed": 1062,
+"weather": 1.0,
+"takes": 475
+},
+{
+"month": 3,
+"day": 5,
+"riders": "midweek",
+"air": 5.6,
+"rain_mm": 60,
+"seed": 1063,
+"weather": 2.0,
+"takes": 450
+},
+{
+"month": 3,
+"day": 6,
+"riders": "friday",
+"air": 10.2,
+"rain_mm": 1.8,
+"seed": 1064,
+"weather": 1.12,
+"takes": 500
+},
+{
+"month": 3,
+"day": 7,
+"riders": "saturday",
+"air": 7.3,
+"rain_mm": 0.0,
+"seed": 1065,
+"weather": 1.0,
+"takes": 400
+},
+{
+"month": 3,
+"day": 8,
+"riders": "sunday",
+"air": 10.0,
+"rain_mm": 10.9,
+"seed": 1066,
+"weather": 1.73,
+"takes": 475
+},
+{
+"month": 3,
+"day": 9,
+"riders": "midweek",
+"air": 2.2,
+"rain_mm": 0.0,
+"seed": 1067,
+"weather": 1.11,
+"takes": 425
+},
+{
+"month": 3,
+"day": 10,
+"riders": "midweek",
+"air": 8.6,
+"rain_mm": 0.0,
+"seed": 1068,
+"weather": 1.0,
+"takes": 500
+},
+{
+"month": 3,
+"day": 11,
+"riders": "midweek",
+"air": 14.6,
+"rain_mm": 0.0,
+"seed": 1069,
+"weather": 1.0,
+"takes": 625
+},
+{
+"month": 3,
+"day": 12,
+"riders": "midweek",
+"air": 12.4,
+"rain_mm": 0.0,
+"seed": 1070,
+"weather": 1.0,
+"takes": 575
+},
+{
+"month": 3,
+"day": 13,
+"riders": "friday",
+"air": 12.9,
+"rain_mm": 0.0,
+"seed": 1071,
+"weather": 1.0,
+"takes": 500
+},
+{
+"month": 3,
+"day": 14,
+"riders": "saturday",
+"air": 20.4,
+"rain_mm": 15.1,
+"seed": 1072,
+"weather": 2.0,
+"takes": 550
+},
+{
+"month": 3,
+"day": 15,
+"riders": "sunday",
+"air": 14.2,
+"rain_mm": 4.7,
+"seed": 1073,
+"weather": 1.31,
+"takes": 525
+},
+{
+"month": 3,
+"day": 16,
+"riders": "midweek",
+"air": 5.5,
+"rain_mm": 0.0,
+"seed": 1074,
+"weather": 1.0,
+"takes": 475
+},
+{
+"month": 3,
+"day": 17,
+"riders": "midweek",
+"air": 9.5,
+"rain_mm": 0.0,
+"seed": 1075,
+"weather": 1.0,
+"takes": 525
+},
+{
+"month": 3,
+"day": 18,
+"riders": "midweek",
+"air": 8.2,
+"rain_mm": 0.0,
+"seed": 1076,
+"weather": 1.0,
+"takes": 475
+},
+{
+"month": 3,
+"day": 19,
+"riders": "midweek",
+"air": 7.4,
+"rain_mm": 60,
+"seed": 1077,
+"weather": 2.0,
+"takes": 475
+},
+{
+"month": 3,
+"day": 20,
+"riders": "friday",
+"air": 5.8,
+"rain_mm": 0.0,
+"seed": 1078,
+"weather": 1.0,
+"takes": 375
+},
+{
+"month": 3,
+"day": 21,
+"riders": "saturday",
+"air": 11.4,
+"rain_mm": 9.3,
+"seed": 1079,
+"weather": 1.62,
+"takes": 475
+},
+{
+"month": 3,
+"day": 22,
+"riders": "sunday",
+"air": 16.5,
+"rain_mm": 24.8,
+"seed": 1080,
+"weather": 2.0,
+"takes": 525
+},
+{
+"month": 3,
+"day": 23,
+"riders": "midweek",
+"air": 16.0,
+"rain_mm": 0.0,
+"seed": 1081,
+"weather": 1.0,
+"takes": 625
+},
+{
+"month": 3,
+"day": 24,
+"riders": "midweek",
+"air": 21.6,
+"rain_mm": 0.0,
+"seed": 1082,
+"weather": 1.0,
+"takes": 675
+},
+{
+"month": 3,
+"day": 25,
+"riders": "midweek",
+"air": 20.8,
+"rain_mm": 0.0,
+"seed": 1083,
+"weather": 1.0,
+"takes": 675
+},
+{
+"month": 3,
+"day": 26,
+"riders": "midweek",
+"air": 17.7,
+"rain_mm": 0.0,
+"seed": 1084,
+"weather": 1.0,
+"takes": 650
+},
+{
+"month": 3,
+"day": 27,
+"riders": "friday",
+"air": 15.1,
+"rain_mm": 20.1,
+"seed": 1085,
+"weather": 2.0,
+"takes": 525
+},
+{
+"month": 3,
+"day": 28,
+"riders": "saturday",
+"air": 15.5,
+"rain_mm": 0.0,
+"seed": 1086,
+"weather": 1.0,
+"takes": 525
+},
+{
+"month": 3,
+"day": 29,
+"riders": "sunday",
+"air": 12.9,
+"rain_mm": 3.7,
+"seed": 1087,
+"weather": 1.25,
+"takes": 500
+},
+{
+"month": 3,
+"day": 30,
+"riders": "midweek",
+"air": 8.9,
+"rain_mm": 4.7,
+"seed": 1088,
+"weather": 1.31,
+"takes": 500
+},
+{
+"month": 3,
+"day": 31,
+"riders": "midweek",
+"air": 11.2,
+"rain_mm": 1.8,
+"seed": 1089,
+"weather": 1.12,
+"takes": 575
+},
+{
+"month": 4,
+"day": 1,
+"riders": "midweek",
+"air": 15.9,
+"rain_mm": 0.0,
+"seed": 1090,
+"weather": 1.0,
+"takes": 625
+},
+{
+"month": 4,
+"day": 2,
+"riders": "midweek",
+"air": 19.7,
+"rain_mm": 0.0,
+"seed": 1091,
+"weather": 1.0,
+"takes": 650
+},
+{
+"month": 4,
+"day": 3,
+"riders": "friday",
+"air": 15.9,
+"rain_mm": 0.0,
+"seed": 1092,
+"weather": 1.0,
+"takes": 550
+},
+{
+"month": 4,
+"day": 4,
+"riders": "saturday",
+"air": 16.5,
+"rain_mm": 20.1,
+"seed": 1093,
+"weather": 2.0,
+"takes": 500
+},
+{
+"month": 4,
+"day": 5,
+"riders": "sunday",
+"air": 18.0,
+"rain_mm": 0.0,
+"seed": 1094,
+"weather": 1.0,
+"takes": 575
+},
+{
+"month": 4,
+"day": 6,
+"riders": "midweek",
+"air": 11.8,
+"rain_mm": 0.5,
+"seed": 1095,
+"weather": 1.03,
+"takes": 550
+},
+{
+"month": 4,
+"day": 7,
+"riders": "midweek",
+"air": 16.3,
+"rain_mm": 0.0,
+"seed": 1096,
+"weather": 1.0,
+"takes": 600
+},
+{
+"month": 4,
+"day": 8,
+"riders": "midweek",
+"air": 13.1,
+"rain_mm": 0.0,
+"seed": 1097,
+"weather": 1.0,
+"takes": 600
+},
+{
+"month": 4,
+"day": 9,
+"riders": "midweek",
+"air": 16.7,
+"rain_mm": 0.0,
+"seed": 1098,
+"weather": 1.0,
+"takes": 625
+},
+{
+"month": 4,
+"day": 10,
+"riders": "friday",
+"air": 12.6,
+"rain_mm": 1.8,
+"seed": 1099,
+"weather": 1.12,
+"takes": 500
+},
+{
+"month": 4,
+"day": 11,
+"riders": "saturday",
+"air": 10.7,
+"rain_mm": 0.0,
+"seed": 1100,
+"weather": 1.0,
+"takes": 475
+},
+{
+"month": 4,
+"day": 12,
+"riders": "sunday",
+"air": 16.1,
+"rain_mm": 60,
+"seed": 1101,
+"weather": 2.0,
+"takes": 500
+},
+{
+"month": 4,
+"day": 13,
+"riders": "midweek",
+"air": 15.2,
+"rain_mm": 0.0,
+"seed": 1102,
+"weather": 1.0,
+"takes": 625
+},
+{
+"month": 4,
+"day": 14,
+"riders": "midweek",
+"air": 11.4,
+"rain_mm": 4.7,
+"seed": 1103,
+"weather": 1.31,
+"takes": 575
+},
+{
+"month": 4,
+"day": 15,
+"riders": "midweek",
+"air": 8.3,
+"rain_mm": 3.7,
+"seed": 1104,
+"weather": 1.25,
+"takes": 500
+},
+{
+"month": 4,
+"day": 16,
+"riders": "midweek",
+"air": 8.6,
+"rain_mm": 10.9,
+"seed": 1105,
+"weather": 1.73,
+"takes": 475
+},
+{
+"month": 4,
+"day": 17,
+"riders": "friday",
+"air": 13.0,
+"rain_mm": 0.0,
+"seed": 1106,
+"weather": 1.0,
+"takes": 525
+},
+{
+"month": 4,
+"day": 18,
+"riders": "saturday",
+"air": 18.1,
+"rain_mm": 0.0,
+"seed": 1107,
+"weather": 1.0,
+"takes": 525
+},
+{
+"month": 4,
+"day": 19,
+"riders": "sunday",
+"air": 19.3,
+"rain_mm": 0.0,
+"seed": 1108,
+"weather": 1.0,
+"takes": 575
+},
+{
+"month": 4,
+"day": 20,
+"riders": "midweek",
+"air": 22.5,
+"rain_mm": 0.5,
+"seed": 1109,
+"weather": 1.03,
+"takes": 650
+},
+{
+"month": 4,
+"day": 21,
+"riders": "midweek",
+"air": 20.0,
+"rain_mm": 0.5,
+"seed": 1110,
+"weather": 1.03,
+"takes": 650
+},
+{
+"month": 4,
+"day": 22,
+"riders": "midweek",
+"air": 21.5,
+"rain_mm": 3.7,
+"seed": 1111,
+"weather": 1.25,
+"takes": 675
+},
+{
+"month": 4,
+"day": 23,
+"riders": "midweek",
+"air": 19.5,
+"rain_mm": 0.3,
+"seed": 1112,
+"weather": 1.02,
+"takes": 650
+},
+{
+"month": 4,
+"day": 24,
+"riders": "friday",
+"air": 18.8,
+"rain_mm": 1,
+"seed": 1113,
+"weather": 1.07,
+"takes": 575
+},
+{
+"month": 4,
+"day": 25,
+"riders": "saturday",
+"air": 16.4,
+"rain_mm": 0.0,
+"seed": 1114,
+"weather": 1.0,
+"takes": 525
+},
+{
+"month": 4,
+"day": 26,
+"riders": "sunday",
+"air": 12.4,
+"rain_mm": 12.7,
+"seed": 1115,
+"weather": 1.85,
+"takes": 500
+},
+{
+"month": 4,
+"day": 27,
+"riders": "midweek",
+"air": 9.8,
+"rain_mm": 0.0,
+"seed": 1116,
+"weather": 1.0,
+"takes": 500
+},
+{
+"month": 4,
+"day": 28,
+"riders": "midweek",
+"air": 8.6,
+"rain_mm": 0.0,
+"seed": 1117,
+"weather": 1.0,
+"takes": 500
+},
+{
+"month": 4,
+"day": 29,
+"riders": "midweek",
+"air": 9.8,
+"rain_mm": 0.0,
+"seed": 1118,
+"weather": 1.0,
+"takes": 525
+},
+{
+"month": 4,
+"day": 30,
+"riders": "midweek",
+"air": 13.6,
+"rain_mm": 0.0,
+"seed": 1119,
+"weather": 1.0,
+"takes": 600
+},
+{
+"month": 5,
+"day": 1,
+"riders": "friday",
+"air": 22.1,
+"rain_mm": 0.0,
+"seed": 1120,
+"weather": 1.0,
+"takes": 600
+},
+{
+"month": 5,
+"day": 2,
+"riders": "saturday",
+"air": 19.0,
+"rain_mm": 0.0,
+"seed": 1121,
+"weather": 1.0,
+"takes": 575
+},
+{
+"month": 5,
+"day": 3,
+"riders": "sunday",
+"air": 21.7,
+"rain_mm": 0.0,
+"seed": 1122,
+"weather": 1.0,
+"takes": 575
+},
+{
+"month": 5,
+"day": 4,
+"riders": "midweek",
+"air": 20.3,
+"rain_mm": 10.9,
+"seed": 1123,
+"weather": 1.73,
+"takes": 650
+},
+{
+"month": 5,
+"day": 5,
+"riders": "midweek",
+"air": 21.9,
+"rain_mm": 1,
+"seed": 1124,
+"weather": 1.07,
+"takes": 675
+},
+{
+"month": 5,
+"day": 6,
+"riders": "midweek",
+"air": 20.1,
+"rain_mm": 10.9,
+"seed": 1125,
+"weather": 1.73,
+"takes": 650
+},
+{
+"month": 5,
+"day": 7,
+"riders": "midweek",
+"air": 18.0,
+"rain_mm": 0.0,
+"seed": 1126,
+"weather": 1.0,
+"takes": 650
+},
+{
+"month": 5,
+"day": 8,
+"riders": "friday",
+"air": 23.8,
+"rain_mm": 24.8,
+"seed": 1127,
+"weather": 2.0,
+"takes": 550
+},
+{
+"month": 5,
+"day": 9,
+"riders": "saturday",
+"air": 31.1,
+"rain_mm": 1,
+"seed": 1128,
+"weather": 1.07,
+"takes": 475
+},
+{
+"month": 5,
+"day": 10,
+"riders": "sunday",
+"air": 31.3,
+"rain_mm": 1.3,
+"seed": 1129,
+"weather": 1.09,
+"takes": 475
+},
+{
+"month": 5,
+"day": 11,
+"riders": "midweek",
+"air": 24.9,
+"rain_mm": 0.0,
+"seed": 1130,
+"weather": 1.0,
+"takes": 625
+},
+{
+"month": 5,
+"day": 12,
+"riders": "midweek",
+"air": 23.2,
+"rain_mm": 10.9,
+"seed": 1131,
+"weather": 1.73,
+"takes": 625
+},
+{
+"month": 5,
+"day": 13,
+"riders": "midweek",
+"air": 20.4,
+"rain_mm": 0.0,
+"seed": 1132,
+"weather": 1.0,
+"takes": 675
+},
+{
+"month": 5,
+"day": 14,
+"riders": "midweek",
+"air": 19.3,
+"rain_mm": 10.9,
+"seed": 1133,
+"weather": 1.73,
+"takes": 650
+},
+{
+"month": 5,
+"day": 15,
+"riders": "friday",
+"air": 17.4,
+"rain_mm": 0.3,
+"seed": 1134,
+"weather": 1.02,
+"takes": 575
+},
+{
+"month": 5,
+"day": 16,
+"riders": "saturday",
+"air": 14.5,
+"rain_mm": 0.0,
+"seed": 1135,
+"weather": 1.0,
+"takes": 500
+},
+{
+"month": 5,
+"day": 17,
+"riders": "sunday",
+"air": 19.8,
+"rain_mm": 0.0,
+"seed": 1136,
+"weather": 1.0,
+"takes": 575
+},
+{
+"month": 5,
+"day": 18,
+"riders": "midweek",
+"air": 18.5,
+"rain_mm": 1.3,
+"seed": 1137,
+"weather": 1.09,
+"takes": 625
+},
+{
+"month": 5,
+"day": 19,
+"riders": "midweek",
+"air": 19.2,
+"rain_mm": 0.0,
+"seed": 1138,
+"weather": 1.0,
+"takes": 650
+},
+{
+"month": 5,
+"day": 20,
+"riders": "midweek",
+"air": 20.1,
+"rain_mm": 0.0,
+"seed": 1139,
+"weather": 1.0,
+"takes": 650
+},
+{
+"month": 5,
+"day": 21,
+"riders": "midweek",
+"air": 21.6,
+"rain_mm": 0.0,
+"seed": 1140,
+"weather": 1.0,
+"takes": 675
+},
+{
+"month": 5,
+"day": 22,
+"riders": "friday",
+"air": 21.0,
+"rain_mm": 1.8,
+"seed": 1141,
+"weather": 1.12,
+"takes": 600
+},
+{
+"month": 5,
+"day": 23,
+"riders": "saturday",
+"air": 17.4,
+"rain_mm": 0.0,
+"seed": 1142,
+"weather": 1.0,
+"takes": 550
+},
+{
+"month": 5,
+"day": 24,
+"riders": "sunday",
+"air": 17.1,
+"rain_mm": 0.0,
+"seed": 1143,
+"weather": 1.0,
+"takes": 550
+},
+{
+"month": 5,
+"day": 25,
+"riders": "midweek",
+"air": 17.8,
+"rain_mm": 0.0,
+"seed": 1144,
+"weather": 1.0,
+"takes": 650
+},
+{
+"month": 5,
+"day": 26,
+"riders": "midweek",
+"air": 22.2,
+"rain_mm": 0.3,
+"seed": 1145,
+"weather": 1.02,
+"takes": 650
+},
+{
+"month": 5,
+"day": 27,
+"riders": "midweek",
+"air": 20.5,
+"rain_mm": 2.9,
+"seed": 1146,
+"weather": 1.19,
+"takes": 675
+},
+{
+"month": 5,
+"day": 28,
+"riders": "midweek",
+"air": 19.1,
+"rain_mm": 0.0,
+"seed": 1147,
+"weather": 1.0,
+"takes": 625
+},
+{
+"month": 5,
+"day": 29,
+"riders": "friday",
+"air": 23.4,
+"rain_mm": 0.0,
+"seed": 1148,
+"weather": 1.0,
+"takes": 600
+},
+{
+"month": 5,
+"day": 30,
+"riders": "saturday",
+"air": 18.2,
+"rain_mm": 0.0,
+"seed": 1149,
+"weather": 1.0,
+"takes": 525
+},
+{
+"month": 5,
+"day": 31,
+"riders": "sunday",
+"air": 25.1,
+"rain_mm": 3.7,
+"seed": 1150,
+"weather": 1.25,
+"takes": 550
+},
+{
+"month": 6,
+"day": 1,
+"riders": "midweek",
+"air": 26.7,
+"rain_mm": 2.3,
+"seed": 1151,
+"weather": 1.15,
+"takes": 600
+},
+{
+"month": 6,
+"day": 2,
+"riders": "midweek",
+"air": 24.8,
+"rain_mm": 0.0,
+"seed": 1152,
+"weather": 1.0,
+"takes": 625
+},
+{
+"month": 6,
+"day": 3,
+"riders": "midweek",
+"air": 26.3,
+"rain_mm": 0.0,
+"seed": 1153,
+"weather": 1.0,
+"takes": 600
+},
+{
+"month": 6,
+"day": 4,
+"riders": "midweek",
+"air": 28.1,
+"rain_mm": 1.8,
+"seed": 1154,
+"weather": 1.12,
+"takes": 575
+},
+{
+"month": 6,
+"day": 5,
+"riders": "friday",
+"air": 25.7,
+"rain_mm": 0.0,
+"seed": 1155,
+"weather": 1.0,
+"takes": 525
+},
+{
+"month": 6,
+"day": 6,
+"riders": "saturday",
+"air": 27.7,
+"rain_mm": 0.0,
+"seed": 1156,
+"weather": 1.0,
+"takes": 500
+},
+{
+"month": 6,
+"day": 7,
+"riders": "sunday",
+"air": 30.1,
+"rain_mm": 0.0,
+"seed": 1157,
+"weather": 1.0,
+"takes": 500
+},
+{
+"month": 6,
+"day": 8,
+"riders": "midweek",
+"air": 30.1,
+"rain_mm": 0.0,
+"seed": 1158,
+"weather": 1.0,
+"takes": 525
+},
+{
+"month": 6,
+"day": 9,
+"riders": "midweek",
+"air": 26.3,
+"rain_mm": 0.0,
+"seed": 1159,
+"weather": 1.0,
+"takes": 625
+},
+{
+"month": 6,
+"day": 10,
+"riders": "midweek",
+"air": 27.5,
+"rain_mm": 0.0,
+"seed": 1160,
+"weather": 1.0,
+"takes": 600
+},
+{
+"month": 6,
+"day": 11,
+"riders": "midweek",
+"air": 27.7,
+"rain_mm": 1,
+"seed": 1161,
+"weather": 1.07,
+"takes": 575
+},
+{
+"month": 6,
+"day": 12,
+"riders": "friday",
+"air": 27.3,
+"rain_mm": 35.4,
+"seed": 1162,
+"weather": 2.0,
+"takes": 500
+},
+{
+"month": 6,
+"day": 13,
+"riders": "saturday",
+"air": 26.7,
+"rain_mm": 0.4,
+"seed": 1163,
+"weather": 1.03,
+"takes": 500
+},
+{
+"month": 6,
+"day": 14,
+"riders": "sunday",
+"air": 27.9,
+"rain_mm": 0.0,
+"seed": 1164,
+"weather": 1.0,
+"takes": 525
+},
+{
+"month": 6,
+"day": 15,
+"riders": "midweek",
+"air": 26.7,
+"rain_mm": 0.0,
+"seed": 1165,
+"weather": 1.0,
+"takes": 600
+},
+{
+"month": 6,
+"day": 16,
+"riders": "midweek",
+"air": 25.6,
+"rain_mm": 0.0,
+"seed": 1166,
+"weather": 1.0,
+"takes": 600
+},
+{
+"month": 6,
+"day": 17,
+"riders": "midweek",
+"air": 24.6,
+"rain_mm": 9.3,
+"seed": 1167,
+"weather": 1.62,
+"takes": 625
+},
+{
+"month": 6,
+"day": 18,
+"riders": "midweek",
+"air": 24.0,
+"rain_mm": 35.4,
+"seed": 1168,
+"weather": 2.0,
+"takes": 625
+},
+{
+"month": 6,
+"day": 19,
+"riders": "friday",
+"air": 25.6,
+"rain_mm": 0.0,
+"seed": 1169,
+"weather": 1.0,
+"takes": 550
+},
+{
+"month": 6,
+"day": 20,
+"riders": "saturday",
+"air": 26.9,
+"rain_mm": 4.7,
+"seed": 1170,
+"weather": 1.31,
+"takes": 525
+},
+{
+"month": 6,
+"day": 21,
+"riders": "sunday",
+"air": 30.0,
+"rain_mm": 9.3,
+"seed": 1171,
+"weather": 1.62,
+"takes": 500
+},
+{
+"month": 6,
+"day": 22,
+"riders": "midweek",
+"air": 29.7,
+"rain_mm": 60,
+"seed": 1172,
+"weather": 2.0,
+"takes": 475
+},
+{
+"month": 6,
+"day": 23,
+"riders": "midweek",
+"air": 31.2,
+"rain_mm": 0.0,
+"seed": 1173,
+"weather": 1.0,
+"takes": 475
+},
+{
+"month": 6,
+"day": 24,
+"riders": "midweek",
+"air": 31.1,
+"rain_mm": 0.0,
+"seed": 1174,
+"weather": 1.0,
+"takes": 500
+},
+{
+"month": 6,
+"day": 25,
+"riders": "midweek",
+"air": 28.8,
+"rain_mm": 0.0,
+"seed": 1175,
+"weather": 1.0,
+"takes": 600
+},
+{
+"month": 6,
+"day": 26,
+"riders": "friday",
+"air": 29.3,
+"rain_mm": 0.0,
+"seed": 1176,
+"weather": 1.0,
+"takes": 500
+},
+{
+"month": 6,
+"day": 27,
+"riders": "saturday",
+"air": 26.6,
+"rain_mm": 6,
+"seed": 1177,
+"weather": 1.4,
+"takes": 550
+},
+{
+"month": 6,
+"day": 28,
+"riders": "sunday",
+"air": 25.1,
+"rain_mm": 0.0,
+"seed": 1178,
+"weather": 1.0,
+"takes": 550
+},
+{
+"month": 6,
+"day": 29,
+"riders": "midweek",
+"air": 24.9,
+"rain_mm": 0.0,
+"seed": 1179,
+"weather": 1.0,
+"takes": 625
+},
+{
+"month": 6,
+"day": 30,
+"riders": "midweek",
+"air": 26.8,
+"rain_mm": 7.5,
+"seed": 1180,
+"weather": 1.5,
+"takes": 600
+},
+{
+"month": 7,
+"day": 1,
+"riders": "midweek",
+"air": 26.7,
+"rain_mm": 4.7,
+"seed": 1181,
+"weather": 1.31,
+"takes": 600
+},
+{
+"month": 7,
+"day": 2,
+"riders": "midweek",
+"air": 27.0,
+"rain_mm": 0.0,
+"seed": 1182,
+"weather": 1.0,
+"takes": 600
+},
+{
+"month": 7,
+"day": 3,
+"riders": "friday",
+"air": 27.8,
+"rain_mm": 6,
+"seed": 1183,
+"weather": 1.4,
+"takes": 500
+},
+{
+"month": 7,
+"day": 4,
+"riders": "saturday",
+"air": 24.7,
+"rain_mm": 0.0,
+"seed": 1184,
+"weather": 1.0,
+"takes": 550
+},
+{
+"month": 7,
+"day": 5,
+"riders": "sunday",
+"air": 25.6,
+"rain_mm": 0.0,
+"seed": 1185,
+"weather": 1.0,
+"takes": 550
+},
+{
+"month": 7,
+"day": 6,
+"riders": "midweek",
+"air": 24.5,
+"rain_mm": 0.0,
+"seed": 1186,
+"weather": 1.0,
+"takes": 625
+},
+{
+"month": 7,
+"day": 7,
+"riders": "midweek",
+"air": 23.8,
+"rain_mm": 0.0,
+"seed": 1187,
+"weather": 1.0,
+"takes": 625
+},
+{
+"month": 7,
+"day": 8,
+"riders": "midweek",
+"air": 26.0,
+"rain_mm": 0.0,
+"seed": 1188,
+"weather": 1.0,
+"takes": 625
+},
+{
+"month": 7,
+"day": 9,
+"riders": "midweek",
+"air": 27.5,
+"rain_mm": 0.0,
+"seed": 1189,
+"weather": 1.0,
+"takes": 600
+},
+{
+"month": 7,
+"day": 10,
+"riders": "friday",
+"air": 25.5,
+"rain_mm": 0.5,
+"seed": 1190,
+"weather": 1.03,
+"takes": 575
+},
+{
+"month": 7,
+"day": 11,
+"riders": "saturday",
+"air": 26.5,
+"rain_mm": 0.0,
+"seed": 1191,
+"weather": 1.0,
+"takes": 525
+},
+{
+"month": 7,
+"day": 12,
+"riders": "sunday",
+"air": 26.9,
+"rain_mm": 0.0,
+"seed": 1192,
+"weather": 1.0,
+"takes": 525
+},
+{
+"month": 7,
+"day": 13,
+"riders": "midweek",
+"air": 25.8,
+"rain_mm": 10.9,
+"seed": 1193,
+"weather": 1.73,
+"takes": 600
+},
+{
+"month": 7,
+"day": 14,
+"riders": "midweek",
+"air": 24.9,
+"rain_mm": 0.0,
+"seed": 1194,
+"weather": 1.0,
+"takes": 625
+},
+{
+"month": 7,
+"day": 15,
+"riders": "midweek",
+"air": 25.4,
+"rain_mm": 0.0,
+"seed": 1195,
+"weather": 1.0,
+"takes": 625
+},
+{
+"month": 7,
+"day": 16,
+"riders": "midweek",
+"air": 26.8,
+"rain_mm": 12.7,
+"seed": 1196,
+"weather": 1.85,
+"takes": 600
+},
+{
+"month": 7,
+"day": 17,
+"riders": "friday",
+"air": 25.7,
+"rain_mm": 7.5,
+"seed": 1197,
+"weather": 1.5,
+"takes": 550
+},
+{
+"month": 7,
+"day": 18,
+"riders": "saturday",
+"air": 26.2,
+"rain_mm": 0.0,
+"seed": 1198,
+"weather": 1.0,
+"takes": 525
+},
+{
+"month": 7,
+"day": 19,
+"riders": "sunday",
+"air": 25.1,
+"rain_mm": 0.0,
+"seed": 1199,
+"weather": 1.0,
+"takes": 550
+},
+{
+"month": 7,
+"day": 20,
+"riders": "midweek",
+"air": 26.0,
+"rain_mm": 0.0,
+"seed": 1200,
+"weather": 1.0,
+"takes": 625
+},
+{
+"month": 7,
+"day": 21,
+"riders": "midweek",
+"air": 27.9,
+"rain_mm": 0.0,
+"seed": 1201,
+"weather": 1.0,
+"takes": 575
+},
+{
+"month": 7,
+"day": 22,
+"riders": "midweek",
+"air": 26.5,
+"rain_mm": 3.7,
+"seed": 1202,
+"weather": 1.25,
+"takes": 600
+},
+{
+"month": 7,
+"day": 23,
+"riders": "midweek",
+"air": 27.2,
+"rain_mm": 0.0,
+"seed": 1203,
+"weather": 1.0,
+"takes": 600
+},
+{
+"month": 7,
+"day": 24,
+"riders": "friday",
+"air": 26.4,
+"rain_mm": 0.0,
+"seed": 1204,
+"weather": 1.0,
+"takes": 550
+},
+{
+"month": 7,
+"day": 25,
+"riders": "saturday",
+"air": 26.9,
+"rain_mm": 1.3,
+"seed": 1205,
+"weather": 1.09,
+"takes": 525
+},
+{
+"month": 7,
+"day": 26,
+"riders": "sunday",
+"air": 26.2,
+"rain_mm": 12.7,
+"seed": 1206,
+"weather": 1.85,
+"takes": 550
+},
+{
+"month": 7,
+"day": 27,
+"riders": "midweek",
+"air": 26.2,
+"rain_mm": 0.0,
+"seed": 1207,
+"weather": 1.0,
+"takes": 625
+},
+{
+"month": 7,
+"day": 28,
+"riders": "midweek",
+"air": 25.0,
+"rain_mm": 10.9,
+"seed": 1208,
+"weather": 1.73,
+"takes": 625
+},
+{
+"month": 7,
+"day": 29,
+"riders": "midweek",
+"air": 26.7,
+"rain_mm": 0.0,
+"seed": 1209,
+"weather": 1.0,
+"takes": 625
+},
+{
+"month": 7,
+"day": 30,
+"riders": "midweek",
+"air": 25.4,
+"rain_mm": 0.0,
+"seed": 1210,
+"weather": 1.0,
+"takes": 625
+},
+{
+"month": 7,
+"day": 31,
+"riders": "friday",
+"air": 22.9,
+"rain_mm": 0.0,
+"seed": 1211,
+"weather": 1.0,
+"takes": 600
+},
+{
+"month": 8,
+"day": 1,
+"riders": "saturday",
+"air": 25.4,
+"rain_mm": 0.0,
+"seed": 1212,
+"weather": 1.0,
+"takes": 550
+},
+{
+"month": 8,
+"day": 2,
+"riders": "sunday",
+"air": 25.0,
+"rain_mm": 7.5,
+"seed": 1213,
+"weather": 1.5,
+"takes": 550
+},
+{
+"month": 8,
+"day": 3,
+"riders": "midweek",
+"air": 25.0,
+"rain_mm": 0.0,
+"seed": 1214,
+"weather": 1.0,
+"takes": 600
+},
+{
+"month": 8,
+"day": 4,
+"riders": "midweek",
+"air": 25.0,
+"rain_mm": 3.7,
+"seed": 1215,
+"weather": 1.25,
+"takes": 625
+},
+{
+"month": 8,
+"day": 5,
+"riders": "midweek",
+"air": 24.2,
+"rain_mm": 0.0,
+"seed": 1216,
+"weather": 1.0,
+"takes": 625
+},
+{
+"month": 8,
+"day": 6,
+"riders": "midweek",
+"air": 24.4,
+"rain_mm": 0.0,
+"seed": 1217,
+"weather": 1.0,
+"takes": 650
+},
+{
+"month": 8,
+"day": 7,
+"riders": "friday",
+"air": 22.5,
+"rain_mm": 0.0,
+"seed": 1218,
+"weather": 1.0,
+"takes": 625
+},
+{
+"month": 8,
+"day": 8,
+"riders": "saturday",
+"air": 25.1,
+"rain_mm": 0.0,
+"seed": 1219,
+"weather": 1.0,
+"takes": 550
+},
+{
+"month": 8,
+"day": 9,
+"riders": "sunday",
+"air": 25.2,
+"rain_mm": 1,
+"seed": 1220,
+"weather": 1.07,
+"takes": 550
+},
+{
+"month": 8,
+"day": 10,
+"riders": "midweek",
+"air": 26.0,
+"rain_mm": 0.0,
+"seed": 1221,
+"weather": 1.0,
+"takes": 600
+},
+{
+"month": 8,
+"day": 11,
+"riders": "midweek",
+"air": 27.5,
+"rain_mm": 0.0,
+"seed": 1222,
+"weather": 1.0,
+"takes": 600
+},
+{
+"month": 8,
+"day": 12,
+"riders": "midweek",
+"air": 26.7,
+"rain_mm": 0.0,
+"seed": 1223,
+"weather": 1.0,
+"takes": 600
+},
+{
+"month": 8,
+"day": 13,
+"riders": "midweek",
+"air": 24.3,
+"rain_mm": 0.0,
+"seed": 1224,
+"weather": 1.0,
+"takes": 625
+},
+{
+"month": 8,
+"day": 14,
+"riders": "friday",
+"air": 24.7,
+"rain_mm": 0.0,
+"seed": 1225,
+"weather": 1.0,
+"takes": 575
+},
+{
+"month": 8,
+"day": 15,
+"riders": "saturday",
+"air": 26.3,
+"rain_mm": 0.0,
+"seed": 1226,
+"weather": 1.0,
+"takes": 525
+},
+{
+"month": 8,
+"day": 16,
+"riders": "sunday",
+"air": 29.0,
+"rain_mm": 2.9,
+"seed": 1227,
+"weather": 1.19,
+"takes": 500
+},
+{
+"month": 8,
+"day": 17,
+"riders": "midweek",
+"air": 29.4,
+"rain_mm": 0.0,
+"seed": 1228,
+"weather": 1.0,
+"takes": 550
+},
+{
+"month": 8,
+"day": 18,
+"riders": "midweek",
+"air": 28.2,
+"rain_mm": 0.0,
+"seed": 1229,
+"weather": 1.0,
+"takes": 600
+},
+{
+"month": 8,
+"day": 19,
+"riders": "midweek",
+"air": 29.2,
+"rain_mm": 0.0,
+"seed": 1230,
+"weather": 1.0,
+"takes": 575
+},
+{
+"month": 8,
+"day": 20,
+"riders": "midweek",
+"air": 29.3,
+"rain_mm": 0.0,
+"seed": 1231,
+"weather": 1.0,
+"takes": 575
+},
+{
+"month": 8,
+"day": 21,
+"riders": "friday",
+"air": 28.8,
+"rain_mm": 0.0,
+"seed": 1232,
+"weather": 1.0,
+"takes": 500
+},
+{
+"month": 8,
+"day": 22,
+"riders": "saturday",
+"air": 28.4,
+"rain_mm": 24.8,
+"seed": 1233,
+"weather": 2.0,
+"takes": 475
+},
+{
+"month": 8,
+"day": 23,
+"riders": "sunday",
+"air": 27.4,
+"rain_mm": 0.0,
+"seed": 1234,
+"weather": 1.0,
+"takes": 525
+},
+{
+"month": 8,
+"day": 24,
+"riders": "midweek",
+"air": 22.2,
+"rain_mm": 0.0,
+"seed": 1235,
+"weather": 1.0,
+"takes": 650
+},
+{
+"month": 8,
+"day": 25,
+"riders": "midweek",
+"air": 22.6,
+"rain_mm": 0.0,
+"seed": 1236,
+"weather": 1.0,
+"takes": 650
+},
+{
+"month": 8,
+"day": 26,
+"riders": "midweek",
+"air": 22.4,
+"rain_mm": 0.0,
+"seed": 1237,
+"weather": 1.0,
+"takes": 650
+},
+{
+"month": 8,
+"day": 27,
+"riders": "midweek",
+"air": 23.4,
+"rain_mm": 0.0,
+"seed": 1238,
+"weather": 1.0,
+"takes": 650
+},
+{
+"month": 8,
+"day": 28,
+"riders": "friday",
+"air": 27.7,
+"rain_mm": 15.1,
+"seed": 1239,
+"weather": 2.0,
+"takes": 525
+},
+{
+"month": 8,
+"day": 29,
+"riders": "saturday",
+"air": 28.7,
+"rain_mm": 0.0,
+"seed": 1240,
+"weather": 1.0,
+"takes": 500
+},
+{
+"month": 8,
+"day": 30,
+"riders": "sunday",
+"air": 29.5,
+"rain_mm": 0.0,
+"seed": 1241,
+"weather": 1.0,
+"takes": 500
+},
+{
+"month": 8,
+"day": 31,
+"riders": "midweek",
+"air": 27.1,
+"rain_mm": 0.0,
+"seed": 1242,
+"weather": 1.0,
+"takes": 625
+},
+{
+"month": 9,
+"day": 1,
+"riders": "midweek",
+"air": 23.8,
+"rain_mm": 0.0,
+"seed": 1243,
+"weather": 1.0,
+"takes": 625
+},
+{
+"month": 9,
+"day": 2,
+"riders": "midweek",
+"air": 22.5,
+"rain_mm": 0.0,
+"seed": 1244,
+"weather": 1.0,
+"takes": 650
+},
+{
+"month": 9,
+"day": 3,
+"riders": "midweek",
+"air": 25.5,
+"rain_mm": 0.0,
+"seed": 1245,
+"weather": 1.0,
+"takes": 625
+},
+{
+"month": 9,
+"day": 4,
+"riders": "friday",
+"air": 24.2,
+"rain_mm": 0.0,
+"seed": 1246,
+"weather": 1.0,
+"takes": 575
+},
+{
+"month": 9,
+"day": 5,
+"riders": "saturday",
+"air": 20.6,
+"rain_mm": 0.0,
+"seed": 1247,
+"weather": 1.0,
+"takes": 575
+},
+{
+"month": 9,
+"day": 6,
+"riders": "sunday",
+"air": 25.2,
+"rain_mm": 0.0,
+"seed": 1248,
+"weather": 1.0,
+"takes": 550
+},
+{
+"month": 9,
+"day": 7,
+"riders": "midweek",
+"air": 19.5,
+"rain_mm": 0.0,
+"seed": 1249,
+"weather": 1.0,
+"takes": 625
+},
+{
+"month": 9,
+"day": 8,
+"riders": "midweek",
+"air": 23.5,
+"rain_mm": 0.0,
+"seed": 1250,
+"weather": 1.0,
+"takes": 650
+},
+{
+"month": 9,
+"day": 9,
+"riders": "midweek",
+"air": 22.8,
+"rain_mm": 0.0,
+"seed": 1251,
+"weather": 1.0,
+"takes": 650
+},
+{
+"month": 9,
+"day": 10,
+"riders": "midweek",
+"air": 22.2,
+"rain_mm": 0.0,
+"seed": 1252,
+"weather": 1.0,
+"takes": 650
+},
+{
+"month": 9,
+"day": 11,
+"riders": "friday",
+"air": 23.1,
+"rain_mm": 0.0,
+"seed": 1253,
+"weather": 1.0,
+"takes": 575
+},
+{
+"month": 9,
+"day": 12,
+"riders": "saturday",
+"air": 23.4,
+"rain_mm": 0.0,
+"seed": 1254,
+"weather": 1.0,
+"takes": 550
+},
+{
+"month": 9,
+"day": 13,
+"riders": "sunday",
+"air": 17.3,
+"rain_mm": 0.0,
+"seed": 1255,
+"weather": 1.0,
+"takes": 550
+},
+{
+"month": 9,
+"day": 14,
+"riders": "midweek",
+"air": 21.0,
+"rain_mm": 0.0,
+"seed": 1256,
+"weather": 1.0,
+"takes": 625
+},
+{
+"month": 9,
+"day": 15,
+"riders": "midweek",
+"air": 19.1,
+"rain_mm": 0.0,
+"seed": 1257,
+"weather": 1.0,
+"takes": 650
+},
+{
+"month": 9,
+"day": 16,
+"riders": "midweek",
+"air": 21.8,
+"rain_mm": 0.0,
+"seed": 1258,
+"weather": 1.0,
+"takes": 625
+},
+{
+"month": 9,
+"day": 17,
+"riders": "midweek",
+"air": 22.4,
+"rain_mm": 0.0,
+"seed": 1259,
+"weather": 1.0,
+"takes": 675
+},
+{
+"month": 9,
+"day": 18,
+"riders": "friday",
+"air": 23.6,
+"rain_mm": 0.0,
+"seed": 1260,
+"weather": 1.0,
+"takes": 600
+},
+{
+"month": 9,
+"day": 19,
+"riders": "saturday",
+"air": 24.5,
+"rain_mm": 0.0,
+"seed": 1261,
+"weather": 1.0,
+"takes": 550
+},
+{
+"month": 9,
+"day": 20,
+"riders": "sunday",
+"air": 23.8,
+"rain_mm": 0.0,
+"seed": 1262,
+"weather": 1.0,
+"takes": 550
+},
+{
+"month": 9,
+"day": 21,
+"riders": "midweek",
+"air": 22.3,
+"rain_mm": 0.0,
+"seed": 1263,
+"weather": 1.0,
+"takes": 650
+},
+{
+"month": 9,
+"day": 22,
+"riders": "midweek",
+"air": 20.3,
+"rain_mm": 0.0,
+"seed": 1264,
+"weather": 1.0,
+"takes": 650
+},
+{
+"month": 9,
+"day": 23,
+"riders": "midweek",
+"air": 23.5,
+"rain_mm": 0.0,
+"seed": 1265,
+"weather": 1.0,
+"takes": 625
+},
+{
+"month": 9,
+"day": 24,
+"riders": "midweek",
+"air": 24.5,
+"rain_mm": 0.0,
+"seed": 1266,
+"weather": 1.0,
+"takes": 650
+},
+{
+"month": 9,
+"day": 25,
+"riders": "friday",
+"air": 26.9,
+"rain_mm": 1.3,
+"seed": 1267,
+"weather": 1.09,
+"takes": 550
+},
+{
+"month": 9,
+"day": 26,
+"riders": "saturday",
+"air": 28.6,
+"rain_mm": 0.0,
+"seed": 1268,
+"weather": 1.0,
+"takes": 500
+},
+{
+"month": 9,
+"day": 27,
+"riders": "sunday",
+"air": 30.1,
+"rain_mm": 0.4,
+"seed": 1269,
+"weather": 1.03,
+"takes": 500
+},
+{
+"month": 9,
+"day": 28,
+"riders": "midweek",
+"air": 27.7,
+"rain_mm": 0.0,
+"seed": 1270,
+"weather": 1.0,
+"takes": 600
+},
+{
+"month": 9,
+"day": 29,
+"riders": "midweek",
+"air": 28.2,
+"rain_mm": 24.8,
+"seed": 1271,
+"weather": 2.0,
+"takes": 575
+},
+{
+"month": 9,
+"day": 30,
+"riders": "midweek",
+"air": 26.3,
+"rain_mm": 0.4,
+"seed": 1272,
+"weather": 1.03,
+"takes": 600
+},
+{
+"month": 10,
+"day": 1,
+"riders": "midweek",
+"air": 18.3,
+"rain_mm": 0.0,
+"seed": 1273,
+"weather": 1.0,
+"takes": 650
+},
+{
+"month": 10,
+"day": 2,
+"riders": "friday",
+"air": 16.5,
+"rain_mm": 0.0,
+"seed": 1274,
+"weather": 1.0,
+"takes": 575
+},
+{
+"month": 10,
+"day": 3,
+"riders": "saturday",
+"air": 13.7,
+"rain_mm": 0.0,
+"seed": 1275,
+"weather": 1.0,
+"takes": 500
+},
+{
+"month": 10,
+"day": 4,
+"riders": "sunday",
+"air": 16.9,
+"rain_mm": 0.0,
+"seed": 1276,
+"weather": 1.0,
+"takes": 550
+},
+{
+"month": 10,
+"day": 5,
+"riders": "midweek",
+"air": 16.1,
+"rain_mm": 0.0,
+"seed": 1277,
+"weather": 1.0,
+"takes": 625
+},
+{
+"month": 10,
+"day": 6,
+"riders": "midweek",
+"air": 20.0,
+"rain_mm": 0.0,
+"seed": 1278,
+"weather": 1.0,
+"takes": 650
+},
+{
+"month": 10,
+"day": 7,
+"riders": "midweek",
+"air": 21.5,
+"rain_mm": 0.0,
+"seed": 1279,
+"weather": 1.0,
+"takes": 675
+},
+{
+"month": 10,
+"day": 8,
+"riders": "midweek",
+"air": 22.3,
+"rain_mm": 0.0,
+"seed": 1280,
+"weather": 1.0,
+"takes": 675
+},
+{
+"month": 10,
+"day": 9,
+"riders": "friday",
+"air": 23.5,
+"rain_mm": 7.5,
+"seed": 1281,
+"weather": 1.5,
+"takes": 575
+},
+{
+"month": 10,
+"day": 10,
+"riders": "saturday",
+"air": 17.5,
+"rain_mm": 0.0,
+"seed": 1282,
+"weather": 1.0,
+"takes": 525
+},
+{
+"month": 10,
+"day": 11,
+"riders": "sunday",
+"air": 14.8,
+"rain_mm": 0.3,
+"seed": 1283,
+"weather": 1.02,
+"takes": 525
+},
+{
+"month": 10,
+"day": 12,
+"riders": "midweek",
+"air": 16.3,
+"rain_mm": 0.0,
+"seed": 1284,
+"weather": 1.0,
+"takes": 625
+},
+{
+"month": 10,
+"day": 13,
+"riders": "midweek",
+"air": 18.0,
+"rain_mm": 0.0,
+"seed": 1285,
+"weather": 1.0,
+"takes": 650
+},
+{
+"month": 10,
+"day": 14,
+"riders": "midweek",
+"air": 12.4,
+"rain_mm": 2.9,
+"seed": 1286,
+"weather": 1.19,
+"takes": 575
+},
+{
+"month": 10,
+"day": 15,
+"riders": "midweek",
+"air": 15.9,
+"rain_mm": 0.0,
+"seed": 1287,
+"weather": 1.0,
+"takes": 625
+},
+{
+"month": 10,
+"day": 16,
+"riders": "friday",
+"air": 13.2,
+"rain_mm": 0.0,
+"seed": 1288,
+"weather": 1.0,
+"takes": 550
+},
+{
+"month": 10,
+"day": 17,
+"riders": "saturday",
+"air": 14.2,
+"rain_mm": 0.0,
+"seed": 1289,
+"weather": 1.0,
+"takes": 500
+},
+{
+"month": 10,
+"day": 18,
+"riders": "sunday",
+"air": 14.3,
+"rain_mm": 0.0,
+"seed": 1290,
+"weather": 1.0,
+"takes": 525
+},
+{
+"month": 10,
+"day": 19,
+"riders": "midweek",
+"air": 11.6,
+"rain_mm": 4.7,
+"seed": 1291,
+"weather": 1.31,
+"takes": 575
+},
+{
+"month": 10,
+"day": 20,
+"riders": "midweek",
+"air": 10.8,
+"rain_mm": 0.0,
+"seed": 1292,
+"weather": 1.0,
+"takes": 550
+},
+{
+"month": 10,
+"day": 21,
+"riders": "midweek",
+"air": 10.0,
+"rain_mm": 0.0,
+"seed": 1293,
+"weather": 1.0,
+"takes": 500
+},
+{
+"month": 10,
+"day": 22,
+"riders": "midweek",
+"air": 17.2,
+"rain_mm": 0.0,
+"seed": 1294,
+"weather": 1.0,
+"takes": 625
+},
+{
+"month": 10,
+"day": 23,
+"riders": "friday",
+"air": 20.5,
+"rain_mm": 0.5,
+"seed": 1295,
+"weather": 1.03,
+"takes": 575
+},
+{
+"month": 10,
+"day": 24,
+"riders": "saturday",
+"air": 16.6,
+"rain_mm": 0.0,
+"seed": 1296,
+"weather": 1.0,
+"takes": 525
+},
+{
+"month": 10,
+"day": 25,
+"riders": "sunday",
+"air": 20.2,
+"rain_mm": 2.3,
+"seed": 1297,
+"weather": 1.15,
+"takes": 575
+},
+{
+"month": 10,
+"day": 26,
+"riders": "midweek",
+"air": 17.9,
+"rain_mm": 0.0,
+"seed": 1298,
+"weather": 1.0,
+"takes": 625
+},
+{
+"month": 10,
+"day": 27,
+"riders": "midweek",
+"air": 16.0,
+"rain_mm": 0.0,
+"seed": 1299,
+"weather": 1.0,
+"takes": 625
+},
+{
+"month": 10,
+"day": 28,
+"riders": "midweek",
+"air": 23.9,
+"rain_mm": 0.0,
+"seed": 1300,
+"weather": 1.0,
+"takes": 625
+},
+{
+"month": 10,
+"day": 29,
+"riders": "midweek",
+"air": 23.4,
+"rain_mm": 0.0,
+"seed": 1301,
+"weather": 1.0,
+"takes": 650
+},
+{
+"month": 10,
+"day": 30,
+"riders": "friday",
+"air": 22.1,
+"rain_mm": 0.0,
+"seed": 1302,
+"weather": 1.0,
+"takes": 600
+},
+{
+"month": 10,
+"day": 31,
+"riders": "saturday",
+"air": 18.1,
+"rain_mm": 20.1,
+"seed": 1303,
+"weather": 2.0,
+"takes": 525
+},
+{
+"month": 11,
+"day": 1,
+"riders": "sunday",
+"air": 8.9,
+"rain_mm": 0.0,
+"seed": 1304,
+"weather": 1.0,
+"takes": 450
+},
+{
+"month": 11,
+"day": 2,
+"riders": "midweek",
+"air": 9.9,
+"rain_mm": 0.0,
+"seed": 1305,
+"weather": 1.0,
+"takes": 525
+},
+{
+"month": 11,
+"day": 3,
+"riders": "midweek",
+"air": 11.5,
+"rain_mm": 7.5,
+"seed": 1306,
+"weather": 1.5,
+"takes": 575
+},
+{
+"month": 11,
+"day": 4,
+"riders": "midweek",
+"air": 12.3,
+"rain_mm": 0.0,
+"seed": 1307,
+"weather": 1.0,
+"takes": 575
+},
+{
+"month": 11,
+"day": 5,
+"riders": "midweek",
+"air": 8.2,
+"rain_mm": 0.0,
+"seed": 1308,
+"weather": 1.0,
+"takes": 475
+},
+{
+"month": 11,
+"day": 6,
+"riders": "friday",
+"air": 5.9,
+"rain_mm": 0.0,
+"seed": 1309,
+"weather": 1.0,
+"takes": 400
+},
+{
+"month": 11,
+"day": 7,
+"riders": "saturday",
+"air": 5.9,
+"rain_mm": 0.0,
+"seed": 1310,
+"weather": 1.0,
+"takes": 375
+},
+{
+"month": 11,
+"day": 8,
+"riders": "sunday",
+"air": 9.4,
+"rain_mm": 0.0,
+"seed": 1311,
+"weather": 1.0,
+"takes": 475
+},
+{
+"month": 11,
+"day": 9,
+"riders": "midweek",
+"air": 6.0,
+"rain_mm": 0.0,
+"seed": 1312,
+"weather": 1.0,
+"takes": 475
+},
+{
+"month": 11,
+"day": 10,
+"riders": "midweek",
+"air": 12.4,
+"rain_mm": 0.0,
+"seed": 1313,
+"weather": 1.0,
+"takes": 575
+},
+{
+"month": 11,
+"day": 11,
+"riders": "midweek",
+"air": 14.0,
+"rain_mm": 35.4,
+"seed": 1314,
+"weather": 2.0,
+"takes": 550
+},
+{
+"month": 11,
+"day": 12,
+"riders": "midweek",
+"air": 14.5,
+"rain_mm": 20.1,
+"seed": 1315,
+"weather": 2.0,
+"takes": 600
+},
+{
+"month": 11,
+"day": 13,
+"riders": "friday",
+"air": 17.2,
+"rain_mm": 0.0,
+"seed": 1316,
+"weather": 1.0,
+"takes": 600
+},
+{
+"month": 11,
+"day": 14,
+"riders": "saturday",
+"air": 13.2,
+"rain_mm": 0.0,
+"seed": 1317,
+"weather": 1.0,
+"takes": 475
+},
+{
+"month": 11,
+"day": 15,
+"riders": "sunday",
+"air": 9.0,
+"rain_mm": 0.0,
+"seed": 1318,
+"weather": 1.0,
+"takes": 475
+},
+{
+"month": 11,
+"day": 16,
+"riders": "midweek",
+"air": 7.6,
+"rain_mm": 6,
+"seed": 1319,
+"weather": 1.4,
+"takes": 475
+},
+{
+"month": 11,
+"day": 17,
+"riders": "midweek",
+"air": 9.4,
+"rain_mm": 24.8,
+"seed": 1320,
+"weather": 2.0,
+"takes": 475
+},
+{
+"month": 11,
+"day": 18,
+"riders": "midweek",
+"air": 10.8,
+"rain_mm": 0.0,
+"seed": 1321,
+"weather": 1.0,
+"takes": 550
+},
+{
+"month": 11,
+"day": 19,
+"riders": "midweek",
+"air": 11.7,
+"rain_mm": 0.0,
+"seed": 1322,
+"weather": 1.0,
+"takes": 575
+},
+{
+"month": 11,
+"day": 20,
+"riders": "friday",
+"air": 11.4,
+"rain_mm": 0.0,
+"seed": 1323,
+"weather": 1.0,
+"takes": 525
+},
+{
+"month": 11,
+"day": 21,
+"riders": "saturday",
+"air": 5.6,
+"rain_mm": 0.0,
+"seed": 1324,
+"weather": 1.0,
+"takes": 375
+},
+{
+"month": 11,
+"day": 22,
+"riders": "sunday",
+"air": 6.2,
+"rain_mm": 0.0,
+"seed": 1325,
+"weather": 1.0,
+"takes": 400
+},
+{
+"month": 11,
+"day": 23,
+"riders": "midweek",
+"air": 12.2,
+"rain_mm": 12.7,
+"seed": 1326,
+"weather": 1.85,
+"takes": 525
+},
+{
+"month": 11,
+"day": 24,
+"riders": "midweek",
+"air": 18.7,
+"rain_mm": 0.0,
+"seed": 1327,
+"weather": 1.0,
+"takes": 650
+},
+{
+"month": 11,
+"day": 25,
+"riders": "midweek",
+"air": 13.0,
+"rain_mm": 0.0,
+"seed": 1328,
+"weather": 1.0,
+"takes": 600
+},
+{
+"month": 11,
+"day": 26,
+"riders": "midweek",
+"air": 14.6,
+"rain_mm": 0.0,
+"seed": 1329,
+"weather": 1.0,
+"takes": 600
+},
+{
+"month": 11,
+"day": 27,
+"riders": "friday",
+"air": 8.8,
+"rain_mm": 0.0,
+"seed": 1330,
+"weather": 1.0,
+"takes": 450
+},
+{
+"month": 11,
+"day": 28,
+"riders": "saturday",
+"air": 9.5,
+"rain_mm": 0.0,
+"seed": 1331,
+"weather": 1.0,
+"takes": 425
+},
+{
+"month": 11,
+"day": 29,
+"riders": "sunday",
+"air": 5.8,
+"rain_mm": 0.0,
+"seed": 1332,
+"weather": 1.0,
+"takes": 375
+},
+{
+"month": 11,
+"day": 30,
+"riders": "midweek",
+"air": 4.7,
+"rain_mm": 2.3,
+"seed": 1333,
+"weather": 1.17,
+"takes": 425
+},
+{
+"month": 12,
+"day": 1,
+"riders": "midweek",
+"air": 0.7,
+"rain_mm": 0.0,
+"seed": 1334,
+"weather": 1.17,
+"takes": 375
+},
+{
+"month": 12,
+"day": 2,
+"riders": "midweek",
+"air": 2.8,
+"rain_mm": 2.9,
+"seed": 1335,
+"weather": 1.28,
+"takes": 425
+},
+{
+"month": 12,
+"day": 3,
+"riders": "midweek",
+"air": 5.8,
+"rain_mm": 0.0,
+"seed": 1336,
+"weather": 1.0,
+"takes": 400
+},
+{
+"month": 12,
+"day": 4,
+"riders": "friday",
+"air": 3.3,
+"rain_mm": 0.0,
+"seed": 1337,
+"weather": 1.07,
+"takes": 325
+},
+{
+"month": 12,
+"day": 5,
+"riders": "saturday",
+"air": 0.9,
+"rain_mm": 0.0,
+"seed": 1338,
+"weather": 1.16,
+"takes": 150
+},
+{
+"month": 12,
+"day": 6,
+"riders": "sunday",
+"air": 0.6,
+"rain_mm": 20.1,
+"seed": 1339,
+"weather": 2.18,
+"takes": 250
+},
+{
+"month": 12,
+"day": 7,
+"riders": "midweek",
+"air": 4.7,
+"rain_mm": 0.5,
+"seed": 1340,
+"weather": 1.05,
+"takes": 450
+},
+{
+"month": 12,
+"day": 8,
+"riders": "midweek",
+"air": 7.6,
+"rain_mm": 0.0,
+"seed": 1341,
+"weather": 1.0,
+"takes": 475
+},
+{
+"month": 12,
+"day": 9,
+"riders": "midweek",
+"air": 0.4,
+"rain_mm": 0.0,
+"seed": 1342,
+"weather": 1.18,
+"takes": 375
+},
+{
+"month": 12,
+"day": 10,
+"riders": "midweek",
+"air": 3.8,
+"rain_mm": 0.0,
+"seed": 1343,
+"weather": 1.05,
+"takes": 450
+},
+{
+"month": 12,
+"day": 11,
+"riders": "friday",
+"air": -4.6,
+"rain_mm": 0.4,
+"seed": 1344,
+"weather": 1.41,
+"takes": 150
+},
+{
+"month": 12,
+"day": 12,
+"riders": "saturday",
+"air": 3.6,
+"rain_mm": 1.8,
+"seed": 1345,
+"weather": 1.18,
+"takes": 350
+},
+{
+"month": 12,
+"day": 13,
+"riders": "sunday",
+"air": -4.1,
+"rain_mm": 1.8,
+"seed": 1346,
+"weather": 1.48,
+"takes": 200
+},
+{
+"month": 12,
+"day": 14,
+"riders": "midweek",
+"air": -2.6,
+"rain_mm": 0.0,
+"seed": 1347,
+"weather": 1.3,
+"takes": 300
+},
+{
+"month": 12,
+"day": 15,
+"riders": "midweek",
+"air": 5.6,
+"rain_mm": 0.0,
+"seed": 1348,
+"weather": 1.0,
+"takes": 450
+},
+{
+"month": 12,
+"day": 16,
+"riders": "midweek",
+"air": 7.0,
+"rain_mm": 0.0,
+"seed": 1349,
+"weather": 1.0,
+"takes": 475
+},
+{
+"month": 12,
+"day": 17,
+"riders": "midweek",
+"air": 9.8,
+"rain_mm": 0.0,
+"seed": 1350,
+"weather": 1.0,
+"takes": 525
+},
+{
+"month": 12,
+"day": 18,
+"riders": "friday",
+"air": 11.5,
+"rain_mm": 12.7,
+"seed": 1351,
+"weather": 1.85,
+"takes": 475
+},
+{
+"month": 12,
+"day": 19,
+"riders": "saturday",
+"air": 12.4,
+"rain_mm": 0.0,
+"seed": 1352,
+"weather": 1.0,
+"takes": 475
+},
+{
+"month": 12,
+"day": 20,
+"riders": "sunday",
+"air": 6.7,
+"rain_mm": 0.0,
+"seed": 1353,
+"weather": 1.0,
+"takes": 400
+},
+{
+"month": 12,
+"day": 21,
+"riders": "midweek",
+"air": 14.6,
+"rain_mm": 0.0,
+"seed": 1354,
+"weather": 1.0,
+"takes": 600
+},
+{
+"month": 12,
+"day": 22,
+"riders": "midweek",
+"air": 6.4,
+"rain_mm": 0.0,
+"seed": 1355,
+"weather": 1.0,
+"takes": 475
+},
+{
+"month": 12,
+"day": 23,
+"riders": "midweek",
+"air": 7.9,
+"rain_mm": 0.0,
+"seed": 1356,
+"weather": 1.0,
+"takes": 500
+},
+{
+"month": 12,
+"day": 24,
+"riders": "midweek",
+"air": 7.8,
+"rain_mm": 0.3,
+"seed": 1357,
+"weather": 1.02,
+"takes": 500
+},
+{
+"month": 12,
+"day": 25,
+"riders": "friday",
+"air": 6.0,
+"rain_mm": 0.0,
+"seed": 1358,
+"weather": 1.0,
+"takes": 400
+},
+{
+"month": 12,
+"day": 26,
+"riders": "saturday",
+"air": 11.3,
+"rain_mm": 24.8,
+"seed": 1359,
+"weather": 2.0,
+"takes": 425
+},
+{
+"month": 12,
+"day": 27,
+"riders": "sunday",
+"air": 12.5,
+"rain_mm": 0.0,
+"seed": 1360,
+"weather": 1.0,
+"takes": 500
+},
+{
+"month": 12,
+"day": 28,
+"riders": "midweek",
+"air": 15.4,
+"rain_mm": 0.4,
+"seed": 1361,
+"weather": 1.03,
+"takes": 625
+},
+{
+"month": 12,
+"day": 29,
+"riders": "midweek",
+"air": 10.1,
+"rain_mm": 0.0,
+"seed": 1362,
+"weather": 1.0,
+"takes": 525
+},
+{
+"month": 12,
+"day": 30,
+"riders": "midweek",
+"air": 8.2,
+"rain_mm": 0.4,
+"seed": 1363,
+"weather": 1.03,
+"takes": 500
+},
+{
+"month": 12,
+"day": 31,
+"riders": "midweek",
+"air": 11.3,
+"rain_mm": 60,
+"seed": 1364,
+"weather": 2.0,
+"takes": 550
+}
+]
+}

@@ -147,6 +147,9 @@ def read(db: str, hours: float) -> dict:
                 due[v, svc].append(at)
         except psycopg.Error:
             c.rollback()
+        report = defaultdict(list)          # (car, job) -> the minutes a rider's report asked for it
+        for v, svc, at in c.execute("SELECT vehicle_id::text, service_atom, raised_at_sim_clock FROM ottoq_rider_cleaning_flags WHERE sim_run_id = %s ORDER BY 3", (run,)):
+            report[v, svc].append(at)
         ahead = defaultdict(list)           # car -> the minutes OTTO-Q sent it to a bay for upkeep that was not due yet (p4_bays.sql)
         try:
             for v, at in c.execute("SELECT vehicle_id::text, at FROM lab.upkeep_done_ahead ORDER BY at"):
@@ -234,7 +237,9 @@ def read(db: str, hours: float) -> dict:
 
         def ask(svc, start):                # when a job that began at start was asked for; the gate when nobody noted it
             at = [x for x in due.get((v, svc), []) if a - timedelta(hours=3) <= x <= start]
-            return max(a, at[-1]) if at else a
+            # a report about a car that stands here with that very job already done asks for it again, and lab.asked keeps only the first request of a visit
+            at += [x for x in report.get((v, svc), []) if x <= start and any(w[3] == svc and w[1] <= x for w in lg)]
+            return max(a, max(at)) if at else a
         st = [x for x in seat[v] if a <= x[0] <= end]
         work = sorted([(x[0], x[1], a) for x in ss] + [(x[0], x[1], ask(x[3], x[0])) for x in lg])
         visit = [w for w in done[v] if w[0] <= end and w[0] >= a - timedelta(hours=3)]

@@ -216,15 +216,24 @@ int fast_run(const double *p, int n, int nmodels, const double *table, const dou
     if (st[i] == WASH) { ends[i] = P(wash_min) / 2; ww[i] = 1; } if (st[i] == WAIT_WASH) ww[i] = 1; if (st[i] == BAY) { ends[i] = P(repair_min) / 2; wb[i] = 1; }
   }
   double busy = 0, miles = 0, kwh = 0, held = 0, upkeep = 0; int most_inside = 0, line_max = 0; double sessions = 0, soc_out = 0;
+  int usual = 0, trip = m0 + (((int)P(trip_hour) - 6 + 24) % 24) * 60;       /* posts out of order as on any day; the minute a transformer fails */
 
   for (int t = 0; t < total; t++) {
     S->t = t; int hour = S->hour = (6 + t / 60) % 24, measured = t >= m0, night = hour >= 22 || hour < 6;
     double f = P(peak) * riders[24 * (t / DAY) + hour]; if (f < 0.005) f = 0.005; if (f > P(peak)) f = P(peak); int asked = (int)(n * f);
     if (P(repair_h) > 0) {                                                   /* a post fails and stays out for its repair: bad stretches last */
       if (U(&S->rng) < P(posts_down) / (P(repair_h) * 60)) for (int q = 0; q < S->posts; q++) if (till[q] <= t) { till[q] = t + (int)(-P(repair_h) * 60 * log(U(&S->rng) + 1e-300)); break; }
-      S->down = 0; for (int q = 0; q < S->posts; q++) S->down += till[q] > t;
-    } else if (t % 60 == 0) S->down = (int)P(posts_down) + (U(&S->rng) < P(posts_down) - (int)P(posts_down));
+      usual = 0; for (int q = 0; q < S->posts; q++) usual += till[q] > t;
+    } else if (t % 60 == 0) usual = (int)P(posts_down) + (U(&S->rng) < P(posts_down) - (int)P(posts_down));
+    S->down = usual;
     int c[NSTATE] = {0}; for (int i = 0; i < n; i++) c[st[i]]++;
+    if (P(trip_posts) > 0 && t >= trip && t < trip + P(trip_hours) * 60) {   /* a transformer is out: its posts stop, and the cars on them go back to the line */
+      S->down += (int)P(trip_posts); if (S->down > S->posts) S->down = S->posts;
+      if (t == trip) for (int k = (int)(P(trip_posts) * c[CHARGE] / S->posts + 0.5); k > 0; ) {
+        int i = (int)(U(&S->rng) * n), any = 0; for (int j = 0; j < n; j++) any += st[j] == CHARGE && ends[j] > t && !early[j]; if (!any) break;
+        if (st[i] == CHARGE && ends[i] > t && !early[i]) { early[i] = 2; ends[i] = t; k--; }
+      }
+    }
     double cabin = fabs(air[hour] - 22) - 5; cabin = 0.5 + 0.15 * P(cabin) * (cabin > 0 ? cabin : 0); if (cabin > 5) cabin = 5;
     double cold = 1 + (air[hour] < 5 ? 0.02 * (5 - air[hour]) : 0) + (air[hour] > 35 ? 0.015 * (air[hour] - 35) : 0);   /* the battery gives less in the cold and the heat */
     S->stand_kw = (cabin + P(accessory_kw)) * cold;

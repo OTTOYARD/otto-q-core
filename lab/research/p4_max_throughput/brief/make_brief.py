@@ -2,7 +2,7 @@
 """The data files of the one-page capacity brief (index.html beside this file), from capacity.json and the fast model's sweeps. No figure is typed.
 
 Usage: python3 -I make_brief.py [--capacity ../capacity.json] [--out-dir data]
-Writes one file a dataset, {"rows": [...], "meta": [...]}: headline, waits, kinds, year, hours, planner, surge, outage, range, needs, bays, assumptions, outside. The page is an artifact of the "Data"
+Writes one file a dataset, {"rows": [...], "meta": [...]}: headline, waits, kinds, year, hours, planner, surge, outage, broken, range, needs, bays, assumptions, outside. The page is an artifact of the "Data"
 type on claude.ai: each file goes up as an attached file of the dataset with its name, and index.html as the page.
 A row that the table does not have is left out, never filled in. The rows of `outside` are other people's published figures: each has its address and the
 day it was read.
@@ -114,6 +114,9 @@ def main() -> None:
     write("outage", [{"cars": o["fleet"], "chargers stopped": o["posts_stopped"], "from": clock(o["from"]), "to": clock(o["to"]), "within 30 minutes": o["with"]["within"], "within 30 minutes without it": o["without"]["within"], "longest": o["with"]["max"], "longest without it": o["without"]["max"],
                       "rider hours met": o["with"]["rider_hours_met"], "run": o["run"][:8]} for o in c.get("outage", [])],
           "One simulated day in the full twin with a transformer that failed, and the same day without the failure. In this pair no car is late on its way home.")
+    write("broken", [{"failure": b["what"], "cars": x["fleet"], "within 30 minutes": x["within"], "average": x["avg"], "longest": x["max"], "days that met the standard": x["days_pass"], "of days": b["days"], "largest that holds": b["holds"] or None}
+                     for b in c.get("when_broken", []) for x in b["rows"]],
+          "A mild weekday with a failure at 5 PM, by fleet size, in the fast model: how many in 100 of the day's charges started within 30 minutes, and on how many days the standard still held.")
     rows = []
     for x in mild["levels"]:
         if x["arm"] in RULE and (x["arm"] or any(y["arm"] in RULE and y["arm"] and y["fleet"] == x["fleet"] for y in mild["levels"])):
