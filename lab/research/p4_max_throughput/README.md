@@ -6,6 +6,8 @@ occur", while cars stay out earning until they really need to come home?
 
 ## Status
 
+**Under way, 2026-12-31: the figures on this page are those of rules 11.** On that day Chase set the return percentage: a car that only needs a charge comes home between 15 and 20% battery (`CLAUDE.md`, rule 9). The programs in this folder already play that rule (rules 12), and three sweeps are done under it: `sweeps/all_weeks.json`, `sweeps/limit.json`, `sweeps/simple.json`. One depot then holds **375 cars in a mild week, 375 in July and 125 in January**, and not the 450, 400 and 125 below. The full twin's days and the other sweeps are being played again, and this page follows.
+
 **The answer is `capacity.md`, made by `capacity_table.py` under rules 11. Only its rows may be quoted, each with its run or with the words "in the fast model".**
 What the days stand on is `inputs.md`.
 

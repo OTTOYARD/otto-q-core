@@ -1,5 +1,7 @@
 # Capacity of the standard depot: 30 fast chargers, 3 wash bays, 2 service bays
 
+**Under way, 2026-12-31: the figures on this page are those of rules 11.** On that day Chase set the return percentage: a car that only needs a charge comes home between 15 and 20% battery (`CLAUDE.md`, rule 9). The programs in this folder already play that rule (rules 12), and three sweeps are done under it: `sweeps/all_weeks.json`, `sweeps/limit.json`, `sweeps/simple.json`. One depot then holds **375 cars in a mild week, 375 in July and 125 in January**, and not the 450, 400 and 125 below. The full twin's days and the other sweeps are being played again, and this page follows.
+
 Simulated days, 24 hours each (6 AM to 6 AM Central). Written by capacity_table.py.
 The standard is 30 minutes at most for a charge or a service to start. A wait for a charger counts from the minute the car could first have had one: at the gate, or, if it had
 to stand parked in the city at its calling line first or drove on with sensors that were due for a clean, from there. The drive home comes before that and is not in the 30 minutes:

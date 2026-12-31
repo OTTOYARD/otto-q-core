@@ -3,6 +3,7 @@ Two service bays alone, 20,000 days a line (bays_alone.c). LAB ONLY: a calculati
 The rules here: upkeep by timetable, an empty bay before the charge, every fault calls its car at once and those that need hands on the car take a bay
  300 cars  came by themselves   8.6 a day,  1.6% over 30 min ( 0.4% over 60),  1.3 min on average, 0.13 a day late | upkeep a day: ahead  7.3, fell due  0.0 | bays busy 34% | repairs 3.7, small codes 3.3, tires 1.5, body 0.1, due 0.0 a day
  350 cars  came by themselves  10.1 a day,  2.3% over 30 min ( 0.6% over 60),  1.8 min on average, 0.23 a day late | upkeep a day: ahead  8.6, fell due  0.0 | bays busy 40% | repairs 4.3, small codes 3.9, tires 1.8, body 0.2, due 0.0 a day
+ 375 cars  came by themselves  10.8 a day,  2.8% over 30 min ( 0.7% over 60),  2.3 min on average, 0.30 a day late | upkeep a day: ahead  9.2, fell due  0.0 | bays busy 43% | repairs 4.6, small codes 4.1, tires 1.9, body 0.2, due 0.0 a day
  400 cars  came by themselves  11.5 a day,  3.3% over 30 min ( 0.9% over 60),  2.6 min on average, 0.37 a day late | upkeep a day: ahead  9.8, fell due  0.0 | bays busy 45% | repairs 4.9, small codes 4.4, tires 2.0, body 0.2, due 0.0 a day
  425 cars  came by themselves  12.2 a day,  3.8% over 30 min ( 1.1% over 60),  3.0 min on average, 0.46 a day late | upkeep a day: ahead 10.4, fell due  0.0 | bays busy 48% | repairs 5.2, small codes 4.6, tires 2.1, body 0.2, due 0.0 a day
  450 cars  came by themselves  12.9 a day,  4.5% over 30 min ( 1.3% over 60),  3.6 min on average, 0.58 a day late | upkeep a day: ahead 11.0, fell due  0.0 | bays busy 51% | repairs 5.5, small codes 4.9, tires 2.3, body 0.2, due 0.0 a day
@@ -60,6 +61,7 @@ A car with a battery or power fault (taken as one repair in ten) waits for its r
  200 cars  came by themselves   5.7 a day,  0.7% over 30 min ( 0.1% over 60),  0.6 min on average, 0.04 a day late | upkeep a day: ahead  4.9, fell due  0.0 | bays busy 23% | repairs 2.4, small codes 2.2, tires 1.0, body 0.1, due 0.0 a day | 0.4 a day may not charge first: 2 min on average from the gate to the bay, 2.0% over 30
  300 cars  came by themselves   8.6 a day,  1.8% over 30 min ( 0.4% over 60),  1.4 min on average, 0.15 a day late | upkeep a day: ahead  7.3, fell due  0.0 | bays busy 34% | repairs 3.7, small codes 3.3, tires 1.5, body 0.2, due 0.0 a day | 0.6 a day may not charge first: 3 min on average from the gate to the bay, 4.2% over 30
  350 cars  came by themselves  10.0 a day,  2.7% over 30 min ( 0.7% over 60),  2.2 min on average, 0.27 a day late | upkeep a day: ahead  8.6, fell due  0.0 | bays busy 40% | repairs 4.3, small codes 3.8, tires 1.8, body 0.2, due 0.0 a day | 0.8 a day may not charge first: 5 min on average from the gate to the bay, 6.0% over 30
+ 375 cars  came by themselves  10.8 a day,  3.1% over 30 min ( 0.8% over 60),  2.5 min on average, 0.34 a day late | upkeep a day: ahead  9.2, fell due  0.0 | bays busy 43% | repairs 4.6, small codes 4.1, tires 1.9, body 0.2, due 0.0 a day | 0.8 a day may not charge first: 5 min on average from the gate to the bay, 6.4% over 30
  400 cars  came by themselves  11.5 a day,  3.8% over 30 min ( 1.0% over 60),  3.0 min on average, 0.44 a day late | upkeep a day: ahead  9.8, fell due  0.0 | bays busy 46% | repairs 4.9, small codes 4.4, tires 2.0, body 0.2, due 0.0 a day | 0.9 a day may not charge first: 6 min on average from the gate to the bay, 7.5% over 30
  425 cars  came by themselves  12.2 a day,  4.3% over 30 min ( 1.2% over 60),  3.4 min on average, 0.52 a day late | upkeep a day: ahead 10.4, fell due  0.0 | bays busy 48% | repairs 5.2, small codes 4.7, tires 2.1, body 0.2, due 0.0 a day | 0.9 a day may not charge first: 6 min on average from the gate to the bay, 8.0% over 30
  450 cars  came by themselves  12.9 a day,  5.0% over 30 min ( 1.5% over 60),  4.0 min on average, 0.65 a day late | upkeep a day: ahead 11.0, fell due  0.0 | bays busy 51% | repairs 5.5, small codes 4.9, tires 2.3, body 0.2, due 0.0 a day | 1.0 a day may not charge first: 7 min on average from the gate to the bay, 9.3% over 30
@@ -70,6 +72,7 @@ Every car whose fault needs a service bay waits for its repair and charges after
  200 cars  came by themselves   5.8 a day,  2.1% over 30 min ( 0.5% over 60),  1.6 min on average, 0.12 a day late | upkeep a day: ahead  4.9, fell due  0.0 | bays busy 23% | repairs 2.4, small codes 2.2, tires 1.0, body 0.1, due 0.0 a day | 4.3 a day may not charge first: 2 min on average from the gate to the bay, 2.3% over 30
  300 cars  came by themselves   8.6 a day,  4.7% over 30 min ( 1.4% over 60),  3.7 min on average, 0.40 a day late | upkeep a day: ahead  7.3, fell due  0.0 | bays busy 34% | repairs 3.7, small codes 3.3, tires 1.5, body 0.1, due 0.0 a day | 6.4 a day may not charge first: 4 min on average from the gate to the bay, 5.2% over 30
  350 cars  came by themselves  10.1 a day,  6.6% over 30 min ( 2.1% over 60),  5.1 min on average, 0.66 a day late | upkeep a day: ahead  8.6, fell due  0.0 | bays busy 40% | repairs 4.3, small codes 3.8, tires 1.8, body 0.2, due 0.0 a day | 7.5 a day may not charge first: 6 min on average from the gate to the bay, 7.2% over 30
+ 375 cars  came by themselves  10.8 a day,  7.4% over 30 min ( 2.4% over 60),  5.8 min on average, 0.80 a day late | upkeep a day: ahead  9.2, fell due  0.0 | bays busy 43% | repairs 4.6, small codes 4.1, tires 1.9, body 0.2, due 0.0 a day | 8.1 a day may not charge first: 6 min on average from the gate to the bay, 8.1% over 30
  400 cars  came by themselves  11.5 a day,  8.5% over 30 min ( 2.9% over 60),  6.7 min on average, 0.98 a day late | upkeep a day: ahead  9.8, fell due  0.0 | bays busy 45% | repairs 4.9, small codes 4.4, tires 2.0, body 0.2, due 0.0 a day | 8.6 a day may not charge first: 7 min on average from the gate to the bay, 9.3% over 30
  425 cars  came by themselves  12.2 a day,  9.6% over 30 min ( 3.3% over 60),  7.4 min on average, 1.18 a day late | upkeep a day: ahead 10.4, fell due  0.0 | bays busy 48% | repairs 5.2, small codes 4.7, tires 2.1, body 0.2, due 0.0 a day | 9.1 a day may not charge first: 8 min on average from the gate to the bay, 10.5% over 30
  450 cars  came by themselves  12.9 a day, 10.8% over 30 min ( 3.9% over 60),  8.4 min on average, 1.39 a day late | upkeep a day: ahead 11.0, fell due  0.0 | bays busy 51% | repairs 5.5, small codes 4.9, tires 2.3, body 0.2, due 0.0 a day | 9.6 a day may not charge first: 9 min on average from the gate to the bay, 11.7% over 30
@@ -100,6 +103,7 @@ What if (the rules here)
 
 no time between two cars
  350 cars  came by themselves  10.0 a day,  1.9% over 30 min ( 0.4% over 60),  1.6 min on average, 0.19 a day late | upkeep a day: ahead  8.6, fell due  0.0 | bays busy 40% | repairs 4.3, small codes 3.8, tires 1.8, body 0.2, due 0.0 a day
+ 375 cars  came by themselves  10.8 a day,  2.2% over 30 min ( 0.5% over 60),  1.8 min on average, 0.24 a day late | upkeep a day: ahead  9.2, fell due  0.0 | bays busy 43% | repairs 4.6, small codes 4.1, tires 1.9, body 0.2, due 0.0 a day
  400 cars  came by themselves  11.5 a day,  2.7% over 30 min ( 0.7% over 60),  2.2 min on average, 0.31 a day late | upkeep a day: ahead  9.8, fell due  0.0 | bays busy 45% | repairs 4.9, small codes 4.4, tires 2.0, body 0.2, due 0.0 a day
  450 cars  came by themselves  12.9 a day,  3.7% over 30 min ( 1.0% over 60),  3.0 min on average, 0.48 a day late | upkeep a day: ahead 11.0, fell due  0.0 | bays busy 51% | repairs 5.5, small codes 4.9, tires 2.3, body 0.2, due 0.0 a day
  500 cars  came by themselves  14.4 a day,  4.9% over 30 min ( 1.4% over 60),  3.9 min on average, 0.71 a day late | upkeep a day: ahead 12.2, fell due  0.0 | bays busy 57% | repairs 6.2, small codes 5.5, tires 2.5, body 0.2, due 0.0 a day
@@ -108,6 +112,7 @@ no time between two cars
 
 no collisions
  350 cars  came by themselves   9.5 a day,  2.0% over 30 min ( 0.5% over 60),  1.6 min on average, 0.19 a day late | upkeep a day: ahead  8.6, fell due  0.0 | bays busy 38% | repairs 3.7, small codes 3.9, tires 1.8, body 0.2, due 0.0 a day
+ 375 cars  came by themselves  10.2 a day,  2.4% over 30 min ( 0.6% over 60),  1.9 min on average, 0.24 a day late | upkeep a day: ahead  9.2, fell due  0.0 | bays busy 41% | repairs 4.0, small codes 4.1, tires 1.9, body 0.2, due 0.0 a day
  400 cars  came by themselves  10.9 a day,  2.8% over 30 min ( 0.7% over 60),  2.2 min on average, 0.30 a day late | upkeep a day: ahead  9.8, fell due  0.0 | bays busy 44% | repairs 4.3, small codes 4.4, tires 2.0, body 0.2, due 0.0 a day
  450 cars  came by themselves  12.2 a day,  3.8% over 30 min ( 1.1% over 60),  3.1 min on average, 0.47 a day late | upkeep a day: ahead 11.0, fell due  0.0 | bays busy 49% | repairs 4.8, small codes 4.9, tires 2.3, body 0.2, due 0.0 a day
  500 cars  came by themselves  13.5 a day,  5.0% over 30 min ( 1.5% over 60),  4.0 min on average, 0.68 a day late | upkeep a day: ahead 12.2, fell due  0.0 | bays busy 55% | repairs 5.3, small codes 5.4, tires 2.5, body 0.3, due 0.0 a day
@@ -116,6 +121,7 @@ no collisions
 
 both, and every day alike (the calculation until 2026-12-30)
  350 cars  came by themselves   9.2 a day,  1.6% over 30 min ( 0.4% over 60),  1.3 min on average, 0.15 a day late | upkeep a day: ahead  8.6, fell due  0.0 | bays busy 38% | repairs 3.6, small codes 3.7, tires 1.8, body 0.2, due 0.0 a day
+ 375 cars  came by themselves   9.9 a day,  1.8% over 30 min ( 0.4% over 60),  1.5 min on average, 0.18 a day late | upkeep a day: ahead  9.2, fell due  0.0 | bays busy 40% | repairs 3.8, small codes 4.0, tires 1.9, body 0.2, due 0.0 a day
  400 cars  came by themselves  10.6 a day,  2.2% over 30 min ( 0.5% over 60),  1.8 min on average, 0.23 a day late | upkeep a day: ahead  9.8, fell due  0.0 | bays busy 43% | repairs 4.1, small codes 4.2, tires 2.0, body 0.2, due 0.0 a day
  450 cars  came by themselves  11.8 a day,  2.9% over 30 min ( 0.8% over 60),  2.4 min on average, 0.35 a day late | upkeep a day: ahead 11.0, fell due  0.0 | bays busy 48% | repairs 4.6, small codes 4.7, tires 2.3, body 0.2, due 0.0 a day
  500 cars  came by themselves  13.2 a day,  4.0% over 30 min ( 1.1% over 60),  3.2 min on average, 0.53 a day late | upkeep a day: ahead 12.2, fell due  0.0 | bays busy 54% | repairs 5.2, small codes 5.3, tires 2.5, body 0.3, due 0.0 a day
@@ -124,6 +130,7 @@ both, and every day alike (the calculation until 2026-12-30)
 
 a Saturday alone
  350 cars  came by themselves  11.5 a day,  2.9% over 30 min ( 0.7% over 60),  2.3 min on average, 0.33 a day late | upkeep a day: ahead  8.5, fell due  0.0 | bays busy 43% | repairs 4.9, small codes 4.6, tires 1.7, body 0.2, due 0.0 a day
+ 375 cars  came by themselves  12.2 a day,  3.5% over 30 min ( 1.0% over 60),  2.8 min on average, 0.43 a day late | upkeep a day: ahead  9.0, fell due  0.0 | bays busy 46% | repairs 5.2, small codes 5.0, tires 1.9, body 0.2, due 0.0 a day
  400 cars  came by themselves  13.2 a day,  4.2% over 30 min ( 1.3% over 60),  3.4 min on average, 0.56 a day late | upkeep a day: ahead  9.7, fell due  0.0 | bays busy 49% | repairs 5.6, small codes 5.3, tires 2.0, body 0.2, due 0.0 a day
  450 cars  came by themselves  14.8 a day,  6.0% over 30 min ( 1.9% over 60),  4.7 min on average, 0.89 a day late | upkeep a day: ahead 10.9, fell due  0.0 | bays busy 56% | repairs 6.3, small codes 5.9, tires 2.3, body 0.2, due 0.0 a day
  500 cars  came by themselves  16.3 a day,  7.6% over 30 min ( 2.6% over 60),  5.9 min on average, 1.23 a day late | upkeep a day: ahead 12.0, fell due  0.0 | bays busy 61% | repairs 7.0, small codes 6.5, tires 2.5, body 0.3, due 0.0 a day
@@ -132,6 +139,7 @@ a Saturday alone
 
 a repair takes 90 minutes on average, not 75
  350 cars  came by themselves  10.1 a day,  4.2% over 30 min ( 1.5% over 60),  3.3 min on average, 0.42 a day late | upkeep a day: ahead  8.6, fell due  0.0 | bays busy 44% | repairs 4.3, small codes 3.8, tires 1.8, body 0.2, due 0.0 a day
+ 375 cars  came by themselves  10.8 a day,  5.0% over 30 min ( 1.9% over 60),  4.0 min on average, 0.54 a day late | upkeep a day: ahead  9.2, fell due  0.0 | bays busy 47% | repairs 4.6, small codes 4.1, tires 1.9, body 0.2, due 0.0 a day
  400 cars  came by themselves  11.5 a day,  6.0% over 30 min ( 2.3% over 60),  4.8 min on average, 0.69 a day late | upkeep a day: ahead  9.8, fell due  0.0 | bays busy 50% | repairs 4.9, small codes 4.4, tires 2.0, body 0.2, due 0.0 a day
  450 cars  came by themselves  12.9 a day,  8.0% over 30 min ( 3.4% over 60),  6.5 min on average, 1.03 a day late | upkeep a day: ahead 11.0, fell due  0.0 | bays busy 56% | repairs 5.5, small codes 5.0, tires 2.3, body 0.2, due 0.0 a day
  500 cars  came by themselves  14.4 a day, 10.8% over 30 min ( 5.0% over 60),  9.0 min on average, 1.55 a day late | upkeep a day: ahead 12.2, fell due  0.0 | bays busy 63% | repairs 6.1, small codes 5.5, tires 2.5, body 0.3, due 0.0 a day
@@ -140,6 +148,7 @@ a repair takes 90 minutes on average, not 75
 
 every job takes a tenth longer
  350 cars  came by themselves  10.1 a day,  3.4% over 30 min ( 1.0% over 60),  2.7 min on average, 0.34 a day late | upkeep a day: ahead  8.6, fell due  0.0 | bays busy 43% | repairs 4.3, small codes 3.8, tires 1.8, body 0.2, due 0.0 a day
+ 375 cars  came by themselves  10.8 a day,  4.0% over 30 min ( 1.2% over 60),  3.1 min on average, 0.43 a day late | upkeep a day: ahead  9.2, fell due  0.0 | bays busy 47% | repairs 4.6, small codes 4.1, tires 1.9, body 0.2, due 0.0 a day
  400 cars  came by themselves  11.5 a day,  4.8% over 30 min ( 1.6% over 60),  3.8 min on average, 0.55 a day late | upkeep a day: ahead  9.8, fell due  0.0 | bays busy 50% | repairs 4.9, small codes 4.4, tires 2.0, body 0.2, due 0.0 a day
  450 cars  came by themselves  12.9 a day,  6.5% over 30 min ( 2.4% over 60),  5.2 min on average, 0.85 a day late | upkeep a day: ahead 11.0, fell due  0.0 | bays busy 56% | repairs 5.5, small codes 4.9, tires 2.3, body 0.2, due 0.0 a day
  500 cars  came by themselves  14.4 a day,  8.7% over 30 min ( 3.4% over 60),  7.0 min on average, 1.25 a day late | upkeep a day: ahead 12.2, fell due  0.0 | bays busy 62% | repairs 6.1, small codes 5.5, tires 2.5, body 0.2, due 0.0 a day

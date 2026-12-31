@@ -1,8 +1,8 @@
--- first_step_check.sql : did Chase's two rules of 2026-12-30 hold in the newest run of the twin depot? One row a question, with what the answer should be.
--- For the demo run after "The first step that is ready" (TO_PRODUCTION.md), once the draft files 0871 to 0896 are in and their switches are on. It only reads. Another run: put its id into the first line of WITH.
+-- first_step_check.sql : did Chase's rules of 2026-12-30 and 2026-12-31 hold in the newest run of the twin depot? One row a question, with what the answer should be.
+-- For the demo run after "The first step that is ready" (TO_PRODUCTION.md), once the draft files 0871 to 0897 are in and their switches are on. It only reads. Another run: put its id into the first line of WITH.
 -- psql -d DB -f first_step_check.sql, or the Supabase SQL editor.
 WITH run AS (SELECT sim_run_id AS id, sim_clock_start AS t0, sim_clock_current AS t1 FROM public.ottoq_sim_runs ORDER BY started_at DESC LIMIT 1),
-trips AS (SELECT d.vehicle_id, d.dispatched_at AS left_at, d.returning_started_at AS called_at, d.actual_return_at AS gate_at, d.return_trigger AS why, d.return_evidence->'open_codes' AS named
+trips AS (SELECT d.vehicle_id, d.dispatched_at AS left_at, d.returning_started_at AS called_at, d.actual_return_at AS gate_at, d.return_trigger AS why, d.return_evidence->'open_codes' AS named, (d.return_evidence->>'soc_at_decision')::numeric AS pct
             FROM public.ottoq_vehicle_dispatches d, run WHERE d.sim_run_id = run.id),
 codes AS (SELECT o.vehicle_id, o.code, o.since, o.closed_at, o.service, COALESCE(r.no_charge_before_repair, false) AS repair_first
             FROM public.ottoq_open_codes o JOIN run ON o.sim_run_id = run.id LEFT JOIN public.ottoq_dtc_response r ON r.dtc_code = o.code WHERE o.is_fault
@@ -36,5 +36,10 @@ answers(n, question, answer, should_be) AS (
   UNION ALL SELECT 6, 'calls home for a wash day alone (wash_cadence)', count(*)::text, '0' FROM trips WHERE why = 'wash_cadence'
   UNION ALL SELECT 7, 'calls home within 5 minutes of the car''s leaving, and their reasons', count(*) || COALESCE(' (' || string_agg(DISTINCT why, ', ') || ')', ''), 'few: 0882 cures those for one lost message' FROM trips WHERE called_at <= left_at + interval '5 minutes' AND why <> 'prime_inbound'
   UNION ALL SELECT 8, 'the register: ' || c.code || ', asked and refused', COALESCE(s.asked, 0) || ', ' || COALESCE(s.refused, 0), 'asked, and refused only if a step before it slipped'
-            FROM (VALUES ('HW.007.repair_before_charge'), ('HW.008.no_open_fault_on_the_road')) c(code) LEFT JOIN said s ON s.rule_code = c.code)
+            FROM (VALUES ('HW.007.repair_before_charge'), ('HW.008.no_open_fault_on_the_road')) c(code) LEFT JOIN said s ON s.rule_code = c.code
+  UNION ALL SELECT 9, 'calls home for a charge alone: how many, and the battery at the call, lowest, average and highest',
+            count(*) FILTER (WHERE own) || COALESCE(', ' || round(min(pct) FILTER (WHERE own), 1) || ', ' || round(avg(pct) FILTER (WHERE own), 1) || ', ' || round(max(pct) FILTER (WHERE own), 1) || '%', '')
+              || ' (in a night wave ' || count(*) FILTER (WHERE night) || ', for a long or cold way home ' || count(*) FILTER (WHERE NOT own AND NOT night) || ')',
+            'between 15 and 20% (return_latest_pct and return_earliest_pct), or between an owner''s own percentages. No night wave, and few for the way home'
+            FROM (SELECT t.*, why IN ('low_soc_reserve', 'ahead_of_rush') AS own, why IN ('surplus_to_demand', 'overnight_prestage') AS night FROM trips t WHERE why IN ('low_soc_reserve', 'ahead_of_rush', 'surplus_to_demand', 'overnight_prestage', 'critical_reserve')) c)
 SELECT question, answer, should_be FROM answers ORDER BY n, question;

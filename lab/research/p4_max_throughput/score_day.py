@@ -220,12 +220,12 @@ def read(db: str, hours: float, until: datetime | None = None, clock: bool = Fal
         # line, and the hours it had stood parked over its own line counted as a wait: 14 of 17 such waits on three days, up to 131 minutes. The planner's log has none of them.
         street = {} if rules.get("whatif_todays_calls") else dict(c.execute("""
             WITH trip AS (SELECT d.dispatch_id, d.vehicle_id, d.dispatched_at AS a, d.returning_started_at AS z,
-                                 %s + GREATEST(0, COALESCE((d.return_evidence->'lab_appointment'->>'keeps')::numeric, %s) - %s)
-                                 + %s * CEIL(COALESCE((d.return_evidence->>'eta_min')::numeric, (d.return_evidence->'lab_appointment'->>'drive_min')::numeric, d.return_eta_minutes, 20)) / 60.0 / v.battery_capacity_kwh * 100.0 AS line
+                                 GREATEST(%s, %s + GREATEST(0, COALESCE((d.return_evidence->'lab_appointment'->>'keeps')::numeric, %s) - %s)
+                                 + %s * CEIL(COALESCE((d.return_evidence->>'eta_min')::numeric, (d.return_evidence->'lab_appointment'->>'drive_min')::numeric, d.return_eta_minutes, 20)) / 60.0 / v.battery_capacity_kwh * 100.0) AS line
                             FROM ottoq_vehicle_dispatches d JOIN vehicles v ON v.id = d.vehicle_id WHERE d.sim_run_id = %s AND d.returning_started_at IS NOT NULL)
             SELECT t.dispatch_id, count(*) * %s FROM trip t JOIN ottoq_telemetry_packets q ON q.sim_run_id = %s AND q.vehicle_id = t.vehicle_id AND q.sim_clock_at >= t.a AND q.sim_clock_at < t.z
              WHERE q.speed_kmh < 1 AND q.soc_pct <= t.line GROUP BY 1""",
-            (rules.get("call_at_pct", 8.5), rules.get("floor_pct", 5.0), rules.get("floor_pct", 5.0), rules.get("plan_burn_kw", 6.5), run, rules["minutes_a_tick"], run)).fetchall())
+            (rules.get("return_by_pct", 0.0), rules.get("call_at_pct", 8.5), rules.get("floor_pct", 5.0), rules.get("floor_pct", 5.0), rules.get("plan_burn_kw", 6.5), run, rules["minutes_a_tick"], run)).fetchall())
         try:                                 # the planner's own count of the same minutes (rules 7), as a check
             noted = dict(c.execute("SELECT dispatch_id, parked_min FROM lab.at_line").fetchall())
         except psycopg.Error:

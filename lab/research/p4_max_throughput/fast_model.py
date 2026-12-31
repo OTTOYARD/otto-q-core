@@ -214,6 +214,10 @@ class Rules:
     plan_burn_kw: float = 6.5           # what a working car draws at most, to size its last drive home
     # when a car comes home
     call_at: float = 8.5                # battery at which a car may be called home to charge, plus what its own drive home uses (1.5 points on average)
+    call_by: float = 0.0                # above 0: the return percentage (rules 12: 15). A car is called home for a charge at this battery at the latest, at once and whatever the chargers do. 0: at call_at, for the next opening, as until rules 11
+    call_by_waits: float = 0.0          # ... 1: at this battery a car is called for the next opening, and works on until then, as it does at call_at
+    engine_reserve: float = 0.0         # the live engine's own reserve (rung 0 of the ladder), which its real cars need: at this battery plus 0.20 points for each minute of the drive home and one tick a car is called at once. 0: only what the car keeps at the gate (floor)
+    open_by: float = 0.0                # without appointments: from this battery down a car comes home while a charger stands open for it, an empty one that no car on its way home or waiting in the depot wants first, the emptiest car first. The engine's simple rule (draft 0897, public.ottoq_recall_naive_threshold_v1). 0: never early
     floor: float = 5.0                  # battery a car keeps when it reaches the gate ...
     delay_reserve_min: float = 90.0     # ... or more: what this many minutes of standing in traffic would use in this hour's weather, and 1% (p4_appointments.sql). 0: always the floor
     line_order: int = 1                 # which car at its line gets the next opening: 0 the one with the least time to spare (rules 6); 1 the one longest at its line; 2 the one parked longest there, after those with under 10 minutes to spare; 3 time to spare less the minutes parked
@@ -483,7 +487,8 @@ def of_day(s: dict) -> dict:
     if kw["demand"] in DOW:
         kw["next_day"] = (DOW.index(kw["demand"]) + 1) % 7 + 1      # the engine's plan of a Friday evening sees the Saturday
     kw["miles_a_day"] = 143.0 * r.get("work_kmh", 16.8) / 16.8
-    kw.update(early_min=r.get("early_min", 5.0), ahead_slack_min=r.get("ahead_slack_min", 30.0), ahead_rush_only=bool(r.get("ahead_rush_only", 0)))
+    kw.update(early_min=r.get("early_min", 5.0), ahead_slack_min=r.get("ahead_slack_min", 30.0), ahead_spare_posts=r.get("ahead_spare_posts", 3.0), ahead_rush_only=bool(r.get("ahead_rush_only", 0)),
+              call_by=r.get("return_by_pct", 0.0), call_by_waits=r.get("return_by_waits", 0.0))           # the return percentage, from rules 12 on
     if "night_calls" in r:                                  # the days before rules 7 all called cars home at night that no rider needed
         kw["night_surplus"] = bool(r["night_calls"])
     ten = r.get("rules", 0) >= 10                           # until rules 9 the engine's gate held a car with dirty sensors in the city while the depot looked busy. The scorer counts that wait from rules 9 on, so this model does too

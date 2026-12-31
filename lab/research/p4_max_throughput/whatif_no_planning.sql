@@ -1,7 +1,7 @@
 -- What if nobody planned the chargers? LAB ONLY; run last (run_p4.sh --rule strict --what-if no_planning). Never applied to production.
 --
--- The control for the planner. Every car comes home the moment its battery reaches its own line (8.5% plus what its drive home uses, so about
--- 10%), and nobody looks at whether a post will be open when it gets there. No early calls, no daily check-in, no calls at night. It is what
+-- The control for the planner. Every car comes home the moment its battery reaches its own line (from rules 12 on the return percentage, 15%; until rules
+-- 11 it was 8.5% plus what its drive home uses, so about 10%), and nobody looks at whether a post will be open when it gets there. No early calls, no daily check-in, no calls at night. It is what
 -- each car would do by itself. All else is the same as in every other day: the cars, the riders, the posts, the robots, the washes, the upkeep and
 -- the two service bays.
 --
