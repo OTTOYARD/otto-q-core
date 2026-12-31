@@ -1,0 +1,69 @@
+{
+ "rows": [
+  {
+   "cars": 450,
+   "size to plan with": 350,
+   "size to promise": 275,
+   "day": "Saturday",
+   "chargers": 30,
+   "cars a charger": 15.0,
+   "average wait": 3.5,
+   "longest wait": 24.0,
+   "within 30 minutes": 100.0,
+   "charges a day": 588,
+   "washes a day": 126,
+   "visits a day": 570,
+   "available": 91.3,
+   "chargers in use": 24.2,
+   "energy a day": 37.9,
+   "highest power": 2.4,
+   "rider hours met": 99.8,
+   "of all riders, least": 88,
+   "of all riders, most": 100,
+   "ready after the gate": 73,
+   "minutes to drive home": 24,
+   "minutes to drive home, 95 of 100": 49,
+   "minutes on a charger": 59,
+   "most inside in an hour": 84,
+   "runs": "03fa9600, c4933f1b",
+   "days played": 8,
+   "days in the usual air": 7,
+   "days of the fast model": 1008,
+   "of them met the standard": 997,
+   "average wait, fast model": 1.5,
+   "longest wait of any day, fast model": 264,
+   "within 30 minutes, fast model": 99.79,
+   "charges a day, fast model": 484,
+   "chargers in use, fast model": 19.8,
+   "visits a car a day, fast model": 1.04,
+   "miles a car a day, fast model": 154,
+   "weeks of the fast model": 144,
+   "called early, of 100": 67,
+   "called early over a week, of 100": 58,
+   "days played, by name": "1 Wednesday, 2 Fridays, 2 Saturdays and 2 Sundays",
+   "days of this name": 2,
+   "longest charge wait of all days": 24.0,
+   "charges over 30 minutes": 0,
+   "washes over 30 minutes": 1,
+   "longest wash wait": 53.0,
+   "bay jobs over 30 minutes": 1,
+   "longest bay wait": 40.0,
+   "battery at an early call": 17.2,
+   "battery at the other calls": 11.2,
+   "fleet without other parking": 145,
+   "battery at the call, middle": 15.4,
+   "battery at the call, most": 20.0,
+   "called over 20% battery, of 100": 0.0
+  }
+ ],
+ "meta": [
+  {
+   "label": "What it is",
+   "value": "The largest fleet that met the standard in a mild week, each day of the week at least 95 times in 100, and what the depot did on a Saturday with it, in the full twin (runs 03fa9600, c4933f1b). The highest power and the busiest hour at the gate are of all 8 days played with it, also the one that missed the standard. The waits and the calls are of the 7 days in the usual air of the season. The fast model's figures are the average day of 144 weeks."
+  },
+  {
+   "label": "Lab table read at",
+   "value": "2026-12-31T12:12:08+00:00"
+  }
+ ]
+}

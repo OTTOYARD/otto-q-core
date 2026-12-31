@@ -1,0 +1,26 @@
+{
+ "rows": [
+  {
+   "holds less, %": 4,
+   "cars": 425
+  },
+  {
+   "holds less, %": 10,
+   "cars": 400
+  },
+  {
+   "every charge longer, %": 3,
+   "cars": 425
+  }
+ ],
+ "meta": [
+  {
+   "label": "What it is",
+   "value": "The largest fleet for a mild week if each battery holds less than a new one, or if every charge takes longer. The fast model, 144 weeks for each size around the limit."
+  },
+  {
+   "label": "Lab table read at",
+   "value": "2026-12-31T12:12:08+00:00"
+  }
+ ]
+}

@@ -1,0 +1,62 @@
+{
+ "rows": [
+  {
+   "cars": 300,
+   "day": "Wednesday",
+   "at once, within 30 minutes": 20,
+   "at once, within 10 minutes": 10,
+   "hours tested": 8,
+   "least tried": 5
+  },
+  {
+   "cars": 300,
+   "day": "Saturday",
+   "at once, within 30 minutes": 15,
+   "at once, within 10 minutes": 5,
+   "hours tested": 8,
+   "least tried": 5
+  },
+  {
+   "cars": 400,
+   "day": "Wednesday",
+   "at once, within 30 minutes": 15,
+   "at once, within 10 minutes": 5,
+   "hours tested": 8,
+   "least tried": 5
+  },
+  {
+   "cars": 400,
+   "day": "Saturday",
+   "at once, within 30 minutes": 10,
+   "at once, within 10 minutes": 0,
+   "hours tested": 8,
+   "least tried": 5
+  },
+  {
+   "cars": 450,
+   "day": "Wednesday",
+   "at once, within 30 minutes": 15,
+   "at once, within 10 minutes": 0,
+   "hours tested": 8,
+   "least tried": 5
+  },
+  {
+   "cars": 450,
+   "day": "Saturday",
+   "at once, within 30 minutes": 5,
+   "at once, within 10 minutes": 0,
+   "hours tested": 8,
+   "least tried": 5
+  }
+ ],
+ "meta": [
+  {
+   "label": "What it is",
+   "value": "The emptiest cars on the road are all called home in one minute, on top of the calls of the day: the most of them with at least 95 in 100 on a charger within 30 minutes, and within 10, at the hour of the day at which that number is least (every third hour was played; 0 is fewer than the least that was tried). The fast model, 24 days for each number."
+  },
+  {
+   "label": "Lab table read at",
+   "value": "2026-12-31T12:12:08+00:00"
+  }
+ ]
+}

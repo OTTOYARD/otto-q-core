@@ -62,6 +62,22 @@ Full reasoning is in the template. The short version:
 | 5 | **One concern per file** | small migrations are reviewable and revertible; big ones are neither |
 | 6 | **Commit the file first, then apply it** | see `../../scripts/APPLYING.md` |
 | 7 | **Add an md5 guard** when replacing an existing function | proves you are replacing the body you think you are, instead of silently clobbering someone's hotfix |
+| 8 | **Undo the newest file first** — before you put a snapshot back, undo every later file that changed the same function | a snapshot holds a *whole* function: put back too early it also takes out what later files did to it, and undoing those files afterwards brings the old change half back, for example a function that reads a column which is gone |
+
+This says which files must be undone before `0872` (put your file's number in):
+
+```sql
+SELECT DISTINCT left(later.label, 4) AS undo_first
+  FROM public.ottoq_schema_snapshots mine
+  JOIN public.ottoq_schema_snapshots later
+    ON later.object_name = mine.object_name AND later.label > mine.label AND later.label ~ '^[0-9]{4}_pre$'
+ WHERE mine.label = '0872_pre'
+   AND EXISTS (SELECT 1 FROM public.ottoq_cert_lineage l WHERE l.name LIKE left(later.label, 4) || '\_%')  -- still applied
+ ORDER BY 1 DESC;
+```
+
+A file can also stand on a table, a dial or a function that an older one made. The `ROLLBACK` paragraph of `0871` to
+`0896` names both kinds.
 
 ### Honest note on rules 1, 2 and 7
 

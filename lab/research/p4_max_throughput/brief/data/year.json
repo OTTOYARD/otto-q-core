@@ -1,0 +1,80 @@
+{
+ "rows": [
+  {
+   "cars": 200,
+   "days of 100": 98.1,
+   "January days of 100": 88.0,
+   "within 30 minutes": 99.27
+  },
+  {
+   "cars": 250,
+   "days of 100": 96.6,
+   "January days of 100": 79.6,
+   "within 30 minutes": 98.45
+  },
+  {
+   "cars": 275,
+   "days of 100": 94.9,
+   "January days of 100": 72.8,
+   "within 30 minutes": 97.24
+  },
+  {
+   "cars": 300,
+   "days of 100": 91.7,
+   "January days of 100": 64.2,
+   "within 30 minutes": 95.51
+  },
+  {
+   "cars": 350,
+   "days of 100": 89.4,
+   "January days of 100": 57.7,
+   "within 30 minutes": 93.3
+  },
+  {
+   "cars": 400,
+   "days of 100": 81.0,
+   "January days of 100": 39.6,
+   "within 30 minutes": 87.16
+  },
+  {
+   "cars": 425,
+   "days of 100": 76.1,
+   "January days of 100": 30.6,
+   "within 30 minutes": 83.71
+  },
+  {
+   "cars": 450,
+   "days of 100": 71.4,
+   "January days of 100": 24.6,
+   "within 30 minutes": 80.88
+  },
+  {
+   "cars": 475,
+   "days of 100": 64.8,
+   "January days of 100": 19.4,
+   "within 30 minutes": 77.26
+  },
+  {
+   "cars": 500,
+   "days of 100": 51.0,
+   "January days of 100": 11.1,
+   "within 30 minutes": 69.94
+  },
+  {
+   "cars": 550,
+   "days of 100": 25.4,
+   "January days of 100": 2.3,
+   "within 30 minutes": 47.7
+  }
+ ],
+ "meta": [
+  {
+   "label": "What it is",
+   "value": "18 Nashville years in the fast model, 6570 days without a break, each with its own heat, cold and rain and the riders of its day of the week: the percent of them on which a fleet of this size met the standard, and the percent of all its charges that started within 30 minutes."
+  },
+  {
+   "label": "Lab table read at",
+   "value": "2026-12-31T12:12:08+00:00"
+  }
+ ]
+}

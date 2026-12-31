@@ -1,0 +1,27 @@
+{
+ "rows": [
+  {
+   "cars": 450,
+   "day": "Wednesday",
+   "chargers stopped": 5,
+   "from": "4:59 PM",
+   "to": "8:59 PM",
+   "within 30 minutes": 100.0,
+   "within 30 minutes without it": 100.0,
+   "longest": 21.0,
+   "longest without it": 21.0,
+   "rider hours met": 99.9,
+   "run": "76d9d458"
+  }
+ ],
+ "meta": [
+  {
+   "label": "What it is",
+   "value": "One simulated day in the full twin with a transformer that failed, and the same day without the failure."
+  },
+  {
+   "label": "Lab table read at",
+   "value": "2026-12-31T12:12:08+00:00"
+  }
+ ]
+}

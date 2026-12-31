@@ -1,0 +1,25 @@
+# The final days, one minute a tick, under rules 6: "[REC=1] <fleet> <seed> <tag> [run_p4.sh arguments]", in the order they are played, four at a time.
+# First the sizes that the fast model says hold on nearly every day of their kind: a normal weekday, a Saturday, a July and a January weekday.
+REC=1 625 171717 f6 --day mild
+REC=1 550 171717 f6sat --day saturday
+600 171717 f6jul --day july
+450 171717 f6jan --day january
+# the other days of the week, the hardest average day of the year, and the normal weekday again with other chances
+625 271828 f6 --day mild
+550 171717 f6sun --day sunday
+350 171717 f6jsat --day january_saturday
+575 171717 f6fri --day friday
+# what the planner is worth: the same normal weekday with nobody looking at the posts, and 300 cars as OTTO-Q calls them today; then a second Saturday
+625 171717 f6np --day mild --rule strict --what-if no_planning
+300 171717 f6td --day mild --rule checkin --what-if todays_calls
+550 271828 f6sat --day saturday
+625 314159 f6 --day mild
+# the size of the first goal on a normal weekday, the next size up, and a second July and January
+350 171717 f6 --day mild
+650 171717 f6 --day mild
+450 271828 f6jan --day january
+600 271828 f6jul --day july
+# if we are wrong: more miles, one operator's two models, a thirstier computer
+575 171717 f6m157 --day mild --miles 157
+550 171717 f6way --day mild --what-if all_waymo
+575 171717 f6c15 --day mild --what-if computer_15

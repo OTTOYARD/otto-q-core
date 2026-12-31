@@ -1,0 +1,62 @@
+{
+ "rows": [
+  {
+   "what": "cars_per_charger_industry",
+   "value": 6,
+   "words": "The ratio of vehicles to charging bays is about one to six. For 6,000 vehicles, around 1,000 charging bays. The vehicles are running 24/7, three to four times per day",
+   "who": "the chief executive of a maker of charging robots, December 2025",
+   "url": "https://ca.news.yahoo.com/recharge-those-robotaxis-more-robots-091401852.html",
+   "read": "2026-12-30"
+  },
+  {
+   "what": "cars_per_charger_paper",
+   "value": 7,
+   "words": "In the paper's model the chargers stop being the limit when about 14.3% of the fleet can charge at once, so 1 for each 7 cars. A car works for six hours at most, and a visit takes one hour",
+   "who": "a research paper on robotaxi fleets, November 2026",
+   "url": "https://arxiv.org/abs/2611.07699",
+   "read": "2026-12-30"
+  },
+  {
+   "what": "fares_a_car_a_day",
+   "value": 384,
+   "words": "An annualized revenue run rate of $350 million as of December 2025, and about 2,500 cars in November 2025",
+   "who": "a review of the year that cites press reports, December 2025. The price a car is our own division",
+   "url": "https://www.thedriverlessdigest.com/p/waymos-2025-year-in-review-the-year",
+   "read": "2026-12-30"
+  },
+  {
+   "what": "fares_an_hour_low",
+   "value": 16,
+   "words": "An annualized revenue run rate of $350 million as of December 2025, and about 2,500 cars in November 2025: about $384 a car a day. That is $16 for each hour of a day of 24 hours in service, and $24 for each hour of 16",
+   "who": "a review of the year that cites press reports, December 2025. The price an hour is our own division",
+   "url": "https://www.thedriverlessdigest.com/p/waymos-2025-year-in-review-the-year",
+   "read": "2026-12-30"
+  },
+  {
+   "what": "fares_an_hour_high",
+   "value": 24,
+   "words": "An annualized revenue run rate of $350 million as of December 2025, and about 2,500 cars in November 2025: about $384 a car a day. That is $16 for each hour of a day of 24 hours in service, and $24 for each hour of 16",
+   "who": "a review of the year that cites press reports, December 2025. The price an hour is our own division",
+   "url": "https://www.thedriverlessdigest.com/p/waymos-2025-year-in-review-the-year",
+   "read": "2026-12-30"
+  },
+  {
+   "what": "rides_a_car_a_day",
+   "value": 18.9,
+   "words": "More than 925,000 rides a week on more than 7,000 cars",
+   "who": "press reports on one large service, December 2026",
+   "url": "https://evxl.co/2026/12/23/waymo-2026-15-cities-7000-vehicles-925000-weekly-rides/",
+   "read": "2026-12-29"
+  }
+ ],
+ "meta": [
+  {
+   "label": "What it is",
+   "value": "Figures that others have published, for scale. Each has its address and the day it was read."
+  },
+  {
+   "label": "Lab table read at",
+   "value": "2026-12-31T12:12:08+00:00"
+  }
+ ]
+}

@@ -1,0 +1,443 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="freeform">
+<style>
+.cap{max-width:1040px;margin:0 auto;color:var(--color-fg);font-family:var(--font-anthropic-sans);font-size:var(--cds-font-size-body);line-height:1.55}
+.cap h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:clamp(30px,5vw,46px);line-height:1.08;margin:8px 0 14px;max-width:20ch}
+.cap h2{font-family:var(--font-anthropic-serif);font-weight:400;font-size:clamp(21px,3vw,27px);line-height:1.2;margin:0 0 4px}
+.cap p{margin:0 0 10px;max-width:68ch}
+.cap .lead{font-size:clamp(17px,2.2vw,20px);line-height:1.5;max-width:60ch}
+.cap .lead b{font-weight:var(--cds-font-weight-medium)}
+.cap .note,.cap .sub{color:var(--color-fg-muted)}
+.cap .note{margin-top:16px;max-width:76ch}
+.cap section{margin-top:44px}
+.cap .keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px 28px;margin:26px 0 0;padding:18px 0;border-block:1px solid var(--color-border-line)}
+.cap .keys div{min-width:0}
+.cap .keys b{display:block;font-family:var(--font-anthropic-serif);font-weight:400;font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums}
+.cap .keys span{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.cap .chart{position:relative;min-height:300px;margin-top:12px}
+.cap .short{min-height:210px}
+.cap .three{min-height:138px}
+.cap .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:44px 48px}
+.cap .two section{margin-top:0;min-width:0}
+.cap svg{display:block;width:100%;overflow:visible}
+.cap svg text{font-family:var(--font-anthropic-sans);font-size:12.5px;fill:var(--cds-text-secondary);font-variant-numeric:tabular-nums}
+.cap svg .strong{fill:var(--color-fg);font-size:14px}
+.cap svg .grid{stroke:var(--cds-chart-grid);stroke-width:1}
+.cap svg .axis{stroke:var(--cds-chart-axis);stroke-width:1}
+.cap svg .limit{stroke:var(--cds-chart-status-critical);stroke-width:1.5}
+.cap .tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:8px 10px;font-size:var(--cds-font-size-caption);line-height:1.45;color:var(--color-fg);max-width:250px;z-index:2}
+.cap .scroll{overflow-x:auto;margin-top:12px}
+.cap table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.cap th,.cap td{text-align:left;padding:9px 14px 9px 0;border-bottom:1px solid var(--color-border-line);vertical-align:top}
+.cap th{color:var(--color-fg-muted);font-weight:var(--cds-font-weight-medium);font-size:var(--cds-font-size-caption)}
+.cap .num{text-align:right;white-space:nowrap}
+.cap .small{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);line-height:1.45}
+.cap #planner [data-draw="planner"] td:nth-child(3){min-width:210px}
+.cap .heat .ok{color:var(--color-fg);font-weight:600;background:color-mix(in srgb,var(--cds-chart-status-good,#2f8f5b) 16%,transparent)}
+.cap .heat th.num,.cap .heat td.num{padding-right:12px}
+.cap #week .num{padding-right:7px}.cap #week td{font-size:14px;line-height:1.5}
+@media (max-width:520px){.cap #week .tick{display:none}.cap #surge th.num{white-space:normal}.cap #surge .num{padding-right:6px}.cap #surge td{font-size:14px}.cap #income .wide{display:none}.cap #income th.num,.cap #income td.num{white-space:normal;padding-right:8px}.cap #income td{font-size:14px}}
+.cap ul{margin:12px 0 0;padding:0 0 0 18px;max-width:76ch;list-style:disc outside}
+.cap li{margin:0 0 6px}
+.cap a{color:inherit;text-underline-offset:3px}
+.cap details{margin-top:12px}
+.cap summary{cursor:pointer;padding:10px 0}
+@media print{.cap header .lead{max-width:70ch}.cap header .note{max-width:92ch;margin-top:12px}.cap section{break-inside:avoid;margin-top:20px}.cap #stands{break-inside:auto}.cap h2,.cap .sub,.cap summary{break-after:avoid}.cap li,.cap tr,.cap .sub,.cap .note,.cap .whole{break-inside:avoid}
+.cap .keys{grid-template-columns:repeat(4,1fr)}.cap .chart,.cap .short,.cap .three{min-height:0}.cap .tip{display:none}}
+</style>
+<article class="cap" data-read lang="en">
+<header id="top" data-embeddable>
+<h1 id="title">How many robotaxis one depot can look after</h1>
+<p class="lead">In simulation, a depot with <b data-draw="n" data-source="headline" data-field="chargers" data-row="0">—</b> fast chargers, 3 wash bays and 2 service bays looks after a fleet of about <b data-draw="n" data-source="headline" data-field="cars" data-row="0">—</b> robotaxis in a mild week. At least 95 in 100 charges and washes start within 30 minutes of when the car is at the depot and free for them. The drive home, about <span data-draw="n" data-source="headline" data-field="minutes to drive home" data-row="0">—</span> minutes, comes before that. <span data-draw="edge" data-source="edge">—</span> The <span data-draw="n" data-source="headline" data-field="cars" data-row="0">—</span> also need every input of the simulation to be right, and nobody has measured these inputs at a real depot. Until then, in mild weather the size to plan with is <b data-draw="n" data-source="headline" data-field="size to plan with" data-row="0">—</b> and the size to promise is <b data-draw="n" data-source="headline" data-field="size to promise" data-row="0">—</b>. <span data-draw="winter" data-source="year">—</span></p>
+<p class="note"><b>These are simulated days.</b> OTTO-Q has not run a real depot yet. The planner and other changes that these days use are not in the live software yet. As it is today, the software would not reach this number.</p>
+<p class="note">OTTO-Q, OTTOYARD's software, calls each car home and plans its charge, its wash and its repairs. At each charger a robot plugs the car in, and it cleans the cabin and the sensors during the charge. Two programs play the days. A fast model plays whole weeks and years. The full twin plays single days, with every car, stall and robot, minute by minute.</p>
+<p class="note">By the same standard the most is <b data-draw="n" data-source="kinds" data-field="largest" data-where="kind=July week">—</b> cars in a July week and <b data-draw="n" data-source="kinds" data-field="largest" data-where="kind=January week">—</b> in a January week. <span data-draw="allyear" data-source="year">—</span></p>
+<p class="note" data-draw="fulldays" data-source="headline"></p>
+<div class="keys" id="keys">
+<div><b data-draw="n" data-f="one" data-source="headline" data-field="cars a charger" data-row="0">—</b><span>cars for each fast charger</span></div>
+<div><b data-draw="n" data-source="headline" data-field="charges a day" data-row="0">—</b><span>charges on a <span data-draw="t" data-source="headline" data-field="day" data-row="0">—</span>, each to 100%. On an average day it is about <span data-draw="n" data-source="headline" data-field="charges a day, fast model" data-row="0">—</span></span></div>
+<div><b data-draw="n" data-f="pct" data-source="headline" data-field="available" data-row="0">—</b><span>of the day a car is away from the depot, or charged and ready to go</span></div>
+<div><b data-draw="n" data-f="one" data-source="headline" data-field="energy a day" data-row="0">—</b><span>MWh on a <span data-draw="t" data-source="headline" data-field="day" data-row="0">—</span>. The highest quarter hour of the <span data-draw="n" data-source="headline" data-field="days played" data-row="0">—</span> full days draws <span data-draw="n" data-f="one" data-source="headline" data-field="highest power" data-row="0">—</span> MW</span></div>
+</div>
+<p class="note" style="margin-bottom:0"><b>Four conditions belong to this number.</b> The page says below what changes without each of them.</p>
+<ul class="note" style="margin-top:6px"><li>At night up to <span data-draw="n" data-source="needs" data-field="value" data-where="what=Places to park away from the depot, at night">—</span> cars park away from the depot.</li><li>Rain does not send cars to the depot for a sensor clean.</li><li>Each fault calls its car home at once. About half of the faults end at the charger, with a sensor clean, a restart or a quick look.</li><li>Technicians are on duty at every hour, and the parts are there.</li></ul>
+</header>
+
+<section id="sure" data-embeddable>
+<h2>How sure each size is</h2>
+<p class="sub"><span data-draw="n" data-source="overall" data-field="inputs" data-row="0">—</span> inputs of these days are estimates: miles, energy, the minutes of a charge, broken chargers, late cars, repairs and more. The fast model changed all of them at the same time, in <span data-draw="n" data-source="overall" data-field="sets" data-row="0">—</span> cases. In how many of the cases does each fleet still meet the standard in a mild week?</p>
+<div class="chart short" data-draw="held" data-source="held"></div>
+<p class="note" data-draw="promise" data-source="wear"></p>
+<p class="note" data-draw="overall" data-source="overall"></p>
+</section>
+
+<section id="waits" data-embeddable>
+<h2>Waits stay short until the chargers are full</h2>
+<p class="sub">Minutes a car waits for a charger on an average day of a mild week, by the size of the fleet. Each size is the average of <span data-draw="n" data-source="waits" data-field="days" data-row="0">—</span> days or more in the fast model. <span data-draw="next" data-source="week"></span></p>
+<div class="chart" data-draw="waits" data-source="waits"></div>
+</section>
+
+<section id="income" data-embeddable>
+<h2>More cars work more hours, but past the limit they wait</h2>
+<p class="sub">An average day of a mild week in the fast model, by the size of the fleet. The fares are an estimate, not a result of the simulation. They are the hours that all cars work for riders, at $<span data-draw="n" data-source="outside" data-field="value" data-where="what=fares_an_hour_low">—</span> to $<span data-draw="n" data-source="outside" data-field="value" data-where="what=fares_an_hour_high">—</span> an hour. The cars' owners take them in, before any cost. We worked out this price from <a href="https://www.thedriverlessdigest.com/p/waymos-2025-year-in-review-the-year">public figures of one large service</a>: about $<span data-draw="n" data-source="outside" data-field="value" data-where="what=fares_a_car_a_day">—</span> a car a day, over 24 hours or over 16.</p>
+<div class="scroll"><table data-source="waits" data-row-key="cars">
+<thead><tr><th data-field="cars" class="num">Cars</th><th data-field="average" class="num">Average wait</th><th data-field="longest" class="num">Longest of a day</th><th data-field="over 30 minutes a day" class="num wide">Over 30 min, cars a day</th><th data-field="visits a day" class="num wide">Visits a day</th><th data-field="hours of work a day" class="num">Hours of work a day</th><th data-field="fares a day, low" class="num">Fares a day, an estimate</th></tr></thead>
+<tbody data-draw="income"></tbody></table></div>
+<p class="note" data-draw="choice" data-source="waits"></p>
+</section>
+
+<section>
+<div class="two">
+<section id="week" data-embeddable>
+<h2>The weekend decides the size</h2>
+<p class="sub">Riders ask for the most cars on Friday and Saturday, and the batteries catch up on Sunday. Of 100 Mondays, Tuesdays and so on in the fast model, how many met the standard.</p>
+<div class="scroll"><table class="heat" data-source="week" data-row-key="cars">
+<thead><tr><th data-field="cars">Cars</th><th data-field="Monday" class="num">Mon</th><th data-field="Tuesday" class="num">Tue</th><th data-field="Wednesday" class="num">Wed</th><th data-field="Thursday" class="num">Thu</th><th data-field="Friday" class="num">Fri</th><th data-field="Saturday" class="num">Sat</th><th data-field="Sunday" class="num">Sun</th></tr></thead>
+<tbody data-draw="week"></tbody></table></div>
+<p class="sub">A size counts when each day of the week meets the standard at least 95 times in 100.</p>
+</section>
+<section id="kinds" data-embeddable>
+<h2>Heat and cold hold fewer cars</h2>
+<p class="sub">The largest fleet that met the standard by season, each day of the week at least 95 times in 100, in the fast model.</p>
+<div class="chart three" data-draw="kinds" data-source="kinds"></div>
+<p class="note" data-draw="january" data-source="january"></p>
+</section>
+</div>
+</section>
+
+<section>
+<div class="two">
+<section id="year" data-embeddable>
+<h2>What a whole year holds</h2>
+<p class="sub">Of 100 days of a Nashville year, with its cold, heat and weekends, the days on which each fleet size met the standard, in the fast model. Rain makes the drives home later here, but it sends no car home for a sensor clean.</p>
+<div class="chart short" data-draw="year" data-source="year"></div>
+<p class="note" data-draw="allyear" data-source="year"></p>
+</section>
+<section id="months" data-embeddable>
+<h2>Winter is the weak season</h2>
+<p class="sub">The same years in the fast model with <span data-draw="n" data-source="months" data-field="cars" data-row="0">—</span> cars. Of 100 days of each month, the days that met the standard. In the cold a battery charges slowly, and the cabin's heat uses more energy.</p>
+<div class="chart short" data-draw="months" data-source="months"></div>
+</section>
+</div>
+</section>
+
+<section>
+<div class="two">
+<section id="hours" data-embeddable>
+<h2>A car spends <span data-draw="n" data-source="hours" data-field="minutes a day" data-where="part=In line for a charger or a service">—</span> min of its day in line</h2>
+<p class="sub">Where the 24 hours of an average car go, with <span data-draw="n" data-source="headline" data-field="cars" data-row="0">—</span> cars. The average of the <span data-draw="n" data-source="headline" data-field="days of this name" data-row="0">—</span> <span data-draw="t" data-source="headline" data-field="day" data-row="0">—</span>s that the full twin played.</p>
+<div class="chart short" data-draw="hours" data-source="hours"></div>
+</section>
+<section id="needs" data-embeddable>
+<h2>What the depot needs around it</h2>
+<p class="sub">With <span data-draw="n" data-source="headline" data-field="cars" data-row="0">—</span> cars. The depot cannot do without the first of these. With no parking elsewhere it would keep only about <span data-draw="n" data-source="headline" data-field="fleet without other parking" data-row="0">—</span> cars, because at 3 AM riders need few cars and the depot has 131 places.</p>
+<div class="scroll"><table data-source="needs" data-row-key="what">
+<thead><tr><th data-field="what">Need</th><th data-field="value" class="num">How much</th></tr></thead>
+<tbody data-draw="needs"></tbody></table></div>
+</section>
+</div>
+</section>
+
+<section id="planner" data-embeddable>
+<h2>When each car comes home decides how many cars fit</h2>
+<p class="sub">Here each car that only needs a charge comes home when a charger will be free for it, day and night. <span data-draw="atonce" data-source="visits">—</span> On the hardest day <span data-draw="n" data-f="one" data-source="headline" data-field="chargers in use" data-row="0">—</span> of the 30 chargers are charging on average, and over the whole week about <span data-draw="n" data-source="headline" data-f="int" data-field="chargers in use, fast model" data-row="0">—</span>. The chart has the largest fleet for a mild week in the fast model, by the way a car is called home. The marked bar is the rule of this page.</p>
+<div class="chart short" data-draw="calls" data-source="calls"></div>
+<p class="note" data-draw="limit" data-source="headline"></p>
+<p class="sub">Why the cars come home, of 100 visits on an average day of a mild week with <span data-draw="n" data-source="headline" data-field="cars" data-row="0">—</span> cars, in the fast model. A car that comes for another reason charges on the same visit:</p>
+<div class="scroll"><table data-source="visits" data-row-key="why">
+<thead><tr><th data-field="why">Why a car comes home</th><th data-field="of 100 visits" class="num">Of 100 visits</th><th data-field="battery at the call" class="num">Battery at the call</th></tr></thead>
+<tbody data-draw="visits"></tbody></table></div>
+<div class="whole">
+<p class="sub" style="margin-top:22px">The same day, played in full and minute by minute. Only the way that a car is called home differs:</p>
+<div class="scroll"><table data-source="planner" data-row-key="rule,cars,day">
+<thead><tr><th data-field="cars" class="num">Cars</th><th data-field="day">Day</th><th data-field="rule">When a car comes home</th><th data-field="within 30 minutes" class="num">Charger within 30 min</th><th data-field="average" class="num">Average wait</th><th data-field="longest" class="num">Longest wait</th></tr></thead>
+<tbody data-draw="planner"></tbody></table></div>
+</div>
+</section>
+
+<section id="surge" data-embeddable>
+<h2>A full depot has little room for a crowd</h2>
+<p class="sub">At 5 PM on a mild weekday the emptiest cars are all called home in the same minute, on top of the calls of the day. Of 100 of them, how many have a charger within 30 minutes, in the fast model. <span data-draw="same" data-source="surge"></span></p>
+<div class="scroll"><table class="heat" data-source="surge" data-row-key="cars">
+<thead><tr><th data-field="cars">Cars in the fleet</th><th data-field="10 at once" class="num">10 at once</th><th data-field="20 at once" class="num">20 at once</th><th data-field="30 at once" class="num">30 at once</th><th data-field="40 at once" class="num">40 at once</th><th data-field="60 at once" class="num">60 at once</th></tr></thead>
+<tbody data-draw="surge"></tbody></table></div>
+<p class="note" data-draw="anyhour" data-source="anyhour"></p>
+<p class="note" data-draw="crowd" data-source="crowd"></p>
+<p class="note" data-draw="outage" data-source="outage"></p>
+<p class="note" data-draw="broken" data-source="broken"></p>
+</section>
+
+<section id="range" data-embeddable>
+<h2>What would change the number</h2>
+<p class="sub">The largest fleet for a mild week in the fast model, if one input is different. With the inputs of this page it is <span data-draw="n" data-source="range" data-field="against" data-row="0">—</span> cars, the line in the chart. These sizes count the chargers and the wash bays only.<span data-draw="needbays" data-source="bays"></span></p>
+<div class="chart" data-draw="range" data-source="range"></div>
+<p class="note" data-draw="worn" data-source="wear"></p>
+<p class="note" data-draw="rain" data-source="conditions"></p>
+<p class="note" data-draw="codes" data-source="conditions"></p>
+</section>
+
+<section id="scale" data-embeddable>
+<h2>For scale</h2>
+<ul>
+<li>Others plan fewer cars for each charger: <a href="https://ca.news.yahoo.com/recharge-those-robotaxis-more-robots-091401852.html">about <span data-draw="n" data-source="outside" data-field="value" data-where="what=cars_per_charger_industry">—</span></a>, by the word of a maker of charging robots, and <a href="https://arxiv.org/abs/2611.07699">about <span data-draw="n" data-source="outside" data-field="value" data-where="what=cars_per_charger_paper">—</span></a> in the model of a research paper of 2026. For 30 chargers that is <span data-draw="n" data-source="scale" data-field="industry" data-row="0">—</span> to <span data-draw="n" data-source="scale" data-field="paper" data-row="0">—</span> cars. In the paper a car drives for six hours at most and then stays for one hour. Here a car drives about <span data-draw="n" data-source="headline" data-field="miles a car a day, fast model" data-row="0">—</span> miles on an average day, the drive home included, comes home about once a day and charges for about an hour. So each charger serves more cars.</li>
+<li>One large U.S. robotaxi service reports <a href="https://evxl.co/2026/12/23/waymo-2026-15-cities-7000-vehicles-925000-weekly-rides/">more than 925,000 rides a week on more than 7,000 cars</a>, which is about <span data-draw="n" data-source="outside" data-field="value" data-where="what=rides_a_car_a_day">—</span> rides a car a day. At that rate the fleet above would give about <span data-draw="n" data-source="scale" data-field="rides" data-row="0">—</span> rides a day. This is an estimate, not a result of the simulation.</li>
+<li>With this fleet, about <span data-draw="n" data-source="headline" data-field="most inside in an hour" data-row="0">—</span> cars pass the gate, in or out, in the busiest hour.</li>
+</ul>
+</section>
+
+<section id="judged" data-embeddable>
+<h2>How the days are judged</h2>
+<p class="note">A day meets the standard when at least 95 in 100 charges and washes start within 30 minutes, riders get at least 97 in 100 of the car-hours they ask for from 8 AM to 10 PM, and no car runs out of battery. On a very cold day the cars could not give riders that much even with a charger for every car. Then the mark is 97 in 100 of what they could give. A fleet meets the standard when each day of the week does so at least 95 times in 100. What riders ask for counts up to 90% of the fleet at one time. On the full days with this fleet, riders got <span data-draw="n" data-source="headline" data-field="of all riders, least" data-row="0">—</span> to <span data-draw="n" data-source="headline" data-field="of all riders, most" data-row="0">—</span> in 100 of everything that they asked for. If a wash comes due while a car is out, the car gets it on its next visit, and that time does not count as a wait.</p>
+<p class="note">The 30 minutes run from when a car is at the depot and free for the work, to when the work starts. A car that must stand in the city until a charger is free waits from then on, and so does a car that drives on with dirty sensors. The drive home comes before that. It takes <span data-draw="n" data-source="headline" data-field="minutes to drive home" data-row="0">—</span> minutes on average, and up to <span data-draw="n" data-source="headline" data-field="minutes to drive home, 95 of 100" data-row="0">—</span> for 95 of 100 cars. A charge then takes about <span data-draw="n" data-source="headline" data-field="minutes on a charger" data-row="0">—</span> minutes, and a car is ready about <span data-draw="n" data-source="headline" data-field="ready after the gate" data-row="0">—</span> minutes after it comes through the gate. A fast model played <span data-draw="n" data-source="headline" data-field="weeks of the fast model" data-row="0">—</span> mild weeks, in runs of 12 weeks without a break, and this fleet met the standard on <span data-draw="n" data-source="headline" data-field="of them met the standard" data-row="0">—</span> of <span data-draw="n" data-source="headline" data-field="days of the fast model" data-row="0">—</span> days. The longest wait of all those days was <span data-draw="n" data-source="headline" data-field="longest wait of any day, fast model" data-row="0">—</span> minutes.</p>
+<p class="note"><span data-draw="edgeall" data-source="edge"></span><span data-draw="hard" data-source="hard"></span></p>
+<p class="note" data-draw="bays" data-source="bays"></p>
+<p class="note">In the full twin OTTO-Q itself decides. The fast model is a simpler copy of the same rules, without OTTO-Q. The figures by week, season, month and year, the crowd table and the comparisons come from it. <span data-draw="twins" data-source="twins"></span></p>
+</section>
+
+<section id="stands">
+<h2>What the figures stand on</h2>
+<p class="sub">If one of these is wrong, the size changes. The fares are an estimate, and no cost is computed. There is no real depot to measure yet, so no figure is from one.</p>
+<details open><summary>The main assumptions</summary><ul data-draw="assumptions" data-source="assumptions"></ul></details>
+</section>
+</article>
+
+<script>
+const F = {int: d3.format(',.0f'), one: d3.format(',.1~f'), pct: (v) => d3.format('.0f')(v) + '%', raw: String};
+const LIMIT = 30;                                                                     // minutes: the owner's standard
+const rows = (id) => { const g = dash.data(id); return g.status === 'ok' && Array.isArray(g.data) ? g.data : null; };
+
+dash.calc('scale', {inputs: ['headline', 'outside'], title: 'The same 30 chargers by the ratios of others, and rides a day', description: 'Chargers times the cars a charger that others report, and the fleet times the rides a car a day reported for one large service.',
+  fn: (headline, outside) => { const v = (k) => +outside.find((r) => r.what === k).value, h = headline[0];
+    return [{industry: h.chargers * v('cars_per_charger_industry'), paper: h.chargers * v('cars_per_charger_paper'), rides: Math.round(h.cars * v('rides_a_car_a_day') / 100) * 100}]; }});
+
+dash.draw('n', (el) => {
+  const all = rows(el.dataset.source), want = [...new URLSearchParams(el.dataset.where || '')];
+  const r = all && all.find((x) => want.every(([k, v]) => String(x[k]) === v)), v = r ? r[el.dataset.field] : null;
+  el.textContent = v === null || v === undefined ? '—' : F[el.dataset.f || (Number.isInteger(+v) ? 'int' : 'one')](+v);
+});
+
+dash.draw('t', (el) => { const all = rows(el.dataset.source), r = all && all[+el.dataset.row || 0]; el.textContent = r ? String(r[el.dataset.field]) : '—'; });
+
+function failed(el, id) {                                                            // the words in place of a chart that has no data
+  const g = dash.data(id);
+  if (g.status === 'ok' && g.data.length) return false;
+  el.textContent = g.status === 'loading' ? '' : 'No figures for this part yet.';
+  return true;
+}
+function tip(el) { const t = document.createElement('div'); t.className = 'tip'; t.hidden = true; el.append(t);
+  return {show(x, y, lines) { t.replaceChildren(...lines.map((s, i) => { const p = document.createElement('div'); p.textContent = s; if (!i) p.style.fontWeight = 600; return p; })); t.hidden = false;
+      t.style.left = Math.max(0, Math.min(el.clientWidth - t.offsetWidth, x + 12)) + 'px'; t.style.top = Math.max(0, y - t.offsetHeight - 10) + 'px'; }, hide() { t.hidden = true; }}; }
+
+// minutes against a count: lines for the average, for 95 of 100 and for the longest wait of an average day, named at their right ends, and the 30-minute limit
+function minutes(el, data, x, unit, label, mark) {
+  if (!el.clientWidth) return;
+  el.replaceChildren();
+  const S = [['longest', 'Longest of a day'], ['95 of 100', '95 of 100 cars'], ['average', 'Average']], W = el.clientWidth, narrow = W < 560, H = narrow ? 300 : 360;
+  const m = {t: mark ? 30 : 16, r: narrow ? 122 : 128, b: 44, l: 38}, top = d3.max(data, (r) => +r.longest);
+  const X = d3.scaleLinear().domain(d3.extent(data, (r) => +r[x])).range([m.l + 8, W - m.r]), Y = d3.scaleLinear().domain([0, Math.max(40, top * 1.06)]).nice().range([H - m.b, m.t]);
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', label);
+  for (const v of Y.ticks(5)) { svg.append('line').attr('class', 'grid').attr('x1', m.l).attr('x2', W - m.r + 6).attr('y1', Y(v)).attr('y2', Y(v)); svg.append('text').attr('x', m.l - 8).attr('y', Y(v) + 4).attr('text-anchor', 'end').text(v); }
+  let last = -99;
+  for (const r of data) { const at = X(+r[x]); if (at - last < 34) continue; last = at; svg.append('text').attr('x', at).attr('y', H - m.b + 20).attr('text-anchor', 'middle').text(F.int(+r[x])); }
+  svg.append('text').attr('x', (m.l + W - m.r) / 2).attr('y', H - 4).attr('text-anchor', 'middle').text(unit);
+  svg.append('line').attr('class', 'limit').attr('x1', m.l).attr('x2', W - m.r + 6).attr('y1', Y(LIMIT)).attr('y2', Y(LIMIT));
+  if (mark) { svg.append('line').attr('class', 'axis').attr('x1', X(mark)).attr('x2', X(mark)).attr('y1', 20).attr('y2', H - m.b); const says = svg.append('text').attr('class', 'strong').attr('x', X(mark) - 6).attr('y', 14).attr('text-anchor', 'end').text(`${F.int(mark)} cars: the largest that holds`);
+    if (says.node().getComputedTextLength() > X(mark) - 6) says.attr('x', 0).attr('text-anchor', 'start'); }
+  const ends = [...S.map(([k, name], i) => ({name, i, y: Y(+data[data.length - 1][k])})), {name: '30 min: the limit', i: -1, y: Y(LIMIT)}].sort((a, b) => a.y - b.y);
+  for (let i = 1; i < ends.length; i++) ends[i].y = Math.max(ends[i].y, ends[i - 1].y + 17);
+  S.forEach(([k], i) => {
+    svg.append('path').attr('fill', 'none').attr('stroke-width', 2).style('stroke', dash.colors[i]).attr('d', d3.line((r) => X(+r[x]), (r) => Y(+r[k]))(data));
+    svg.selectAll(null).data(data).join('circle').attr('cx', (r) => X(+r[x])).attr('cy', (r) => Y(+r[k])).attr('r', 4).style('fill', dash.colors[i]).style('stroke', 'var(--color-bg)').attr('stroke-width', 2);
+  });
+  for (const e of ends) {
+    if (e.i < 0) svg.append('line').attr('class', 'limit').attr('x1', W - m.r + 10).attr('x2', W - m.r + 20).attr('y1', e.y).attr('y2', e.y);
+    else svg.append('circle').attr('cx', W - m.r + 15).attr('cy', e.y).attr('r', 4).style('fill', dash.colors[e.i]);
+    svg.append('text').attr('x', W - m.r + 24).attr('y', e.y + 4).text(e.name);
+  }
+  const t = tip(el), hair = svg.append('line').attr('class', 'axis').attr('y1', m.t).attr('y2', H - m.b).attr('visibility', 'hidden');
+  const at = (ev) => { const [px] = d3.pointer(ev, svg.node()), r = d3.least(data, (q) => Math.abs(X(+q[x]) - px)); hair.attr('x1', X(+r[x])).attr('x2', X(+r[x])).attr('visibility', 'visible');
+    t.show(X(+r[x]), Y(+r['95 of 100']), [`${F.int(+r[x])} ${unit.toLowerCase()}`, `Average ${F.one(+r.average)} min`, `95 of 100 within ${F.one(+r['95 of 100'])} min`, `Longest of an average day ${F.int(+r.longest)} min`, `${F.one(+r['within 30 minutes'])} in 100 within 30 min`]); };
+  svg.append('rect').attr('x', m.l).attr('y', 0).attr('width', W - m.l - m.r + 12).attr('height', H - m.b).attr('fill', 'transparent').on('pointermove pointerdown', at).on('pointerleave', () => { hair.attr('visibility', 'hidden'); t.hide(); });
+}
+dash.draw('waits', (el) => { if (failed(el, 'waits')) return; const d = [...rows('waits')].sort((a, b) => a.cars - b.cars), z = d[d.length - 1];
+  minutes(el, d, 'cars', 'Cars the depot looks after', `The wait for a charger by fleet size. The average is ${d[0].average} minutes at ${d[0].cars} cars and ${z.average} at ${z.cars}. The longest wait of an average day is ${d[0].longest} minutes at ${d[0].cars} cars and ${z.longest} at ${z.cars}.`, +((rows('headline') || [])[0] || {}).cars || 0); });
+// the first size that fails, and the day of the week on which it does
+dash.draw('next', (el) => { const h = (rows('headline') || [])[0], all = [...(rows('week') || [])].sort((a, b) => a.cars - b.cars), r = h && all.find((x) => +x.cars > +h.cars && x['meets the standard'] !== 'yes');
+  if (!r) { el.textContent = ''; return; }
+  const day = d3.least(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], (d) => +r[d]);
+  el.textContent = `${F.int(+h.cars)} cars is the largest fleet that holds. With ${F.int(+r.cars)} an average day still looks fine, but ${F.int(+r.of - +r[day])} of ${F.int(+r.of)} ${day}s miss the standard.`; });
+// the three sizes: what the most does not survive, and in how many cases the smaller two still hold
+dash.draw('promise', (p) => { const h = (rows('headline') || [])[0], all = rows('wear') || [], less = all.find((r) => +r['holds less, %'] < 5), tight = all.find((r) => r['every charge longer, %']), o = (rows('overall') || [])[0], held = (n) => ((rows('held') || []).find((r) => +r.cars === +n) || {}).cases;
+  const hard = h && less && tight ? [[tight, `If every charge takes ${tight['every charge longer, %']}% longer`], [less, `If each battery holds ${less['holds less, %']}% less than a new one`]].filter(([r]) => +r.cars < +h.cars).map(([r, s]) => `${s}, the most is ${F.int(+r.cars)} cars.`) : [];
+  p.textContent = h && less && tight && o ? `Why not promise ${F.int(+h.cars)}? ${hard.length ? `It has little to spare. ${hard.join(' ')} ` : ''}With ${F.int(+o.inputs)} inputs off at the same time, ${F.int(+h['size to plan with'])} cars still meet the standard in ${F.int(+held(h['size to plan with']))} of ${F.int(+o.sets)} cases, and ${F.int(+h['size to promise'])} cars in ${+held(h['size to promise']) === +o.sets ? 'all ' : ''}${F.int(+held(h['size to promise']))}.` : ''; });
+dash.draw('held', (el) => { if (failed(el, 'held')) return; const h = (rows('headline') || [])[0] || {}, d = [...rows('held')].sort((a, b) => a.cars - b.cars), of = +d[0].of, what = (r) => +r.cars === +h['size to promise'] ? ': the size to promise' : +r.cars === +h['size to plan with'] ? ': the size to plan with' : +r.cars === +h.cars ? ': the most' : '';
+  bars(el, d, (r) => `${F.int(+r.cars)} cars${what(r)}`, (r) => +r.cases, (r) => `${F.int(+r.cases)} of ${of}`, (r) => [`${F.int(+r.cars)} cars${what(r)}`, `They meet the standard in ${F.int(+r.cases)} of ${of} cases`],
+    `In how many of ${of} cases each fleet meets the standard: ` + d.map((r) => `${F.int(+r.cars)} cars, ${F.int(+r.cases)}`).join('. '), null, what); });
+dash.draw('worn', (p) => { const all = rows('wear') || [], said = all.filter((r) => r['holds less, %']).map((r) => `${F.int(+r.cars)} cars if each battery holds ${r['holds less, %']}% less`);
+  p.textContent = said.length ? `Here every battery holds as much as a new one. A mild week holds ${said.join(', and ')}.` : ''; });
+// two rules of these days that a real fleet may not have
+dash.draw('rain', (p) => { const all = rows('conditions') || [], by = (s) => all.find((r) => r.condition.includes(s)), say = (r) => r['cars'] ? `${F.int(+r.cars)} cars` : `fewer than ${F.int(+r['fewer than'])} cars`, own = by("twin's own rule"), tenth = by('a tenth'), h = (rows('headline') || [])[0];
+  p.textContent = own && tenth && h ? `The ${F.int(+h.cars)} cars are for cars that keep their own sensors clean in the rain. A car comes home when its sensors are too dirty, and here rain adds no dirt. If it did by the simulation's own rule, a mild week would hold ${say(own)}, and with a tenth of that effect ${say(tenth)}. An operator can tell how often rain sends a car to its depot.` : ''; });
+dash.draw('codes', (p) => { const all = rows('conditions') || [], here = all.find((r) => r.condition.includes('only if it needs hands')), each = all.find((r) => r.condition.startsWith('every fault')), all22 = all.find((r) => r.condition.startsWith('every code')), shift = all.find((r) => r.condition.includes('6 AM to 10 PM'));
+  p.textContent = here && each && all22 ? `Here no car works with a fault, and no car leaves with one. The place of the repair decides what the 2 service bays can hold. Only a fault that needs hands on the car takes a bay here, and the bays hold about ${F.int(+here.cars)} cars. If every fault took a bay, they would hold about ${F.int(+each.cars)}. If every code did, the plain messages too, they would hold about ${F.int(+all22.cars)}. This sorting is our own. A car maker's list can change it.${shift ? ` With technicians from 6 AM to 10 PM only, they would hold ${shift.cars ? `about ${F.int(+shift.cars)}` : `fewer than ${F.int(+shift['fewer than'])}`}.` : ''}` : ''; });
+dash.draw('income', (body) => { const h = (rows('headline') || [])[0], all = [...(rows('waits') || [])].sort((a, b) => a.cars - b.cars), keep = all.filter((r) => +r.cars % 50 === 0 || (h && +r.cars === +h.cars));
+  body.replaceChildren(...keep.map((r) => { const tr = document.createElement('tr'); tr.dataset.key = encodeURIComponent(r.cars); if (h && +r.cars === +h.cars) tr.style.fontWeight = 600;
+    for (const [v, c] of [[F.int(+r.cars), 'num'], [F.one(+r.average) + ' min', 'num'], [F.int(+r.longest) + ' min', 'num'], [F.one(+r['over 30 minutes a day']), 'num wide'], [F.int(+r['visits a day']), 'num wide'], [F.int(+r['hours of work a day']), 'num'], [`$${F.int(+r['fares a day, low'])} to $${F.int(+r['fares a day, high'])}`, 'num']]) { const td = document.createElement('td'); td.className = c; td.textContent = v; tr.append(td); }
+    return tr; })); });
+dash.draw('choice', (p) => { const h = (rows('headline') || [])[0], all = [...(rows('waits') || [])].sort((a, b) => a.cars - b.cars), a = h && all.find((r) => +r.cars === +h.cars), b = all[all.length - 1], w = b && (rows('week') || []).find((r) => +r.cars === +b.cars);
+  p.textContent = a && b && b !== a ? `With ${F.int(+b.cars)} cars the fleet would work ${F.int(100 * (b['hours of work a day'] / a['hours of work a day'] - 1))}% more hours than with ${F.int(+a.cars)}. But ${F.int(100 - b['within 30 minutes'])} in 100 charges would start later than 30 minutes${w ? `, and ${F.int(+w.of - +w.Saturday)} of ${F.int(+w.of)} Saturdays would miss the standard` : ''}. So the 30 minutes set the size, not the fares.` : ''; });
+dash.draw('visits', (body) => { body.replaceChildren(...(rows('visits') || []).map((r) => { const tr = document.createElement('tr'); tr.dataset.key = encodeURIComponent(r.why);
+  for (const [v, c] of [[r.why, ''], [F.int(+r['of 100 visits']), 'num'], [`${F.int(+r['battery at the call'])}%`, 'num']]) { const td = document.createElement('td'); td.className = c; td.textContent = v; tr.append(td); }
+  return tr; })); });
+// how many of the emptiest cars can come home in the same minute, at the worst hour of the day
+dash.draw('anyhour', (p) => { const h = (rows('headline') || [])[0], all = rows('anyhour') || [], says = (n) => { const mine = all.filter((r) => +r.cars === +n), list = (k) => mine.map((r) => `${F.int(+r[k])} on a ${r.day}`).join(' and ');
+    return mine.length ? `With ${F.int(+n)} cars it is ${list('at once, within 30 minutes')}.` : ''; };
+  const top = h ? all.filter((r) => +r.cars === +h.cars) : [], quick = top.map((r) => +r['at once, within 10 minutes']);
+  p.textContent = all.length && h ? `And at any other hour? The fast model tested ${F.int(+all[0]['hours tested'])} hours of a Wednesday and of a Saturday. This is the most at once at the worst of them, with 95 in 100 on a charger within 30 minutes. ${[...new Set(all.map((r) => +r.cars))].map(says).filter(Boolean).join(' ')}`
+    + (quick.length && quick.every((v) => !v) ? ` For a wait of 10 minutes at most, ${F.int(+h.cars)} cars leave room for fewer than ${F.int(+all[0]['least tried'])} at once.` : '') : ''; });
+// the cells that meet the standard are marked by a tick and a tint, never by the tint alone
+dash.draw('week', (body) => { body.replaceChildren(...[...(rows('week') || [])].sort((a, b) => a.cars - b.cars).map((r) => { const tr = document.createElement('tr'); tr.dataset.key = encodeURIComponent(r.cars);
+  const a = document.createElement('td'); a.textContent = F.int(+r.cars); tr.append(a); if (r['meets the standard'] === 'yes') tr.style.fontWeight = 600;
+  for (const d of ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']) { const td = document.createElement('td'), ok = +r[d] >= 0.95 * +r.of; td.className = ok ? 'num ok' : 'num'; if (ok) { const s = document.createElement('span'); s.className = 'tick'; s.textContent = '✓ '; td.append(s); } td.append(F.int(Math.floor(100 * +r[d] / +r.of + 1e-9))); tr.append(td); }
+  return tr; })); });
+dash.draw('surge', (body) => { body.replaceChildren(...[...(rows('surge') || [])].sort((a, b) => a.cars - b.cars).map((r) => { const tr = document.createElement('tr'); tr.dataset.key = encodeURIComponent(r.cars);
+  const a = document.createElement('td'); a.textContent = F.int(+r.cars); tr.append(a);
+  for (const n of [10, 20, 30, 40, 60]) { const v = r[`${n} at once`], td = document.createElement('td'), ok = +v >= 95; td.className = ok ? 'num ok' : 'num'; td.textContent = v === undefined || v === null ? '—' : (ok ? '✓ ' : '') + F.int(Math.floor(+v)); tr.append(td); }
+  return tr; })); });
+dash.draw('broken', (p) => { const all = rows('broken') || [], hold = (what, day) => { const mine = all.filter((x) => x.failure.startsWith(what) && x.failure.endsWith(day)), n = mine.length ? mine[0]['largest that holds'] : undefined; return n && +n >= Math.max(...mine.map((x) => +x.cars)) ? Infinity : n; };
+  const sizes = all.map((r) => +r.cars), up = (n) => n === Infinity ? `every fleet played, up to ${F.int(Math.max(...sizes))} cars,` : n ? `a fleet of up to ${F.int(+n)} cars` : `no fleet of ${F.int(Math.min(...sizes))} cars or more`, two = (what) => [hold(what, 'Wednesday'), hold(what, 'Saturday')], one = two('one transformer'), every = two('every charger'), said = [];
+  if (one[0] !== undefined) said.push(`In the fast model, with 5 chargers out from 5 PM to 9 PM, ${up(one[0])} still meets the standard on a Wednesday, and ${up(one[1])} on a Saturday.`);
+  if (every[0] !== undefined) said.push(every.some(Boolean) ? `With every charger out from 5 PM to 6 PM, ${up(every[0])} meets it on a Wednesday, and ${up(every[1])} on a Saturday.` : `With every charger out from 5 PM to 6 PM, ${up(0)} meets it on either day.`);
+  p.textContent = said.join(' '); });
+dash.draw('outage', (p) => { const r = (rows('outage') || [])[0], v = r && +r['within 30 minutes'];
+  p.textContent = r ? `A transformer fails: on a ${r.day} with ${F.int(+r.cars)} cars, ${r['chargers stopped']} of the 30 chargers stopped from ${r.from} to ${r.to}. In the full twin ${v === 100 ? 'every charge' : `${F.one(v)} in 100 charges`} of that day started within 30 minutes${v === 100 ? '' : `, ${v >= 95 ? 'over' : 'under'} the standard of 95. Without the failure it was ${F.one(+r['within 30 minutes without it'])}`}. The longest wait was ${F.int(+r.longest)} min, ${F.int(+r.longest) === F.int(+r['longest without it']) ? 'the same as without the failure' : `not ${F.int(+r['longest without it'])}`}, and riders got ${F.one(+r['rider hours met'])}% of the car-hours they asked for.` : ''; });
+dash.draw('crowd', (p) => { const all = [...(rows('crowd') || [])].sort((a, b) => a.cars - b.cars), h = (rows('headline') || [])[0];
+  p.textContent = all.length && h ? `The full twin played this at 5 PM on one Wednesday, with ${F.int(+h.cars)} cars. ` + all.map((r) => `${F.int(+r.cars)} at once: ${F.one(+r.average)} min on average, ${F.int(+r.longest)} at most, and ${F.int(Math.floor(+r['within 30 minutes']))} in 100 within 30 minutes.`).join(' ') : ''; });
+
+// a name on as many lines as the page is wide enough for
+function folds(svg, W) { const probe = svg.append('text'), fold = (s) => s.split(' ').reduce((out, w) => { const next = out.length ? `${out[out.length - 1]} ${w}` : w; probe.text(next);
+    if (out.length && probe.node().getComputedTextLength() > W - 2) out.push(w); else out.splice(-1, 1, next); return out; }, []);
+  fold.done = () => probe.remove(); return fold; }
+// one bar a row, its name above it (on two lines where one is too narrow) and its value at its end
+function bars(el, data, name, value, words, more, label, hot, bold) {
+  if (!el.clientWidth) return;
+  el.replaceChildren();
+  const W = el.clientWidth, X = d3.scaleLinear().domain([0, d3.max(data, value)]).range([0, W - 84]);
+  const svg = d3.select(el).append('svg').attr('role', 'img').attr('aria-label', label).attr('width', W), t = tip(el), lines = folds(svg, W);
+  let y = 0;
+  data.forEach((r) => {
+    const names = lines(name(r)), up = 16 * (names.length - 1), top = y, R = 46 + up, g = svg.append('g').attr('transform', `translate(0,${top})`), w = value(r) ? Math.max(2, X(value(r))) : 0;
+    names.forEach((s, i) => g.append('text').attr('class', bold && bold(r) ? 'strong' : null).attr('y', 13 + 16 * i).text(s));
+    if (w) g.append('path').attr('d', `M0,${19 + up}h${Math.max(0, w - 4)}q4,0 4,4v8q0,4 -4,4h${-Math.max(0, w - 4)}z`).style('fill', hot && hot(r) ? 'var(--cds-chart-status-critical)' : dash.colors[0]);
+    g.append('text').attr('class', 'strong').attr('x', w + 8).attr('y', 32 + up).text(words(r));
+    g.append('rect').attr('width', W).attr('height', R).attr('fill', 'transparent').on('pointermove pointerdown', () => t.show(w, top + up + 22, more(r))).on('pointerleave', () => t.hide());
+    y += R;
+  });
+  lines.done();
+  svg.attr('viewBox', `0 0 ${W} ${y}`).attr('height', y);
+}
+dash.draw('kinds', (el) => { if (failed(el, 'kinds')) return; const d = rows('kinds');
+  bars(el, d, (r) => r.day, (r) => +r.largest, (r) => `${F.int(+r.largest)} cars`, (r) => [r.day, r['of days'] ? `${F.int(+r.largest)} cars met the standard on ${r['days that met the standard']} of ${r['of days']} days` : `${F.int(+r.largest)} cars met the standard`, r['next size, fails'] ? `${r['next size, fails']} cars did not` : 'No larger fleet was tested', r['under one a day'] ? `Up to ${r['under one a day']} cars, fewer than 1 car a day waited over 30 minutes` : ''].filter(Boolean),
+    'The largest fleet that met the standard, by kind of day: ' + d.map((r) => `${r.day}, ${r.largest}`).join('. ')); });
+dash.draw('calls', (el) => { if (failed(el, 'calls')) return; const d = [...rows('calls')].sort((a, b) => a.step - b.step);
+  bars(el, d, (r) => (r['rule of this page'] === 'yes' ? '▸ ' : '') + r['how a car is called home'], (r) => +r.cars, (r) => `${F.int(+r.cars)} cars`, (r) => [`${F.int(+r.cars)} cars`, `Met the standard on ${r['days that met the standard']} of ${r['of days']} days`, ...(r['next size, fails'] ? [`${F.int(+r['next size, fails'])} cars met it on ${r['days the next size met it']} of ${r['days of the next size']}`] : [])],
+    'The largest fleet that met the standard, by the way a car is called home: ' + d.map((r) => `${r['how a car is called home']}, ${r.cars}`).join('. ')); });
+// how a car that only needs a charge is called home, on the full twin's days, and the largest fleet when nobody may call early
+dash.draw('limit', (p) => { const h = (rows('headline') || [])[0], c = rows('calls') || [], by = (n) => c.find((r) => +r.step === n), said = [];
+  if (h && h['called early, of 100'] !== null && h['called early, of 100'] !== undefined) said.push(`On the ${F.int(+h['days in the usual air'])} full days with ${F.int(+h.cars)} cars in the usual air, OTTO-Q called ${F.int(+h['called early, of 100'])} in 100 of the cars that only needed a charge a little early, before a rush, at ${F.int(+h['battery at an early call'])}% battery on average and never above 20%. The others were called at about ${F.int(+h['battery at the other calls'])}%.${h['called early over a week, of 100'] ? ` Over a whole week about ${F.int(+h['called early over a week, of 100'])} in 100 are early, by the fast model.` : ''}`);
+  if (by(3)) said.push(`With no early call at all, the same depot looks after ${F.int(+by(3).cars)} cars.`);
+  p.textContent = said.join(' '); });
+// how near the mark the fleet stands, on every week that was drawn to judge it
+const near = () => { const h = (rows('headline') || [])[0], all = [...(rows('edge') || [])].sort((a, b) => a.cars - b.cars), i = h ? all.findIndex((x) => +x.cars === +h.cars) : -1; return i < 0 ? null : { all, at: all[i], under: all[i - 1] }; };
+const back = () => { const h = (rows('headline') || [])[0], r = (rows('range') || []).find((x) => x.input === 'Minutes to drive back to the riders'); return h && r && +r.cars < +h.cars ? r.cars : null; };
+dash.draw('edge', (el) => { const e = near();
+  el.textContent = e && e.at['one in'] ? `That is the edge: about 1 ${e.at.day} in ${F.int(+e.at['one in'])} misses this mark${e.under && e.under['one in'] ? `, and with ${F.int(+e.under.cars)} cars 1 in ${F.int(+e.under['one in'])}` : ''}.` + (back() ? ` The minutes of the drive back to the riders are not counted. When they are, the most is ${F.int(+back())}.` : '') : ''; });
+dash.draw('edgeall', (p) => { const e = near(); if (!e) { p.textContent = ''; return; }
+  p.textContent = `${e.at.day} is the hardest day of the week. The sizes at the edge were played on every mild week that was drawn to judge them, ${F.int(+e.at.weeks)} in all, ${F.int(+e.at['weeks drawn in two later checks'])} of them in two later checks inside this project. Of those ${F.int(+e.at.weeks)} ${e.at.day}s, `
+    + e.all.map((x) => `${F.int(+x.cars)} cars met the standard on ${F.int(+x['times it met the standard'])}`).join(', ') + `. The standard asks for 95 in 100. On ${F.int(+e.at['of them for late charges'])} of the ${F.int(+e.at['days it missed'])} ${e.at.day}s that ${F.int(+e.at.cars)} cars missed, too many charges started late.${+e.at['days it missed'] > +e.at['of them for late charges'] ? ` On the other ${F.int(e.at['days it missed'] - e.at['of them for late charges'])} a car ran out of battery.` : ''} On these ${F.int(+e.at['days it missed'])} days ${F.one(+e.at['within 30 minutes on a day it missed, least'])} to ${F.one(+e.at['within 30 minutes on a day it missed, most'])} in 100 charges started within 30 minutes, and the longest wait of the day was ${F.int(+e.at['longest wait on a day it missed, least'])} to ${F.int(+e.at['longest wait on a day it missed, most'])} minutes.`; });
+// the days of the full twin in unusual air: the one that missed is said first
+dash.draw('hard', (el) => { const h = (rows('headline') || [])[0], d = rows('hard') || [], miss = d.find((r) => r['meets the standard'] === 'no' && h && +r.cars === +h.cars), cold = d.find((r) => r['meets the standard'] === 'yes');
+  el.textContent = (miss ? ` The full twin played one such ${miss.day}, at ${F.int(+miss['air, F'])} °F${+miss['rain, mm'] >= 1 ? ' and with rain' : ''}, and ${F.int(+miss.cars)} cars missed the mark there too: ${F.one(+miss['within 30 minutes'])} in 100 of its ${F.int(+miss.charges)} charges started within 30 minutes, and the longest wait was ${F.int(+miss.longest)} minutes.` : '')
+    + (cold ? ` It also played a ${cold.day} in January at ${F.int(+cold['air, F'])} °F with ${F.int(+cold.cars)} cars. That day met the standard.` : ''); });
+// January is the least sure size: what the heat of a car and its charge do to it
+dash.draw('january', (p) => { const r = (rows('january') || [])[0], more = r && +r['with half as much heat again'], less = r && +r['with less heat, a warm battery and 80%'];
+  p.textContent = r ? `The January size stands on the fast model${+r['days in the full twin'] ? ` and ${+r['days in the full twin'] === 1 ? 'one day' : `${F.int(+r['days in the full twin'])} days`} in the full twin` : ' only'}, and it is the least sure one. The coldest days decide it. If a cabin takes half as much heat again, it ${more === +r.cars ? 'stays' : 'is'} ${F.int(more)} cars. If a cabin takes less heat, the battery is warmed on the way home and each charge ends at 80%, it is ${F.int(less)}.` : ''; });
+// what the full twin's own days showed, the late jobs named
+dash.draw('fulldays', (p) => { const h = (rows('headline') || [])[0]; if (!h) { p.textContent = ''; return; }
+  const usual = +h['days in the usual air'], others = (rows('hard') || []).filter((r) => +r.cars === +h.cars);
+  const late = (n, most, one, many) => +n === 1 ? `One ${one} waited ${F.int(+most)} minutes` : +n ? `${F.int(+n)} ${many} waited over 30 minutes, ${F.int(+most)} at most` : '';
+  const jobs = [late(h['washes over 30 minutes'], h['longest wash wait'], 'wash', 'washes'), late(h['bay jobs over 30 minutes'], h['longest bay wait'], 'job for a service bay', 'jobs for a service bay')].filter(Boolean);
+  p.textContent = `The full twin played ${F.int(+h['days played'])} days with ${F.int(+h.cars)} cars. ${F.int(usual)} of them had the usual air of the season, and each met the standard: ${h['days played, by name']}. On the ${h.day}s, the hardest of these, a car waited ${F.one(+h['average wait'])} minutes for its charger on average. `
+    + (+h['charges over 30 minutes'] ? `${F.int(+h['charges over 30 minutes'])} charges of the ${F.int(usual)} days waited over 30 minutes.` : `No charge of the ${F.int(usual)} days waited longer than ${F.int(+h['longest charge wait of all days'])} minutes.`) + (jobs.length ? ` ${jobs.join('. ')}.` : '')
+    + others.map((r) => ` ${others.length === 1 ? 'The other day' : 'Another day'} was a ${r.day} at ${F.int(+r['air, F'])} °F${+r['rain, mm'] >= 1 ? ' with rain' : ''}, and it ${r['meets the standard'] === 'yes' ? 'met' : 'missed'} the standard: ${F.one(+r['within 30 minutes'])} in 100 of its charges started within 30 minutes, and the longest wait was ${F.int(+r.longest)} minutes.`).join(''); });
+// a mild week's sizes are no promise for winter
+dash.draw('winter', (el) => { const h = (rows('headline') || [])[0], r = h && (rows('year') || []).find((x) => +x.cars === +h['size to promise']);
+  el.textContent = r && r['January days of 100'] !== undefined ? `They are no promise for winter: in January ${F.int(+r.cars)} cars meet the standard on ${F.int(+r['January days of 100'])} of 100 days.` : ''; });
+// the cars that wait for no appointment: a fault, a mess, sensors that are due
+dash.draw('atonce', (el) => { const d = (rows('visits') || []).filter((r) => /fault|mess|sensors are due/.test(r.why)), n = d.reduce((s, r) => s + +r['of 100 visits'], 0);
+  el.textContent = d.length ? `A car with a fault, with a reported mess or with sensors that are due comes home at once. That is about ${F.int(n)} of 100 visits.` : ''; });
+// the most at once, where the same number holds for smaller fleets too
+dash.draw('same', (el) => { const h = (rows('headline') || [])[0], all = [...(rows('surge') || [])].sort((a, b) => a.cars - b.cars), here = h && all.find((r) => +r.cars === +h.cars), like = here ? all.filter((r) => +r['most at once'] === +here['most at once']) : [];
+  el.textContent = here ? `With ${F.int(+h.cars)} cars, ${F.int(+here['most at once'])} at once is the most.${like.length > 1 ? ` It is the same for every fleet played from ${F.int(+like[0].cars)} to ${F.int(+like[like.length - 1].cars)} cars.` : ''}` : ''; });
+dash.draw('twins', (el) => { const r = (rows('twins') || [])[0], more = r && r.days - r['same verdict'];
+  el.textContent = r ? `Both programs played ${F.int(+r.days)} days from the same start, and they agree on ${F.int(+r['same verdict'])} of them.${more && +r['failed in the full twin only'] === more ? ` The other ${F.int(more)} failed in the full twin and passed in most plays of the fast model.` : ''} Under the rules of this page they agree on ${+r['same verdict by these rules'] === +r['days by these rules'] ? 'all ' : ''}${F.int(+r['same verdict by these rules'])}${+r['same verdict by these rules'] === +r['days by these rules'] ? '' : ` of ${F.int(+r['days by these rules'])}`} days.` : ''; });
+// the size for a whole year by the page's own mark, 95 days in 100
+dash.draw('allyear', (p) => { const h = (rows('headline') || [])[0] || {}, all = [...(rows('year') || [])].sort((a, b) => a.cars - b.cars), next = all.findIndex((r) => +r['days of 100'] < 95), a = all[next - 1], b = all[next];
+  const three = ['size to promise', 'size to plan with', 'cars'].map((k) => all.find((r) => +r.cars === +h[k])), days = (r) => F.one(+r['days of 100']), name = (r) => +r.cars === +h['size to promise'] ? ', the size to promise,' : '';
+  p.textContent = p.tagName === 'SPAN' ? (three.every(Boolean) ? `Over a whole Nashville year, winter included, ${F.int(+three[0].cars)} cars meet it on ${days(three[0])} of 100 days, ${F.int(+three[1].cars)} on ${days(three[1])}, and ${F.int(+three[2].cars)} on ${days(three[2])}.${a ? ` The largest fleet played that does so on 95 of 100 days is ${F.int(+a.cars)}.` : ''}` : '')
+    : a && b ? `${F.int(+a.cars)} cars${name(a)} is the largest fleet played that meets the standard on 95 of 100 days of the whole year. It does so on ${days(a)}, and ${F.int(+b.cars)} cars${name(b)} on ${days(b)}.` : ''; });
+dash.draw('needbays', (el) => { const d = [...(rows('bays') || [])].sort((a, b) => a.cars - b.cars), k = d.findIndex((r) => +r['over 30 minutes'] > 5);
+  const s = d.find((r) => r['limit on a Saturday']);
+  el.textContent = k > 0 ? ` The 2 service bays reach their limit between ${F.int(+d[k - 1].cars)} and ${F.int(+d[k].cars)} cars on the average day of the week${s ? `, and at about ${F.int(+s['limit on a Saturday'])} on a Saturday` : ''}. So a larger fleet needs a third bay.` : ''; });
+dash.draw('bays', (p) => { const h = (rows('headline') || [])[0], r = h && (rows('bays') || []).find((x) => +x.cars === +h.cars);
+  p.textContent = r ? `The 2 service bays do repairs, tires and upkeep. They have too few jobs a day to judge in a few weeks, so that work alone was calculated for ${F.int(+r.days)} days. With ${F.int(+r.cars)} cars, about ${F.int(+r['jobs a day'])} jobs a day come by themselves, and over the whole week ${F.one(+r['over 30 minutes'])} in 100 of them start later than 30 minutes.${r['jobs on a Saturday'] ? ` A Saturday alone has about ${F.int(+r['jobs on a Saturday'])} jobs, and ${F.one(+r['over 30 minutes on a Saturday'])} in 100 of them start late, about ${F.int(Math.max(1, r['jobs on a Saturday'] * r['over 30 minutes on a Saturday'] / 100))} on each Saturday. The limit is 5, so on Saturdays the 2 bays keep up with about ${F.int(+r['limit on a Saturday'])} cars.` : ''}` : ''; });
+dash.draw('overall', (p) => { const r = (rows('overall') || [])[0], twice = r && r['service bays, twice the repairs'];
+  p.textContent = r ? `Each case takes every input from a low to a high value, by chance, for better or for worse. The largest fleet is between ${F.int(+r.low)} and ${F.int(+r.high)} cars in ${F.int(+r.between)} of the ${F.int(+r.sets)} cases, and between ${F.int(+r.least)} and ${F.int(+r.most)} in all of them. The mix of cars, the charge to 100%, the early calls and the weather are the same in each. This counts the chargers and the wash bays only.${twice ? ` With twice the repairs, the 2 service bays reach their limit at about ${F.int(+twice)} cars.` : ''}${r['with the drive back'] && r['a due wash calls the car'] ? ` The cases also leave out two things. If the drive back to the riders counts, the most is ${F.int(+r['with the drive back'])} cars. If a car must come home as soon as a wash is due, it is ${F.int(+r['a due wash calls the car'])}${r['a due wash calls the car, planned ahead'] ? `, or ${F.int(+r['a due wash calls the car, planned ahead'])} when these washes are planned ahead` : ''}.` : ''}` : ''; });
+dash.draw('hours', (el) => { if (failed(el, 'hours')) return; const d = rows('hours'), T = (n) => n >= 60 ? `${Math.floor(n / 60)} h ${n % 60} min` : `${n} min`;
+  bars(el, d, (r) => r.part, (r) => +r['minutes a day'], (r) => T(+r['minutes a day']), (r) => [r.part, `${T(+r['minutes a day'])} a day`, `${F.one(+r['share of the day'])}% of the day`],
+    'Where the 24 hours of an average car go: ' + d.map((r) => `${r.part}, ${T(+r['minutes a day'])}`).join('. '), (r) => r.part.startsWith('In line')); });
+
+dash.draw('year', (el) => { if (failed(el, 'year')) return; const all = [...rows('year')].sort((a, b) => a.cars - b.cars), full = all.filter((r) => +r['days of 100'] >= 99.95), d = [...full.slice(-1), ...all.filter((r) => +r['days of 100'] < 99.95 && +r['days of 100'] >= 0.5)];
+  bars(el, d, (r) => `${F.int(+r.cars)} cars`, (r) => +r['days of 100'], (r) => `${F.one(+r['days of 100'])} days`, (r) => [`${F.int(+r.cars)} cars`, `The standard was met on ${F.one(+r['days of 100'])} of 100 days of the year`],
+    'Of 100 days of a year, the days on which each fleet size met the standard: ' + d.map((r) => `${r.cars} cars, ${F.one(+r['days of 100'])}`).join('. ')); });
+dash.draw('months', (el) => { if (failed(el, 'months')) return;
+  if (!el.clientWidth) return;
+  el.replaceChildren();
+  const d = rows('months'), W = el.clientWidth, H = 230, m = {t: 22, r: 4, b: 26, l: 4}, X = d3.scaleBand().domain(d.map((r) => r.month)).range([m.l, W - m.r]).paddingInner(0.18), Y = d3.scaleLinear().domain([0, 100]).range([H - m.b, m.t]);
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', `Of 100 days of each month, the days on which ${d[0].cars} cars met the standard: ` + d.map((r) => `${r.month}, ${F.one(+r['days of 100'])}`).join('. ')), t = tip(el);
+  svg.append('line').attr('class', 'axis').attr('x1', 0).attr('x2', W).attr('y1', H - m.b + 0.5).attr('y2', H - m.b + 0.5);
+  d.forEach((r) => { const x = X(r.month), w = Math.min(X.bandwidth(), 40), at = x + (X.bandwidth() - w) / 2, v = +r['days of 100'], h = Math.max(1, Y(0) - Y(v)), k = Math.min(4, h, w / 2);
+    svg.append('path').attr('d', `M${at},${Y(0)}v${k - h}q0,${-k} ${k},${-k}h${w - 2 * k}q${k},0 ${k},${k}v${h - k}z`).style('fill', dash.colors[0]);
+    svg.append('text').attr('class', 'strong').attr('x', at + w / 2).attr('y', Y(v) - 6).attr('text-anchor', 'middle').style('font-size', W < 420 ? '11px' : null).text(F.int(v < 100 ? Math.min(99, Math.round(v)) : 100));
+    svg.append('text').attr('x', at + w / 2).attr('y', H - 8).attr('text-anchor', 'middle').text(W < 420 ? r.month[0] : r.month.slice(0, 3));
+    svg.append('rect').attr('x', x).attr('y', 0).attr('width', X.bandwidth()).attr('height', H).attr('fill', 'transparent').on('pointermove pointerdown', () => t.show(at, Y(v), [r.month, `${F.int(+r.cars)} cars met the standard on ${F.one(v)} of 100 days`])).on('pointerleave', () => t.hide()); });
+});
+dash.draw('needs', (body) => { body.replaceChildren(...(rows('needs') || []).map((r) => { const tr = document.createElement('tr'); tr.dataset.key = encodeURIComponent(r.what);
+  const a = document.createElement('td'), b = document.createElement('td'), p = document.createElement('div'), n = document.createElement('div'); p.textContent = r.what; n.textContent = r.note; n.className = 'small'; a.append(p, n);
+  b.className = 'num'; b.textContent = `${+r.value % 1 ? F.one(+r.value) : F.int(+r.value)} ${r.unit}`; tr.append(a, b); return tr; })); });
+
+// a bar from the size of this page to the size with one input changed: to the left it holds fewer cars, to the right more
+dash.draw('range', (el) => { if (failed(el, 'range')) return;
+  if (!el.clientWidth) return;
+  el.replaceChildren();
+  const d = [...rows('range')].sort((a, b) => a.cars - b.cars), base = +d[0].against, W = el.clientWidth, X = d3.scaleLinear().domain([Math.min(base, d3.min(d, (r) => +r.cars)), Math.max(base, d3.max(d, (r) => +r.cars))]).range([44, W - 44]);
+  const svg = d3.select(el).append('svg').attr('width', W).attr('role', 'img').attr('aria-label', `The largest fleet if one input is different, against ${base}: ` + d.map((r) => `${r.input} ${r['if it is']}, ${r.cars}`).join('. ')), t = tip(el), lines = folds(svg, W);
+  let H = 0;
+  d.forEach((r) => { const v = +r.cars, up = v >= base, a = X(base), b = X(v), w = Math.abs(b - a), k = Math.min(4, w), names = lines(`${r.input}: ${r['if it is']}, not ${r['in these days']}`), more = 16 * (names.length - 1), y = H + more, R = 46 + more, top = H; H += R;
+    names.forEach((s, i) => svg.append('text').attr('x', 0).attr('y', top + 13 + 16 * i).text(s));
+    svg.append('line').attr('class', 'axis').attr('x1', a).attr('x2', a).attr('y1', y + 17).attr('y2', y + 37);
+    if (w) svg.append('path').attr('d', up ? `M${a},${y + 19}h${w - k}q${k},0 ${k},${k}v${16 - 2 * k}q0,${k} ${-k},${k}h${k - w}z` : `M${a},${y + 19}h${k - w}q${-k},0 ${-k},${k}v${16 - 2 * k}q0,${k} ${k},${k}h${w - k}z`).style('fill', up ? dash.colors[0] : dash.colors[1]);
+    svg.append('text').attr('class', 'strong').attr('x', up ? b + 8 : b - 8).attr('y', y + 32).attr('text-anchor', up ? 'start' : 'end').text(F.int(v));
+    svg.append('rect').attr('y', top).attr('width', W).attr('height', R).attr('fill', 'transparent').on('pointermove pointerdown', () => t.show(Math.min(a, b), y + 22, [`${F.int(v)} cars`, `${r.input}: ${r['if it is']}, not ${r['in these days']}`, v === base ? 'No change' : `${F.int(Math.abs(v - base))} cars ${up ? 'more' : 'fewer'}`])).on('pointerleave', () => t.hide()); });
+  lines.done(); svg.attr('viewBox', `0 0 ${W} ${H + 6}`).attr('height', H + 6);
+  });
+
+dash.draw('planner', (body) => {
+  const d = rows('planner');
+  body.replaceChildren(...(d || []).map((r) => { const tr = document.createElement('tr'); tr.dataset.key = [r.rule, r.cars, r.day].map((v) => encodeURIComponent(v)).join(',');
+    for (const [v, c] of [[F.int(+r.cars), 'num'], [r.day, ''], [r.rule, ''], [F.one(+r['within 30 minutes']) + ' in 100', 'num'], [F.one(+r.average) + ' min', 'num'], [F.int(+r.longest) + ' min', 'num']]) { const td = document.createElement('td'); td.className = c; td.textContent = v; tr.append(td); }
+    if (r.planner === 'yes') tr.style.fontWeight = 600;
+    return tr; }));
+});
+dash.draw('assumptions', (ul) => { ul.replaceChildren(...(rows('assumptions') || []).map((r) => { const li = document.createElement('li'); li.textContent = r.assumption; return li; })); });
+</script>

@@ -1,0 +1,36 @@
+{
+ "rows": [
+  {
+   "rule": "The planner of this page: each call home for a charge is an appointment with a free charger",
+   "planner": "yes",
+   "cars": 450,
+   "day": "Friday",
+   "average": 1.6,
+   "longest": 13.0,
+   "within 30 minutes": 100.0,
+   "meets the standard": "yes",
+   "run": "03fa9600"
+  },
+  {
+   "rule": "No planner: each car comes home near 10% battery, and nothing looks at the chargers first",
+   "planner": "no",
+   "cars": 450,
+   "day": "Friday",
+   "average": 11.8,
+   "longest": 100.0,
+   "within 30 minutes": 88.2,
+   "meets the standard": "no",
+   "run": "ab689f59"
+  }
+ ],
+ "meta": [
+  {
+   "label": "What it is",
+   "value": "The same depot, cars and day under other rules for calling a car home. One simulated day a row, in the full twin."
+  },
+  {
+   "label": "Lab table read at",
+   "value": "2026-12-31T12:12:08+00:00"
+  }
+ ]
+}

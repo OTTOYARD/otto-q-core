@@ -1,0 +1,9 @@
+# The 80% duty cycle filled in (home at 15%, charge to 80%): where its knee is between 200 and 300 cars, the twin's own
+# 116, and a second seed at 200 and 300. The depot as built, the same 24-hour normal day.
+e_250|--dial reserve_margin_pct=5 --lab-sql lab/research/p4_max_throughput/whatif_deep_cycle.sql --lab-sql lab/research/p4_max_throughput/whatif_charge_target_80.sql --tag deep80 --scenario normal_day --ticks 288 --seed 171717 --fleet 250
+e_225|--dial reserve_margin_pct=5 --lab-sql lab/research/p4_max_throughput/whatif_deep_cycle.sql --lab-sql lab/research/p4_max_throughput/whatif_charge_target_80.sql --tag deep80 --scenario normal_day --ticks 288 --seed 171717 --fleet 225
+e_200_424242|--dial reserve_margin_pct=5 --lab-sql lab/research/p4_max_throughput/whatif_deep_cycle.sql --lab-sql lab/research/p4_max_throughput/whatif_charge_target_80.sql --tag deep80 --scenario normal_day --ticks 288 --seed 424242 --fleet 200
+e_116|--dial reserve_margin_pct=5 --lab-sql lab/research/p4_max_throughput/whatif_deep_cycle.sql --lab-sql lab/research/p4_max_throughput/whatif_charge_target_80.sql --tag deep80 --scenario normal_day --ticks 288 --seed 171717 --fleet 116
+e_150|--dial reserve_margin_pct=5 --lab-sql lab/research/p4_max_throughput/whatif_deep_cycle.sql --lab-sql lab/research/p4_max_throughput/whatif_charge_target_80.sql --tag deep80 --scenario normal_day --ticks 288 --seed 171717 --fleet 150
+e_250_424242|--dial reserve_margin_pct=5 --lab-sql lab/research/p4_max_throughput/whatif_deep_cycle.sql --lab-sql lab/research/p4_max_throughput/whatif_charge_target_80.sql --tag deep80 --scenario normal_day --ticks 288 --seed 424242 --fleet 250
+e_300_424242|--dial reserve_margin_pct=5 --lab-sql lab/research/p4_max_throughput/whatif_deep_cycle.sql --lab-sql lab/research/p4_max_throughput/whatif_charge_target_80.sql --tag deep80 --scenario normal_day --ticks 288 --seed 424242 --fleet 300

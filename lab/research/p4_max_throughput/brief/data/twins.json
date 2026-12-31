@@ -1,0 +1,21 @@
+{
+ "rows": [
+  {
+   "days": 41,
+   "same verdict": 37,
+   "days by these rules": 13,
+   "same verdict by these rules": 11,
+   "failed in the full twin only": 4
+  }
+ ],
+ "meta": [
+  {
+   "label": "What it is",
+   "value": "The same days in both programs, each from the same start: on how many the full twin and most of 16 plays of the fast model gave the same verdict, pass or fail. `by these rules`: the days under the rules of this page, the others are older ones."
+  },
+  {
+   "label": "Lab table read at",
+   "value": "2026-12-31T12:12:08+00:00"
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "rows": [
+  {
+   "condition": "rain sends cars home for a sensor clean, by the twin's own rule",
+   "cars": 125,
+   "fewer than": 150
+  },
+  {
+   "condition": "rain does it by a tenth of that rule",
+   "cars": 350,
+   "fewer than": 375
+  },
+  {
+   "condition": "dirty sensors wait until the chargers have room, as in the software today",
+   "cars": 275,
+   "fewer than": 300
+  },
+  {
+   "condition": "a fault takes a service bay only if it needs hands on the car, as in these days",
+   "cars": 470,
+   "fewer than": null
+  },
+  {
+   "condition": "every fault takes a service bay",
+   "cars": 260,
+   "fewer than": null
+  },
+  {
+   "condition": "every code takes a service bay, the messages too",
+   "cars": 190,
+   "fewer than": null
+  },
+  {
+   "condition": "technicians work from 6 AM to 10 PM only",
+   "cars": null,
+   "fewer than": 150
+  }
+ ],
+ "meta": [
+  {
+   "label": "What it is",
+   "value": "Rules of these days that change the number most if a real fleet works by other ones. The first three are the largest fleet for a mild week in the fast model, 48 weeks or more for each size around the limit. The last four are the fleet at which 5 in 100 jobs for the 2 service bays wait over 30 minutes, a calculation of 20,000 days. `fewer than` is the size that did not hold where no size that was played held."
+  },
+  {
+   "label": "Lab table read at",
+   "value": "2026-12-31T12:12:08+00:00"
+  }
+ ]
+}

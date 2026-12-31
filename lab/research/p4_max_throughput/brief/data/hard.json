@@ -1,0 +1,36 @@
+{
+ "rows": [
+  {
+   "day": "Saturday",
+   "cars": 116,
+   "air, F": 18,
+   "rain, mm": 0.0,
+   "meets the standard": "yes",
+   "charges": 280,
+   "within 30 minutes": 100.0,
+   "longest": 1.0,
+   "run": "0da93ad7"
+  },
+  {
+   "day": "Saturday",
+   "cars": 450,
+   "air, F": 57,
+   "rain, mm": 11.4,
+   "meets the standard": "no",
+   "charges": 606,
+   "within 30 minutes": 94.1,
+   "longest": 133.0,
+   "run": "6fff2050"
+  }
+ ],
+ "meta": [
+  {
+   "label": "What it is",
+   "value": "Days of the full twin in air far from the usual air of their season. They count for no fleet size. One simulated day a row."
+  },
+  {
+   "label": "Lab table read at",
+   "value": "2026-12-31T12:12:08+00:00"
+  }
+ ]
+}

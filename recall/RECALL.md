@@ -3,6 +3,12 @@
 **Run 3, Phase C9 deliverable.** 2026-08-19. Code: `recall/recall_decision.py`,
 tests: `recall/test_recall.py` (all passing).
 
+> **2026-12-30: the ladder described here is behind the rule base.** CLAUDE.md rule 9 says since that evening that any
+> open fault calls its car home (the ladder waits for a third small code), that a scheduled wash calls no car (rung 7
+> does, and so does the wash day in the night waves), and that a confirmed mess or dirty sensors call it however busy the
+> depot is. The lab plays it that way (`lab/research/p4_max_throughput`, rules 11). The live ladder,
+> `recall_decision.py` and its parity test change together, when the engine does. Until then this page says what runs.
+
 ## The interface (CLAUDE.md 2.7, verbatim)
 
 ```ts

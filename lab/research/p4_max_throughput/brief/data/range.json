@@ -1,0 +1,126 @@
+{
+ "rows": [
+  {
+   "input": "The cars",
+   "in these days": "a mix of 6 models",
+   "if it is": "all of one model (85 kWh, charges at up to 104 kW)",
+   "cars": 200,
+   "against": 450,
+   "difference": -250
+  },
+  {
+   "input": "Miles a car drives on a midweek day, without the drive home",
+   "in these days": "143",
+   "if it is": "208",
+   "cars": 300,
+   "against": 450,
+   "difference": -150
+  },
+  {
+   "input": "How often the sensors need a clean",
+   "in these days": "about every 3 days",
+   "if it is": "twice as often",
+   "cars": 325,
+   "against": 450,
+   "difference": -125
+  },
+  {
+   "input": "Computer and sensors of a car",
+   "in these days": "1 kW",
+   "if it is": "2 kW",
+   "cars": 375,
+   "against": 450,
+   "difference": -75
+  },
+  {
+   "input": "The cars",
+   "in these days": "a mix of 6 models",
+   "if it is": "half of that model, half of one with 93 kWh and up to 200 kW",
+   "cars": 375,
+   "against": 450,
+   "difference": -75
+  },
+  {
+   "input": "Energy to move a car one mile",
+   "in these days": "0.28 kWh",
+   "if it is": "0.35 kWh",
+   "cars": 375,
+   "against": 450,
+   "difference": -75
+  },
+  {
+   "input": "Broken chargers at a time",
+   "in these days": "1.4",
+   "if it is": "3",
+   "cars": 400,
+   "against": 450,
+   "difference": -50
+  },
+  {
+   "input": "Minutes to change cars at a charger",
+   "in these days": "5.7",
+   "if it is": "10",
+   "cars": 425,
+   "against": 450,
+   "difference": -25
+  },
+  {
+   "input": "The most cars riders want at once, for the same miles a day",
+   "in these days": "90% of the fleet",
+   "if it is": "80%",
+   "cars": 425,
+   "against": 450,
+   "difference": -25
+  },
+  {
+   "input": "Minutes to drive back to the riders",
+   "in these days": "0",
+   "if it is": "11 to 12",
+   "cars": 425,
+   "against": 450,
+   "difference": -25
+  },
+  {
+   "input": "Computer and sensors of a car",
+   "in these days": "1 kW",
+   "if it is": "0.7 kW",
+   "cars": 475,
+   "against": 450,
+   "difference": 25
+  },
+  {
+   "input": "How full each car is charged",
+   "in these days": "100%",
+   "if it is": "90%",
+   "cars": 500,
+   "against": 450,
+   "difference": 50
+  },
+  {
+   "input": "Miles a car drives on a midweek day, without the drive home",
+   "in these days": "143",
+   "if it is": "100",
+   "cars": 600,
+   "against": 450,
+   "difference": 150
+  },
+  {
+   "input": "How full each car is charged",
+   "in these days": "100%",
+   "if it is": "80%",
+   "cars": 600,
+   "against": 450,
+   "difference": 150
+  }
+ ],
+ "meta": [
+  {
+   "label": "What it is",
+   "value": "The largest fleet for a mild week if one input is different, all others as they are. The fast model, 48 weeks or more for each size around the limit. Steps of 25 cars."
+  },
+  {
+   "label": "Lab table read at",
+   "value": "2026-12-31T12:12:08+00:00"
+  }
+ ]
+}

@@ -1,0 +1,59 @@
+{
+ "rows": [
+  {
+   "cars": 425,
+   "day": "Saturday",
+   "weeks": 672,
+   "weeks drawn in two later checks": 336,
+   "times it met the standard": 664,
+   "of 100": 98.8,
+   "one in": 84,
+   "days it missed": 8,
+   "of them for late charges": 7,
+   "within 30 minutes on a day it missed, least": 84.2,
+   "within 30 minutes on a day it missed, most": 99.7,
+   "longest wait on a day it missed, least": 74,
+   "longest wait on a day it missed, most": 238
+  },
+  {
+   "cars": 450,
+   "day": "Saturday",
+   "weeks": 672,
+   "weeks drawn in two later checks": 336,
+   "times it met the standard": 642,
+   "of 100": 95.5,
+   "one in": 22,
+   "days it missed": 30,
+   "of them for late charges": 27,
+   "within 30 minutes on a day it missed, least": 80.1,
+   "within 30 minutes on a day it missed, most": 99.8,
+   "longest wait on a day it missed, least": 39,
+   "longest wait on a day it missed, most": 188
+  },
+  {
+   "cars": 475,
+   "day": "Saturday",
+   "weeks": 672,
+   "weeks drawn in two later checks": 336,
+   "times it met the standard": 573,
+   "of 100": 85.3,
+   "one in": 7,
+   "days it missed": 99,
+   "of them for late charges": 96,
+   "within 30 minutes on a day it missed, least": 69.8,
+   "within 30 minutes on a day it missed, most": 96.8,
+   "longest wait on a day it missed, least": 82,
+   "longest wait on a day it missed, most": 198
+  }
+ ],
+ "meta": [
+  {
+   "label": "What it is",
+   "value": "How near the mark the sizes at the edge stand: all 672 mild weeks that were drawn to judge them in the fast model, 336 of them in two later checks inside this project. Saturday is the hardest day of the week. `one in`: one such day in so many missed the standard. A day it missed and not for late charges is one on which a car ran out of battery. The standard asks for 95 of 100."
+  },
+  {
+   "label": "Lab table read at",
+   "value": "2026-12-31T12:12:08+00:00"
+  }
+ ]
+}

@@ -1,0 +1,4807 @@
+{
+"db": "ottoq_cap_normal_day_600_171717_f6jul",
+"at": "2027-07-14T11:00:00+00:00",
+"target": 100.0,
+"cars": [
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 6.7,
+"place": "out",
+"out_min": 0,
+"washed_min": 215
+},
+{
+"model": "Jaguar I-PACE AV",
+"kwh": 84.7,
+"soc": 84.8,
+"place": "out",
+"out_min": 436,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 50.9,
+"place": "out",
+"out_min": 775,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 26.8,
+"place": "out",
+"out_min": 1115,
+"washed_min": null
+},
+{
+"model": "Lucid Gravity",
+"kwh": 123.0,
+"soc": 57.2,
+"place": "out",
+"out_min": 835,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 53.3,
+"place": "out",
+"out_min": 1070,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 53.6,
+"place": "out",
+"out_min": 1130,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Zoox VH6",
+"kwh": 133.0,
+"soc": 99.2,
+"place": "out",
+"out_min": 14,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 37.8,
+"place": "out",
+"out_min": 945,
+"washed_min": null
+},
+{
+"model": "Lucid Gravity",
+"kwh": 123.0,
+"soc": 28.8,
+"place": "out",
+"out_min": 1340,
+"washed_min": null
+},
+{
+"model": "Lucid Gravity",
+"kwh": 123.0,
+"soc": 46.6,
+"place": "out",
+"out_min": 1090,
+"washed_min": null
+},
+{
+"model": "Zoox VH6",
+"kwh": 133.0,
+"soc": 86.8,
+"place": "out",
+"out_min": 490,
+"washed_min": 647
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": 629
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 51.9,
+"place": "out",
+"out_min": 1025,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 40.9,
+"place": "out",
+"out_min": 1170,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 82.0,
+"soc": 97.3,
+"place": "out",
+"out_min": 30,
+"washed_min": null
+},
+{
+"model": "Jaguar I-PACE AV",
+"kwh": 84.7,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 82.0,
+"soc": 35.6,
+"place": "out",
+"out_min": 905,
+"washed_min": null
+},
+{
+"model": "Zoox VH6",
+"kwh": 133.0,
+"soc": 49.2,
+"place": "out",
+"out_min": 1200,
+"washed_min": null
+},
+{
+"model": "Zoox VH6",
+"kwh": 133.0,
+"soc": 28.2,
+"place": "home",
+"out_min": 1470,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 64.2,
+"place": "out",
+"out_min": 716,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 82.0,
+"soc": 89.5,
+"place": "out",
+"out_min": 308,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 78.0,
+"soc": 86.8,
+"place": "out",
+"out_min": 344,
+"washed_min": null
+},
+{
+"model": "Zoox VH6",
+"kwh": 133.0,
+"soc": 70.7,
+"place": "out",
+"out_min": 669,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 89.6,
+"place": "out",
+"out_min": 274,
+"washed_min": 629
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 17.4,
+"place": "out",
+"out_min": 1325,
+"washed_min": null
+},
+{
+"model": "Zoox VH6",
+"kwh": 133.0,
+"soc": 67.2,
+"place": "out",
+"out_min": 820,
+"washed_min": null
+},
+{
+"model": "Tesla Cybercab",
+"kwh": 47.6,
+"soc": 32.0,
+"place": "out",
+"out_min": 775,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 85.7,
+"place": "out",
+"out_min": 305,
+"washed_min": 606
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 99.6,
+"place": "out",
+"out_min": 41,
+"washed_min": null
+},
+{
+"model": "Tesla Cybercab",
+"kwh": 47.6,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 55.1,
+"place": "out",
+"out_min": 780,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 41.7,
+"place": "out",
+"out_min": 710,
+"washed_min": null
+},
+{
+"model": "Jaguar I-PACE AV",
+"kwh": 84.7,
+"soc": 59.4,
+"place": "out",
+"out_min": 701,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 52.6,
+"place": "out",
+"out_min": 885,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 38.2,
+"place": "out",
+"out_min": 1395,
+"washed_min": null
+},
+{
+"model": "Zoox VH6",
+"kwh": 133.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 48.8,
+"place": "out",
+"out_min": 755,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 100.0,
+"place": "waiting for a wash",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 102.0,
+"soc": 97.6,
+"place": "out",
+"out_min": 36,
+"washed_min": 184
+},
+{
+"model": "Zoox VH6",
+"kwh": 133.0,
+"soc": 62.2,
+"place": "out",
+"out_min": 845,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 93.8,
+"place": "out",
+"out_min": 294,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 22.5,
+"place": "out",
+"out_min": 1085,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 93.6,
+"place": "out",
+"out_min": 394,
+"washed_min": 613
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 89.0,
+"place": "out",
+"out_min": 424,
+"washed_min": 498
+},
+{
+"model": "Zoox VH6",
+"kwh": 133.0,
+"soc": 74.5,
+"place": "out",
+"out_min": 695,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 39.3,
+"place": "charging",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 98.5,
+"place": "out",
+"out_min": 39,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 63.0,
+"place": "out",
+"out_min": 725,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 72.1,
+"place": "out",
+"out_min": 820,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 67.1,
+"place": "out",
+"out_min": 681,
+"washed_min": 700
+},
+{
+"model": "Tesla Model Y",
+"kwh": 78.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": 52
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 93.5,
+"place": "out",
+"out_min": 155,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 53.2,
+"place": "out",
+"out_min": 750,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": 43
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 42.1,
+"place": "out",
+"out_min": 820,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 97.9,
+"place": "out",
+"out_min": 227,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 77.1,
+"place": "out",
+"out_min": 750,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 41.1,
+"place": "out",
+"out_min": 1080,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 55.5,
+"place": "out",
+"out_min": 675,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 95.7,
+"place": "out",
+"out_min": 384,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 96.7,
+"place": "out",
+"out_min": 301,
+"washed_min": 313
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 67.2,
+"place": "out",
+"out_min": 795,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 52.9,
+"place": "out",
+"out_min": 910,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 82.0,
+"soc": 84.1,
+"place": "out",
+"out_min": 398,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 86.1,
+"place": "out",
+"out_min": 433,
+"washed_min": 540
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 37.5,
+"place": "out",
+"out_min": 765,
+"washed_min": null
+},
+{
+"model": "Lucid Gravity",
+"kwh": 123.0,
+"soc": 86.8,
+"place": "out",
+"out_min": 433,
+"washed_min": 653
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 53.3,
+"place": "out",
+"out_min": 679,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 54.3,
+"place": "out",
+"out_min": 780,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 85.4,
+"place": "out",
+"out_min": 407,
+"washed_min": 566
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 95.9,
+"place": "out",
+"out_min": 305,
+"washed_min": 497
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 93.4,
+"place": "out",
+"out_min": 203,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 62.0,
+"place": "out",
+"out_min": 688,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 92.7,
+"place": "out",
+"out_min": 233,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 78.9,
+"place": "out",
+"out_min": 686,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 82.5,
+"place": "out",
+"out_min": 448,
+"washed_min": 597
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 40.3,
+"place": "out",
+"out_min": 990,
+"washed_min": null
+},
+{
+"model": "Lucid Gravity",
+"kwh": 123.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 12.0,
+"place": "home",
+"out_min": 1440,
+"washed_min": null
+},
+{
+"model": "Lucid Gravity",
+"kwh": 123.0,
+"soc": 33.3,
+"place": "out",
+"out_min": 1330,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 66.7,
+"place": "out",
+"out_min": 694,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 69.2,
+"place": "out",
+"out_min": 885,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 36.1,
+"place": "home",
+"out_min": 1440,
+"washed_min": null
+},
+{
+"model": "Zoox VH6",
+"kwh": 133.0,
+"soc": 95.7,
+"place": "out",
+"out_min": 115,
+"washed_min": null
+},
+{
+"model": "Lucid Gravity",
+"kwh": 123.0,
+"soc": 49.9,
+"place": "out",
+"out_min": 935,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 68.3,
+"place": "out",
+"out_min": 835,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 32.8,
+"place": "out",
+"out_min": 1000,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 100.0,
+"place": "waiting for a wash",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 50.7,
+"place": "out",
+"out_min": 1115,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 43.1,
+"place": "out",
+"out_min": 725,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 72.5,
+"place": "out",
+"out_min": 780,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 77.6,
+"place": "out",
+"out_min": 671,
+"washed_min": 687
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 52.2,
+"place": "out",
+"out_min": 711,
+"washed_min": null
+},
+{
+"model": "Lucid Gravity",
+"kwh": 123.0,
+"soc": 77.8,
+"place": "out",
+"out_min": 691,
+"washed_min": 713
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 46.8,
+"place": "out",
+"out_min": 705,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 16.2,
+"place": "out",
+"out_min": 1335,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 34.3,
+"place": "out",
+"out_min": 1200,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 98.1,
+"place": "out",
+"out_min": 290,
+"washed_min": 664
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 45.9,
+"place": "out",
+"out_min": 1440,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 26.5,
+"place": "out",
+"out_min": 1310,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 93.5,
+"place": "out",
+"out_min": 422,
+"washed_min": 627
+},
+{
+"model": "Lucid Gravity",
+"kwh": 123.0,
+"soc": 79.0,
+"place": "out",
+"out_min": 677,
+"washed_min": null
+},
+{
+"model": "Lucid Gravity",
+"kwh": 123.0,
+"soc": 49.4,
+"place": "out",
+"out_min": 1055,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 36.6,
+"place": "out",
+"out_min": 780,
+"washed_min": null
+},
+{
+"model": "Tesla Cybercab",
+"kwh": 47.6,
+"soc": 80.8,
+"place": "out",
+"out_min": 369,
+"washed_min": 400
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 100.0,
+"place": "out",
+"out_min": 4,
+"washed_min": null
+},
+{
+"model": "Tesla Cybercab",
+"kwh": 47.6,
+"soc": 28.3,
+"place": "out",
+"out_min": 820,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 98.8,
+"place": "out",
+"out_min": 16,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 89.2,
+"place": "out",
+"out_min": 473,
+"washed_min": 558
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 94.5,
+"place": "out",
+"out_min": 90,
+"washed_min": 185
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Jaguar I-PACE AV",
+"kwh": 84.7,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 13.0,
+"place": "home",
+"out_min": 1320,
+"washed_min": null
+},
+{
+"model": "Jaguar I-PACE AV",
+"kwh": 84.7,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 99.8,
+"place": "out",
+"out_min": 30,
+"washed_min": 115
+},
+{
+"model": "Tesla Model Y",
+"kwh": 82.0,
+"soc": 63.1,
+"place": "out",
+"out_min": 690,
+"washed_min": 712
+},
+{
+"model": "Tesla Cybercab",
+"kwh": 47.6,
+"soc": 97.6,
+"place": "out",
+"out_min": 138,
+"washed_min": 386
+},
+{
+"model": "Zoox VH6",
+"kwh": 133.0,
+"soc": 76.7,
+"place": "out",
+"out_min": 695,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 31.3,
+"place": "charging",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 62.1,
+"place": "out",
+"out_min": 755,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 54.7,
+"place": "out",
+"out_min": 760,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 89.2,
+"place": "out",
+"out_min": 275,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 95.2,
+"place": "out",
+"out_min": 238,
+"washed_min": null
+},
+{
+"model": "Jaguar I-PACE AV",
+"kwh": 84.7,
+"soc": 67.2,
+"place": "out",
+"out_min": 673,
+"washed_min": 693
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 92.9,
+"place": "out",
+"out_min": 278,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": 22
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 43.1,
+"place": "out",
+"out_min": 1210,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 80.6,
+"place": "out",
+"out_min": 669,
+"washed_min": 686
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 42.3,
+"place": "out",
+"out_min": 780,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 35.7,
+"place": "out",
+"out_min": 1295,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 92.3,
+"place": "out",
+"out_min": 253,
+"washed_min": 318
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": 433
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 89.5,
+"place": "out",
+"out_min": 291,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 69.7,
+"place": "out",
+"out_min": 825,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 93.3,
+"place": "out",
+"out_min": 257,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 34.3,
+"place": "out",
+"out_min": 830,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 98.0,
+"place": "out",
+"out_min": 321,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 61.6,
+"place": "out",
+"out_min": 672,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 78.2,
+"place": "out",
+"out_min": 664,
+"washed_min": null
+},
+{
+"model": "Lucid Gravity",
+"kwh": 123.0,
+"soc": 40.1,
+"place": "out",
+"out_min": 1160,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 93.9,
+"place": "out",
+"out_min": 108,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 65.3,
+"place": "charging",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 16.9,
+"place": "out",
+"out_min": 1290,
+"washed_min": null
+},
+{
+"model": "Lucid Gravity",
+"kwh": 123.0,
+"soc": 35.6,
+"place": "out",
+"out_min": 1440,
+"washed_min": null
+},
+{
+"model": "Tesla Cybercab",
+"kwh": 47.6,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": 405
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 42.5,
+"place": "out",
+"out_min": 780,
+"washed_min": null
+},
+{
+"model": "Tesla Cybercab",
+"kwh": 47.6,
+"soc": 83.5,
+"place": "out",
+"out_min": 133,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 84.9,
+"place": "out",
+"out_min": 474,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 75.1,
+"place": "out",
+"out_min": 678,
+"washed_min": 696
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 46.9,
+"place": "charging",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 94.4,
+"place": "out",
+"out_min": 155,
+"washed_min": 594
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 97.6,
+"place": "out",
+"out_min": 214,
+"washed_min": 233
+},
+{
+"model": "Jaguar I-PACE AV",
+"kwh": 84.7,
+"soc": 99.3,
+"place": "out",
+"out_min": 74,
+"washed_min": 567
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 35.5,
+"place": "out",
+"out_min": 1010,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 37.4,
+"place": "out",
+"out_min": 780,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 98.1,
+"place": "out",
+"out_min": 197,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 68.9,
+"place": "out",
+"out_min": 775,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 57.1,
+"place": "out",
+"out_min": 683,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 59.5,
+"place": "out",
+"out_min": 945,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 65.0,
+"place": "out",
+"out_min": 715,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 46.5,
+"place": "out",
+"out_min": 1215,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 86.2,
+"place": "out",
+"out_min": 350,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 60.4,
+"place": "out",
+"out_min": 755,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 48.9,
+"place": "out",
+"out_min": 1100,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 94.1,
+"place": "out",
+"out_min": 114,
+"washed_min": 650
+},
+{
+"model": "Tesla Model Y",
+"kwh": 102.0,
+"soc": 18.2,
+"place": "out",
+"out_min": 1225,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 32.4,
+"place": "out",
+"out_min": 985,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 83.7,
+"place": "out",
+"out_min": 386,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 67.8,
+"place": "out",
+"out_min": 682,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": 238
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 91.3,
+"place": "out",
+"out_min": 202,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 40.7,
+"place": "out",
+"out_min": 780,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 38.8,
+"place": "home",
+"out_min": 1460,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 20.9,
+"place": "out",
+"out_min": 1325,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 73.7,
+"place": "out",
+"out_min": 713,
+"washed_min": null
+},
+{
+"model": "Lucid Gravity",
+"kwh": 123.0,
+"soc": 47.3,
+"place": "out",
+"out_min": 1030,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 96.1,
+"place": "out",
+"out_min": 85,
+"washed_min": 140
+},
+{
+"model": "Lucid Gravity",
+"kwh": 123.0,
+"soc": 92.7,
+"place": "out",
+"out_min": 339,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 71.8,
+"place": "out",
+"out_min": 870,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 56.5,
+"place": "out",
+"out_min": 775,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 13.6,
+"place": "out",
+"out_min": 1150,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 61.7,
+"place": "charging",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 88.6,
+"place": "out",
+"out_min": 457,
+"washed_min": 622
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 91.3,
+"place": "out",
+"out_min": 415,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 60.9,
+"place": "out",
+"out_min": 925,
+"washed_min": null
+},
+{
+"model": "Tesla Cybercab",
+"kwh": 47.6,
+"soc": 71.3,
+"place": "charging",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": 600
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 17.5,
+"place": "out",
+"out_min": 1395,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": 553
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 62.4,
+"place": "out",
+"out_min": 765,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 57.2,
+"place": "out",
+"out_min": 775,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": 187
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 14.6,
+"place": "out",
+"out_min": 1190,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 54.6,
+"place": "out",
+"out_min": 1075,
+"washed_min": null
+},
+{
+"model": "Lucid Gravity",
+"kwh": 123.0,
+"soc": 71.4,
+"place": "out",
+"out_min": 780,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 94.7,
+"place": "out",
+"out_min": 265,
+"washed_min": 440
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 93.7,
+"place": "out",
+"out_min": 152,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 62.3,
+"place": "out",
+"out_min": 935,
+"washed_min": null
+},
+{
+"model": "Tesla Cybercab",
+"kwh": 47.6,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 96.6,
+"place": "out",
+"out_min": 165,
+"washed_min": 552
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 98.6,
+"place": "out",
+"out_min": 140,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 49.3,
+"place": "out",
+"out_min": 775,
+"washed_min": null
+},
+{
+"model": "Lucid Gravity",
+"kwh": 123.0,
+"soc": 54.9,
+"place": "out",
+"out_min": 955,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 98.8,
+"place": "out",
+"out_min": 35,
+"washed_min": 251
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 93.6,
+"place": "out",
+"out_min": 132,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 61.8,
+"place": "out",
+"out_min": 775,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 14.0,
+"place": "out",
+"out_min": 1285,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 94.2,
+"place": "out",
+"out_min": 215,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 62.4,
+"place": "out",
+"out_min": 664,
+"washed_min": 679
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 46.2,
+"place": "out",
+"out_min": 1090,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 41.5,
+"place": "out",
+"out_min": 970,
+"washed_min": null
+},
+{
+"model": "Tesla Cybercab",
+"kwh": 47.6,
+"soc": 86.3,
+"place": "out",
+"out_min": 364,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 75.5,
+"place": "out",
+"out_min": 671,
+"washed_min": 688
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 58.8,
+"place": "charging",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 34.8,
+"place": "out",
+"out_min": 1370,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 15.4,
+"place": "out",
+"out_min": 1215,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 70.8,
+"place": "charging",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 35.0,
+"place": "charging",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 102.0,
+"soc": 37.6,
+"place": "out",
+"out_min": 1000,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 52.8,
+"place": "out",
+"out_min": 780,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 56.4,
+"place": "out",
+"out_min": 735,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 49.3,
+"place": "out",
+"out_min": 708,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 86.6,
+"place": "out",
+"out_min": 410,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 61.7,
+"place": "out",
+"out_min": 707,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 93.6,
+"place": "out",
+"out_min": 229,
+"washed_min": 413
+},
+{
+"model": "Tesla Model Y",
+"kwh": 82.0,
+"soc": 89.1,
+"place": "out",
+"out_min": 339,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 66.5,
+"place": "out",
+"out_min": 860,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 93.5,
+"place": "out",
+"out_min": 345,
+"washed_min": 620
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 77.7,
+"place": "out",
+"out_min": 341,
+"washed_min": 534
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 43.0,
+"place": "out",
+"out_min": 980,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": 52
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 89.3,
+"place": "out",
+"out_min": 277,
+"washed_min": 290
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 89.0,
+"place": "out",
+"out_min": 413,
+"washed_min": 605
+},
+{
+"model": "Tesla Model Y",
+"kwh": 78.0,
+"soc": 41.0,
+"place": "out",
+"out_min": 706,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 52.8,
+"place": "out",
+"out_min": 1095,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 94.9,
+"place": "out",
+"out_min": 436,
+"washed_min": 607
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 89.2,
+"place": "out",
+"out_min": 342,
+"washed_min": 637
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 79.3,
+"place": "out",
+"out_min": 484,
+"washed_min": 705
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 61.2,
+"place": "out",
+"out_min": 930,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 49.0,
+"place": "out",
+"out_min": 1095,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 83.3,
+"place": "in service",
+"out_min": null,
+"washed_min": 613
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 95.2,
+"place": "out",
+"out_min": 377,
+"washed_min": 504
+},
+{
+"model": "Lucid Gravity",
+"kwh": 123.0,
+"soc": 56.8,
+"place": "out",
+"out_min": 890,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 98.7,
+"place": "out",
+"out_min": 110,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 92.5,
+"place": "charging",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 66.4,
+"place": "out",
+"out_min": 775,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 89.7,
+"place": "out",
+"out_min": 251,
+"washed_min": 436
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 90.2,
+"place": "out",
+"out_min": 295,
+"washed_min": 364
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 31.8,
+"place": "charging",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 67.5,
+"place": "out",
+"out_min": 880,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 28.7,
+"place": "out",
+"out_min": 1190,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 96.6,
+"place": "out",
+"out_min": 376,
+"washed_min": null
+},
+{
+"model": "Zoox VH6",
+"kwh": 133.0,
+"soc": 58.7,
+"place": "out",
+"out_min": 880,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 58.5,
+"place": "charging",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 44.4,
+"place": "out",
+"out_min": 670,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 17.6,
+"place": "out",
+"out_min": 1335,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 98.6,
+"place": "out",
+"out_min": 109,
+"washed_min": 112
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 60.1,
+"place": "out",
+"out_min": 760,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 38.8,
+"place": "out",
+"out_min": 1375,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 87.4,
+"place": "out",
+"out_min": 369,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 82.0,
+"soc": 96.8,
+"place": "out",
+"out_min": 318,
+"washed_min": null
+},
+{
+"model": "Lucid Gravity",
+"kwh": 123.0,
+"soc": 25.4,
+"place": "out",
+"out_min": 1415,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 76.0,
+"place": "out",
+"out_min": 668,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 72.7,
+"place": "out",
+"out_min": 785,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 92.8,
+"place": "out",
+"out_min": 247,
+"washed_min": 277
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 43.8,
+"place": "out",
+"out_min": 935,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 58.8,
+"place": "out",
+"out_min": 910,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": 215
+},
+{
+"model": "Lucid Gravity",
+"kwh": 123.0,
+"soc": 99.5,
+"place": "out",
+"out_min": 9,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 57.0,
+"place": "out",
+"out_min": 725,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 88.7,
+"place": "out",
+"out_min": 394,
+"washed_min": 671
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 53.4,
+"place": "out",
+"out_min": 667,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 46.1,
+"place": "out",
+"out_min": 1015,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 42.7,
+"place": "out",
+"out_min": 1215,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 99.4,
+"place": "out",
+"out_min": 44,
+"washed_min": 384
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 44.4,
+"place": "out",
+"out_min": 1210,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 13.7,
+"place": "out",
+"out_min": 1320,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 83.8,
+"place": "out",
+"out_min": 436,
+"washed_min": 567
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": 87
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 73.9,
+"place": "out",
+"out_min": 815,
+"washed_min": null
+},
+{
+"model": "Jaguar I-PACE AV",
+"kwh": 84.7,
+"soc": 99.3,
+"place": "out",
+"out_min": 73,
+"washed_min": 153
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": 18
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 99.8,
+"place": "out",
+"out_min": 3,
+"washed_min": 53
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 48.3,
+"place": "out",
+"out_min": 855,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 100.0,
+"place": "in service",
+"out_min": null,
+"washed_min": 15
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 97.0,
+"place": "out",
+"out_min": 112,
+"washed_min": 422
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 53.1,
+"place": "out",
+"out_min": 677,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": 235
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 68.6,
+"place": "out",
+"out_min": 663,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 102.0,
+"soc": 100.0,
+"place": "waiting for a wash",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": 300
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 32.5,
+"place": "out",
+"out_min": 1010,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 30.0,
+"place": "out",
+"out_min": 1120,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 95.7,
+"place": "out",
+"out_min": 357,
+"washed_min": 657
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 81.1,
+"place": "out",
+"out_min": 490,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 27.0,
+"place": "out",
+"out_min": 1150,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 42.0,
+"place": "out",
+"out_min": 825,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 49.9,
+"place": "out",
+"out_min": 1135,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": 30
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 63.1,
+"place": "out",
+"out_min": 900,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 68.2,
+"place": "out",
+"out_min": 840,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 91.6,
+"place": "out",
+"out_min": 326,
+"washed_min": 473
+},
+{
+"model": "Lucid Gravity",
+"kwh": 123.0,
+"soc": 58.9,
+"place": "out",
+"out_min": 1010,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 82.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": 93
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 52.0,
+"place": "out",
+"out_min": 676,
+"washed_min": null
+},
+{
+"model": "Lucid Gravity",
+"kwh": 123.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": 74
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": 4
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 43.7,
+"place": "out",
+"out_min": 1275,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": 74
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": 342
+},
+{
+"model": "Lucid Gravity",
+"kwh": 123.0,
+"soc": 53.2,
+"place": "out",
+"out_min": 1110,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 94.2,
+"place": "out",
+"out_min": 247,
+"washed_min": 376
+},
+{
+"model": "Jaguar I-PACE AV",
+"kwh": 84.7,
+"soc": 33.9,
+"place": "out",
+"out_min": 940,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": 98
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 75.0,
+"place": "out",
+"out_min": 780,
+"washed_min": null
+},
+{
+"model": "Lucid Gravity",
+"kwh": 123.0,
+"soc": 31.2,
+"place": "out",
+"out_min": 1535,
+"washed_min": null
+},
+{
+"model": "Lucid Gravity",
+"kwh": 123.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 97.5,
+"place": "out",
+"out_min": 36,
+"washed_min": 382
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 61.5,
+"place": "out",
+"out_min": 1050,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 94.0,
+"place": "out",
+"out_min": 99,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 63.1,
+"place": "out",
+"out_min": 895,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 53.0,
+"place": "out",
+"out_min": 750,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": 171
+},
+{
+"model": "Jaguar I-PACE AV",
+"kwh": 84.7,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 45.3,
+"place": "out",
+"out_min": 775,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 14.6,
+"place": "home",
+"out_min": 1135,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 96.2,
+"place": "out",
+"out_min": 45,
+"washed_min": 301
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 45.1,
+"place": "out",
+"out_min": 940,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Lucid Gravity",
+"kwh": 123.0,
+"soc": 33.3,
+"place": "home",
+"out_min": 1440,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 24.5,
+"place": "out",
+"out_min": 1280,
+"washed_min": null
+},
+{
+"model": "Tesla Cybercab",
+"kwh": 47.6,
+"soc": 95.8,
+"place": "out",
+"out_min": 90,
+"washed_min": 347
+},
+{
+"model": "Tesla Model Y",
+"kwh": 78.0,
+"soc": 39.0,
+"place": "out",
+"out_min": 775,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 63.3,
+"place": "charging",
+"out_min": null,
+"washed_min": 36
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 87.7,
+"place": "out",
+"out_min": 251,
+"washed_min": 425
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 44.8,
+"place": "out",
+"out_min": 1280,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 54.8,
+"place": "out",
+"out_min": 1115,
+"washed_min": null
+},
+{
+"model": "Tesla Cybercab",
+"kwh": 47.6,
+"soc": 94.1,
+"place": "out",
+"out_min": 79,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 27.1,
+"place": "out",
+"out_min": 1010,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 49.7,
+"place": "out",
+"out_min": 1055,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 91.8,
+"place": "out",
+"out_min": 355,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 94.8,
+"place": "out",
+"out_min": 165,
+"washed_min": 400
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 34.5,
+"place": "out",
+"out_min": 1015,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 63.3,
+"place": "out",
+"out_min": 860,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": 23
+},
+{
+"model": "Tesla Model Y",
+"kwh": 78.0,
+"soc": 58.2,
+"place": "charging",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 69.2,
+"place": "out",
+"out_min": 860,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 94.7,
+"place": "washing",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Lucid Gravity",
+"kwh": 123.0,
+"soc": 71.6,
+"place": "out",
+"out_min": 745,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 93.2,
+"place": "out",
+"out_min": 400,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 77.3,
+"place": "out",
+"out_min": 790,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 92.8,
+"place": "out",
+"out_min": 289,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 71.6,
+"place": "out",
+"out_min": 785,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 38.3,
+"place": "out",
+"out_min": 1380,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": 85
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 49.3,
+"place": "out",
+"out_min": 965,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 45.1,
+"place": "out",
+"out_min": 770,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 95.2,
+"place": "out",
+"out_min": 149,
+"washed_min": 658
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 65.6,
+"place": "out",
+"out_min": 835,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 51.4,
+"place": "out",
+"out_min": 775,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 59.6,
+"place": "out",
+"out_min": 780,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 47.9,
+"place": "out",
+"out_min": 775,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 33.6,
+"place": "out",
+"out_min": 1000,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 50.2,
+"place": "out",
+"out_min": 775,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 73.7,
+"place": "charging",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 48.9,
+"place": "out",
+"out_min": 1160,
+"washed_min": null
+},
+{
+"model": "Lucid Gravity",
+"kwh": 123.0,
+"soc": 39.3,
+"place": "out",
+"out_min": 1315,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 99.1,
+"place": "out",
+"out_min": 98,
+"washed_min": 257
+},
+{
+"model": "Tesla Model Y",
+"kwh": 102.0,
+"soc": 71.2,
+"place": "out",
+"out_min": 663,
+"washed_min": 679
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 29.0,
+"place": "out",
+"out_min": 1210,
+"washed_min": null
+},
+{
+"model": "Lucid Gravity",
+"kwh": 123.0,
+"soc": 60.9,
+"place": "out",
+"out_min": 905,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 88.1,
+"place": "out",
+"out_min": 269,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 85.8,
+"place": "out",
+"out_min": 421,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 34.8,
+"place": "out",
+"out_min": 1425,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 97.2,
+"place": "out",
+"out_min": 114,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 66.4,
+"place": "out",
+"out_min": 780,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 98.9,
+"place": "out",
+"out_min": 171,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 94.8,
+"place": "out",
+"out_min": 132,
+"washed_min": 307
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 76.7,
+"place": "out",
+"out_min": 780,
+"washed_min": null
+},
+{
+"model": "Tesla Cybercab",
+"kwh": 47.6,
+"soc": 44.6,
+"place": "charging",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 97.7,
+"place": "out",
+"out_min": 231,
+"washed_min": null
+},
+{
+"model": "Lucid Gravity",
+"kwh": 123.0,
+"soc": 98.7,
+"place": "out",
+"out_min": 182,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 64.4,
+"place": "out",
+"out_min": 671,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 100.0,
+"place": "out",
+"out_min": 3,
+"washed_min": 44
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 23.4,
+"place": "out",
+"out_min": 0,
+"washed_min": null
+},
+{
+"model": "Jaguar I-PACE AV",
+"kwh": 84.7,
+"soc": 97.8,
+"place": "out",
+"out_min": 140,
+"washed_min": 342
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 96.7,
+"place": "out",
+"out_min": 184,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 99.1,
+"place": "out",
+"out_min": 11,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 95.6,
+"place": "out",
+"out_min": 118,
+"washed_min": 308
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 97.6,
+"place": "out",
+"out_min": 257,
+"washed_min": 560
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 97.9,
+"place": "out",
+"out_min": 229,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 93.9,
+"place": "out",
+"out_min": 251,
+"washed_min": 388
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": 80
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 78.1,
+"place": "out",
+"out_min": 666,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 95.7,
+"place": "out",
+"out_min": 151,
+"washed_min": 490
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 94.6,
+"place": "out",
+"out_min": 413,
+"washed_min": 515
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 73.0,
+"place": "out",
+"out_min": 830,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 51.6,
+"place": "charging",
+"out_min": null,
+"washed_min": 26
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 68.8,
+"place": "charging",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 75.6,
+"place": "out",
+"out_min": 805,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 97.8,
+"place": "out",
+"out_min": 202,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 97.6,
+"place": "out",
+"out_min": 382,
+"washed_min": 713
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 95.7,
+"place": "out",
+"out_min": 325,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 78.0,
+"soc": 95.4,
+"place": "out",
+"out_min": 52,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 99.4,
+"place": "out",
+"out_min": 66,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 69.3,
+"place": "out",
+"out_min": 785,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 102.0,
+"soc": 96.1,
+"place": "out",
+"out_min": 271,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 85.0,
+"place": "out",
+"out_min": 661,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 68.5,
+"place": "out",
+"out_min": 770,
+"washed_min": null
+},
+{
+"model": "Lucid Gravity",
+"kwh": 123.0,
+"soc": 64.2,
+"place": "out",
+"out_min": 800,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 98.1,
+"place": "out",
+"out_min": 300,
+"washed_min": 644
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 65.8,
+"place": "out",
+"out_min": 780,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 93.9,
+"place": "out",
+"out_min": 212,
+"washed_min": 527
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 98.2,
+"place": "out",
+"out_min": 184,
+"washed_min": 261
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 86.7,
+"place": "out",
+"out_min": 432,
+"washed_min": 636
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 94.7,
+"place": "out",
+"out_min": 174,
+"washed_min": 214
+},
+{
+"model": "Tesla Cybercab",
+"kwh": 47.6,
+"soc": 23.4,
+"place": "out",
+"out_min": 712,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": 112
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 24.7,
+"place": "out",
+"out_min": 1000,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 90.7,
+"place": "out",
+"out_min": 464,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 25.2,
+"place": "out",
+"out_min": 1280,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 96.7,
+"place": "out",
+"out_min": 116,
+"washed_min": 661
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 94.8,
+"place": "out",
+"out_min": 123,
+"washed_min": 665
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": 437
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 67.7,
+"place": "out",
+"out_min": 835,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 97.2,
+"place": "out",
+"out_min": 28,
+"washed_min": 161
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 82.2,
+"place": "washing",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 22.4,
+"place": "out",
+"out_min": 1070,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 97.2,
+"place": "out",
+"out_min": 110,
+"washed_min": 643
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": 484
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 76.2,
+"place": "out",
+"out_min": 750,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 82.6,
+"place": "charging",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": 240
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 90.3,
+"place": "out",
+"out_min": 479,
+"washed_min": 704
+},
+{
+"model": "Lucid Gravity",
+"kwh": 123.0,
+"soc": 58.8,
+"place": "out",
+"out_min": 975,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": 257
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 97.7,
+"place": "out",
+"out_min": 23,
+"washed_min": 600
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 51.0,
+"place": "out",
+"out_min": 775,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": 247
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 66.0,
+"place": "out",
+"out_min": 775,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 57.3,
+"place": "charging",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 98.4,
+"place": "out",
+"out_min": 85,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 65.9,
+"place": "out",
+"out_min": 895,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 36.9,
+"place": "out",
+"out_min": 1015,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 33.3,
+"place": "out",
+"out_min": 1040,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 30.4,
+"place": "out",
+"out_min": 1190,
+"washed_min": null
+},
+{
+"model": "Lucid Gravity",
+"kwh": 123.0,
+"soc": 29.1,
+"place": "home",
+"out_min": 1470,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 99.3,
+"place": "out",
+"out_min": 73,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": 274
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 96.2,
+"place": "out",
+"out_min": 90,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 28.6,
+"place": "out",
+"out_min": 1070,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 11.6,
+"place": "home",
+"out_min": 1320,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 47.7,
+"place": "out",
+"out_min": 765,
+"washed_min": null
+},
+{
+"model": "Jaguar I-PACE AV",
+"kwh": 84.7,
+"soc": 29.9,
+"place": "out",
+"out_min": 1050,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 98.3,
+"place": "out",
+"out_min": 79,
+"washed_min": 641
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 16.1,
+"place": "charging",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 97.8,
+"place": "out",
+"out_min": 99,
+"washed_min": 231
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 28.5,
+"place": "out",
+"out_min": 980,
+"washed_min": null
+},
+{
+"model": "Tesla Cybercab",
+"kwh": 47.6,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": 170
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 46.2,
+"place": "out",
+"out_min": 780,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 32.9,
+"place": "charging",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Jaguar I-PACE AV",
+"kwh": 84.7,
+"soc": 39.2,
+"place": "out",
+"out_min": 945,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 96.0,
+"place": "out",
+"out_min": 61,
+"washed_min": 174
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Jaguar I-PACE AV",
+"kwh": 84.7,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": 193
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 30.1,
+"place": "out",
+"out_min": 975,
+"washed_min": null
+},
+{
+"model": "Lucid Gravity",
+"kwh": 123.0,
+"soc": 97.5,
+"place": "out",
+"out_min": 52,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 33.8,
+"place": "out",
+"out_min": 955,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 92.0,
+"place": "out",
+"out_min": 363,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 96.9,
+"place": "out",
+"out_min": 74,
+"washed_min": 229
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": 180
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 94.0,
+"place": "out",
+"out_min": 167,
+"washed_min": null
+},
+{
+"model": "Zoox VH6",
+"kwh": 133.0,
+"soc": 58.8,
+"place": "out",
+"out_min": 1015,
+"washed_min": null
+},
+{
+"model": "Jaguar I-PACE AV",
+"kwh": 84.7,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 32.9,
+"place": "out",
+"out_min": 775,
+"washed_min": null
+},
+{
+"model": "Tesla Cybercab",
+"kwh": 47.6,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 24.6,
+"place": "out",
+"out_min": 1045,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 43.4,
+"place": "out",
+"out_min": 1190,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 62.0,
+"place": "out",
+"out_min": 940,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 89.1,
+"place": "out",
+"out_min": 204,
+"washed_min": 498
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": 80
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 89.3,
+"place": "charging",
+"out_min": null,
+"washed_min": 62
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 85.2,
+"place": "out",
+"out_min": 344,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 43.4,
+"place": "out",
+"out_min": 995,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 82.0,
+"soc": 89.9,
+"place": "out",
+"out_min": 400,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 51.7,
+"place": "out",
+"out_min": 780,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 91.8,
+"place": "out",
+"out_min": 140,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 82.8,
+"place": "out",
+"out_min": 688,
+"washed_min": null
+},
+{
+"model": "Tesla Cybercab",
+"kwh": 47.6,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": 560
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 99.9,
+"place": "out",
+"out_min": 16,
+"washed_min": 488
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 98.0,
+"place": "out",
+"out_min": 178,
+"washed_min": 592
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 96.4,
+"place": "out",
+"out_min": 251,
+"washed_min": 671
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 58.1,
+"place": "out",
+"out_min": 775,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 58.6,
+"place": "out",
+"out_min": 1050,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": 11
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 94.6,
+"place": "out",
+"out_min": 93,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 62.1,
+"place": "out",
+"out_min": 865,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 96.4,
+"place": "out",
+"out_min": 182,
+"washed_min": 620
+},
+{
+"model": "Zoox VH6",
+"kwh": 133.0,
+"soc": 70.0,
+"place": "out",
+"out_min": 780,
+"washed_min": null
+},
+{
+"model": "Lucid Gravity",
+"kwh": 123.0,
+"soc": 67.3,
+"place": "out",
+"out_min": 900,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 73.1,
+"place": "out",
+"out_min": 678,
+"washed_min": 698
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 72.1,
+"place": "out",
+"out_min": 755,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 16.6,
+"place": "out",
+"out_min": 1390,
+"washed_min": null
+},
+{
+"model": "Jaguar I-PACE AV",
+"kwh": 84.7,
+"soc": 50.4,
+"place": "out",
+"out_min": 775,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 35.1,
+"place": "out",
+"out_min": 1185,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 35.4,
+"place": "out",
+"out_min": 950,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 45.9,
+"place": "out",
+"out_min": 1230,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 63.5,
+"place": "out",
+"out_min": 693,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 71.8,
+"place": "out",
+"out_min": 466,
+"washed_min": 680
+},
+{
+"model": "Jaguar I-PACE AV",
+"kwh": 84.7,
+"soc": 96.3,
+"place": "out",
+"out_min": 303,
+"washed_min": 364
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 63.3,
+"place": "out",
+"out_min": 875,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": 16
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 30.6,
+"place": "out",
+"out_min": 1300,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 10.3,
+"place": "home",
+"out_min": 1440,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 99.4,
+"place": "out",
+"out_min": 53,
+"washed_min": null
+},
+{
+"model": "Tesla Cybercab",
+"kwh": 47.6,
+"soc": 68.2,
+"place": "out",
+"out_min": 436,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 99.6,
+"place": "out",
+"out_min": 7,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 22.8,
+"place": "out",
+"out_min": 1150,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 83.8,
+"place": "out",
+"out_min": 425,
+"washed_min": 552
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 93.1,
+"place": "out",
+"out_min": 250,
+"washed_min": 651
+},
+{
+"model": "Tesla Cybercab",
+"kwh": 47.6,
+"soc": 64.0,
+"place": "out",
+"out_min": 458,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 37.6,
+"place": "out",
+"out_min": 1130,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 64.5,
+"place": "out",
+"out_min": 672,
+"washed_min": 692
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 31.5,
+"place": "out",
+"out_min": 1150,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 95.1,
+"place": "out",
+"out_min": 214,
+"washed_min": 615
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 99.3,
+"place": "out",
+"out_min": 62,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 59.0,
+"place": "out",
+"out_min": 940,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 85.8,
+"place": "out",
+"out_min": 327,
+"washed_min": 668
+},
+{
+"model": "Zoox VH6",
+"kwh": 133.0,
+"soc": 80.3,
+"place": "out",
+"out_min": 665,
+"washed_min": null
+},
+{
+"model": "Lucid Gravity",
+"kwh": 123.0,
+"soc": 97.2,
+"place": "out",
+"out_min": 112,
+"washed_min": 674
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 34.6,
+"place": "out",
+"out_min": 1340,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 61.7,
+"place": "out",
+"out_min": 745,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 71.1,
+"place": "out",
+"out_min": 775,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 74.3,
+"place": "out",
+"out_min": 780,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 92.9,
+"place": "out",
+"out_min": 152,
+"washed_min": 203
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 37.3,
+"place": "out",
+"out_min": 865,
+"washed_min": null
+},
+{
+"model": "Jaguar I-PACE AV",
+"kwh": 84.7,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 60.5,
+"place": "out",
+"out_min": 686,
+"washed_min": 706
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 60.9,
+"place": "out",
+"out_min": 750,
+"washed_min": null
+},
+{
+"model": "Zoox VH6",
+"kwh": 133.0,
+"soc": 45.3,
+"place": "out",
+"out_min": 1225,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 76.3,
+"place": "out",
+"out_min": 462,
+"washed_min": 542
+},
+{
+"model": "Zoox VH6",
+"kwh": 133.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Tesla Cybercab",
+"kwh": 47.6,
+"soc": 24.9,
+"place": "charging",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 41.1,
+"place": "out",
+"out_min": 860,
+"washed_min": null
+},
+{
+"model": "Jaguar I-PACE AV",
+"kwh": 84.7,
+"soc": 59.0,
+"place": "out",
+"out_min": 815,
+"washed_min": null
+},
+{
+"model": "Zoox VH6",
+"kwh": 133.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": 166
+},
+{
+"model": "Lucid Gravity",
+"kwh": 123.0,
+"soc": 64.5,
+"place": "out",
+"out_min": 855,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 95.5,
+"place": "out",
+"out_min": 296,
+"washed_min": 634
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 94.1,
+"place": "out",
+"out_min": 85,
+"washed_min": 448
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 36.3,
+"place": "out",
+"out_min": 1075,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 65.7,
+"place": "out",
+"out_min": 681,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 55.3,
+"place": "out",
+"out_min": 1025,
+"washed_min": null
+},
+{
+"model": "Zoox VH6",
+"kwh": 133.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 99.8,
+"place": "out",
+"out_min": 20,
+"washed_min": null
+},
+{
+"model": "Zoox VH6",
+"kwh": 133.0,
+"soc": 42.3,
+"place": "out",
+"out_min": 1315,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 88.7,
+"place": "out",
+"out_min": 289,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 88.1,
+"place": "out",
+"out_min": 450,
+"washed_min": 491
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 26.3,
+"place": "out",
+"out_min": 1125,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 43.7,
+"place": "out",
+"out_min": 890,
+"washed_min": null
+},
+{
+"model": "Jaguar I-PACE AV",
+"kwh": 84.7,
+"soc": 50.0,
+"place": "out",
+"out_min": 880,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 29.0,
+"place": "out",
+"out_min": 1430,
+"washed_min": null
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Waymo Ojai",
+"kwh": 93.0,
+"soc": 18.8,
+"place": "out",
+"out_min": 1225,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 13.0,
+"place": "charging",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 94.7,
+"place": "out",
+"out_min": 257,
+"washed_min": null
+},
+{
+"model": "Waymo I-Pace",
+"kwh": 84.7,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 82.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": 363
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": 87
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 100.0,
+"place": "ready",
+"out_min": null,
+"washed_min": 4
+},
+{
+"model": "Zoox Robotaxi",
+"kwh": 133.0,
+"soc": 65.8,
+"place": "out",
+"out_min": 780,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 92.8,
+"place": "out",
+"out_min": 197,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 53.3,
+"place": "out",
+"out_min": 735,
+"washed_min": null
+},
+{
+"model": "Tesla Model Y",
+"kwh": 75.0,
+"soc": 27.9,
+"place": "charging",
+"out_min": null,
+"washed_min": null
+}
+]
+}

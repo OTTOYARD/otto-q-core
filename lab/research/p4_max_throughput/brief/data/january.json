@@ -1,0 +1,20 @@
+{
+ "rows": [
+  {
+   "cars": 125,
+   "with half as much heat again": 125,
+   "with less heat, a warm battery and 80%": 250,
+   "days in the full twin": 1
+  }
+ ],
+ "meta": [
+  {
+   "label": "What it is",
+   "value": "A week in January again in the fast model, 144 weeks for each size around the limit, and only the heat of a car or its charge changes: base, 125; the cabin's heat as measured on two standing cars, 150; the cabin's heat half as much again, 125; a car warms its battery on the way home, 150; charge to 80%, 125; all three: the measured heat, a warm battery and 80%, 250."
+  },
+  {
+   "label": "Lab table read at",
+   "value": "2026-12-31T12:12:08+00:00"
+  }
+ ]
+}

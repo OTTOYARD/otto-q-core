@@ -1,0 +1,102 @@
+{
+ "rows": [
+  {
+   "cars": 100,
+   "10 at once": 100.0,
+   "20 at once": 100.0,
+   "30 at once": 98.8,
+   "40 at once": 86.2,
+   "60 at once": 57.6,
+   "80 at once": 50.1,
+   "most at once": 30,
+   "days": 24
+  },
+  {
+   "cars": 200,
+   "10 at once": 100.0,
+   "20 at once": 100.0,
+   "30 at once": 93.6,
+   "40 at once": 67.3,
+   "60 at once": 41.1,
+   "80 at once": 31.6,
+   "most at once": 20,
+   "days": 24
+  },
+  {
+   "cars": 300,
+   "10 at once": 100.0,
+   "20 at once": 100.0,
+   "30 at once": 84.6,
+   "40 at once": 58.4,
+   "60 at once": 35.6,
+   "80 at once": 26.2,
+   "most at once": 20,
+   "days": 24
+  },
+  {
+   "cars": 400,
+   "10 at once": 100.0,
+   "20 at once": 99.2,
+   "30 at once": 79.6,
+   "40 at once": 55.2,
+   "60 at once": 34.6,
+   "80 at once": 25.8,
+   "most at once": 20,
+   "days": 24
+  },
+  {
+   "cars": 425,
+   "10 at once": 100.0,
+   "20 at once": 97.9,
+   "30 at once": 76.8,
+   "40 at once": 51.9,
+   "60 at once": 32.8,
+   "80 at once": 24.6,
+   "most at once": 20,
+   "days": 24
+  },
+  {
+   "cars": 450,
+   "10 at once": 100.0,
+   "20 at once": 96.5,
+   "30 at once": 71.2,
+   "40 at once": 50.1,
+   "60 at once": 31.7,
+   "80 at once": 23.9,
+   "most at once": 20,
+   "days": 24
+  },
+  {
+   "cars": 475,
+   "10 at once": 100.0,
+   "20 at once": 97.3,
+   "30 at once": 69.4,
+   "40 at once": 49.8,
+   "60 at once": 33.4,
+   "80 at once": 24.8,
+   "most at once": 20,
+   "days": 24
+  },
+  {
+   "cars": 500,
+   "10 at once": 99.6,
+   "20 at once": 88.1,
+   "30 at once": 65.0,
+   "40 at once": 45.1,
+   "60 at once": 28.3,
+   "80 at once": 21.4,
+   "most at once": 10,
+   "days": 24
+  }
+ ],
+ "meta": [
+  {
+   "label": "What it is",
+   "value": "Many cars at once: at 5 PM on a mild weekday the emptiest cars on the road are all called home in one minute. Of 100 such cars, how many had a charger within 30 minutes, by the size of the fleet, and the most at once with at least 95 of 100. The fast model, 24 days for each number."
+  },
+  {
+   "label": "Lab table read at",
+   "value": "2026-12-31T12:12:08+00:00"
+  }
+ ]
+}
