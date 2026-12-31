@@ -1,0 +1,355 @@
+{
+ "rows": [
+  {
+   "called early at most at": 20.0,
+   "and": "",
+   "cars": 425,
+   "meets the standard": "yes",
+   "days of 100": 100.0,
+   "weakest day": "Friday",
+   "times it met the standard": 144,
+   "of": 144,
+   "average": 0.87
+  },
+  {
+   "called early at most at": 20.0,
+   "and": "",
+   "cars": 450,
+   "meets the standard": "yes",
+   "days of 100": 99.0,
+   "weakest day": "Saturday",
+   "times it met the standard": 137,
+   "of": 144,
+   "average": 1.45
+  },
+  {
+   "called early at most at": 20.0,
+   "and": "",
+   "cars": 475,
+   "meets the standard": "no",
+   "days of 100": 96.9,
+   "weakest day": "Saturday",
+   "times it met the standard": 125,
+   "of": 144,
+   "average": 2.2
+  },
+  {
+   "called early at most at": 0.0,
+   "and": "",
+   "cars": 250,
+   "meets the standard": "yes",
+   "days of 100": 99.9,
+   "weakest day": "Saturday",
+   "times it met the standard": 143,
+   "of": 144,
+   "average": 0.14
+  },
+  {
+   "called early at most at": 0.0,
+   "and": "",
+   "cars": 275,
+   "meets the standard": "yes",
+   "days of 100": 99.3,
+   "weakest day": "Saturday",
+   "times it met the standard": 137,
+   "of": 144,
+   "average": 0.32
+  },
+  {
+   "called early at most at": 0.0,
+   "and": "",
+   "cars": 300,
+   "meets the standard": "no",
+   "days of 100": 98.3,
+   "weakest day": "Saturday",
+   "times it met the standard": 127,
+   "of": 144,
+   "average": 0.69
+  },
+  {
+   "called early at most at": 0.0,
+   "and": "",
+   "cars": 425,
+   "meets the standard": "no",
+   "days of 100": 83.6,
+   "weakest day": "Saturday",
+   "times it met the standard": 64,
+   "of": 144,
+   "average": 4.02
+  },
+  {
+   "called early at most at": 0.0,
+   "and": "",
+   "cars": 450,
+   "meets the standard": "no",
+   "days of 100": 76.2,
+   "weakest day": "Saturday",
+   "times it met the standard": 52,
+   "of": 144,
+   "average": 5.7
+  },
+  {
+   "called early at most at": 0.0,
+   "and": "",
+   "cars": 475,
+   "meets the standard": "no",
+   "days of 100": 67.5,
+   "weakest day": "Saturday",
+   "times it met the standard": 13,
+   "of": 144,
+   "average": 8.26
+  },
+  {
+   "called early at most at": 15.0,
+   "and": "",
+   "cars": 375,
+   "meets the standard": "yes",
+   "days of 100": 99.8,
+   "weakest day": "Saturday",
+   "times it met the standard": 142,
+   "of": 144,
+   "average": 0.27
+  },
+  {
+   "called early at most at": 15.0,
+   "and": "",
+   "cars": 400,
+   "meets the standard": "yes",
+   "days of 100": 99.4,
+   "weakest day": "Saturday",
+   "times it met the standard": 138,
+   "of": 144,
+   "average": 0.65
+  },
+  {
+   "called early at most at": 15.0,
+   "and": "",
+   "cars": 425,
+   "meets the standard": "no",
+   "days of 100": 98.3,
+   "weakest day": "Saturday",
+   "times it met the standard": 134,
+   "of": 144,
+   "average": 1.01
+  },
+  {
+   "called early at most at": 15.0,
+   "and": "",
+   "cars": 450,
+   "meets the standard": "yes",
+   "days of 100": 98.5,
+   "weakest day": "Saturday",
+   "times it met the standard": 137,
+   "of": 144,
+   "average": 1.47
+  },
+  {
+   "called early at most at": 15.0,
+   "and": "",
+   "cars": 475,
+   "meets the standard": "no",
+   "days of 100": 93.8,
+   "weakest day": "Saturday",
+   "times it met the standard": 109,
+   "of": 144,
+   "average": 2.72
+  },
+  {
+   "called early at most at": 25.0,
+   "and": "",
+   "cars": 425,
+   "meets the standard": "yes",
+   "days of 100": 99.9,
+   "weakest day": "Friday",
+   "times it met the standard": 143,
+   "of": 144,
+   "average": 0.96
+  },
+  {
+   "called early at most at": 25.0,
+   "and": "",
+   "cars": 450,
+   "meets the standard": "yes",
+   "days of 100": 99.5,
+   "weakest day": "Saturday",
+   "times it met the standard": 140,
+   "of": 144,
+   "average": 1.56
+  },
+  {
+   "called early at most at": 25.0,
+   "and": "",
+   "cars": 475,
+   "meets the standard": "no",
+   "days of 100": 97.6,
+   "weakest day": "Saturday",
+   "times it met the standard": 129,
+   "of": 144,
+   "average": 2.4
+  },
+  {
+   "called early at most at": 35.0,
+   "and": "",
+   "cars": 425,
+   "meets the standard": "yes",
+   "days of 100": 99.9,
+   "weakest day": "Saturday",
+   "times it met the standard": 143,
+   "of": 144,
+   "average": 1.06
+  },
+  {
+   "called early at most at": 35.0,
+   "and": "",
+   "cars": 450,
+   "meets the standard": "yes",
+   "days of 100": 99.2,
+   "weakest day": "Saturday",
+   "times it met the standard": 138,
+   "of": 144,
+   "average": 1.64
+  },
+  {
+   "called early at most at": 35.0,
+   "and": "",
+   "cars": 475,
+   "meets the standard": "no",
+   "days of 100": 97.5,
+   "weakest day": "Saturday",
+   "times it met the standard": 124,
+   "of": 144,
+   "average": 2.43
+  },
+  {
+   "called early at most at": 25.0,
+   "and": "an hour early",
+   "cars": 425,
+   "meets the standard": "yes",
+   "days of 100": 100.0,
+   "weakest day": "Friday",
+   "times it met the standard": 144,
+   "of": 144,
+   "average": 0.86
+  },
+  {
+   "called early at most at": 25.0,
+   "and": "an hour early",
+   "cars": 450,
+   "meets the standard": "yes",
+   "days of 100": 99.6,
+   "weakest day": "Saturday",
+   "times it met the standard": 141,
+   "of": 144,
+   "average": 1.4
+  },
+  {
+   "called early at most at": 25.0,
+   "and": "an hour early",
+   "cars": 475,
+   "meets the standard": "no",
+   "days of 100": 98.0,
+   "weakest day": "Saturday",
+   "times it met the standard": 130,
+   "of": 144,
+   "average": 2.11
+  },
+  {
+   "called early at most at": 20.0,
+   "and": "daily check",
+   "cars": 425,
+   "meets the standard": "yes",
+   "days of 100": 99.8,
+   "weakest day": "Saturday",
+   "times it met the standard": 142,
+   "of": 144,
+   "average": 1.02
+  },
+  {
+   "called early at most at": 20.0,
+   "and": "daily check",
+   "cars": 450,
+   "meets the standard": "yes",
+   "days of 100": 99.0,
+   "weakest day": "Saturday",
+   "times it met the standard": 138,
+   "of": 144,
+   "average": 1.71
+  },
+  {
+   "called early at most at": 20.0,
+   "and": "daily check",
+   "cars": 475,
+   "meets the standard": "no",
+   "days of 100": 98.1,
+   "weakest day": "Saturday",
+   "times it met the standard": 129,
+   "of": 144,
+   "average": 2.49
+  },
+  {
+   "called early at most at": 20.0,
+   "and": "no early sensor clean",
+   "cars": 375,
+   "meets the standard": "yes",
+   "days of 100": 99.8,
+   "weakest day": "Saturday",
+   "times it met the standard": 142,
+   "of": 144,
+   "average": 0.44
+  },
+  {
+   "called early at most at": 20.0,
+   "and": "no early sensor clean",
+   "cars": 400,
+   "meets the standard": "no",
+   "days of 100": 98.1,
+   "weakest day": "Saturday",
+   "times it met the standard": 130,
+   "of": 144,
+   "average": 1.0
+  },
+  {
+   "called early at most at": 20.0,
+   "and": "no early sensor clean",
+   "cars": 425,
+   "meets the standard": "no",
+   "days of 100": 98.0,
+   "weakest day": "Saturday",
+   "times it met the standard": 132,
+   "of": 144,
+   "average": 1.44
+  },
+  {
+   "called early at most at": 20.0,
+   "and": "no early sensor clean",
+   "cars": 450,
+   "meets the standard": "no",
+   "days of 100": 96.1,
+   "weakest day": "Saturday",
+   "times it met the standard": 122,
+   "of": 144,
+   "average": 2.12
+  },
+  {
+   "called early at most at": 20.0,
+   "and": "no early sensor clean",
+   "cars": 475,
+   "meets the standard": "no",
+   "days of 100": 91.7,
+   "weakest day": "Saturday",
+   "times it met the standard": 96,
+   "of": 144,
+   "average": 3.09
+  }
+ ],
+ "meta": [
+  {
+   "label": "What it is",
+   "value": "The sizes at the edge again, and only the rule changes by which the planner may call a car home before it is near 10% (0 is never). The fast model, the same 144 mild weeks for each line."
+  },
+  {
+   "label": "Lab table read at",
+   "value": "2026-12-31T00:17:18+00:00"
+  }
+ ]
+}

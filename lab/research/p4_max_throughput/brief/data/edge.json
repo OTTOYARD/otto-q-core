@@ -1,0 +1,53 @@
+{
+ "rows": [
+  {
+   "cars": 425,
+   "day": "Saturday",
+   "weeks": 672,
+   "weeks drawn by a reviewer": 336,
+   "times it met the standard": 657,
+   "of 100": 97.8,
+   "one in": 45,
+   "within 30 minutes on a day it missed, least": 83,
+   "within 30 minutes on a day it missed, most": 95,
+   "longest wait on a day it missed, least": 86,
+   "longest wait on a day it missed, most": 215
+  },
+  {
+   "cars": 450,
+   "day": "Saturday",
+   "weeks": 672,
+   "weeks drawn by a reviewer": 336,
+   "times it met the standard": 643,
+   "of 100": 95.7,
+   "one in": 23,
+   "within 30 minutes on a day it missed, least": 77,
+   "within 30 minutes on a day it missed, most": 95,
+   "longest wait on a day it missed, least": 97,
+   "longest wait on a day it missed, most": 207
+  },
+  {
+   "cars": 475,
+   "day": "Saturday",
+   "weeks": 672,
+   "weeks drawn by a reviewer": 336,
+   "times it met the standard": 578,
+   "of 100": 86.0,
+   "one in": 7,
+   "within 30 minutes on a day it missed, least": 58,
+   "within 30 minutes on a day it missed, most": 98,
+   "longest wait on a day it missed, least": 66,
+   "longest wait on a day it missed, most": 204
+  }
+ ],
+ "meta": [
+  {
+   "label": "What it is",
+   "value": "How near the mark the sizes at the edge stand: all 672 mild weeks that were drawn to judge them in the fast model, 336 of them by two independent reviewers. Saturday is the hardest day of the week. `one in`: one such day in so many missed the standard. The standard asks for 95 of 100."
+  },
+  {
+   "label": "Lab table read at",
+   "value": "2026-12-31T00:17:18+00:00"
+  }
+ ]
+}

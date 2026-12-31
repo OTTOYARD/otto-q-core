@@ -4,6 +4,7 @@
 -- again in each statement that calls it, and once more for each car when it stands inside another SQL function. The checks "may this car leave" and
 -- "how full does it charge" are such functions, read hundreds of times a tick. The same text inside a PL/pgSQL function keeps its plan for the
 -- session. Nothing about an answer changes: README.md, "The engine", has the test (the same minutes played with and without this file, car by car).
+DO $lab_only$ BEGIN IF current_database() !~ '^ottoq_cap_' THEN RAISE EXCEPTION 'LAB ONLY: this file runs on a lab copy (ottoq_cap_...), not on %', current_database(); END IF; END $lab_only$;
 CREATE OR REPLACE FUNCTION lab.keep_plan(p_fn regprocedure) RETURNS void LANGUAGE plpgsql AS $f$
 DECLARE d text := pg_get_functiondef(p_fn); b text; l text;
 BEGIN

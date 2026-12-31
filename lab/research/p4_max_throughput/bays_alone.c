@@ -14,7 +14,7 @@
 //            when it is due. rule=1  only while no car anywhere has service-bay work open (rules 4)
 //   first=1  a car that needs a bay and finds one empty at the gate takes it and charges after. first=0  it charges first, as the engine does now
 //   keep=0   this many bays must stay empty beside the job that goes ahead
-//   week=1   each day of the week drives its own hours (Friday and Saturday a quarter more than a Wednesday, ridehail/p4_week.sql). week=0  every day alike. only=5: only Saturdays counted
+//   week=1   each day of the week drives its own hours (Friday and Saturday a quarter more than a Wednesday, p4_week.sql). week=0  every day alike. only=5: only Saturdays counted
 //   change=3 minutes a bay stands empty between two cars. An assumption; the twin gave it no time until rules 8
 //   hours=24 technicians at work day and night. hours=16  from 6 AM to 10 PM
 //   blind=1  a repair's length is not known to the timetable before it ends
@@ -22,7 +22,7 @@
 // The rules of p4_bays.sql are the defaults.
 //
 // Where the figures come from (independent checkers rebuilt this program twice on 2026-12-30: the first corrected four figures, marked *; the second added the collisions, the
-// minutes between two cars and the days of the week, which together take the size at which 5 jobs in 100 start late from 680 cars to about 600):
+// minutes between two cars and the days of the week, which together take the size at which 5 jobs in 100 start late from 680 cars to about 600 with codes=1, the rules 6 to 9. By the rules here it is about 480):
 //   visits     1.02 trips home a car a day at 143 miles, half of them for the battery (more miles, more trips): the quick model's week with 450 cars. A finished car then stands
 //              2 hours on average (`stand`; the 475-car Friday and Saturday, runs c9a67dcb and 8b5e7104, 1.7 to 2.2)
 //   lead       minutes from the call home to being ready for a bay after a charge: 24 tire jobs and 35 repairs of the four one-minute days that began at

@@ -1,0 +1,332 @@
+{
+ "days": [
+  {
+   "db": "ottoq_cap_normal_day_450_171717_f10wk",
+   "run": "591c3895-7d71-40eb-8ed9-d5a20e8e0af9",
+   "fleet": 450
+  },
+  {
+   "db": "ottoq_cap_normal_day_450_271828_f10wk",
+   "run": "f8d39310-39c5-431c-914e-4f8df2ebb265",
+   "fleet": 450
+  },
+  {
+   "db": "ottoq_cap_normal_day_400_314159_f10jul",
+   "run": "134975da-d921-409d-aeaf-d4d3102beddd",
+   "fleet": 400
+  },
+  {
+   "db": "ottoq_cap_normal_day_125_577215_f10jan",
+   "run": "526bc43a-14c5-42aa-8354-fd1a9fffe189",
+   "fleet": 125
+  }
+ ],
+ "trips_home_a_car_a_day": 1.26,
+ "hours_out_before_the_call": {
+  "n": 1797,
+  "mean": 15.8,
+  "p5": 7.8,
+  "p50": 15.4,
+  "p95": 26.9
+ },
+ "minutes_from_the_call_to_the_gate": {
+  "n": 1797,
+  "mean": 24.7,
+  "p5": 9.0,
+  "p50": 23.0,
+  "p95": 50.0
+ },
+ "miles_a_trip": {
+  "n": 1797,
+  "mean": 144.5,
+  "p5": 81.8,
+  "p50": 137.8,
+  "p95": 239.2
+ },
+ "drives_against_the_plan": {
+  "n": 1523,
+  "planned_min": 21.2,
+  "over_it_on_average_min": 4.2,
+  "within_2_min_pct": 82,
+  "late_pct": 18,
+  "late_by_on_average_min": 23
+ },
+ "charge": {
+  "minutes": {
+   "n": 1837,
+   "mean": 62.3,
+   "p5": 33.0,
+   "p50": 57.0,
+   "p95": 101.0
+  },
+  "battery_at_the_plug": {
+   "n": 1837,
+   "mean": 25.3,
+   "p5": 9.0,
+   "p50": 17.0,
+   "p95": 64.0
+  },
+  "battery_when_done": {
+   "n": 1837,
+   "mean": 99.3,
+   "p5": 100.0,
+   "p50": 100.0,
+   "p95": 100.0
+  },
+  "kwh": {
+   "n": 1837,
+   "mean": 68.5,
+   "p5": 37.0,
+   "p50": 67.3,
+   "p95": 113.9
+  }
+ },
+ "charge_by_car": [
+  {
+   "car": "Tesla Model Y",
+   "battery_kwh": 75.0,
+   "peak_kw": 250.0,
+   "cars_in_100": 20.2,
+   "charges": 431,
+   "minutes": 57.0,
+   "from_pct": 19.9,
+   "to_pct": 99.3,
+   "kwh": 59.3
+  },
+  {
+   "car": "Zoox Robotaxi",
+   "battery_kwh": 133.0,
+   "peak_kw": 100.0,
+   "cars_in_100": 23.9,
+   "charges": 374,
+   "minutes": 60.4,
+   "from_pct": 34.9,
+   "to_pct": 99.0,
+   "kwh": 84.9
+  },
+  {
+   "car": "Waymo Ojai",
+   "battery_kwh": 93.0,
+   "peak_kw": 200.0,
+   "cars_in_100": 20.2,
+   "charges": 361,
+   "minutes": 48.5,
+   "from_pct": 25.3,
+   "to_pct": 99.3,
+   "kwh": 68.6
+  },
+  {
+   "car": "Waymo I-Pace",
+   "battery_kwh": 84.7,
+   "peak_kw": 104.0,
+   "cars_in_100": 16.0,
+   "charges": 304,
+   "minutes": 92.1,
+   "from_pct": 23.9,
+   "to_pct": 99.5,
+   "kwh": 63.7
+  },
+  {
+   "car": "Tesla Cybercab",
+   "battery_kwh": 47.6,
+   "peak_kw": 0.0,
+   "cars_in_100": 3.6,
+   "charges": 98,
+   "minutes": 53.2,
+   "from_pct": 14.9,
+   "to_pct": 100.0,
+   "kwh": 40.4
+  },
+  {
+   "car": "Lucid Gravity",
+   "battery_kwh": 123.0,
+   "peak_kw": 400.0,
+   "cars_in_100": 5.9,
+   "charges": 87,
+   "minutes": 46.5,
+   "from_pct": 29.3,
+   "to_pct": 98.8,
+   "kwh": 85.2
+  },
+  {
+   "car": "Jaguar I-PACE AV",
+   "battery_kwh": 84.7,
+   "peak_kw": 104.0,
+   "cars_in_100": 3.6,
+   "charges": 67,
+   "minutes": 90.9,
+   "from_pct": 25.3,
+   "to_pct": 99.2,
+   "kwh": 62.2
+  },
+  {
+   "car": "Zoox VH6",
+   "battery_kwh": 133.0,
+   "peak_kw": 100.0,
+   "cars_in_100": 2.8,
+   "charges": 45,
+   "minutes": 65.9,
+   "from_pct": 28.4,
+   "to_pct": 99.3,
+   "kwh": 94.0
+  },
+  {
+   "car": "Tesla Model Y",
+   "battery_kwh": 82.0,
+   "peak_kw": 0.0,
+   "cars_in_100": 1.8,
+   "charges": 34,
+   "minutes": 52.0,
+   "from_pct": 19.6,
+   "to_pct": 100.0,
+   "kwh": 65.7
+  },
+  {
+   "car": "Tesla Model Y",
+   "battery_kwh": 78.0,
+   "peak_kw": 250.0,
+   "cars_in_100": 1.0,
+   "charges": 19,
+   "minutes": 51.0,
+   "from_pct": 16.9,
+   "to_pct": 100.0,
+   "kwh": 64.6
+  },
+  {
+   "car": "Tesla Model Y",
+   "battery_kwh": 102.0,
+   "peak_kw": 250.0,
+   "cars_in_100": 0.9,
+   "charges": 17,
+   "minutes": 45.2,
+   "from_pct": 32.6,
+   "to_pct": 99.4,
+   "kwh": 67.9
+  }
+ ],
+ "jobs": {
+  "robot wash, outside": {
+   "n": 428,
+   "mean": 6.5,
+   "p5": 5.6,
+   "p50": 6.5,
+   "p95": 7.4,
+   "a_car_a_day": 0.3
+  },
+  "cabin clean by the arm, on the charger": {
+   "n": 1748,
+   "mean": 5.7,
+   "p5": 0.0,
+   "p50": 5.8,
+   "p95": 7.2,
+   "a_car_a_day": 1.227
+  },
+  "deep cabin clean": {
+   "n": 231,
+   "mean": 10.9,
+   "p5": 10.8,
+   "p50": 10.8,
+   "p95": 10.8,
+   "a_car_a_day": 0.162
+  },
+  "sensor clean": {
+   "n": 150,
+   "mean": 5.0,
+   "p5": 5.0,
+   "p50": 5.0,
+   "p95": 5.0,
+   "a_car_a_day": 0.105
+  },
+  "walk-around check": {
+   "n": 3462,
+   "mean": 3.5,
+   "p5": 3.0,
+   "p50": 3.0,
+   "p95": 5.0,
+   "a_car_a_day": 2.429
+  },
+  "yard check of a parked car": {
+   "n": 628,
+   "mean": 0.5,
+   "p5": 0.5,
+   "p50": 0.5,
+   "p95": 0.5,
+   "a_car_a_day": 0.441
+  },
+  "lost item taken out": {
+   "n": 89,
+   "mean": 4.0,
+   "p5": 4.0,
+   "p50": 4.0,
+   "p95": 4.0,
+   "a_car_a_day": 0.062
+  },
+  "software update, on the charger": {
+   "n": 69,
+   "mean": 29.6,
+   "p5": 18.0,
+   "p50": 29.0,
+   "p95": 42.0,
+   "a_car_a_day": 0.048
+  },
+  "remote check": {
+   "n": 80,
+   "mean": 5.0,
+   "p5": 5.0,
+   "p50": 5.0,
+   "p95": 5.0,
+   "a_car_a_day": 0.056
+  },
+  "job in a service bay": {
+   "n": 81,
+   "mean": 68.6,
+   "p5": 41.0,
+   "p50": 63.0,
+   "p95": 133.0,
+   "a_car_a_day": 0.057
+  }
+ },
+ "service_bay_jobs": {
+  "fault_repair": {
+   "n": 31,
+   "mean": 76.0,
+   "p5": 41.0,
+   "p50": 78.0,
+   "p95": 119.0
+  },
+  "sensor_calibration": {
+   "n": 26,
+   "mean": 63.0,
+   "p5": 63.0,
+   "p50": 63.0,
+   "p95": 63.0
+  },
+  "mechanical_pm": {
+   "n": 22,
+   "mean": 67.5,
+   "p5": 43.0,
+   "p50": 43.0,
+   "p95": 133.0
+  },
+  "tire_replacement": {
+   "n": 1,
+   "mean": 15.0,
+   "p5": 15.0,
+   "p50": 15.0,
+   "p95": 15.0
+  },
+  "cosmetic_repair": {
+   "n": 1,
+   "mean": 63.0,
+   "p5": 63.0,
+   "p50": 63.0,
+   "p95": 63.0
+  }
+ },
+ "say": {
+  "charge": "62 minutes on average, 33 to 101 for 90 of 100",
+  "home": "25 minutes from the call to the gate on average, 9 to 50 for 90 of 100",
+  "trips": "1.26 a car a day",
+  "plan": "82 of 100 drives took the planned minutes, and 18 took longer, by 23 minutes on average"
+ }
+}

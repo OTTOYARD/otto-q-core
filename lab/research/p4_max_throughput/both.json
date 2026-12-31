@@ -500,12 +500,12 @@
    "pass": false
   },
   "fast": {
-   "avg": 1.8,
-   "p95": 10,
-   "max": 21,
-   "within": 100.0,
-   "within_least": 100.0,
-   "within_most": 100.0,
+   "avg": 42.82,
+   "p95": 264,
+   "max": 778,
+   "within": 79.2,
+   "within_least": 77.6,
+   "within_most": 81.2,
    "charges": 518,
    "visits": 519,
    "washes": 138,
@@ -515,7 +515,7 @@
     "least": 65.1,
     "most": 67.6
    },
-   "passes": 16,
+   "passes": 0,
    "plays": 16
   }
  },
@@ -540,12 +540,12 @@
    "pass": false
   },
   "fast": {
-   "avg": 1.15,
-   "p95": 8,
-   "max": 21,
-   "within": 100.0,
-   "within_least": 99.8,
-   "within_most": 100.0,
+   "avg": 43.06,
+   "p95": 287,
+   "max": 688,
+   "within": 78.5,
+   "within_least": 75.3,
+   "within_most": 82.1,
    "charges": 547,
    "visits": 547,
    "washes": 146,
@@ -555,7 +555,7 @@
     "least": 64.6,
     "most": 66.4
    },
-   "passes": 16,
+   "passes": 0,
    "plays": 16
   }
  },
@@ -580,12 +580,12 @@
    "pass": false
   },
   "fast": {
-   "avg": 1.27,
-   "p95": 8,
-   "max": 19,
-   "within": 100.0,
-   "within_least": 100.0,
-   "within_most": 100.0,
+   "avg": 37.99,
+   "p95": 247,
+   "max": 699,
+   "within": 79.0,
+   "within_least": 77.1,
+   "within_most": 82.1,
    "charges": 548,
    "visits": 549,
    "washes": 90,
@@ -595,7 +595,7 @@
     "least": 62.5,
     "most": 65.3
    },
-   "passes": 16,
+   "passes": 0,
    "plays": 16
   }
  },
@@ -620,12 +620,12 @@
    "pass": false
   },
   "fast": {
-   "avg": 1.17,
-   "p95": 7,
-   "max": 18,
-   "within": 100.0,
-   "within_least": 99.8,
-   "within_most": 100.0,
+   "avg": 43.79,
+   "p95": 293,
+   "max": 643,
+   "within": 78.4,
+   "within_least": 77.0,
+   "within_most": 80.6,
    "charges": 543,
    "visits": 544,
    "washes": 142,
@@ -635,7 +635,7 @@
     "least": 65.1,
     "most": 66.7
    },
-   "passes": 16,
+   "passes": 0,
    "plays": 16
   }
  },
@@ -660,12 +660,12 @@
    "pass": false
   },
   "fast": {
-   "avg": 0.91,
-   "p95": 6,
-   "max": 17,
-   "within": 100.0,
-   "within_least": 100.0,
-   "within_most": 100.0,
+   "avg": 34.14,
+   "p95": 258,
+   "max": 590,
+   "within": 82.5,
+   "within_least": 79.2,
+   "within_most": 85.6,
    "charges": 531,
    "visits": 532,
    "washes": 100,
@@ -675,7 +675,7 @@
     "least": 61.2,
     "most": 64.3
    },
-   "passes": 16,
+   "passes": 0,
    "plays": 16
   }
  },
@@ -714,6 +714,46 @@
     "avg": 59.6,
     "least": 57.9,
     "most": 63.1
+   },
+   "passes": 16,
+   "plays": 16
+  }
+ },
+ {
+  "fleet": 125,
+  "day": "Saturday",
+  "seed": 577215,
+  "air_c": 4.2,
+  "rules": 10.0,
+  "run": "526bc43a-14c5-42aa-8354-fd1a9fffe189",
+  "full": {
+   "avg": 0.0,
+   "p95": 0.0,
+   "max": 1.0,
+   "within": 100.0,
+   "charges": 190,
+   "visits": 188,
+   "washes": 36,
+   "kwh_a_car": 119.6,
+   "battery_end": 66.24,
+   "own_cars": true,
+   "pass": true
+  },
+  "fast": {
+   "avg": 0.0,
+   "p95": 0,
+   "max": 0,
+   "within": 100.0,
+   "within_least": 100.0,
+   "within_most": 100.0,
+   "charges": 185,
+   "visits": 186,
+   "washes": 36,
+   "kwh_a_car": 119.6,
+   "battery_end": {
+    "avg": 64.1,
+    "least": 61.0,
+    "most": 68.6
    },
    "passes": 16,
    "plays": 16

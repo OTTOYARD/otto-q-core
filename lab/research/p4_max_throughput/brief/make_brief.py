@@ -88,8 +88,11 @@ def main() -> None:
                      "visits a day": x["visits"], "hours of work a day": x["work_hours"], "hours of work a car": x["work_hours_a_car"], "fares a day, low": round(x["work_hours"] * c["money"]["low"], -3), "fares a day, high": round(x["work_hours"] * c["money"]["high"], -3),
                      "meets the standard": "yes" if x["pass"] else "no"} for x in mild["chance"] if fails is None or x["fleet"] <= fails + 50],
           "The wait for a charger in a simulated mild week, by fleet size: the average day of 48 weeks for each size in the fast model, in four runs of 12 weeks without a break (144 weeks for the sizes at the edge). Up to 50 cars past the size that no longer meets the standard. `longest` is the longest wait of an average day. The hours of work are the hours that all cars drive for riders. The fares are an estimate and not a result: those hours at the price an hour of the dataset `outside`, before any cost.")
-    write("week", [{"cars": x["fleet"], **{w: x["week"][w.lower()]["days_pass"] for w in WEEK}, "of": x["week"]["monday"]["days"], "meets the standard": "yes" if x["pass"] else "no"} for x in mild["chance"] if size - 50 <= x["fleet"] <= size + 75],
-          "The same weeks in the fast model by day of the week: of so many Mondays, Tuesdays and so on (`of`), how many met the standard. A size counts when each day of the week does at least 95 times in 100.")
+    every = c.get("all_weeks") or {}          # the sizes at the edge: every mild week that was drawn, as in the page's first lines, not only the weeks they are judged on
+    drawn = {x["fleet"]: x["by_day"] for x in every.get("rows") or []}
+    write("week", [{"cars": x["fleet"], **{w: drawn[x["fleet"]][w.lower()] if x["fleet"] in drawn else x["week"][w.lower()]["days_pass"] for w in WEEK}, "of": every["weeks"] if x["fleet"] in drawn else x["week"]["monday"]["days"],
+                    "meets the standard": "yes" if x["pass"] else "no"} for x in mild["chance"] if size - 50 <= x["fleet"] <= size + 75],
+          f"Mild weeks in the fast model by day of the week: of so many Mondays, Tuesdays and so on (`of`), how many met the standard. The sizes at the edge have every mild week that was drawn{', ' + str(every['weeks']) + ' of them' if every else ''}, the others 48. A size counts when each day of the week does at least 95 times in 100.")
     promise, plan, margin = ((c.get(k) or {}).get("fleet") for k in ("promise", "plan_with", "margin"))
     worn, edges = (c.get("wear") or {}).get("holds") or [], (c.get("edge") or {}).get("rows") or []
     if not promise or not plan or not margin or not worn or not edges:

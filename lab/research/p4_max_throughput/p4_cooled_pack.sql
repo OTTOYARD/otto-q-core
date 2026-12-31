@@ -28,6 +28,7 @@
 -- of 2013 to 2015 took longer: 1.12 to 1.81 at 0 C. About one January charge in ten is on a car that had stood still for an hour or more
 -- (59 of 572, run f7ad9e49); the two cars tested after hours of standing in the cold are the 1.41 and the 1.03.
 -- run_p4.sh --heat engine leaves this file out, to show what the engine's present rule costs.
+DO $lab_only$ BEGIN IF current_database() !~ '^ottoq_cap_' THEN RAISE EXCEPTION 'LAB ONLY: this file runs on a lab copy (ottoq_cap_...), not on %', current_database(); END IF; END $lab_only$;
 CREATE OR REPLACE FUNCTION lab.pack_most(p_air numeric) RETURNS numeric LANGUAGE sql IMMUTABLE AS $f$
   SELECT 35 + 0.25 * GREATEST(0, p_air - 30) + 0.80 * GREATEST(0, p_air - 40)
 $f$;

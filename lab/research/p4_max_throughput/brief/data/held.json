@@ -1,0 +1,69 @@
+{
+ "rows": [
+  {
+   "cars": 275,
+   "cases": 32,
+   "of": 32
+  },
+  {
+   "cars": 300,
+   "cases": 28,
+   "of": 32
+  },
+  {
+   "cars": 325,
+   "cases": 27,
+   "of": 32
+  },
+  {
+   "cars": 350,
+   "cases": 18,
+   "of": 32
+  },
+  {
+   "cars": 375,
+   "cases": 13,
+   "of": 32
+  },
+  {
+   "cars": 400,
+   "cases": 9,
+   "of": 32
+  },
+  {
+   "cars": 425,
+   "cases": 5,
+   "of": 32
+  },
+  {
+   "cars": 450,
+   "cases": 3,
+   "of": 32
+  },
+  {
+   "cars": 475,
+   "cases": 1,
+   "of": 32
+  },
+  {
+   "cars": 500,
+   "cases": 1,
+   "of": 32
+  },
+  {
+   "cars": 525,
+   "cases": 0,
+   "of": 32
+  }
+ ],
+ "meta": [
+  {
+   "label": "What it is",
+   "value": "Of 32 cases, each with 15 inputs off at the same time, in how many each fleet meets the standard on every day of a mild week. The size to plan with holds in at least half of them and the size to promise in at least 9 of 10. The fast model, 48 weeks a size, the chargers and the wash bays only."
+  },
+  {
+   "label": "Lab table read at",
+   "value": "2026-12-31T00:17:18+00:00"
+  }
+ ]
+}

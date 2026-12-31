@@ -3,6 +3,7 @@
 -- ottoq_estimate_charge_minutes walks a charge one percent at a time, about 2,400 times a tick at 300 cars, and asks for
 -- the same charge again and again. It is a pure function of its eight numbers, so each answer is kept and looked up the
 -- next time. Nothing it returns changes (checked: the same events, tick for tick, with and without this file).
+DO $lab_only$ BEGIN IF current_database() !~ '^ottoq_cap_' THEN RAISE EXCEPTION 'LAB ONLY: this file runs on a lab copy (ottoq_cap_...), not on %', current_database(); END IF; END $lab_only$;
 CREATE UNLOGGED TABLE IF NOT EXISTS lab.charge_memo (a numeric, b numeric, c numeric, d numeric, e numeric, f numeric, g numeric, h numeric, m numeric,
   PRIMARY KEY (a, b, c, d, e, f, g, h));
 DO $do$

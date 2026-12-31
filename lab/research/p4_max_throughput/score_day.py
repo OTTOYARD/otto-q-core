@@ -15,8 +15,8 @@ the gate, and then a parked night can read as a wait).
 A day passes when at least 95 of 100 charges, of washes and of all jobs together start within 30 minutes, no car is left waiting
 or leaves short or with work open, none runs flat, and riders have 97% of the car-hours they ask for from 8 AM to 10 PM. A day that stands for
 every day alike must also end with the fleet's battery where it began. A named day of the week need not (a Friday and a Saturday take more out of the
-batteries than a day can put back, and a Sunday pays it back): there the days that follow it are played too. The service bays' own share is printed on its own line and does not decide one day: about 15
-jobs a day come to the two bays by themselves at 650 cars, and one or two late ones by chance would. capacity_table.py judges it over many
+batteries than a day can put back, and a Sunday pays it back): there the days that follow it are played too. The service bays' own share is printed on its own line and does not decide one day: about 13
+jobs a day come to the two bays by themselves at 450 cars, and one or two late ones by chance would. capacity_table.py judges it over many
 days together (upkeep that OTTO-Q does ahead goes to an empty bay, never waits, and is not in that share).
 A car that breaks down inside the depot is brought to the bays first, 25 minutes in the twin. Those minutes are not a wait for a bay: they
 are printed on their own line, from the breakdown to the repair. A car that has to be towed after a collision on the road makes no visit: the twin stands it in the
@@ -33,6 +33,7 @@ Two older readings are replaced here (read_day.py keeps them for the older arms)
   - "waiting for service" there counts a finished car the dispatcher has not released yet; here that car is on its own line.
 
 Usage: /var/tmp/ottoq_lab_venv/bin/python -I score_day.py DB [DB ...] [--hours 24] [--out scores.jsonl] [--long]
+       score_day.py DB --clock --out FILE                     also every job's start and wait, and the chargers' power each minute: what a recorded day's charts show
        score_day.py DB --as-it-goes 3 --out scores.jsonl      a run of several days: each is scored as its 6 AM comes, on one unmoving view of the database
 Reads only. Nothing here touches production.
 """
@@ -102,8 +103,9 @@ def called(xs: list) -> dict | None:
     return {"n": len(xs), "median": at(0.5), "p5": at(0.05), "p95": at(0.95), "most": round(xs[-1], 1), "over_20_pct": round(100.0 * sum(x > 20 for x in xs) / len(xs), 1)}
 
 
-def read(db: str, hours: float, until: datetime | None = None) -> dict:
-    """The hours before the run's clock, or before `until`: a day of a longer run that is already past, read as it stood at its end."""
+def read(db: str, hours: float, until: datetime | None = None, clock: bool = False) -> dict:
+    """The hours before the run's clock, or before `until`: a day of a longer run that is already past, read as it stood at its end.
+    clock: with every job's start and wait, and the chargers' power each minute (record_day.py packs them for the cockpit's charts)."""
     with psycopg.connect(host=HOST, port=PORT, user="postgres", dbname=db) as c:
         c.isolation_level, c.read_only = psycopg.IsolationLevel.REPEATABLE_READ, True      # every query sees the same minute, also in a run that is still going
         c.execute("SET timezone = 'UTC'")
@@ -229,6 +231,10 @@ def read(db: str, hours: float, until: datetime | None = None) -> dict:
                                         LEFT JOIN ottoq_ocpp_messages m ON m.sim_run_id = %s AND m.message_type = 'TransactionEvent' AND m.payload->>'eventType' = 'Updated' AND m.sim_clock_at = g.at
                                         LEFT JOIN LATERAL jsonb_array_elements(m.payload#>'{meterValue,0,sampledValue}') x ON x->>'measurand' = 'Power.Active.Import' GROUP BY 1) k) q""",
                           (round(rules["minutes_a_tick"]), lo, round(rules["minutes_a_tick"]), t1, round(rules["minutes_a_tick"]), run)).fetchone()
+        minute_kw = c.execute("""SELECT COALESCE(sum((x->>'value')::numeric), 0) FROM generate_series(%s::timestamptz, %s::timestamptz, make_interval(mins => %s)) g(at)
+                                    LEFT JOIN ottoq_ocpp_messages m ON m.sim_run_id = %s AND m.message_type = 'TransactionEvent' AND m.payload->>'eventType' = 'Updated' AND m.sim_clock_at = g.at
+                                    LEFT JOIN LATERAL jsonb_array_elements(m.payload#>'{meterValue,0,sampledValue}') x ON x->>'measurand' = 'Power.Active.Import' GROUP BY g.at ORDER BY g.at""",
+                              (lo, t1, round(rules["minutes_a_tick"]), run)).fetchall() if clock else []
         # a transformer that was tripped on purpose (transformer_out.sql): from when to when, the posts it stopped, and how many of the 30 were left meanwhile
         outages = [dict(node=n, tripped=a.isoformat(), back=b.isoformat(), posts_stopped=p, cars_on_them=k, posts_left=round(sum(r[1] for r in plan if a <= r[0] <= b) / max(1, sum(a <= r[0] <= b for r in plan)), 1))
                  for n, a, b, p, k in c.execute("SELECT node_code, tripped_at_sim, recovers_at_sim, posts_faulted, sessions_stopped FROM ottoq_power_node_trips WHERE sim_run_id = %s AND tripped_at_sim >= %s AND tripped_at_sim <= %s ORDER BY tripped_at_sim", (run, lo, t1))]
@@ -343,6 +349,7 @@ def read(db: str, hours: float, until: datetime | None = None) -> dict:
                     in_bay += mins(max(x, reach), y)
                     reach = y
             r["charge_wait"] = mins(a, ss[0][0]) - in_bay
+            r["again_at"] = [q[0] for q in ss[1:]]
             r["again"] = [mins(p[1], q[0]) - sum(overlap(w[0], w[1], p[1], q[0]) for w in seat[v] if w[2] in BAYS) for p, q in zip(ss, ss[1:])]
         # back in a service bay on the same stay, more than ten minutes after it left one: work of its own, asked for when it was reopened or found
         r["bay_again"], seats = [], [x for x in st if x[2] == "service_bay"]
@@ -513,10 +520,16 @@ def read(db: str, hours: float, until: datetime | None = None) -> dict:
     by_day = [x for x, t in zip(spare, grid) if 9 <= t.astimezone(CT).hour < 21]
     by_night = [x for x, t in zip(spare, grid) if not 9 <= t.astimezone(CT).hour < 21]
     within = lambda xs: 100.0 if not xs else 100.0 * sum(x <= LIMIT for x in xs) / len(xs)
+    # every job of the day once: when it began, what it was, the minutes it had waited, the car. A job still waiting at the last minute stands there, marked
+    jobs = [(r["plug"], "charge", r["charge_wait"], r["car"]) for r in day if r["plug"]] + [(at, "charge", x, r["car"]) for r in day if r["plug"] for at, x in zip(r["again_at"], r["again"])]
+    jobs += [(r["wash"], "wash", r["wash_wait"], r["car"]) for r in rec if r["wash"] and r["wash"] >= lo] + [(at, "bay", w, v) for v, at, w in seats if at < t1]
+    ended = [("charge", x) for x in stuck] + [("wash", x) for x in wash_stuck] + [("bay", w) for _, at, w in seats if at >= t1]
+    assert sorted(x for _, _, x, _ in jobs) + sorted(x for _, x in ended) == sorted(charge + wash + [w for _, at, w in seats if at < t1]) + sorted(stuck + wash_stuck + [w for _, at, w in seats if at >= t1])
     checks = {"charge": within(charge + stuck) >= PASS, "wash": within(wash + wash_stuck) >= PASS, "every job": within(allw) >= PASS, "no car left at the gate": not stuck,
               "riders, 8 AM to 10 PM": 100 * met_day >= RIDERS, "battery stock": bool(rules.get("real_week")) or (None not in stock and stock[1] >= stock[0] - STOCK), "no car left short or with work open": not short and not opened and not faulty, "no car ran flat": not low or min(low) > 1}
     return {
         "pass": all(checks.values()), "fails_on": [k for k, x in checks.items() if not x], "power_trips": outages,
+        **({"clock": {"jobs": [[round((at - lo).total_seconds()), k, round(x, 1), v] for at, k, x, v in sorted(jobs, key=lambda j: (j[0], j[1], j[3]))], "still_waiting": [[k, round(x, 1)] for k, x in ended], "kw": [round(float(x)) for x, in minute_kw]}} if clock else {}),
         "db": db, "run": str(run), "fleet": len(ids), "rules": rules, "dials": dials, "ticks": ticks, "from": lo.isoformat(), "to": t1.isoformat(), "hours": round(H, 2),
         "charge_wait": shape(charge + stuck), "charge_wait_from_the_need": shape([x for r in day if r["plug"] for x in (r["gate_wait"] + r["need"], *r["again"])] + stuck), "gate_wait": shape([x for r in day if r["plug"] for x in (r["gate_wait"], *r["again"])]), "street_wait": shape([r["street"] for r in day if r["street"] > 0]),
         "sensors_due": {"cars_a_day": sum(r["due"] for r in day), "called_later_than_due": sum(r["due"] and r["held"] > 0 for r in day), "held": shape([r["held"] for r in day if r["due"]]), "wait": shape([r["charge_wait"] for r in day if r["due"] and r["plug"]]),
@@ -616,12 +629,13 @@ def main() -> None:
     ap.add_argument("--long", action="store_true")
     ap.add_argument("--as-it-goes", type=int, default=0, metavar="DAYS")
     ap.add_argument("--first", type=int, default=1, metavar="DAY", help="with --as-it-goes: the first day of the run to score")
+    ap.add_argument("--clock", action="store_true", help="also every job's start and wait, and the chargers' power each minute")
     ap.add_argument("--until", type=datetime.fromisoformat, help="the last minute to read, with its hour from UTC: a day of a longer run that is already past")
     a = ap.parse_args()
     if a.as_it_goes:
         return follow(a.dbs[0], a.as_it_goes, a.out, a.first)
     for db in a.dbs:
-        d = read(db, a.hours, a.until)
+        d = read(db, a.hours, a.until, a.clock)
         if a.out:
             with open(a.out, "a") as f:
                 f.write(json.dumps(d, default=str) + "\n")

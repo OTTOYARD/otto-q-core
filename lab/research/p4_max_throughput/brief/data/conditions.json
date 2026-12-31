@@ -1,0 +1,44 @@
+{
+ "rows": [
+  {
+   "condition": "rain sends cars home for a sensor clean, by the twin's own rule",
+   "cars": 125,
+   "fewer than": 150,
+   "of 100 departures": null
+  },
+  {
+   "condition": "rain does it by a tenth of that rule",
+   "cars": 275,
+   "fewer than": 300,
+   "of 100 departures": null
+  },
+  {
+   "condition": "dirty sensors wait until the chargers have room, as in the software today",
+   "cars": 275,
+   "fewer than": 300,
+   "of 100 departures": null
+  },
+  {
+   "condition": "a car leaves only when each small trouble code is repaired",
+   "cars": 220,
+   "fewer than": null,
+   "of 100 departures": 48
+  },
+  {
+   "condition": "a car leaves only when each moderate one is repaired",
+   "cars": 350,
+   "fewer than": null,
+   "of 100 departures": null
+  }
+ ],
+ "meta": [
+  {
+   "label": "What it is",
+   "value": "Rules of these days that change the number most if a real fleet works by other ones. The first three are the largest fleet for a mild week in the fast model, 48 weeks for each size around the limit. The last two are the fleet at which 5 in 100 jobs for the 2 service bays wait over 30 minutes, a calculation of 2,000 days. `fewer than` is the size that did not hold where no size that was played held. `of 100 departures` is how many carried one or two small trouble codes in the full twin's days."
+  },
+  {
+   "label": "Lab table read at",
+   "value": "2026-12-31T00:17:18+00:00"
+  }
+ ]
+}

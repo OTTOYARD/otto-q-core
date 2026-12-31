@@ -11,6 +11,7 @@
 -- and a car in a bay stands in the bay. When either is passed, a finished car no rider needs goes back out and stands near
 -- where riders will be. It drives nowhere while it waits (p4_road.sql). Where such cars rest is a real cost and a real
 -- question, by night (a fleet of N needs about 0.9 N places at 3 AM) and, from about 400 cars, by day too.
+DO $lab_only$ BEGIN IF current_database() !~ '^ottoq_cap_' THEN RAISE EXCEPTION 'LAB ONLY: this file runs on a lab copy (ottoq_cap_...), not on %', current_database(); END IF; END $lab_only$;
 INSERT INTO public.ottoq_policy_param_catalog (param_key, description, default_value, min_value, max_value, affects)
 VALUES ('lab_yard_rest', 'LAB: cars that may rest or wait in the 101 parking stalls; the others are room to swap a post.', 95, 1, 5000, 'lab.yard_excess')
 ON CONFLICT (param_key) DO NOTHING;

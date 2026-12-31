@@ -11,12 +11,13 @@
 -- another car. On two finished days (runs 2a3253e2 and 00867e5e) 218 of 1,344 and 195 of 1,130 trips met a delay, 23 minutes on average.
 -- The chance and the minutes are the twin's own assumption. Nobody has measured them for a drive home of about 20 minutes, where 18 in 100 is a lot.
 -- lab_late_cars 0 turns it off: the days before rules 6.
+DO $lab_only$ BEGIN IF current_database() !~ '^ottoq_cap_' THEN RAISE EXCEPTION 'LAB ONLY: this file runs on a lab copy (ottoq_cap_...), not on %', current_database(); END IF; END $lab_only$;
 INSERT INTO public.ottoq_policy_param_catalog (param_key, description, default_value, min_value, max_value, affects) VALUES
   ('lab_late_cars', 'LAB: 1 = the delay card of a trip also strikes on the drive home (p4_late.sql); 0 = no car is late, as in the twin.', 1, 0, 1, 'lab.late_home')
 ON CONFLICT (param_key) DO NOTHING;
 
 -- one row for each drive home. minutes 0: on time
-CREATE UNLOGGED TABLE IF NOT EXISTS lab.late (sim_run_id uuid NOT NULL, dispatch_id uuid NOT NULL, vehicle_id uuid NOT NULL, strikes_at timestamptz NOT NULL, minutes int NOT NULL,
+CREATE TABLE IF NOT EXISTS lab.late (sim_run_id uuid NOT NULL, dispatch_id uuid NOT NULL, vehicle_id uuid NOT NULL, strikes_at timestamptz NOT NULL, minutes int NOT NULL,
   cause text, told boolean NOT NULL DEFAULT false, PRIMARY KEY (sim_run_id, dispatch_id));
 
 -- add_min: minutes the drive has just grown by. stands: the car is in it now

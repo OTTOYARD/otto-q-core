@@ -9,6 +9,7 @@
 --
 -- This file registers both dials and sets 10 percent at hour 35 (5 PM Central on day two of a 6 AM start);
 -- surge_pct_20.sql / surge_pct_30.sql / surge_pct_40.sql raise the share.
+DO $lab_only$ BEGIN IF current_database() !~ '^ottoq_cap_' THEN RAISE EXCEPTION 'LAB ONLY: this file runs on a lab copy (ottoq_cap_...), not on %', current_database(); END IF; END $lab_only$;
 DO $do$
 DECLARE v_def text; v_new text;
   v_marker text := '  -- ===== 0018: RIDER-FLAGGED CLEANING RECALL =====';

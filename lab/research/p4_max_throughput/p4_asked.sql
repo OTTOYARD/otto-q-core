@@ -4,7 +4,8 @@
 -- the open visit without noting the hour. Timed from the end of its charge, such a car reads as having waited all night for a
 -- job nobody had asked for yet (smoke day 300_171717_smoke2: 9 of 106 "waits", the longest 935 minutes). This keeps the clock
 -- at which each job of a visit first stands open, and score_day.py times the wait from there.
-CREATE UNLOGGED TABLE IF NOT EXISTS lab.asked (visit_id uuid, svc text, vehicle_id uuid, bay text, at timestamptz, PRIMARY KEY (visit_id, svc));
+DO $lab_only$ BEGIN IF current_database() !~ '^ottoq_cap_' THEN RAISE EXCEPTION 'LAB ONLY: this file runs on a lab copy (ottoq_cap_...), not on %', current_database(); END IF; END $lab_only$;
+CREATE TABLE IF NOT EXISTS lab.asked (visit_id uuid, svc text, vehicle_id uuid, bay text, at timestamptz, PRIMARY KEY (visit_id, svc));
 CREATE OR REPLACE FUNCTION lab.note_asked() RETURNS trigger LANGUAGE plpgsql AS $f$
 BEGIN
   INSERT INTO lab.asked (visit_id, svc, vehicle_id, bay, at)

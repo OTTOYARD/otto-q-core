@@ -4,7 +4,8 @@
   follow   while an engine day runs, read public.ottoq_twin_snapshot (the function the cockpit itself reads) once after
            every tick and write what changed, one JSON line a tick. Read-only: the run cannot tell it is watched. Started again
            on the same file, it goes on from the last line: also on a copy of the day made by continue_day.py, which keeps the run.
-  pack     turn those lines, the depot's layout and the day's score into the one file the cockpit's recorded-day page plays.
+  pack     turn those lines, the depot's layout and the day's score into the one file the cockpit's recorded-day page plays. A score made with
+           score_day.py --clock also carries each job's start and wait and the chargers' power each minute, for the page's moving charts.
 
 Only what the yard draws is kept: each car's state, stall and battery; its bay seat; the arm's work in its cabin; the timed
 legs of cars on site; and stalls held, faulted or on the arm. Nothing is worked out here that the engine did not say.
@@ -192,6 +193,11 @@ def pack(src: str, name: str, scores: str, start: str | None, hours: float, out:
            "step_s": round((clock(lines[-1]["t"]) - clock(lines[-2]["t"])).total_seconds()), "arm": head["arm"], "layout": head["layout"],
            "cars": [[r["id"], r["av_id"], r["make"], r["model"], r["platform"], -1 if not r["port"] else index(ports, r["port"])] for r in head["roster"]],
            "ports": ports, "states": states, "score": {k: score.get(k) for k in SCORE}, "ticks": ticks}
+    if score.get("clock"):
+        kinds = {"charge": 0, "wash": 1, "bay": 2}
+        day["jobs"] = [[at, kinds[k], x, car[v]] for at, k, x, v in score["clock"]["jobs"]]
+        day["still_waiting"] = [[kinds[k], x] for k, x in score["clock"]["still_waiting"]]
+        day["kw"] = score["clock"]["kw"]
     with open(out, "w") as f:
         json.dump(day, f, separators=(",", ":"))
     print(f"{name}: {len(ticks)} ticks from {lo:%H:%M} UTC, {os.path.getsize(out) / 1e6:.2f} MB, {len(states)} states, {len(ports)} inlets", file=sys.stderr)

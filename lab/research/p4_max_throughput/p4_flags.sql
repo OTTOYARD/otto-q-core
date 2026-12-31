@@ -7,6 +7,7 @@
 --
 -- And a report that comes while the car is parked asks for work of its own. The engine took a wash or a clean already done on
 -- the same stay for the answer to it, so 5 of 20 such reports on one day (run 733cce1e) were ticked off by work done before them.
+DO $lab_only$ BEGIN IF current_database() !~ '^ottoq_cap_' THEN RAISE EXCEPTION 'LAB ONLY: this file runs on a lab copy (ottoq_cap_...), not on %', current_database(); END IF; END $lab_only$;
 WITH f AS (SELECT q.flag_id, q.vehicle_id, r.sim_clock_start + (r.sim_clock_end - r.sim_clock_start) * ((row_number() OVER (ORDER BY md5(q.vehicle_id::text || r.random_seed::text)) - 0.5) / count(*) OVER ()) AS at
              FROM public.ottoq_rider_cleaning_flags q JOIN public.ottoq_sim_runs r ON r.sim_run_id = q.sim_run_id AND r.status = 'running'),
 p AS (UPDATE public.vehicle_need_profile n SET rider_flag_due_at = date_trunc('minute', f.at) FROM f WHERE n.vehicle_id = f.vehicle_id RETURNING 1)

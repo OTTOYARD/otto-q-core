@@ -8,6 +8,7 @@
 --   free               empty, unreserved, nothing wrong
 -- beside the cars waiting for their first charge (as p2_capacity/post_idle_while_waiting.sql counts them, whose post
 -- grid this is). One JSON row per tick. Post state is rebuilt from stall.state_changed events. LAB ONLY, reads only.
+DO $lab_only$ BEGIN IF current_database() !~ '^ottoq_cap_' THEN RAISE EXCEPTION 'LAB ONLY: this file runs on a lab copy (ottoq_cap_...), not on %', current_database(); END IF; END $lab_only$;
 WITH run AS (SELECT sim_run_id, sim_clock_start AS t0, sim_clock_current AS t1 FROM ottoq_sim_runs WHERE run_by = 'ab_harness' ORDER BY started_at DESC LIMIT 1),
 ticks AS (SELECT t FROM run, generate_series(run.t0, run.t1, interval '5 min') t),
 posts AS (SELECT s.id AS stall_id FROM stalls s WHERE s.depot_id = '11111111-1111-1111-1111-111111111111' AND s.stall_type::text = 'dcfc'),

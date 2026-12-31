@@ -22,6 +22,7 @@
 -- About one car at a time still has no stall of its own at night, for up to 12 minutes, while parking stalls are held for
 -- cars on a post. It costs nobody a wait.
 -- Every edit fails loudly if the text it replaces is not there exactly once.
+DO $lab_only$ BEGIN IF current_database() !~ '^ottoq_cap_' THEN RAISE EXCEPTION 'LAB ONLY: this file runs on a lab copy (ottoq_cap_...), not on %', current_database(); END IF; END $lab_only$;
 CREATE SCHEMA IF NOT EXISTS lab;
 CREATE OR REPLACE FUNCTION lab.swap(p_fn regprocedure, p_old text, p_new text) RETURNS void LANGUAGE plpgsql AS $f$
 DECLARE d text := pg_get_functiondef(p_fn); n int := (length(d) - length(replace(d, p_old, ''))) / length(p_old);

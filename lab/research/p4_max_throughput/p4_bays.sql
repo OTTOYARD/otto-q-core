@@ -34,22 +34,25 @@
 --      (CLAUDE.md, rule 9). Rules 6 to 9 let such a car work on until a bay would be open for it, for 240 minutes at most (lab_code_wait_min; 0 from rules 10).
 --   7. A bay needs 3 minutes to change cars: one out, the next one in and lifted. The twin gave it none (69 of 73 changes on three days took 0 or 1 minute). Assumed.
 --
--- What they are worth: bays_alone.c plays the two bays alone over 2,000 days, with the engine's own rates of repairs and small trouble codes, repairs of 30 to
--- 119 minutes of which 8 in 100 are done twice, the worn tires of p4_upkeep.sql, a collision for one car in 700 a day, 3 minutes to change cars in a bay, and the
--- riders of each day of the week (sweeps/bays_alone.txt has every run). Of the jobs that come by themselves, this many in 100 wait over 30 minutes:
---     cars                                                       350   400   450   500   550   600   650   700
---     upkeep only when it is due, charge first                  13.8  18.0  22.8  28.1  35.2  41.7  49.1  58.3
---     the timetable, charge first                                5.2   6.9   8.5  10.6  12.7  16.4  18.6  21.6
---     the timetable and an empty bay first                       1.7   3.1   4.2   5.2   6.9   8.8  11.7  14.8
---     the same, and the third small code by appointment (here)   1.3   2.1   2.6   3.0   4.2   5.3   7.0   8.3
--- So by the pass mark (95 in 100 within 30 minutes) two bays hold to about 590 cars, above the size at which the chargers do. The margin is not wide, and what makes it
--- is assumed: the length of a repair, and technicians day and night. At 500 cars 3.0 in 100 wait. It is 5.6 if a repair takes 90 minutes on average and not 75,
--- 4.8 if every job takes a tenth longer, 12.7 if one repair in ten takes 6 hours more, and 8.3 if repairs come twice as often. With technicians from 6 AM to 10 PM only
--- 19.0 in 100 wait at 150 cars already. A third bay would leave much more room: 0.6 in 100 at 600 cars. The largest single load that the owner can choose about is the engine's
--- rule that a third small trouble code sends a car to a bay: it makes 5.0 of the 13.8 jobs a day at 500 cars. Without it 1.7 in 100 wait at 500 cars and 2.8 at 650.
+-- What they are worth: bays_alone.c plays the two bays alone over 2,000 days, with the engine's own rates of repairs and small trouble codes, repairs of 30 to 119
+-- minutes of which 8 in 100 are done twice, the worn tires of p4_upkeep.sql, a collision for one car in 700 a day, 3 minutes to change cars in a bay, and the riders
+-- of each day of the week (sweeps/bays_alone.txt has every run). Of the jobs that come by themselves, this many in 100 wait over 30 minutes:
+--     cars                                                        350   400   450   500   550   600   650
+--     upkeep only when it is due, charge first                   13.4  18.3  23.5  28.7  34.1  41.9  49.5
+--     the timetable, charge first                                 5.0   6.8   8.3  11.0  12.7  16.1  19.4
+--     the timetable and an empty bay first (here)                 2.2   2.9   4.0   5.6   7.4   9.0  11.9
+--     the same, and the third small code by appointment           1.4   2.1   2.3   3.5   4.1   5.0   6.5
+-- So by the pass mark (95 in 100 within 30 minutes) two bays hold to about 480 cars, and the chargers to 450. The margin is thin, and what makes it is assumed: the
+-- length of a repair, and technicians day and night. At 450 cars 4.0 in 100 wait. It is 7.8 if a repair takes 90 minutes on average and not 75, 6.2 if every job
+-- takes a tenth longer, 13.9 if one repair in ten takes 6 hours more, and 9.1 if repairs come twice as often. With technicians from 6 AM to 10 PM only 20.8 in 100
+-- wait at 150 cars already. A third bay leaves much more room: 0.8 in 100 at 600 cars.
+-- The largest single load that the owner can choose about is the small trouble codes. A third one sends a car to a bay, by the engine's rule; if it did not, 1.1 in
+-- 100 would wait at 450 cars. And a car works on with one or two of them, also by the engine's rule. If no car may leave with one open, two bays hold to about 220
+-- cars, and to about 350 if only the moderate ones count. That is the owner's to say (TO_PRODUCTION.md, row 12).
 
 -- the cars whose set of wheels a technician rolled over to the other bay (p4_racks.sql)
-CREATE UNLOGGED TABLE IF NOT EXISTS lab.set_carried (sim_run_id uuid, vehicle_id uuid, at timestamptz, PRIMARY KEY (sim_run_id, vehicle_id));
+DO $lab_only$ BEGIN IF current_database() !~ '^ottoq_cap_' THEN RAISE EXCEPTION 'LAB ONLY: this file runs on a lab copy (ottoq_cap_...), not on %', current_database(); END IF; END $lab_only$;
+CREATE TABLE IF NOT EXISTS lab.set_carried (sim_run_id uuid, vehicle_id uuid, at timestamptz, PRIMARY KEY (sim_run_id, vehicle_id));
 
 -- the minutes of service-bay work a car has open. p_seated: it stands in the bay
 CREATE OR REPLACE FUNCTION lab.bay_work(p_run uuid, p_car uuid, p_seated boolean) RETURNS numeric LANGUAGE sql STABLE
@@ -246,7 +249,7 @@ END $f$;
 
 -- upkeep ahead. At most one car a tick is given a turn, for one job. lab.upkeep_here (p4_upkeep.sql) reads it, and the twin's own check of a
 -- car that stands finished then puts the job on its visit
-CREATE UNLOGGED TABLE IF NOT EXISTS lab.upkeep_done_ahead (sim_run_id uuid, vehicle_id uuid, job text, at timestamptz, point numeric);
+CREATE TABLE IF NOT EXISTS lab.upkeep_done_ahead (sim_run_id uuid, vehicle_id uuid, job text, at timestamptz, point numeric);
 CREATE OR REPLACE FUNCTION lab.upkeep_next(p_run uuid, p_depot uuid, p_clock timestamptz) RETURNS integer LANGUAGE plpgsql
 SET search_path TO 'twin', 'ottoq', 'public', 'extensions' AS $f$
 DECLARE v_car uuid; v_pm numeric; v_calib numeric; v_job float8; v_n int; v_empty int;
@@ -288,7 +291,7 @@ END $f$;
 INSERT INTO public.ottoq_policy_param_catalog (param_key, description, default_value, min_value, max_value, affects) VALUES
   ('lab_code_wait_min', 'LAB: the longest a car with a third small trouble code works on until a service bay is open for it; 0 = called at once, as in the twin.', 0, 0, 2880, 'lab.codes_next, lab.code_called')
 ON CONFLICT (param_key) DO NOTHING;
-CREATE UNLOGGED TABLE IF NOT EXISTS lab.code_call (sim_run_id uuid NOT NULL, vehicle_id uuid NOT NULL, since timestamptz NOT NULL, called_at timestamptz, waited_out boolean, PRIMARY KEY (sim_run_id, vehicle_id));
+CREATE TABLE IF NOT EXISTS lab.code_call (sim_run_id uuid NOT NULL, vehicle_id uuid NOT NULL, since timestamptz NOT NULL, called_at timestamptz, waited_out boolean, PRIMARY KEY (sim_run_id, vehicle_id));
 CREATE OR REPLACE FUNCTION lab.codes_next(p_run uuid, p_depot uuid, p_clock timestamptz) RETURNS integer LANGUAGE plpgsql
 SET search_path TO 'twin', 'ottoq', 'public', 'extensions' AS $f$
 DECLARE v_debt int := ottoq_policy_get(p_run, 'dtc_debt_threshold', 3)::int; v_most float8 := ottoq_policy_get(p_run, 'lab_code_wait_min', 0); r record; v_out boolean; v_drive float8;

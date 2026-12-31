@@ -3,6 +3,7 @@
 -- for 1.08 times the weekday's trips, most of them in its first hours: Saturday night runs on until 3 AM. The day measured here
 -- (from 6 AM) is quieter than a weekday, busy from 10 AM to 6 PM with no rush. But it follows the week's two busiest days, so
 -- the fleet starts it with less battery.
+DO $lab_only$ BEGIN IF current_database() !~ '^ottoq_cap_' THEN RAISE EXCEPTION 'LAB ONLY: this file runs on a lab copy (ottoq_cap_...), not on %', current_database(); END IF; END $lab_only$;
 CREATE OR REPLACE FUNCTION public.ottoq_deploy_target_fraction(p_hour integer, p_peak numeric DEFAULT 0.90)
  RETURNS numeric LANGUAGE sql STABLE AS $f$
   SELECT GREATEST(0.005, LEAST(COALESCE(p_peak,0.90),

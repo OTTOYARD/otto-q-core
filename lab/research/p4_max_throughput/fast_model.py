@@ -480,8 +480,8 @@ def of_day(s: dict) -> dict:
     kw.update(early_min=r.get("early_min", 5.0), ahead_slack_min=r.get("ahead_slack_min", 30.0), ahead_rush_only=bool(r.get("ahead_rush_only", 0)))
     if "night_calls" in r:                                  # the days before rules 7 all called cars home at night that no rider needed
         kw["night_surplus"] = bool(r["night_calls"])
-    ten = r.get("rules", 0) >= 10                           # until rules 9 the engine's gate held a car with dirty sensors in the city while the depot looked busy, and no score counted it
-    kw.update(sensor_book=ten and bool(r.get("sensor_call", 1)), soil_early=r.get("sensor_early", 0.0) if ten else 0.0, soil_here=r.get("clean_here_from", 0.20), count_due=ten, code_wait_min=r.get("code_wait_min", 240.0))
+    ten = r.get("rules", 0) >= 10                           # until rules 9 the engine's gate held a car with dirty sensors in the city while the depot looked busy. The scorer counts that wait from rules 9 on, so this model does too
+    kw.update(sensor_book=ten and bool(r.get("sensor_call", 1)), soil_early=r.get("sensor_early", 0.0) if ten else 0.0, soil_here=r.get("clean_here_from", 0.20), count_due=r.get("rules", 0) >= 9, code_wait_min=r.get("code_wait_min", 240.0))
     if r.get("rules", 0) < 7:                               # the line for a post was the engine's own
         kw.update(wait_floor_min=90.0, line_order=0)
     if not r.get("late_cars"):                              # the days before rules 6

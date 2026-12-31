@@ -1,0 +1,64 @@
+{
+ "rows": [
+  {
+   "cars": 300,
+   "over 30 minutes": 1.4,
+   "jobs a day": 8.3
+  },
+  {
+   "cars": 350,
+   "over 30 minutes": 2.2,
+   "jobs a day": 9.8
+  },
+  {
+   "cars": 400,
+   "over 30 minutes": 2.9,
+   "jobs a day": 11.1
+  },
+  {
+   "cars": 425,
+   "over 30 minutes": 3.3,
+   "jobs a day": 11.8
+  },
+  {
+   "cars": 450,
+   "over 30 minutes": 4.0,
+   "jobs a day": 12.6
+  },
+  {
+   "cars": 475,
+   "over 30 minutes": 4.7,
+   "jobs a day": 13.2
+  },
+  {
+   "cars": 500,
+   "over 30 minutes": 5.6,
+   "jobs a day": 13.9
+  },
+  {
+   "cars": 550,
+   "over 30 minutes": 7.4,
+   "jobs a day": 15.3
+  },
+  {
+   "cars": 600,
+   "over 30 minutes": 9.0,
+   "jobs a day": 16.7
+  },
+  {
+   "cars": 650,
+   "over 30 minutes": 11.9,
+   "jobs a day": 18.2
+  }
+ ],
+ "meta": [
+  {
+   "label": "What it is",
+   "value": "The 2 service bays alone, a calculation of 2,000 days for each size: of the jobs that come by themselves, the share that waits over 30 minutes."
+  },
+  {
+   "label": "Lab table read at",
+   "value": "2026-12-31T00:17:18+00:00"
+  }
+ ]
+}

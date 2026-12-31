@@ -1,0 +1,44 @@
+{
+ "rows": [
+  {
+   "part": "Away from the depot: at work for riders, or parked until one calls",
+   "share of the day": 83.8,
+   "minutes a day": 1206
+  },
+  {
+   "part": "Charged and ready for the next rider",
+   "share of the day": 7.6,
+   "minutes a day": 109
+  },
+  {
+   "part": "At a charger",
+   "share of the day": 5.3,
+   "minutes a day": 77
+  },
+  {
+   "part": "On its way to the depot",
+   "share of the day": 2.2,
+   "minutes a day": 31
+  },
+  {
+   "part": "In a wash, a check or a repair",
+   "share of the day": 0.8,
+   "minutes a day": 12
+  },
+  {
+   "part": "In line for a charger or a service",
+   "share of the day": 0.2,
+   "minutes a day": 4
+  }
+ ],
+ "meta": [
+  {
+   "label": "What it is",
+   "value": "Where the 24 hours of an average car go, at 450 cars on a Saturday. Mean of 2 simulated day(s) in the full twin: 591c3895, f8d39310."
+  },
+  {
+   "label": "Lab table read at",
+   "value": "2026-12-31T00:17:18+00:00"
+  }
+ ]
+}

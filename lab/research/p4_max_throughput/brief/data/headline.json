@@ -1,0 +1,59 @@
+{
+ "rows": [
+  {
+   "cars": 450,
+   "size to plan with": 350,
+   "size to promise": 275,
+   "day": "Saturday",
+   "chargers": 30,
+   "cars a charger": 15.0,
+   "average wait": 2.7,
+   "longest wait": 19.0,
+   "within 30 minutes": 100.0,
+   "charges a day": 562,
+   "washes a day": 122,
+   "visits a day": 550,
+   "available": 91.3,
+   "chargers in use": 24.1,
+   "energy a day": 37.8,
+   "highest power": 2.3,
+   "rider hours met": 99.8,
+   "of all riders, least": 88,
+   "of all riders, most": 92,
+   "ready after the gate": 73,
+   "minutes to drive home": 25,
+   "minutes to drive home, 95 of 100": 50,
+   "minutes on a charger": 62,
+   "most inside in an hour": 80,
+   "runs": "591c3895, f8d39310",
+   "days played": 4,
+   "days of the fast model": 1008,
+   "of them met the standard": 998,
+   "average wait, fast model": 1.4,
+   "longest wait of any day, fast model": 207,
+   "within 30 minutes, fast model": 99.8,
+   "charges a day, fast model": 476,
+   "chargers in use, fast model": 19.7,
+   "visits a car a day, fast model": 1.02,
+   "miles a car a day, fast model": 154,
+   "weeks of the fast model": 144,
+   "called early, of 100": 82,
+   "battery at an early call": 17.9,
+   "battery at the other calls": 11.4,
+   "fleet without other parking": 145,
+   "battery at the call, middle": 17.9,
+   "battery at the call, most": 20.0,
+   "called over 20% battery, of 100": 0.0
+  }
+ ],
+ "meta": [
+  {
+   "label": "What it is",
+   "value": "The fleet that met the standard on every day of a mild week, and what the depot did on a Saturday with it, in the full twin (runs 591c3895, f8d39310). The highest power and the busiest hour at the gate are of all 4 days played with it. The fast model's figures are the average day of 144 weeks."
+  },
+  {
+   "label": "Lab table read at",
+   "value": "2026-12-31T00:17:18+00:00"
+  }
+ ]
+}

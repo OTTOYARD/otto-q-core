@@ -6,6 +6,7 @@
 -- wave's, which books a free post or a parking stall. A wash belongs to one night in three. run_p4.sh turns the engine's night wave back on and
 -- sets its timer back to 24 hours. All else is the same as in every other day: the cars, the riders, the posts, the robots, the upkeep, the two service
 -- bays, and the limit on how many cars the depot holds.
+DO $lab_only$ BEGIN IF current_database() !~ '^ottoq_cap_' THEN RAISE EXCEPTION 'LAB ONLY: this file runs on a lab copy (ottoq_cap_...), not on %', current_database(); END IF; END $lab_only$;
 CREATE OR REPLACE FUNCTION lab.appointments(p_run uuid, p_clock timestamptz, p_tick numeric) RETURNS jsonb LANGUAGE sql STABLE AS $f$ SELECT '{}'::jsonb $f$;
 SELECT lab.swap(lab.fn('twin', 'ottoq_sim_advance_deployed_telemetry'),
   'ELSIF v_should_return AND v_ret_trigger IN (''low_soc_reserve'', ''overnight_prestage'', ''wash_cadence'') THEN',

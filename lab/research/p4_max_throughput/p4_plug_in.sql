@@ -7,6 +7,7 @@
 -- to 243 feet from the gate in a straight line, 5 to 19 s at that speed before any turn). The wait still ends when the car is sent to its post, so a car has its charger within the
 -- wait reported, and its power up to 2 minutes later. The charge step counts from a session's last reading, so the first reading
 -- is dated at the moment the power starts, and a step before that moment adds nothing.
+DO $lab_only$ BEGIN IF current_database() !~ '^ottoq_cap_' THEN RAISE EXCEPTION 'LAB ONLY: this file runs on a lab copy (ottoq_cap_...), not on %', current_database(); END IF; END $lab_only$;
 INSERT INTO public.ottoq_policy_param_catalog (param_key, default_value, min_value, max_value, description)
 VALUES ('lab_plug_in_min', 2.0, 0, 15, 'LAB ONLY (p4_plug_in.sql): minutes a post is held before the power starts: the drive in and the arm.')
 ON CONFLICT (param_key) DO NOTHING;

@@ -7,4 +7,5 @@
 -- a fraction of a point. That is this what-if's own artefact, not the depot: a floor equal to the target.
 -- This was meant to let a car leave at 75% or above. IT DOES NOT, on its own (found 2026-12-29): each car's ready line is
 -- copied from its owner at the run's start, before this file runs, and stays at 80. p4_floor_75.sql moves that copy too.
+DO $lab_only$ BEGIN IF current_database() !~ '^ottoq_cap_' THEN RAISE EXCEPTION 'LAB ONLY: this file runs on a lab copy (ottoq_cap_...), not on %', current_database(); END IF; END $lab_only$;
 UPDATE public.ottoq_fleet_operator_slas SET min_soc_at_deployment_pct = 75 WHERE status = 'active' AND min_soc_at_deployment_pct > 75;

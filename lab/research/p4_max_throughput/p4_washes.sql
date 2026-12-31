@@ -9,6 +9,7 @@
 -- fewer than nine cars wait for the three bays. From its full interval on it is must-do however long the line (the needs
 -- card, unchanged), so no car leaves with a due wash undone (rule 9). Nobody is called home for a wash (p4_appointments.sql).
 -- The founder's "every third night" becomes "every third day": his to confirm.
+DO $lab_only$ BEGIN IF current_database() !~ '^ottoq_cap_' THEN RAISE EXCEPTION 'LAB ONLY: this file runs on a lab copy (ottoq_cap_...), not on %', current_database(); END IF; END $lab_only$;
 CREATE OR REPLACE FUNCTION lab.wash_line(p_run uuid) RETURNS int LANGUAGE sql STABLE
 SET search_path TO 'twin', 'ottoq', 'public', 'extensions' AS $f$
   SELECT count(DISTINCT n.vehicle_id)::int FROM ottoq_visit_needs n JOIN vehicles v ON v.id = n.vehicle_id CROSS JOIN LATERAL jsonb_array_elements(n.atoms) a

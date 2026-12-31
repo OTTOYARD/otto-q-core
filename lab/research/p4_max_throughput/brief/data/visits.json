@@ -1,0 +1,50 @@
+{
+ "rows": [
+  {
+   "why": "Its battery is near 10%",
+   "of 100 visits": 26.0,
+   "battery at the call": 11.3,
+   "visits a day": 119.5
+  },
+  {
+   "why": "A little early, before the chargers fill up",
+   "of 100 visits": 38.7,
+   "battery at the call": 17.3,
+   "visits a day": 177.9
+  },
+  {
+   "why": "Its sensors are due for a clean",
+   "of 100 visits": 17.7,
+   "battery at the call": 45.6,
+   "visits a day": 81.5
+  },
+  {
+   "why": "A little early for that clean, before the chargers fill up",
+   "of 100 visits": 13.8,
+   "battery at the call": 45.3,
+   "visits a day": 63.5
+  },
+  {
+   "why": "A rider reports a dirty cabin",
+   "of 100 visits": 2.3,
+   "battery at the call": 60.8,
+   "visits a day": 10.4
+  },
+  {
+   "why": "It has a fault",
+   "of 100 visits": 1.5,
+   "battery at the call": 60.7,
+   "visits a day": 7.1
+  }
+ ],
+ "meta": [
+  {
+   "label": "What it is",
+   "value": "Why a car comes home, of 100 visits on an average day of a mild week with 450 cars, and its battery when it is called. A car that comes for another reason charges on the same visit. The fast model."
+  },
+  {
+   "label": "Lab table read at",
+   "value": "2026-12-31T00:17:18+00:00"
+  }
+ ]
+}

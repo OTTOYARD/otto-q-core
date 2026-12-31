@@ -1,0 +1,38 @@
+{
+ "rows": [
+  {
+   "cars": 20,
+   "average": 10.7,
+   "longest": 31.0,
+   "within 30 minutes": 95.0,
+   "minutes until all have a charger": 69,
+   "run": "a5e1371f"
+  },
+  {
+   "cars": 40,
+   "average": 33.5,
+   "longest": 72.0,
+   "within 30 minutes": 42.5,
+   "minutes until all have a charger": 161,
+   "run": "a5e1371f"
+  },
+  {
+   "cars": 60,
+   "average": 54.4,
+   "longest": 119.0,
+   "within 30 minutes": 33.3,
+   "minutes until all have a charger": 192,
+   "run": "a5e1371f"
+  }
+ ],
+ "meta": [
+  {
+   "label": "What it is",
+   "value": "Many cars at once in the full twin, with the fleet of this page: at 5 PM on a Wednesday the emptiest cars on the road are all called home in one minute."
+  },
+  {
+   "label": "Lab table read at",
+   "value": "2026-12-31T00:17:18+00:00"
+  }
+ ]
+}

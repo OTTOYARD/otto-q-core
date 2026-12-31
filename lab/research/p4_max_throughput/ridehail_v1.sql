@@ -28,6 +28,7 @@
 --      trips, 2024-09-08 to 2024-10-05), as a share of the busiest hour. The scenario's peak (90% of the fleet) is kept.
 --   c. (by dial) soil builds at 0.0008 a km, so a car's soil in a day is what 225 real km would give at the twin's rate.
 -- Not changed: the wash cadence, the night pre-stage, faults, the charge curves, hand-over times, the depot.
+DO $lab_only$ BEGIN IF current_database() !~ '^ottoq_cap_' THEN RAISE EXCEPTION 'LAB ONLY: this file runs on a lab copy (ottoq_cap_...), not on %', current_database(); END IF; END $lab_only$;
 UPDATE public.vehicles SET min_soc_threshold = 5 WHERE home_depot_id = '11111111-1111-1111-1111-111111111111';
 
 CREATE OR REPLACE FUNCTION public.ottoq_deploy_target_fraction(p_hour integer, p_peak numeric DEFAULT 0.90)

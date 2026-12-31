@@ -1,0 +1,86 @@
+{
+ "rows": [
+  {
+   "cars": 400,
+   "Monday": 48,
+   "Tuesday": 48,
+   "Wednesday": 48,
+   "Thursday": 48,
+   "Friday": 48,
+   "Saturday": 48,
+   "Sunday": 48,
+   "of": 48,
+   "meets the standard": "yes"
+  },
+  {
+   "cars": 425,
+   "Monday": 672,
+   "Tuesday": 672,
+   "Wednesday": 672,
+   "Thursday": 672,
+   "Friday": 670,
+   "Saturday": 657,
+   "Sunday": 672,
+   "of": 672,
+   "meets the standard": "yes"
+  },
+  {
+   "cars": 450,
+   "Monday": 672,
+   "Tuesday": 672,
+   "Wednesday": 672,
+   "Thursday": 672,
+   "Friday": 666,
+   "Saturday": 643,
+   "Sunday": 669,
+   "of": 672,
+   "meets the standard": "yes"
+  },
+  {
+   "cars": 475,
+   "Monday": 672,
+   "Tuesday": 671,
+   "Wednesday": 671,
+   "Thursday": 671,
+   "Friday": 648,
+   "Saturday": 578,
+   "Sunday": 657,
+   "of": 672,
+   "meets the standard": "no"
+  },
+  {
+   "cars": 500,
+   "Monday": 48,
+   "Tuesday": 47,
+   "Wednesday": 47,
+   "Thursday": 45,
+   "Friday": 35,
+   "Saturday": 28,
+   "Sunday": 44,
+   "of": 48,
+   "meets the standard": "no"
+  },
+  {
+   "cars": 525,
+   "Monday": 48,
+   "Tuesday": 47,
+   "Wednesday": 47,
+   "Thursday": 39,
+   "Friday": 4,
+   "Saturday": 2,
+   "Sunday": 10,
+   "of": 48,
+   "meets the standard": "no"
+  }
+ ],
+ "meta": [
+  {
+   "label": "What it is",
+   "value": "Mild weeks in the fast model by day of the week: of so many Mondays, Tuesdays and so on (`of`), how many met the standard. The sizes at the edge have every mild week that was drawn, 672 of them, the others 48. A size counts when each day of the week does at least 95 times in 100."
+  },
+  {
+   "label": "Lab table read at",
+   "value": "2026-12-31T00:17:18+00:00"
+  }
+ ]
+}

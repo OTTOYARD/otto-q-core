@@ -10,6 +10,7 @@
 -- the charging need falls with it, and so do the kilometres the wear counters and the soil read. No other line of the
 -- routine is edited; it fails loudly if the line is gone.
 -- Run without the soil_rate_per_km=0.0008 dial that ridehail_v1 used to offset the doubled mileage.
+DO $lab_only$ BEGIN IF current_database() !~ '^ottoq_cap_' THEN RAISE EXCEPTION 'LAB ONLY: this file runs on a lab copy (ottoq_cap_...), not on %', current_database(); END IF; END $lab_only$;
 DO $do$
 DECLARE v_def text; v_old text := 'v_avg_speed   := 20 + ottoq_sim_seeded_random(v_seed, ''speed:'' || v_salt) * 70;';
         v_new text := 'v_avg_speed   := 8 + ottoq_sim_seeded_random(v_seed, ''speed:'' || v_salt) * 28;';

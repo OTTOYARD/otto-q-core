@@ -11,4 +11,5 @@
 -- Here every car's reserve is 10% (vehicles.min_soc_threshold; no contract at the twin depot sets return_reserve_soc_pct)
 -- and the day's reserve margin is 5 (the run-scoped dial), so the charge recall is decided at 15% or below and the
 -- critical rung (reserve plus the drive home's burn) stays above 10%. Nothing else changes. LAB ONLY.
+DO $lab_only$ BEGIN IF current_database() !~ '^ottoq_cap_' THEN RAISE EXCEPTION 'LAB ONLY: this file runs on a lab copy (ottoq_cap_...), not on %', current_database(); END IF; END $lab_only$;
 UPDATE public.vehicles SET min_soc_threshold = 10 WHERE home_depot_id = '11111111-1111-1111-1111-111111111111';

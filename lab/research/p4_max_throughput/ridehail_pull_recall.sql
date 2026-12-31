@@ -15,6 +15,7 @@
 --
 -- Written as a patch of the engine's own text, so it follows whatever version the template holds; it fails loudly if the
 -- marker it inserts before is gone.
+DO $lab_only$ BEGIN IF current_database() !~ '^ottoq_cap_' THEN RAISE EXCEPTION 'LAB ONLY: this file runs on a lab copy (ottoq_cap_...), not on %', current_database(); END IF; END $lab_only$;
 DO $do$
 DECLARE v_def text; v_new text;
   v_marker text := '  -- ===== 0018: RIDER-FLAGGED CLEANING RECALL =====';

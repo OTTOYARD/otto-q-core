@@ -23,6 +23,7 @@
 --      cars) 43 to 58 in 100 of these cars drove on with sensors that were due, for more than half an hour and for up to 11 hours,
 --      and no figure showed it. "A need is a need once it is due" (CLAUDE.md, rule 9). score_day.py now counts those minutes as a wait.
 --   4. Leaving. The twin marked 3 in 4 night arrivals "hold" by a random draw, and those cars left last. No car is marked now.
+DO $lab_only$ BEGIN IF current_database() !~ '^ottoq_cap_' THEN RAISE EXCEPTION 'LAB ONLY: this file runs on a lab copy (ottoq_cap_...), not on %', current_database(); END IF; END $lab_only$;
 INSERT INTO public.ottoq_policy_param_catalog (param_key, description, default_value, min_value, max_value, affects)
 VALUES ('lab_clean_here_from', 'LAB: soil at or above which a car already at the depot has its sensors cleaned (0: on every visit); the trip home for it keeps sensor_soil_threshold.', 0, 0, 1, 'public.ottoq_arch_found_needs'),
        ('lab_sensor_call', 'LAB: 1 = a car whose sensors are due (sensor_soil_threshold) is called home in that minute; 0 = only while the engine''s own forecast of the charging line is 30 minutes or less, as today.', 1, 0, 1, 'public.ottoq_recall_naive_threshold_v1')
@@ -35,7 +36,7 @@ SELECT lab.swap(lab.fn('public', 'ottoq_recall_naive_threshold_v1'),
   END IF;
   IF (v_pkt_age_min IS NULL');
 SELECT lab.swap(lab.fn('twin', 'ottoq_sim_observe_asset'), 'COALESCE((v_plan->>''immediate_dispatch_p_day'')::numeric, 0.30)', '0.0');
-CREATE UNLOGGED TABLE IF NOT EXISTS lab.at_line (dispatch_id uuid PRIMARY KEY, car uuid NOT NULL, since timestamptz NOT NULL, at_min float8 NOT NULL, parked_min float8 NOT NULL);
+CREATE TABLE IF NOT EXISTS lab.at_line (dispatch_id uuid PRIMARY KEY, car uuid NOT NULL, since timestamptz NOT NULL, at_min float8 NOT NULL, parked_min float8 NOT NULL);
 CREATE OR REPLACE FUNCTION lab.street_min(p_run uuid, p_vehicle uuid) RETURNS numeric LANGUAGE sql STABLE AS $f$
   SELECT COALESCE((SELECT l.parked_min FROM lab.at_line l WHERE l.dispatch_id = (SELECT d.dispatch_id FROM public.ottoq_vehicle_dispatches d
                      WHERE d.vehicle_id = p_vehicle AND d.sim_run_id = p_run ORDER BY d.dispatched_at DESC LIMIT 1)), 0)::numeric

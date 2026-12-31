@@ -1,0 +1,47 @@
+{
+ "rows": [
+  {
+   "kind": "mild week",
+   "day": "A mild week, 68 °F",
+   "air": 20,
+   "largest": 450,
+   "days that met the standard": 998,
+   "of days": 1008,
+   "days in the full twin": 4,
+   "next size, fails": 475,
+   "played in": "the full twin and the fast model"
+  },
+  {
+   "kind": "July week",
+   "day": "A week in July, 81 °F",
+   "air": 27.1,
+   "largest": 400,
+   "days that met the standard": 1004,
+   "of days": 1008,
+   "days in the full twin": 1,
+   "next size, fails": 425,
+   "played in": "the full twin and the fast model"
+  },
+  {
+   "kind": "January week",
+   "day": "A week in January, about 40 °F on average",
+   "air": 4.2,
+   "largest": 125,
+   "days that met the standard": 990,
+   "of days": 1008,
+   "days in the full twin": 1,
+   "next size, fails": 150,
+   "played in": "the full twin and the fast model"
+  }
+ ],
+ "meta": [
+  {
+   "label": "What it is",
+   "value": "The largest fleet that met the standard on every day of the week, by season, on how many of the fast model's days it did, and the next size, which did not."
+  },
+  {
+   "label": "Lab table read at",
+   "value": "2026-12-31T00:17:18+00:00"
+  }
+ ]
+}

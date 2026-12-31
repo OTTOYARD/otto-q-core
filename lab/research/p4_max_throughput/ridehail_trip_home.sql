@@ -10,6 +10,7 @@
 -- km/h), and at 9 km a 116-car smoke run measured a mean drive of 31 minutes (5 to 85, 39 trips). 5 km scales that to
 -- a mean near 17 minutes with most trips between 5 and 35, the 10 to 25 minute band this lab assumes for a city depot
 -- (an assumption: no operator publishes it). Nothing else is touched; it fails loudly if the lines are gone.
+DO $lab_only$ BEGIN IF current_database() !~ '^ottoq_cap_' THEN RAISE EXCEPTION 'LAB ONLY: this file runs on a lab copy (ottoq_cap_...), not on %', current_database(); END IF; END $lab_only$;
 INSERT INTO public.ottoq_policy_param_catalog (param_key, description, default_value, min_value, max_value, affects)
 VALUES ('trip_home_radius_km', 'LAB: radius of the disc a ride-hail car is found in when it is called home.', 5, 1, 60, 'public.ottoq_trip_geometry (lab patch)')
 ON CONFLICT (param_key) DO NOTHING;

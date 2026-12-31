@@ -1,0 +1,127 @@
+{
+ "together": {
+  "charges": 2567,
+  "charge_ratio": 1.004,
+  "changes": 841,
+  "change_min": 4.98,
+  "homes": 2862,
+  "home_min": 24.5,
+  "days": 6.0,
+  "broken": 0.99,
+  "change_fast_min": 5.7
+ },
+ "runs": [
+  {
+   "db": "ottoq_cap_normal_day_450_171717_f10wk",
+   "run": "591c3895-7d71-40eb-8ed9-d5a20e8e0af9",
+   "days": 2.0,
+   "air_c": 19.8,
+   "charges": 948,
+   "charge_twin_min": 62.6,
+   "charge_fast_min": 62.0,
+   "charge_ratio": 1.009,
+   "changes": 298,
+   "change_min": 5.01,
+   "homes": 1077,
+   "home_min": 24.5,
+   "home_5_50_95": [
+    8,
+    23,
+    50
+   ],
+   "broken": 0.95,
+   "full_hours": [
+    {
+     "day": "Friday",
+     "hours": 12.2
+    },
+    {
+     "day": "Saturday",
+     "hours": 9.3
+    }
+   ]
+  },
+  {
+   "db": "ottoq_cap_normal_day_450_271828_f10wk",
+   "run": "f8d39310-39c5-431c-914e-4f8df2ebb265",
+   "days": 2.0,
+   "air_c": 19.8,
+   "charges": 983,
+   "charge_twin_min": 62.3,
+   "charge_fast_min": 61.9,
+   "charge_ratio": 1.006,
+   "changes": 341,
+   "change_min": 5.1,
+   "homes": 1087,
+   "home_min": 24.7,
+   "home_5_50_95": [
+    9,
+    23,
+    48
+   ],
+   "broken": 1.1,
+   "full_hours": [
+    {
+     "day": "Friday",
+     "hours": 9.6
+    },
+    {
+     "day": "Saturday",
+     "hours": 16.1
+    }
+   ]
+  },
+  {
+   "db": "ottoq_cap_normal_day_400_314159_f10jul",
+   "run": "134975da-d921-409d-aeaf-d4d3102beddd",
+   "days": 1.0,
+   "air_c": 27.1,
+   "charges": 459,
+   "charge_twin_min": 63.8,
+   "charge_fast_min": 63.9,
+   "charge_ratio": 0.999,
+   "changes": 202,
+   "change_min": 4.72,
+   "homes": 510,
+   "home_min": 24.0,
+   "home_5_50_95": [
+    9,
+    21,
+    51
+   ],
+   "broken": 1.82,
+   "full_hours": [
+    {
+     "day": "Saturday",
+     "hours": 13.4
+    }
+   ]
+  },
+  {
+   "db": "ottoq_cap_normal_day_125_577215_f10jan",
+   "run": "526bc43a-14c5-42aa-8354-fd1a9fffe189",
+   "days": 1.0,
+   "air_c": 4.2,
+   "charges": 177,
+   "charge_twin_min": 65.4,
+   "charge_fast_min": 66.9,
+   "charge_ratio": 0.978,
+   "changes": 0,
+   "change_min": null,
+   "homes": 188,
+   "home_min": 23.8,
+   "home_5_50_95": [
+    7,
+    21,
+    45
+   ],
+   "broken": 0.03,
+   "full_hours": [
+    {
+     "day": "Saturday",
+     "hours": 0.0
+    }
+   ]
+  }
+ ]
+}

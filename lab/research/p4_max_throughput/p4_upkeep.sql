@@ -37,12 +37,13 @@
 -- One random draw is off. When a walk-around was not sure that a sensor needed a clean, the twin drew "send it to a service bay for a
 -- calibration" 3 times in 10 of what was left: 3 to 5 cars a day and a half that nothing had measured, and two of the six long waits. A
 -- calibration comes on its schedule or with a fault (rule 15). The sensor clean itself is still done.
+DO $lab_only$ BEGIN IF current_database() !~ '^ottoq_cap_' THEN RAISE EXCEPTION 'LAB ONLY: this file runs on a lab copy (ottoq_cap_...), not on %', current_database(); END IF; END $lab_only$;
 WITH q AS (
   SELECT v.id, r.sim_run_id, r.sim_clock_start, r.random_seed AS seed,
          twin.ottoq_sim_seeded_random(r.random_seed, 'pmphase:' || v.id::text) AS x
     FROM public.vehicles v JOIN public.ottoq_sim_runs r ON r.depot_id = v.home_depot_id
    WHERE r.run_by = 'ab_harness' AND r.status = 'running' AND v.category = 'autonomous'),
-left_to_do(fleet, share) AS (VALUES      -- the share of jobs still to come at each hundredth of the last tenth of the interval (sweeps/bays_alone.txt, the rules here)
+left_to_do(fleet, share) AS (VALUES      -- the share of jobs still to come at each hundredth of the last tenth of the interval (bays_alone.c with long=1, the rules here)
   (350, ARRAY[.65,.16,.03,.01,0,0,0,0,0,0]), (450, ARRAY[.68,.19,.04,.01,0,0,0,0,0,0]), (550, ARRAY[.72,.23,.06,.02,0,0,0,0,0,0]), (600, ARRAY[.74,.26,.08,.02,.01,0,0,0,0,0]),
   (650, ARRAY[.77,.30,.10,.03,.01,0,0,0,0,0]), (700, ARRAY[.81,.36,.13,.05,.01,0,0,0,0,0]), (750, ARRAY[.85,.44,.19,.08,.03,.01,0,0,0,0]), (850, ARRAY[.98,.71,.46,.28,.15,.07,.03,.01,.01,0])),
 n AS (SELECT LEAST(850, GREATEST(350, count(*)))::numeric AS cars FROM q),
@@ -100,7 +101,7 @@ SELECT lab.swap(lab.fn('ottoq', 'ottoq_derive_visit_needs'),
 ');
 
 -- ahead: the job of each car whose turn it is (p4_bays.sql). The engine's own check of a car that stands finished finds it and puts it on the visit
-CREATE UNLOGGED TABLE IF NOT EXISTS lab.upkeep_turn (sim_run_id uuid NOT NULL, vehicle_id uuid NOT NULL, pm boolean NOT NULL, calib boolean NOT NULL, at timestamptz NOT NULL, PRIMARY KEY (sim_run_id, vehicle_id));
+CREATE TABLE IF NOT EXISTS lab.upkeep_turn (sim_run_id uuid NOT NULL, vehicle_id uuid NOT NULL, pm boolean NOT NULL, calib boolean NOT NULL, at timestamptz NOT NULL, PRIMARY KEY (sim_run_id, vehicle_id));
 CREATE OR REPLACE FUNCTION lab.upkeep_here(p_run uuid, p_car uuid, p_clock timestamptz, p_pm numeric, p_calib numeric, OUT pm boolean, OUT calib boolean) LANGUAGE plpgsql STABLE
 SET search_path TO 'twin', 'ottoq', 'public', 'extensions' AS $f$
 BEGIN

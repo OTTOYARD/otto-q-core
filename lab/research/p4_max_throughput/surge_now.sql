@@ -6,6 +6,7 @@
 -- Every other rule of the day goes on as it was: the planner sees the called cars on their way and puts its own calls off until there is
 -- a post again. The evidence of those trips carries surge = true; surge_read.py reads the result.
 -- This replaces surge_return.sql, which chose the cars over again on every tick for five minutes: right on a 5-minute clock only.
+DO $lab_only$ BEGIN IF current_database() !~ '^ottoq_cap_' THEN RAISE EXCEPTION 'LAB ONLY: this file runs on a lab copy (ottoq_cap_...), not on %', current_database(); END IF; END $lab_only$;
 CREATE TABLE lab.surge (dispatch_id uuid PRIMARY KEY, vehicle_id uuid, soc numeric, at timestamptz);
 INSERT INTO lab.surge
 SELECT d.dispatch_id, v.id, v.current_soc, r.sim_clock_current

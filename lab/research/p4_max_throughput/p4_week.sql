@@ -8,6 +8,7 @@
 -- From here on the calendar of the run says which day it is, for the riders a car is sent to, for the planner's look at the hours ahead and for the scorer.
 -- share: trips in that hour against the busiest hour of the average Tuesday to Thursday. Hours above 1.0 read as the peak: a fleet never sends out more
 -- than the scenario's peak share (90%), so on a Friday and a Saturday evening riders would take more cars than there are. 0 is Sunday.
+DO $lab_only$ BEGIN IF current_database() !~ '^ottoq_cap_' THEN RAISE EXCEPTION 'LAB ONLY: this file runs on a lab copy (ottoq_cap_...), not on %', current_database(); END IF; END $lab_only$;
 CREATE TABLE IF NOT EXISTS lab.riders_week (dow int, hour int, share numeric NOT NULL, PRIMARY KEY (dow, hour));
 INSERT INTO lab.riders_week VALUES
   (0, 0, 1.097), (0, 1, 0.796), (0, 2, 0.594), (0, 3, 0.391), (0, 4, 0.291), (0, 5, 0.282), (0, 6, 0.345), (0, 7, 0.394), (0, 8, 0.488), (0, 9, 0.657), (0, 10, 0.840), (0, 11, 0.904), (0, 12, 0.890), (0, 13, 0.847), (0, 14, 0.856), (0, 15, 0.895), (0, 16, 0.868), (0, 17, 0.889), (0, 18, 0.878), (0, 19, 0.822), (0, 20, 0.737), (0, 21, 0.657), (0, 22, 0.603), (0, 23, 0.480),

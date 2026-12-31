@@ -1,0 +1,74 @@
+{
+ "rows": [
+  {
+   "month": "January",
+   "cars": 450,
+   "days of 100": 25.1
+  },
+  {
+   "month": "February",
+   "cars": 450,
+   "days of 100": 30.6
+  },
+  {
+   "month": "March",
+   "cars": 450,
+   "days of 100": 55.2
+  },
+  {
+   "month": "April",
+   "cars": 450,
+   "days of 100": 85.6
+  },
+  {
+   "month": "May",
+   "cars": 450,
+   "days of 100": 97.8
+  },
+  {
+   "month": "June",
+   "cars": 450,
+   "days of 100": 97.4
+  },
+  {
+   "month": "July",
+   "cars": 450,
+   "days of 100": 95.3
+  },
+  {
+   "month": "August",
+   "cars": 450,
+   "days of 100": 95.3
+  },
+  {
+   "month": "September",
+   "cars": 450,
+   "days of 100": 99.6
+  },
+  {
+   "month": "October",
+   "cars": 450,
+   "days of 100": 91.8
+  },
+  {
+   "month": "November",
+   "cars": 450,
+   "days of 100": 54.1
+  },
+  {
+   "month": "December",
+   "cars": 450,
+   "days of 100": 30.8
+  }
+ ],
+ "meta": [
+  {
+   "label": "What it is",
+   "value": "The same years by month, for a fleet of 450 cars: the percent of the month's days that met the standard."
+  },
+  {
+   "label": "Lab table read at",
+   "value": "2026-12-31T00:17:18+00:00"
+  }
+ ]
+}

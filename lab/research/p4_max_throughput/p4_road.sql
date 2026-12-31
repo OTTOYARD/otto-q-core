@@ -29,6 +29,7 @@
 --             working car has a rider aboard 52% of the time (California, third quarter of 2026: 47.9% of the miles were
 --             empty, the same page as above) and drops them off first, up to 17 minutes. The 5 km, the 17 minutes and the
 --             45-minute blocks are assumptions.
+DO $lab_only$ BEGIN IF current_database() !~ '^ottoq_cap_' THEN RAISE EXCEPTION 'LAB ONLY: this file runs on a lab copy (ottoq_cap_...), not on %', current_database(); END IF; END $lab_only$;
 INSERT INTO public.ottoq_policy_param_catalog (param_key, description, default_value, min_value, max_value, affects) VALUES
   ('trip_home_radius_km', 'LAB: radius of the disc a ride-hail car is found in when it is called home.', 5, 1, 60, 'public.ottoq_trip_geometry (lab patch)'),
   ('lab_work_kmh', 'LAB: a working car''s speed, stops and empty driving included.', 16.8, 5, 80, 'twin.ottoq_sim_advance_deployed_telemetry (lab patch)'),

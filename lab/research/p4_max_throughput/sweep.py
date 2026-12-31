@@ -65,7 +65,7 @@ def calendar(season: str, days: int, seed: int) -> list[dict]:
 
 
 def holds_day(x: dict) -> bool:
-    """Riders: 97% of the hours that the same cars would give them on the same day in a depot with a charger and a bay for every car (`riders_no_limit`, see chain; 100, what they ask for, where they get 97% of that anyway).
+    """Riders: 97% of the hours that the same cars would give them on the same day in a depot with a charger for every car, 40 wash bays and 20 service bays (`riders_no_limit`, see chain; 100, what they ask for, where they get 97% of that anyway).
     One tolerance for every kind of car: until 2026-12-30 thirstier cars had one point and the others three."""
     return bool(min(x["within_30_pct"], x["wash_within_30_pct"]) >= 95 and x["riders_served_8am_10pm_pct"] >= 0.97 * x.get("riders_no_limit", 100) and not x["flat"])
 
@@ -188,7 +188,7 @@ INPUTS = {
     "the plan knows only the average drive home, not where each car is, and a car keeps 8%": dict(own_drive=False, floor=8.0, call_at=11.5),
     "batteries that hold 4% less than new ones": dict(battery_holds=0.96), "batteries that hold 10% less": dict(battery_holds=0.90),
 }
-MIX = {"half Ojai, half I-PACE (Waymo)": dict(mix="waymo"), "all I-PACE": dict(mix="ipace"), "all Ojai": dict(mix="ojai"), "all Model Y": dict(mix="modely"), "all Zoox": dict(mix="zoox"),
+MIX = {"half Ojai, half I-PACE (Waymo)": dict(mix="waymo"), "all I-PACE": dict(mix="ipace"), "all I-PACE, called before a rush at 30% at most, not 20%": dict(mix="ipace", ahead_max_battery=30.0), "all Ojai": dict(mix="ojai"), "all Model Y": dict(mix="modely"), "all Zoox": dict(mix="zoox"),
        "all Cybercab (48 kWh, 0.10 kWh a mile to move, 0.5 kW computer)": dict(mix="cybercab", kwh_mile=0.10, accessory_kw=0.5), "lab mix, the I-PACE's last 20% in 74 min, not 52": dict(mix="lab_slow_ipace"),
        "lab mix, the I-PACE's last 20% in 120 min": dict(mix="lab_slowest_ipace")}
 # the cabin's heat is the engine's formula, 0.15 kW a degree. Two cars held at 22 C while they stood still in the U.S. Department of Energy's cold chamber (Program Record of 12 September 2024, table 2,

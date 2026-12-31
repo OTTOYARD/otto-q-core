@@ -1,8 +1,4 @@
-# P4: how many cars can the standard depot look after in a day?
-
-> **The figures in this file no longer count (2026-12-30).** They come from older rules. An independent check then found that cars with dirty
-> sensors waited out in the city for hours, and that no table counted that wait. The rule is corrected in the code beside this file (rules 10),
-> and the days are being played again. Until the new tables are here, quote no fleet size from this folder.
+# P4: how many cars can the standard depot look after?
 
 The question (Chase, 2026-12-28 to 2026-12-30): with the standard depot as it is (30 fast chargers, 3 wash bays, 2 service bays, the
 arm at the post), how large a ride-hail fleet can it keep serviced, with "20 to 30 minutes or 30 minutes max for a charge or service to
@@ -10,27 +6,67 @@ occur", while cars stay out earning until they really need to come home?
 
 ## Status
 
-**The answer is `capacity.md`, made by `capacity_table.py` under rules 6. Only its rows may be quoted, each with its run or with the words "in the fast model".**
+**The answer is `capacity.md`, made by `capacity_table.py` under rules 10. Only its rows may be quoted, each with its run or with the words "in the fast model".**
 What the days stand on is `inputs.md`.
+
+**About 450 cars is the most, and that is the edge itself: over 672 weeks about 1 Saturday in 23 misses there, and with the minutes of the drive back to the riders counted the most is 425. In mild weather 350 is the size to plan with, and 275 is the size to promise**, while nobody has measured the inputs at a real depot. Over a whole Nashville year, winter included, 275 cars meet the standard on 94.7% of the days, 350 on 89.5% and 450 on 71.8%. One paragraph for a reader outside:
+
+> In simulation, one standard depot with 30 fast chargers keeps a fleet of about 450 robotaxis in service through a mild week, with about 480 charges a day and about 590 on a Saturday. At least 95 in 100 charges and washes start within 30 minutes of when the car is at the depot and free for them, after a drive home of about 25 minutes, and a car is ready about 75 minutes after it comes through the gate. 450 is the edge: about 1 Saturday in 23 misses that mark. Nobody has measured our inputs at a real depot, so for mild weather we plan with 350 cars and promise 275: with 15 inputs off at the same time, 350 still hold in 18 of 32 cases, and 275 in all 32. By the same standard the most is 400 cars in a July week and about 125 in a January week. Over a whole Nashville year, winter included, 275 cars meet the standard on 94.7% of the days, 350 on 89.5% and 450 on 71.8%. The depot needs parking elsewhere for most of the fleet at night, the right to call some cars home early at 20% battery at most, cars that keep their own sensors clean in the rain, technicians and parts day and night, and OTTO-Q features that are not live yet. A car may leave with one or two small trouble codes open (if each had to be repaired first, the most would be about 220), and a wash that falls due on the road waits for the car's next visit. The minutes of the drive back to the riders are not counted: with them the most is 425.
+
+**One fleet works every day, so it is judged on whole weeks.** On Friday and Saturday riders ask for a third more than on a midweek day, or over, and the cars drive about a quarter
+more: at most 90% of the fleet is ever out. The chargers cannot give all of it back on the day itself. Sunday pays the rest back, if the fleet is not too large. A larger fleet misses the
+mark on the weekend itself, Saturday first (475 cars hold on 137 of 144 Fridays, 125 of 144 Saturdays, 141 of 144 Sundays and 144 Mondays). With 600 cars the line lasts into Monday in most weeks (600 cars hold on 0 of 48 Fridays, 0 of 48 Saturdays, 0 of 48 Sundays and 17 Mondays) and is mostly gone by Tuesday, so in a mild season no size that was played
+falls further behind from week to week. The Saturdays that miss at 450 cars are nearly all cool ones, 12 to 17 °C outside on 26 of the 29 of them: heat in the cabin then takes up to about 12 kWh more a car in a day, and the chargers have no hours left for it
+(`why_fail.py` lists each missed day with what it missed on). Until rules 6 each kind of day was played after days like itself: that named 625 cars for a weekday and 550 for a Saturday, and a depot has one
+fleet for both.
 
 ## The two instruments
 
 | instrument | what it is | what it may be used for |
 |---|---|---|
-| the lab engine (`run_p4.sh`) | production's own OTTO-Q engine (ledger 20261206191317) on a private replica, with the lab files below. One minute a tick, every car, stall, robot and message | every figure we publish |
-| the fast model (`fast_model.c`, `fast_model.py`) | a minute-by-minute copy of the same depot, cars, riders and rules, without the engine. A day in under a second | how often a size holds: 48 days for each, with other chances. What each input and each rule is worth. A size that only this model has played is named as such |
+| the full twin (`run_p4.sh`) | production's own OTTO-Q engine (ledger 20261206191317) on a private replica, with the lab files below. One minute a tick, every car, stall, robot and message | the waits, the work and the energy of a day that we name. Every such figure has its run |
+| the fast model (`fast_model.c`, `fast_model.py`) | a minute-by-minute copy of the same depot, cars, riders and rules, without the engine. A week in under a second | how often a size holds: 48 weeks for each, in four stretches of 12 weeks without a break, with other weather, breakdowns and delays (144 weeks for each size at an edge, and 672 for the edge of the headline). What each input and each rule is worth. A size that only this model has played is named as such |
 
-`fast_model.py check --scores scores.jsonl --starts starts` plays every scored engine day again from the same cars as they stood at 6 AM,
-eight times over, and prints the two side by side.
+`fast_model.py check --scores scores.jsonl --starts starts --out both.json` plays each scored day that has its cars in `starts/` again, from the same cars as they stood at 6 AM, under the same rules, sixteen
+times over with other chances. `capacity.md` has the two side by side ("The same days in both programs"). Of the 7 days under these rules 7 pass in the full twin. 17 older days, under their own rules, stand there for this comparison only, because most days that fail are among them. The two programs give the same verdict on 21 of all 24 days. On the other 3 the full twin fails and the fast model passes 11 and 15 and 16 of 16 plays: past the size that holds the fast model can be the kinder one. On the days that pass under these rules, the full twin's cars wait 0.3 minutes longer on average. On these days each car of the fast model keeps the energy use and the charging speed that the twin dealt it: a car's energy of the day is the same within 0.8%, and the fleet's battery at the end of the day lies inside the fast model's 16 plays on 6 of 7 days, and 0.1 points outside them on the other.
 
-## A day
+An independent reviewer read the fast model beside the SQL, rule by rule. It differs in small things, nearly all of them on the strict side. On 240 Saturdays (the 144 that judge the size and 96 that the reviewer drew) 450 cars hold on 232 with the SQL's own values and on 227 with this model's, and no size changed.
 
-36 simulated hours from 6 PM Central. The fleet starts settled: the fast model plays five days first and hands each car over as it
-stands (`settle.py`). Twelve hours let the engine find its own rhythm. **The next 24 hours, 6 AM to 6 AM, are measured.**
+`compare_parts.py` sets the parts of a visit side by side (`parts.json`). Over 6 days of the full twin (`591c3895`, `f8d39310`, `134975da`, `526bc43a`) 2,567 full charges took 1.00 times the fast model's minutes for the same car, battery and air. 841 changes of cars at a charger, with the next car already waiting, took 5.0 minutes from power off to power on, and 5.7 in the fast model. 2,862 drives home took 24.5 minutes, and 1.0 chargers were out of work at a time.
 
-    ./run_p4.sh 625 171717 f6 --step 1 --day mild          # or january, july, friday, saturday, sunday, january_saturday
-    /var/tmp/ottoq_lab_venv/bin/python -I score_day.py ottoq_cap_normal_day_625_171717_f6 --out scores.jsonl
-    python3 sweep.py chance year year_measured_heat surge  # the fast model's days (about an hour on one core)
+**The size is an edge, with little to spare.** `sweep.py edge` plays the same 144 weeks again and changes only the charge. The full twin deals each car its own charging speed and its own thirst, and in the
+fast model all cars of a model are alike:
+
+| what changes in the fast model | the largest fleet that holds | its weakest day | the next size |
+|---|---|---|---|
+| as the sweeps have it | 450 | 137 of 144 Saturdays | 475: 125 of 144 Saturdays |
+| each car its own charging speed and thirst, the averages as they are | 450 | 139 of 144 Saturdays | 475: 123 of 144 Saturdays |
+| a change of cars half a minute shorter, as the full twin's days have it | 450 | 139 of 144 Saturdays | 475: 131 of 144 Saturdays |
+| every charge 3% longer | 425 | 142 of 144 Saturdays | 450: 135 of 144 Saturdays |
+| every charge 3% longer, and each car its own speed and thirst | 425 | 141 of 144 Fridays | 450: 128 of 144 Saturdays |
+
+**How near the mark.** A size at an edge is judged on 144 weeks. There 450 cars hold on 137 Saturdays, the least that passes. So `sweep.py all_weeks` plays the sizes at the edge on every mild week that was drawn to judge them: those 144, 192 more, 96 that an independent reviewer drew after that, and 240 that a second one fixed before the first of them was played. On all 672 of them 425 cars hold on 657 Saturdays (97.8 in 100), 450 cars hold on 643 Saturdays (95.7 in 100), 475 cars hold on 578 Saturdays (86.0 in 100). The mark is 95 in 100. So 450 stands on the mark itself, with nothing to spare, and about 1 Saturday in 23 misses it; with 425 it is 1 in 45. On the 29 Saturdays that 450 cars missed, 77 to 95 in 100 charges started within 30 minutes, and the longest wait of the day was 97 to 207 minutes.
+
+**A battery holds as much as a new one in both programs.** The twin deals each car a battery that is 88 to 100% healthy, 96% on average, and lets that slow the charge but not shorten the drive. `sweep.py wear` plays 144 mild weeks with
+batteries that hold less: 425 cars hold if a battery holds 4% less and 400 cars hold if a battery holds 10% less.
+
+So 450 is the most this depot holds. One small error is enough to lower it: it is 425 if every charge takes 3% longer, and it is 425 if each battery holds 4% less than a new one. It stays 450 if each car has its own charging speed and energy use. The two service bays reach their own limit at about 480 cars, at about 420 if every job there takes a tenth longer and at about 390 if a repair takes 90 minutes on average, not 75. Errors do not come alone: 15 inputs have never been measured for this depot, and most of them have more room to be worse than to be better.
+`sweep.py range` draws 32 cases in which all of them are off at once, and `sweep.py cases` plays each on 48 other weeks: 350 cars hold in 18 of the 32 cases, and 275 in all 32. That is what the size to plan with (half of the cases or more) and the size
+to promise (9 in 10 or more) stand on.
+
+## A day, and a weekend
+
+A day is 36 simulated hours from 6 PM Central the evening before. The fleet starts settled: the fast model plays five days first and hands each car over as it
+stands (`settle.py`). Twelve hours let the engine find its own rhythm. **The next 24 hours, 6 AM to 6 AM, are measured.** A weekend goes on without a break
+from Thursday 6 PM, the evening before, and its days are measured one by one: Friday and Saturday. Each run has its own seed, so no two of them share a breakdown. Every day played under these rules so far was dry, by the draw of the twin's own
+weather. Rain, with its slower trips home, is in the fast model's days only. In neither program does rain dirty a car's sensors: see "Cars with dirty sensors" in `capacity.md`, because that is a condition of the number.
+
+    ./run_p4.sh 450 171717 f10wk --step 1 --day weekend    # or monday ... sunday, july_saturday, january_tuesday, mild
+    /var/tmp/ottoq_lab_venv/bin/python -I score_day.py ottoq_cap_normal_day_450_171717_f10wk --as-it-goes 3 --out scores.jsonl
+    python3 sweep.py weeks limit ways seasons edge all_weeks kind wear policy target year year_measured_heat january inputs miles mix data range cases surge crowds   # the fast model: every sweep that the two tables and this page read (about eight hours on one core)
+    /var/tmp/ottoq_lab_venv/bin/python -I engine_start.py ottoq_cap_normal_day_450_171717_f10wk starts/450_171717_f10wk_sat.json 2026-09-19T11:00:00+00:00   # the fleet at 6 AM of a day played
+    python3 fast_model.py check --scores scores.jsonl --starts starts --out both.json     # the same days in the fast model
+    ./bays_alone.sh > sweeps/bays_alone.txt                # the two service bays (about 15 minutes)
     python3 -I capacity_table.py                           # writes capacity.md and capacity.json
     python3 -I input_table.py                              # writes inputs.md and inputs.json
 
@@ -39,41 +75,60 @@ because of the clock and not because of the depot.
 
 ## The pass mark
 
-A fleet size of one kind of day holds when three tests say so:
+A fleet size holds when three tests say so:
 
-1. **the full twin**, on all its days of that kind and size together (below);
-2. **the fast model**, on at least 95 in 100 of 48 days with other chances: other cars break, other riders report, other cars are late. One good day in the full twin
-   can be luck. Forty-six of forty-eight is not;
-3. **the two service bays**, by a calculation of 2,000 days: at most 5 in 100 jobs start later than 30 minutes.
+1. **the fast model**, over 48 weeks or more (stretches of 12 without a break): each day of the week, Monday to Sunday, holds at least 95 times in 100. One good day can be luck;
+2. **the full twin**, on all its days of that season and size together, and on each of them no car is left at the gate, leaves short of its charge or with work open;
+3. **the two service bays**, by a calculation of 2,000 days: at most 5 in 100 of the jobs that come by themselves start later than 30 minutes.
 
-A day passes when:
+A day holds when:
 
-- of all its charges, of all its washes, and of all its jobs, at least **95 in 100 start within 30 minutes** of when the car could start
-  them. A car that changes posts because its post broke is timed again. Time in a bay is not counted as waiting for a post;
-- nobody is left waiting at the gate, no car leaves short of its charge or with work open (rule 9), none runs flat;
-- riders have at least 97% of the car-hours they ask for from 8 AM to 10 PM;
-- the fleet's battery ends the day at most 2.5 points below where it began (over n days together, 2.5 divided by the square root of n). By
-  chance alone it moves 0.8 to 1.7 points a day (one standard deviation, 456 fast-model days), so a smaller drop says nothing.
+- of all its charges, and of all its washes, at least **95 in 100 start within 30 minutes** of when the car could start them. The clock of a charge starts at the gate,
+  or before it: when a car stands parked in the city at its calling line because no charger is open for it, or drives on with sensors that are due for a clean, those minutes count too. It stops when the car has its
+  charger, and connecting takes 2 minutes more. A car that changes posts because its post broke is timed again. Time in a bay is not counted as waiting for a post. A car that is still at work when it reaches its line works on until its call, and that is not counted as a wait:
+  timed from that minute, at least 99.6 in 100 still start within 30 minutes on each of the 7 days played ("From the need" in `capacity.md`). **A wash that falls due while the car is out does not call it home.** It is done on the next visit, and its clock starts there: at the end of the runs with
+  400 and 450 cars 18 to 30 cars were out with a wash overdue, by 5 to 8 hours on average and 24 at most. Timed from the minute it fell due, 418 of the 753 washes of the first six days played began more than 30 minutes later, most of them by hours (an independent count). The plan asks for a wash every third day, and on these days a car got one every 2.6 to 3.8 days.
+  With a due wash that calls the car home at that very minute, the largest fleet is 350 cars and not 450, and 450 cars hold on 128 of 144 Tuesdays, because the washes then come in waves and the wash bays are late. Called ahead of time as well, while chargers and wash bays have room, the largest fleet is 400 cars and not 450, and 450 cars hold on 127 of 144 Tuesdays;
+- riders get at least 97% of the car-hours, from 8 AM to 10 PM, that the same cars would give them on that day in a depot with a charger for every car, 40 wash bays and 20 service bays. On a mild day that is 97% of what they ask for, and the full twin is held to that. On a very cold day, or with cars that use more energy, the cars themselves give less at any depot. What riders ask for is counted up to 90% of the fleet at one time: on a Friday and a Saturday evening they would take
+  more cars than there are, and `capacity.md` has the share of everything they would take too;
+- no car runs flat.
 
-**The two service bays are held to the same 95 in 100**, on the jobs that came by themselves. Upkeep that OTTO-Q did ahead, in an empty bay, never
-waits, so it does not count for the mark. A day cannot judge them: 650 cars send the bays about 17 such jobs a day, and a depot with 20 in 100
-late would still look right on such a day two times in five. So a calculation of the two bays alone, 2,000 days long, is the judge (`bays_alone.c`, every run in
-`sweeps/bays_alone.txt`): 1.7 in 100 late at 450 cars, 3.0 at 550, 4.3 at 650, 5.4 at 700, 8.5 at 850. **The two bays reach the mark at about 680 cars**,
-above the size at which the 30 chargers do. The engine days are the check on the calculation: `capacity.md` has, for each size, how many of the engine's own jobs
-were late and the range that count leaves open.
+**The drive home is not a wait**, and it stands beside these figures: 25 minutes from the call to the gate on average, 9 to 50 for 90 of 100. **The fleet's battery** may end a Friday or a Saturday lower than it began, because lighter days follow: the Fridays took 2.9 and 3.6 points, the Saturdays took 1.4 and 0.4 points (450 cars, `capacity.md`, "What a weekend takes out of the batteries"). A single day played by itself must end within 2.5 points of where it began.
 
-Beside the pass mark stands a harder line: the largest size at which, on the average of its days, **fewer than one car a day** waits over 30
-minutes for anything. Which of the two is the headline is Chase's decision. So is the day it must hold on: a depot has one fleet all week and all year, so
-`capacity.md` also has the size that holds on every kind of day of a mild week, and the share of a Nashville year on which each size holds.
+Three waits inside the depot are in no figure, because they start no job late that a car could begin. A repair ends with a technician's sign-off, and the car stands until it comes: 36 times on the four weekend days, 33 minutes on average and 59 at most. Such a car is not washed in the meantime, and that made the one wash
+that waited over 30 minutes. A car that is called home for a serious fault charges first when both bays are busy, and stays on its charger to the end when one opens: of the 36 such calls on the first six days 32 went to a bay first, within 1 to 8 minutes, and 4 charged first and reached a bay 44 to 94 minutes after they came through the gate, one of them with a safety-critical fault. A fault that comes while a car drives home for a charge can wait in the same way: one such car, also with a safety-critical fault, reached a bay after 114 minutes. And the clean of a car that a rider reported dirty began 46 minutes
+after the report on average, the drive home included, and 110 at most (an independent reader counted these reports and the sign-offs). The first two are for OTTO-Q to mend (`TO_PRODUCTION.md`, row 4).
+
+So a day that holds can still have a few cars that wait longer. `capacity.md` has the average wait, the longest of an average day and the longest of all days for every fleet size, and the largest fleet with **fewer than one car a day**
+over 30 minutes.
+
+**The two service bays are judged over many days and not day by day.** 450 cars send them about 13 jobs a day that come by themselves. One of those late is more than 5 in 100, so on many days the
+bays miss the mark by one car. Over 2,000 days 4.0 in 100 are late at 450 cars, and the mark is reached at about 480 cars (`bays_alone.c`, every run in
+`sweeps/bays_alone.txt`). The clock starts when the car is at the depot and free for the bay. A car that breaks down inside is towed to the bays first, about 25 minutes that are not counted, and a car
+that charges first is free after its charge. Upkeep that OTTO-Q did ahead, in an empty bay, does not count for the mark: no car was called or held for it. What makes this margin is assumed: how long a
+repair takes, and technicians day and night (`p4_bays.sql` has the what-ifs). **And it lets a car work on with one or two small trouble codes**, as the live twin does. If each of them had to be repaired in a bay before the
+car leaves, the two bays would hold about 220 cars, and about 350 if only the moderate ones had to (`capacity.md`, "If no car may leave with a trouble code open"). What a small code asks for is Chase's to say.
+
+## More cars, more hours of work
+
+A larger fleet works more hours for riders, also past the size that holds. `capacity.md` has them by fleet size, with an estimate of the fares: those hours at $16 to $24, the project's own price of a car-hour (`db/migrations/0569`, from a run rate of $350
+million a year on about 2,500 cars, [a review of 2025](https://www.thedriverlessdigest.com/p/waymos-2025-year-in-review-the-year)). **It is an estimate before any cost, not a result of the simulation.** With 450 cars it is 6,466 hours and $103,000 to $155,000 a day. With 525 it would be 7,544 hours and $121,000 to $181,000 a day, but 12 in 100 charges start later than 30 minutes and 46 of 48 Saturdays miss the mark. So the 30 minutes set the size and not the income, and a longer wait would
+buy more hours of work. That choice is Chase's.
 
 ## What the number stands on
 
 `inputs.md`: every input, where it is from, how sure we are, and how many cars the depot would hold if it is something else. The last column is read from the sweeps,
-never typed. The four that move the number most are the energy a car uses in a day (its miles, its computer, the cold), how full it is charged, which cars they are, and the
-right to call a car home before it is empty.
+never typed. `sweep.py range` puts 15 inputs off at the same time (miles, energy, the computer, what a battery holds, minutes on a charger, broken chargers, late cars, washes, dirt, repairs and so on), and `capacity.md`
+has that range, for the chargers and the wash bays alone. `sweep.py kind` turns three things around that both programs take the easy way (the drive back to the riders, due washes that call no car, dirt that dries off a parked car): with all three the largest fleet is 425 cars and not 450, and 450 cars hold on 127 of 144 Tuesdays (with due washes called home and planned ahead alone it is 400: 425 cars hold there on 134 of 144 Tuesdays, with all three on 138, and the mark is 137, so chance decides between the two). The mix of cars, how full they are charged, the cold and the early calls are not in that range. The four that move the number most are the energy a car uses in a day (its miles, its computer, the cold),
+how full it is charged, which cars they are, and the right to call a car home a little before it is empty.
 
-A charger does about 20 charges a day here. Others plan one for 6 or 7 cars, because their cars all charge at night. Here the cars come home around the clock by appointment, so
-the chargers work day and night, about 27 of 30 at any time. That is also why a full depot has little in reserve (see "Many cars at once").
+**OTTO-Q knows the drive home of every car to the minute, but for the delays.** The lab's planner reads the very minutes that the drive will take. Only the delays surprise it: 18 drives in 100, by 5 to 90 minutes. In the full twin's days 82 of 100 drives took the planned minutes, and 18 took longer, by 23 minutes on average (`input_sheet.json`). Real arrival times will miss their plan more often.
+With other misses on top of those delays, in the fast model a mild week holds 450 cars if each drive misses its planned minutes by a quarter, and 425 cars if a car then keeps 7% for the gate and not 5%. It holds 350 cars if each drive misses by half and a car keeps 10%, and fewer than 50 cars if the plan knows only the average drive and not where each car is, and a car keeps 8%. A car that misjudges its way by half can run flat, at any size of the fleet. So before go-live: measure how far the arrival times that the cars report miss, and set the battery that a car keeps for the gate from that.
+
+A charger does about 16 charges a day here, for a fleet with 15 cars for each charger. Others plan one for 6 or 7 cars, and their cars charge more often. A maker of charging robots says about 6,
+for cars that are "running 24/7, three to four times per day" ([interview](https://ca.news.yahoo.com/recharge-those-robotaxis-more-robots-091401852.html)). In the model of a [research paper of 2026](https://arxiv.org/abs/2611.07699) the chargers stop being the limit when 1 car in 7 can charge at once: a car there works for
+six hours at most and stays for one. Here a car drives about 154 miles a day and comes in about once, for a little over an hour, around the clock and by appointment. So about 20 of the 30 are at work at any time on average over a week, and on a Friday or a Saturday at most one working charger stands open for 9 to 16 hours of the day (4 such days of the full twin with 450 cars). That is also why a full depot has
+little in reserve (see "Many cars at once").
 
 ## What was missing, and what was done about it
 
@@ -84,72 +139,85 @@ production.
 
 | what was missing | what it cost | the lab file |
 |---|---|---|
-| Nobody asked when a charger would be open. Cars were called at a battery line or on a night wave, and bunched at the gate while posts stood free at other hours | the largest loss of all. On a mild weekday the depot holds 150 cars with the calls OTTO-Q makes today (at 10%, and in waves at night), 425 if each car just comes home near 10% and nobody looks at the chargers, 500 if those calls are appointments, 600 with the daily check-in, and 625 with calls ahead of a rush, the whole planner (`sweeps/policy.json`) | `p4_appointments.sql`: every call is an appointment for a post that will be open when the car gets there, and the charges of the next rush are spread back over the quiet hours before it. Cars are asked to come 15 minutes before their post opens, and a rush is started 60 minutes before it must |
+| Nobody asked when a charger would be open. Cars were called at a battery line or on a night wave, and bunched at the gate while posts stood free at other hours | the largest loss of all. In a mild week the depot holds 150 cars if they come in waves at night, as the software calls them today, but at 10% battery (its own line is 40 to 45%), 250 if each car just comes home at 10% and nobody looks at the chargers, 275 if those calls are appointments, and 450 if OTTO-Q may also call a car a little early, at 20% battery or less, when a rush for the chargers would catch it later: the rule here. Each edge is judged over 144 weeks: 48 in `sweeps/policy.json` and 96 more in `sweeps/limit.json` and `sweeps/ways.json` | `p4_appointments.sql`: every call for a charge is an appointment for a post that will be open when the car gets there, unless the car is nearly empty, and the charges of the next rush are spread back over the quiet hours before it. Cars are asked to come 15 minutes before their post opens, and a rush is started 60 minutes before it must. Dirty sensors, a rider's report and a serious fault call it at once |
+| **The engine would not call a car with dirty sensors while the depot looked busy**: with more cars on their way home than twice the free chargers. In a full depot that is 18 to 21 hours of the day. The car drove on, and no figure showed it | on two mild weekends with 475 cars 134 to 165 of the 166 to 187 such cars a day were called later than due, one of them 12 and a half hours. With those hours counted 80 to 86 in 100 charges of the four days start within 30 minutes, and not 99.8 to 100: 475 cars did not hold. In the fast model that rule holds 275 cars in a mild week. An independent recount found it | `p4_fair.sql`: called at once. `p4_appointments.sql`: the planner sees the dirt coming, as it sees a battery run down, and before a rush for the chargers a car may come for its clean from 25% dirt, not 35% |
+| The line at the chargers ran by who is needed first and who charges fastest | on a 550-car Saturday all 5 charges that waited over 30 minutes at the depot were of the slowest model, and one owner's cars waited behind another's (rule 14) | `p4_fair.sql`: first come, first served, and minutes stood parked in the city count as waiting |
+| A trouble code that came on the drive home was on no visit, and the check at the door did not read it | one car left with a safety-critical fault open, on a 550-car Saturday. The only case in the days played, and against rule 9 | `p4_traps.sql`: it goes on the visit, and the car stays until it is repaired |
+| A collision led to no inspection and no repair | the bays looked emptier than they are, by about 1 car in 700 a day | `p4_traps.sql`: a car that can still drive comes home at once and is repaired. A car that has to be towed works no more on that run: the engine puts it in the yard with no visit, as if it had gone to a body shop (about 1 car every 2.5 days with 450) |
 | A wash was due by the calendar night, with no memory of the last one | 34 to 71% of washes were on cars not near due, and the wash line stood two hours deep | `p4_washes.sql`: each car on its own clock, on a visit it makes anyway |
 | Nothing counted the places inside: 270 of 300 cars "parked" at 3 AM in a depot that holds 131 | the night looked free | `p4_yard.sql`: a finished car no rider needs waits near the riders when the yard is full |
-| Sensors were cleaned on arrival only from the line that calls a car home | a car left at 0.30 and came back for it hours later | `p4_fair.sql` |
+| Sensors were cleaned on arrival only from the line that calls a car home | a car left at 0.30 and came back for it hours later | `p4_fair.sql`: cleaned on every visit, while the car charges |
+| The dispatcher counted a car on its way home as one that serves riders | its replacement left up to half an hour late | `p4_fair.sql`: only cars that are out count |
 | Random draws ranked cars: 3 in 10 day arrivals "immediate dispatch", 3 in 4 night arrivals "hold" | one owner's car could wait behind another's (rule 14) | `p4_fair.sql` |
 | A car called home for a serious fault got no repair, 17 of 17 | rule 9 | `p4_traps.sql` |
 | A service bay's free time was read from the plan and not from the job in it | a broken car waited 48 minutes beside two empty bays, and two more waited 67 and 50 behind it | `p4_traps.sql` |
 | A car left a service bay before its work could be done, and every job was ticked off | on one 650-car day 34 stays had 2,075 minutes of work in 1,495 minutes, and 15 were too short. The bays looked emptier than they are | `p4_bays.sql`: a stay lasts as long as the work in it |
 | A bay was held for a car that was not ready, while a ready one waited beside it | 8 to 20 minutes at a time | `p4_bays.sql`: the first ready car takes the first free bay |
-| Upkeep came by a random draw or not at all | bays full of work that nothing had measured | `p4_upkeep.sql`: about once a quarter (rule 15) |
-| A car that needed a service bay went to a charger first, also with a bay empty, and to the wash before its repair | 29 of 34 such cars on one 650-car day. An hour and a half later the bay was full. In the calculation 13.7 in 100 jobs late at 650 cars and not 7.3 | `p4_bays.sql`: an empty bay first, the charge and the wash after it |
-| Upkeep that had waited until it was due came in twos and threes, in front of broken cars | in the calculation 40.9 in 100 of the service-bay jobs at 650 cars would wait over 30 minutes, and 11.2 at 350: the two bays, not the chargers, would hold the fleet under 350 | `p4_bays.sql`: done ahead in the last tenth of the quarter by a timetable, when no car known to need a bay would start later for it and riders have their cars |
+| A bay changed cars in no time: 69 of 73 changes on three days took 0 or 1 minute | the bays looked emptier than they are | `p4_bays.sql`: 3 minutes, an assumption |
+| Upkeep came by a random draw or not at all | 3 to 5 cars in a day and a half went to a bay for work that nothing had measured, two of the six long waits came from that, and no car had its maintenance | `p4_upkeep.sql`: about once a quarter (rule 15) |
+| A car that needed a service bay went to a charger first, also with a bay empty, and to the wash before its repair | 29 of 34 such cars on one 650-car day. An hour and a half later the bay was full. In the calculation 8.3 in 100 jobs late at 450 cars and not 4.0 | `p4_bays.sql`: an empty bay first, the charge and the wash after it |
+| Upkeep that had waited until it was due came in twos and threes, in front of broken cars | in the calculation 23.5 in 100 of the service-bay jobs at 450 cars would wait over 30 minutes and not 8.3, and 10.2 at 300: the two bays, not the chargers, would hold the fleet | `p4_bays.sql`: done ahead in the last tenth of the quarter by a timetable, when no car known to need a bay would start later for it and riders have their cars |
 | Wheel racks were loaded for cars out on the road | a car that stood charged and ready waited 3 hours and 34 minutes for a place in a rack | `p4_racks.sql` |
-| A car's new wheels sat in the rack of the busy bay, and the arm of the empty one cannot reach them | one car stood ready for 39 minutes beside an empty bay. In the calculation 5.8 in 100 jobs late at 650 cars and not 4.3 | `p4_racks.sql`: a technician rolls the set to the empty bay, 10 minutes (an assumption) |
+| A car's new wheels sat in the rack of the busy bay, and the arm of the empty one cannot reach them | one car stood ready for 39 minutes beside an empty bay. In the calculation 5.0 in 100 jobs late at 450 cars and not 4.0 | `p4_racks.sql`: a technician rolls the set to the empty bay, 10 minutes (an assumption) |
 | A rider's report on a parked car was ticked off by a clean done before it | 5 of 20 such reports on one day | `p4_flags.sql` |
-| A car's third small trouble code called it to a service bay at once, at any hour, though the car still worked | in the calculation 7.3 in 100 jobs late at 650 cars and not 4.3: the bays would hold 560 cars and not 680 | `p4_bays.sql`: it works on until a bay is open for it, 4 hours at most. **Chase's to decide** |
+| A car's third small trouble code calls it to a service bay at once, at any hour, though the car still works | the bays would hold about 600 cars and not 480 if such a car worked on until a bay is open for it, 4 hours at most | nothing: a need is a need once it is due. Rules 6 to 9 played it the other way (`lab_code_wait_min` 240). **Chase's to decide** |
 | A car kept the same 5% of battery for its drive home in all weather | at 2 °C a 75 kWh car with 5% stands for 55 minutes, and a delay can be 90 | `p4_appointments.sql`: it keeps enough to stand 90 minutes in that day's weather, and 1%. A 75 kWh car keeps 10% at 2 °C, 5% on a mild day |
 
-**In the twin's world.** These make the lab's day like a real one. Some helped the number and some hurt it.
+**In the twin's world.** These make the lab's days like real ones. Some helped the number and some hurt it.
 
 | what was wrong | the lab file |
 |---|---|
 | Every car out of the depot drove all the time, 275 miles a day, asked for or not. A Waymo drives about 143 | `p4_road.sql` |
 | The self-driving computer drew 0.3 kW. Waymo's draws about 1 | `p4_road.sql` |
-| Riders by hour were a hand-set curve that emptied the roads at night | `ridehail_v1.sql`, `demand_friday.sql`, `demand_saturday.sql`: Chicago's 7.0 million trips |
+| Riders by hour were a hand-set curve that emptied the roads at night, and every day of the week was the same | `ridehail_v1.sql`, `p4_week.sql`: Chicago's 7.0 million trips, hour by hour, for each day of the week |
 | A battery had no cooling, so a charge in 40 °C air took twice as long. Eight measured cars took 4% longer (finding G186, open in production) | `p4_cooled_pack.sql` |
 | Power began the instant a car was given its post | `p4_plug_in.sql`: two minutes to drive in and connect |
 | The Cybercab had a 75 kWh battery. EPA: 47.6 | `p4_traps.sql` |
 | All of a run's rider reports fell in its first 14 hours, so the measured day had none | `p4_flags.sql` |
 | The seed dealt the weather, so a "January day" could be a warm one | `p4_air.sql` |
 | No day had one maintenance job | `p4_upkeep.sql` |
-| Every run began with 1 car in 200 broken and 1 in 100 on worn tires, on top of the day's own | `p4_upkeep.sql`: a depot that has been at work repaired those yesterday |
+| Every run began with 1 car in 200 broken and 1 in 100 on worn tires, on top of the day's own | `p4_upkeep.sql`: a depot that has been at work repaired the broken cars yesterday, and changed two in five of the worn sets |
 | No car was ever late on its way home. The twin deals each trip a card with its delay, and nothing read it | `p4_late.sql`: 18 of 100 cars come 5 to 90 minutes late, more in cold and rain |
 | A repair always took 76 minutes, and a declined one the same again at once | `p4_bays.sql`: 30 to 119 minutes, as the engine draws it for a repair that it finds itself |
-| Every run began with no car that had a small trouble code. The engine sends a car to a bay at its third, about 6 cars a day at 650, and no lab day had ever shown one | `p4_upkeep.sql`: each car starts with the codes it would have gathered |
+| Every run began with no car that had a small trouble code. The engine sends a car to a bay at its third, about 4 cars a day at 450, and no lab day had ever shown one | `p4_upkeep.sql`: each car starts with the codes it would have gathered |
+
+And four in the fast model itself. It drew the repair of a broken charger at random around 1.9 hours, with too few long ones: the engine's own repairs are half under an hour, and 1 in 20 over 7 hours. It sent
+cars home for a sensor clean at random, 6 in 100 a day, where the engine goes by the dirt that each car gathers on the road: on a Friday or a Saturday about 4 cars in 10 come for that, at about 48% battery, and over a mild week a car comes for it about once in 3 days. And a car that warms its battery on the way
+home (a what-if for January) did not set that energy aside first, so some reached the gate empty. And it held a car with dirty sensors in the city as the engine did, and counted no wait for it. It now has the engine's repairs and its dirt
+rule, counts that wait, and plays the rule that calls such a car at once. With the old rule it says what the full twin's days say, that such a fleet does not hold, and it is the stricter of the two: 43 and 44 minutes on average where the full twin has 23 and 23 (475 cars, Fridays), 38 and 34 where the full twin has 32 and 31 (475 cars, Saturdays) and 43 where the full twin has 41 (425 cars, Saturday in July).
+
+And four in the scorer. It did not read the dirt, so it saw no wait of a car whose sensors were due. It took a car that broke down a second time inside a bay for one that had waited 83 minutes at the gate: its true longest wait there that day was 24. It counted a car that was towed after a crash as a visit.
+An independent recount of six finished days found these three, and agreed with every other figure. And it timed a car that stood parked in the city against the calling line of a car at work, which is higher, and so it reported waits of up to 131 minutes that never happened. A parked car is now timed against its own line. Every row of
+`scores.jsonl` under rules 9 and 10 was scored again. The older ones (rules 5 to 8) lack the wait of dirty sensors.
 
 Two things a reader should know about the twin's own service bays. A repair whose green light the technician declines takes its time again, 8 in 100. And a
-car that breaks down inside the depot is brought to the bays first, 25 minutes in the twin: those minutes are not counted as a wait for a bay, and `score_day.py`
-prints them on a line of their own.
+car that breaks down inside the depot is brought to the bays first, 25 minutes in the twin: `score_day.py` prints those minutes on a line of their own.
 
 `p4_asked.sql` notes when each job was asked for, so that a wait is timed from there. `p4_speed.sql` and `p4_quick.sql` only make the same answers
 come sooner.
 
-**One figure in production reads wrong, and it matters to anyone outside.** `ottoq_visit_needs.arrived_at` is stamped when a car is called, 17 to 20
+**One figure in production reads wrong, and it matters to anyone outside.** `ottoq_visit_needs.arrived_at` is stamped when a car is called, about 25
 minutes before it reaches the gate, so `public.ottoq_kpi_charge_wait` counts the drive home as waiting: on one 300-car day it says a median of 20
 minutes where the cars waited 0. The true arrival is `ottoq_vehicle_dispatches.actual_return_at`, and `score_day.py` reads that one.
+
+## Where the cars are when nobody rides
+
+The depot has places for 131 cars and a few more in the bays. At 3 AM riders need few cars, so most of the fleet stands parked near the riders, away from the depot (`capacity.json` has
+the most that stood there at one time, as `rest_night`, by the cars' own speed readings). Without other parking the depot would keep only about 145 cars: at the quietest hour of a midweek night, 3 AM, riders ask for 1 car in 10 (by the same sum about 168 cars on a Friday night and 175 on a Saturday night). That parking is not in these days, and nor are the minutes of the drive from the depot back to the riders after a visit. The miles of that drive are: a car drives about 154 miles a day here, drives home included, and the published 143 has every mile of a car in it. With 11 to 12 minutes for the way back after each visit, the largest fleet is 425 cars and not 450, and 450 cars hold on 135 of 144 Saturdays.
 
 ## Many cars at once
 
 At 5 PM the emptiest cars on the road are all called home in one minute, on top of the day's own calls. How many can come before more than 5 in 100 of them wait over 30
-minutes? `sweep.py surge` plays it in the fast model for ten fleet sizes: **30 at a fleet of 200 cars, 20 at a fleet of 300 cars, 10 at a fleet of 350 to 450 cars, fewer than 10 at 500 cars and more**. A depot that is full by plan has no room for a crowd. That is the price of so many cars on 30 chargers,
-and it is why OTTO-Q spreads the calls.
+minutes? `sweep.py surge` plays it in the fast model for eight fleet sizes: **30 at a fleet of 100 cars, 20 at a fleet of 200 to 475 cars, 10 at a fleet of 500 cars**. `sweep.py crowds` asks the same of every third hour of a Wednesday and a Saturday: with 300 cars, at the worst hour 20 at once on a Wednesday and 15 on a Saturday (within 10 minutes: 10 and 5); with 450 cars, at the worst hour 15 at once on a Wednesday and 10 on a Saturday (within 10 minutes: fewer than 5 and fewer than 5). `capacity.md` has every hour.
+A depot that is full by plan has little room for a crowd. That is the price of so many cars on 30 chargers, and it is why OTTO-Q spreads the calls.
 
-The full twin checks that table. `continue_day.py` copies a day that was stopped at 4:59 PM and goes on from it: once as it was, and once each with the 30 and the 60 emptiest cars
-called home in the same minute (`surge_now.sql`, read by `surge_read.py`). At 600 cars, 30 at once waited 37 minutes on average there and 34 in the fast model, 60 at once 70 and 65.
-Those copies were played under rules 5, where no car is late. All of them share the first day's run, so tell them apart by database name.
+The full twin checks that table. `continue_day.py` copies a Wednesday that was stopped at 4:59 PM and goes on from it, once each with the 20, the 40 and the 60 emptiest cars
+called home in the same minute (`surge_now.sql`, read by `surge_read.py`). At 450 cars (run `a5e1371f`): 20 at once waited 10.7 minutes on average and 31 at most, 95 in 100 within 30 (the fast model: 6.6 on average, 99 in 100), and after 69 minutes no car waited over 30 any more; 40 at once waited 33.5 minutes on average and 72 at most, 42 in 100 within 30 (the fast model: 28.7 on average, 48 in 100), and after 161 minutes no car waited over 30 any more; 60 at once waited 54.4 minutes on average and 119 at most, 33 in 100 within 30 (the fast model: 49.9 on average, 32 in 100), and after 192 minutes no car waited over 30 any more.
+Copies of one day share its run, so tell them apart by database name.
 
 ## A transformer fails
 
-The same day once more, with transformer TX-A1 out from 4:59 PM to 8:59 PM (`transformer_out.sql`, both days in `outage.jsonl`): 4 of its 5 chargers stop, 24 of the 30 are left. Of the
-day's charges 94.5 in 100 start within 30 minutes and not 99.6, the longest wait is 78 minutes and not 41, riders still get 99.9% of their car-hours, and no car is left short.
-Ten cars reach the gate under 5% battery, the emptiest at 3.4%. Played under rules 5 as well.
-
-The fast model can lose power too (`trip_posts`, `trip_hour`, `trip_hours`), and `sweep.py surge` plays such an evening for ten fleet sizes: (sweep not played yet).
-It is kinder than the full twin there: for the day above it gives 97.9 in 100 within 30 minutes with 5 chargers out (12 days, the worst 90.3), and 99.1 with 4.
-Read its sizes as the upper end.
+The same Wednesday once more, with transformer TX-A1 out from 4:59 PM to 8:59 PM (`transformer_out.sql`, both days in `outage.jsonl`, 600 cars, run `a8a22c77`, under rules 5): 4 working chargers stop, and with others out for repair about 24 of the 30 work through those hours. Of the day's charges 94.5 in 100 start within 30 minutes and 99.6 without the failure, the average wait is 5.8 minutes and 1.6 without it, the longest 78 and 41. Riders get 99.9% of their car-hours with it and 99.9% without it, no car is left short, and 10 cars reach the gate under 5% battery (without the failure none).
 
 ## The same answers, sooner
 
@@ -165,18 +233,20 @@ one pass. Checked by playing one copy twice, with and without it. The engine is 
 
 | file | what |
 |---|---|
-| `run_p4.sh` | one day in the engine. `RULES` in it is the number of the files' rules; a day under an older number does not count |
-| `p4_*.sql`, `ridehail_v1.sql`, `demand_*.sql` | the lab files above. Their headers hold the sources |
+| `run_p4.sh` | one day or one weekend in the engine. `RULES` in it is the number of the files' rules; a day under an older number does not count |
+| `p4_*.sql`, `ridehail_v1.sql` | the lab files above. Their headers hold the sources |
 | `whatif_*.sql` | one input changed (`--what-if`, `--target`) |
 | `settle.py`, `engine_start.py`, `starts/` | the fleet handed to the engine at 6 PM, and the engine's fleet handed back at 6 AM |
-| `score_day.py`, `scores.jsonl` | a finished day, scored |
+| `score_day.py`, `scores.jsonl` | a finished day, scored. `rules` in a row says which rules it was played under |
 | `input_sheet.py`, `input_sheet.json` | what the cars and stations really did: drive home, minutes on a charger by model, each job, trips and miles a day |
 | `capacity_table.py`, `capacity.md`, `capacity.json` | the answer. The cockpit's Capacity tab and `../findings/P4.sql` carry `capacity.json` |
 | `capacity_finding.py` | the same answer as a row for `ottoq_research_findings` (`../findings/P4.sql`) |
 | `input_table.py`, `inputs.md`, `inputs.json` | the input sheet, with the fleet size for each input that may be wrong |
 | `brief/` | a one-page brief for partners and investors, and the program that makes its data from `capacity.json` |
-| `sweep.py`, `sweeps/` | the fast model: `chance.json` (48 days for each size), `year.json` (365 days), `surge.json`, and what each rule and input is worth |
-| `bays_alone.c`, `bays_alone.sh`, `sweeps/bays_alone.txt` | the two service bays alone, 2,000 days a line. The judge of the bays |
+| `sweep.py`, `sweeps/` | the fast model: `weeks.json` (48 weeks for each size, mild, July and January), `year.json` (18 years, each without a break), `policy.json`, `limit.json` and `ways.json` (ways of calling cars home), `seasons.json` (96 more weeks at the edges of July and January), `range.json` and `cases.json` (15 inputs off at once: 32 cases, and how many of them each fleet survives), `edge.json` (a slower or a quicker charge at the edge), `all_weeks.json` (the edge on all 672 mild weeks that were drawn to judge it), `kind.json` (three easy assumptions turned around), `wear.json` (worn batteries), `surge.json` and `crowds.json` (many cars at once), and what each input is worth |
+| `bays_alone.c`, `bays_alone.sh`, `sweeps/bays_alone.txt` | the two service bays alone, 2,000 days a line. The judge of the bays, also for the days on which no car may leave with a trouble code open |
+| `why_fail.py` | each missed day of the fast model, and what it missed on: waits, washes, riders, the air, the rain |
+| `compare_parts.py`, `parts.json`, `both.json` | the parts of a visit in the full twin's days beside the fast model's, and whole days in both |
 | `continue_day.py`, `surge_now.sql`, `surge_read.py`, `surge.jsonl` | many cars at once in the full twin |
 | `transformer_out.sql`, `outage.jsonl` | the day that lost a transformer, and the same day without the failure |
 | `record_day.py` | every minute of a day, for the cockpit's recorded-day page |
@@ -184,8 +254,12 @@ one pass. Checked by playing one copy twice, with and without it. The engine is 
 
 ## Superseded
 
-Nothing before rules 6 may be quoted. Rules 1 to 4 were days of 2026-12-29 and 2026-12-30, before the service bays were right. Rules 5 had no late cars, called cars 5 minutes
-before their post opened, and kept the same 5% in the cold: their 600-car July day, 650-car mild day and 450-car January day are in `scores.jsonl`, and the two tests above stand on one more. `curve.py`, `capacity_curve.*`, `days.jsonl`, `wait_table.*`, `read_day.py`, `post_states.sql`, `surge_return.sql`,
+Nothing before rules 10 may be quoted. The riders' part of the pass mark changed once more after that, on 2026-12-30: a depot could cost riders three points of their hours with normal cars, and only one with cars that use more energy. In the cases with many inputs off at once that named 150 cars where nobody waited. Now it is the same share for every car. No mild and no July figure moved: there riders never got less than 97%. **Rules 9 named 475 cars, and that was too many**: the engine held cars with dirty sensors out in the city while the depot looked busy, and no wait counted it. They also cleaned sensors only from 20% dirt and let a third small trouble code wait
+for a free bay. Their six days are in `scores.jsonl`, scored again with the wait counted: the five with 425 and 475 cars fail. Rules 1 to 4 were days of 2026-12-29 and 2026-12-30, before the service bays were right. Rules 5 had no late cars, called cars 5 minutes
+before their post opened, and kept the same 5% in the cold: their 600-car July day, 650-car mild day and 450-car January day are in `scores.jsonl`, and the transformer test above stands on one more. Rules 6 judged each kind of day
+after days like itself, let OTTO-Q call cars early at up to 35% battery and once every 24 hours, served the charger line in the engine's order, and gave a bay no time to change cars: their six days are in `scores.jsonl` too. No day was scored under rules 7.
+Rules 8 let OTTO-Q call any car up to an hour early while a charger was open, at 25% battery at most, so nearly every car that came to charge was called at 12 to 25%, 16 to 18% in the middle, with a rush ahead or without one. Now it may only before a rush, and at 20% at most. On the busiest days most calls for a charge are still early ones (75 to 86 in 100 on the 5 Fridays and Saturdays of the full twin with 400 and 450 cars, at about 18% battery). A July Saturday with 425 cars and a Friday with 475, both passed, are in `scores.jsonl` (`--rule hour` plays them).
+`curve.py`, `capacity_curve.*`, `days.jsonl`, `wait_table.*`, `read_day.py`, `post_states.sql`, `surge_return.sql`,
 `surge_pct_*.sql`, `surge_smoke_hour6.sql`, `ridehail_real_mileage.sql`, `ridehail_trip_home.sql`, `ridehail_pull_*.sql`, `whatif_deep_cycle.sql` and
 `whatif_deploy_floor_75.sql` belong to the days of 2026-12-28 and 2026-12-29: cars called home at 45 to 80% battery, or driving all day for nobody, on a
-five-minute clock. They stay as the record of how the answer was reached.
+five-minute clock. They stay as the record of how the answer was reached. `demand_*.sql` gave the Saturdays and Sundays until rules 6 their riders. `p4_week.sql` replaces them.

@@ -8,6 +8,7 @@
 --
 -- Here every car at the twin depot asks for 90%, and so does the fleet default. Rule 9 holds as written: no car leaves
 -- below its target; the target is what changes. Nothing else changes. LAB ONLY: this file is never applied to production.
+DO $lab_only$ BEGIN IF current_database() !~ '^ottoq_cap_' THEN RAISE EXCEPTION 'LAB ONLY: this file runs on a lab copy (ottoq_cap_...), not on %', current_database(); END IF; END $lab_only$;
 UPDATE public.vehicles SET target_soc = 90 WHERE home_depot_id = '11111111-1111-1111-1111-111111111111';
 UPDATE public.ottoq_policy_params SET param_value = 90, updated_by = 'lab: whatif_charge_target_90'
  WHERE scope_type = 'global' AND param_key = 'vehicle_target_soc_default';

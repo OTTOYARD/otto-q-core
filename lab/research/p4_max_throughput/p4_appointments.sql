@@ -28,16 +28,17 @@
 --      Within a line no owner goes before another (rule 14): the order reads battery and hours only.
 --      18 trips in 100 meet traffic on the way home and arrive 5 to 90 minutes late (p4_late.sql), and the post meant for that car would stand open. So a
 --      car is called to arrive lab_early_min (15) minutes before its post opens: another car is then there to take it. And the look-ahead starts a rush
---      lab_ahead_slack_min (60) minutes before its latest minute. In the fast model, 24 days a size, days that pass at 5 and 30 minutes, then at 15 and 60:
+--      lab_ahead_slack_min (60) minutes before its latest minute. In the fast model of rules 6, 24 days a size, days that pass at 5 and 30 minutes, then at 15 and 60:
 --      July 600 cars 1 in 16, then 24 in 24; January 450 1 in 24, then 24 in 24; Saturday 550 (at 15 and 30) 22, then 24. The average wait goes from 3 to 5 minutes.
---      Until rules 8 that hour counted for every car, with a rush ahead or not, so nearly every car came home at about 17% battery and none waited
---      for its 10%. From rules 9 it counts only for a car that the plan had to move forward (lab_ahead_rush_only 1). That changed no
---      size in a mild week (fast model). Over such a week with 450 cars about 4 charge trips in 10 now begin near 11%, and on its Friday and Saturday,
---      where the plan moves most charges forward, 1 in 4 to 1 in 7. The others are called at about 18%.
+--      Until rules 8 that hour counted for every car, with a rush ahead or not, so nearly every car came home at about 17% battery and none waited for its
+--      10%. From rules 9 it counts only for a car that the plan had to move forward (lab_ahead_rush_only 1). Fast model, 144 mild weeks: 450 cars by the old
+--      way (25% battery at most), 450 cars by this one, 275 cars if no car is ever called early, 375 cars if none is for its sensors. At 450 cars 120 calls a
+--      day are for a low battery, at 11% on average, and 178 for a rush ahead, at 17%.
 -- Calls for a fault, a rider's report, lost contact, a due service or sensors that are due stay the engine's own. The engine's
 -- battery line and wash wave no longer call anybody; nor does its night wave in a run with the dial overnight_recall_enabled = 0.
 -- Its critical-battery call stays as a net under this one, and so does its fixed timer, at 48 hours (timer_backstop_min = 2880).
 -- At 30 hours the timer called one car in seven on a 650-car day, in bunches and with no post open.
+DO $lab_only$ BEGIN IF current_database() !~ '^ottoq_cap_' THEN RAISE EXCEPTION 'LAB ONLY: this file runs on a lab copy (ottoq_cap_...), not on %', current_database(); END IF; END $lab_only$;
 INSERT INTO public.ottoq_policy_param_catalog (param_key, description, default_value, min_value, max_value, affects) VALUES
   ('lab_call_at_pct', 'LAB: battery at or under which a car may be called home to charge, plus what its own drive home uses.', 8.5, 0, 100, 'lab.appointments'),
   ('lab_floor_pct', 'LAB: battery a car keeps when it reaches the gate.', 5, 0, 50, 'lab.appointments'),
@@ -207,7 +208,7 @@ BEGIN
   END LOOP;
 END $f$;
 
-CREATE UNLOGGED TABLE IF NOT EXISTS lab.plan_log (at timestamptz, posts int, open_now int, waiting int, homebound int, called jsonb, inside int, asked int, out int);
+CREATE TABLE IF NOT EXISTS lab.plan_log (at timestamptz, posts int, open_now int, waiting int, homebound int, called jsonb, inside int, asked int, out int);
 
 CREATE OR REPLACE FUNCTION lab.appointments(p_run uuid, p_clock timestamptz, p_tick numeric) RETURNS jsonb LANGUAGE plpgsql
 SET search_path TO 'twin', 'ottoq', 'public', 'extensions' AS $f$
