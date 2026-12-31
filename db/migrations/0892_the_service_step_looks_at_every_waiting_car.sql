@@ -9,8 +9,10 @@
 --   hundred cars it is not: on a simulated Wednesday with 450 (run 076de5b0-3380-49f8-84f6-007efd42617a, lab copy) up to
 --   55 did. The 41st car is not looked at, also when it broke down in the depot and a service bay stands empty.
 --
--- §1 WHAT THIS DOES. The number is read from service_step_batch, 40 by default. A person who puts more cars into a run
---   sets it to the number of cars that can stand in the depot, 140 for the twin depot.
+-- §1 WHAT THIS DOES. The number is read from service_step_batch: 40 by default, and never fewer than 40. A person who
+--   puts more cars into a run sets it to the number of cars that can stand in the depot, 140 for the twin depot. The
+--   question of 0891, whether a car should take an empty service bay before its charge
+--   (public.ottoq_takes_empty_service_bay_first), goes by the same number, because this step has to seat that car.
 --
 -- RULE 9: a need is seen sooner. RULE 13: this is a limit in our own code that a large fleet would run into; now it can
 --   be lifted. RULE 14: the longest wait still goes first.
@@ -20,17 +22,21 @@
 -- §3 WHAT TO KNOW BEFORE IT IS RAISED. Each car that the step reads costs a few milliseconds and one row in
 --   ottoq_decisions.
 --
--- §4 PRECONDITIONS AND CHECKS. P0 no certification in flight and no live run. P1 the body of public.ottoq_decide_tick is
---   the one the files before left. P2 once. V2 each old text stands once, and the function is stored as edited. V1 the
---   function without its edits is the one from before. V3 on a finished run, rolled back: a car that broke down in the
---   depot, with 40 cars or more that have waited longer, is passed over at 40 and seated in an empty service bay at 140.
+-- §4 PRECONDITIONS AND CHECKS. P0 no certification in flight and no live run. P1 the two bodies are the ones the files
+--   before left. P2 once. V2 each old text stands once, and each function is stored as edited. V1 each function without
+--   its edits is the one from before. V3 on a finished run, rolled back: a car that broke down in the depot, with 40 cars
+--   or more that have waited longer, is passed over at 40 and seated in an empty service bay at 140; and with 0878 and
+--   0891 on it keeps its post at 40 and takes the bay first at 140.
 --
 -- §5 CLASSIFICATION. forces_recert FALSE and forces_dial_restart FALSE: at 0 every new branch is the old one. Who sets
 --   the switch certifies with it.
 --
--- ROLLBACK: EXECUTE each `definition` in ottoq_schema_snapshots WHERE label = '0892_pre'; DELETE FROM
---   public.ottoq_policy_params WHERE param_key IN ('service_step_batch'); DELETE FROM public.ottoq_policy_param_catalog
---   WHERE param_key IN ('service_step_batch'); DELETE FROM public.ottoq_cert_lineage WHERE name LIKE '0892_%'.
+-- ROLLBACK, the newest file first: 0893 must be undone before this one, in that order (those of them that are applied).
+--   They change the same functions or use what this file makes, and a snapshot holds a whole function: put back too early
+--   it takes their changes out without a word, and their own rollback then brings this file's half back. Then EXECUTE
+--   each `definition` in ottoq_schema_snapshots WHERE label = '0892_pre'; DELETE FROM public.ottoq_policy_params WHERE
+--   param_key IN ('service_step_batch'); DELETE FROM public.ottoq_policy_param_catalog WHERE param_key IN
+--   ('service_step_batch'); DELETE FROM public.ottoq_cert_lineage WHERE name LIKE '0892_%'.
 
 BEGIN;
 SET LOCAL lock_timeout = '5s';
@@ -41,9 +47,14 @@ BEGIN
   IF EXISTS (SELECT 1 FROM public.ottoq_sim_runs WHERE status = 'running') THEN
     RAISE EXCEPTION '0892 P0: a run is live. Apply this between runs';
   END IF;
+  IF to_regprocedure('public.ottoq_takes_empty_service_bay_first(uuid,uuid,uuid,timestamptz)') IS NULL THEN RAISE EXCEPTION '0892 P1: public.ottoq_takes_empty_service_bay_first(uuid,uuid,uuid,timestamptz) does not exist: apply 0891 first'; END IF;
   IF (SELECT md5(p.prosrc) FROM pg_proc p WHERE p.oid = to_regprocedure('public.ottoq_decide_tick(uuid)'))
      IS DISTINCT FROM 'b5cfbac4482eb79b1e6bb95e148b0aed' THEN
     RAISE EXCEPTION '0892 P1: public.ottoq_decide_tick(uuid) is not the body this file was written against';
+  END IF;
+  IF (SELECT md5(p.prosrc) FROM pg_proc p WHERE p.oid = to_regprocedure('public.ottoq_takes_empty_service_bay_first(uuid,uuid,uuid,timestamptz)'))
+     IS DISTINCT FROM 'ac580c04644983d0f82d3d8a74fae9ad' THEN
+    RAISE EXCEPTION '0892 P1: public.ottoq_takes_empty_service_bay_first(uuid,uuid,uuid,timestamptz) is not the body this file was written against';
   END IF;
   IF EXISTS (SELECT 1 FROM public.ottoq_cert_lineage WHERE name LIKE '0892_%')
      OR EXISTS (SELECT 1 FROM public.ottoq_policy_param_catalog WHERE param_key IN ('service_step_batch')) THEN
@@ -53,11 +64,12 @@ END $pre$;
 
 INSERT INTO public.ottoq_schema_snapshots (label, object_kind, schema_name, object_name, definition, def_md5)
 SELECT '0892_pre', 'function', split_part(f, '.', 1), f, pg_get_functiondef(to_regprocedure(f)), md5(pg_get_functiondef(to_regprocedure(f)))
-  FROM unnest(ARRAY['public.ottoq_decide_tick(uuid)']) AS f;
+  FROM unnest(ARRAY['public.ottoq_decide_tick(uuid)',
+                    'public.ottoq_takes_empty_service_bay_first(uuid,uuid,uuid,timestamptz)']) AS f;
 
 -- ── the switches: rows of the catalogue only. No row of ottoq_policy_params: this file switches nothing on ──
 INSERT INTO public.ottoq_policy_param_catalog (param_key, description, default_value, min_value, max_value, affects, agent_writable) VALUES
-  ('service_step_batch', '0892: how many parked cars the service step of ottoq_decide_tick reads in one tick, the longest wait first. 40 as before; 140 covers every car that can stand in the twin depot.', 40, 1, 10000, 'ottoq_decide_tick', false);
+  ('service_step_batch', '0892: how many parked cars the service step of ottoq_decide_tick reads in one tick, the longest wait first. At 40, the least, as before; 140 covers every car that can stand in the twin depot.', 40, 40, 10000, 'ottoq_decide_tick, ottoq_takes_empty_service_bay_first', false);
 
 -- ── the edits: each old text stands once in the function it changes, and the function without its edits is the one from before ──
 CREATE TEMP TABLE _0892_patch (seq int, fn text, c_old text, c_new text) ON COMMIT DROP;
@@ -70,7 +82,7 @@ $n$  v_step_batch int := 40;                                                    
 $o$  v_seat := COALESCE(public.ottoq_policy_get(p_sim_run_id, 'proposer_seat', 0), 0)::int; /* 0261 */
 $o$,
 $n$  v_seat := COALESCE(public.ottoq_policy_get(p_sim_run_id, 'proposer_seat', 0), 0)::int; /* 0261 */
-  v_step_batch := GREATEST(1, COALESCE(public.ottoq_policy_get(p_sim_run_id, 'service_step_batch', 40), 40))::int;   /* 0892 */
+  v_step_batch := GREATEST(40, COALESCE(public.ottoq_policy_get(p_sim_run_id, 'service_step_batch', 40), 40))::int;   /* 0892 */
 $n$),
 (3, 'public.ottoq_decide_tick(uuid)',
 $o$                                   AND a2->>'svc' IN ('tire_replacement','tire_rotation')
@@ -78,7 +90,17 @@ $o$                                   AND a2->>'svc' IN ('tire_replacement','tir
      ORDER BY v.last_state_change ASC NULLS FIRST, v.id LIMIT 40$o$,
 $n$                                   AND a2->>'svc' IN ('tire_replacement','tire_rotation')
                                    AND COALESCE(a2->>'status','pending') NOT IN ('done','cancelled','skipped')))
-     ORDER BY v.last_state_change ASC NULLS FIRST, v.id LIMIT v_step_batch   /* 0892: 40 */$n$);
+     ORDER BY v.last_state_change ASC NULLS FIRST, v.id LIMIT v_step_batch   /* 0892: 40 */$n$),
+(4, 'public.ottoq_takes_empty_service_bay_first(uuid,uuid,uuid,timestamptz)',
+$o$  -- the service step, which would seat it, reads the 40 cars that have stood parked longest: a car behind them keeps its post
+$o$,
+$n$  -- the service step, which would seat it, reads the cars that have stood parked longest, service_step_batch of them (0892): a car behind them keeps its post
+$n$),
+(5, 'public.ottoq_takes_empty_service_bay_first(uuid,uuid,uuid,timestamptz)',
+$o$< (v_since, p_vehicle_id))) >= 40 THEN RETURN false; END IF;
+$o$,
+$n$< (v_since, p_vehicle_id))) >= GREATEST(40, COALESCE(public.ottoq_policy_get(p_sim_run_id, 'service_step_batch', 40), 40)) THEN RETURN false; END IF;
+$n$);
 
 DO $patch$
 DECLARE p record; f record; v_def text; n int;
@@ -104,7 +126,7 @@ END $patch$;
 CREATE TEMP TABLE _0892_selftest (result jsonb) ON COMMIT DROP;
 DO $v3$
 DECLARE
-  k constant text := 'service_step_batch'; v_run uuid; v_depot uuid; v_clock timestamptz; v_car uuid; v_bay uuid; v_before integer; v_on integer; v jsonb; v_res jsonb := '{}'::jsonb;
+  k constant text := 'service_step_batch'; v_run uuid; v_depot uuid; v_clock timestamptz; v_car uuid; v_bay uuid; v_before integer; v_on integer; v_first boolean; v jsonb; v_res jsonb := '{}'::jsonb;
   c_broken constant jsonb := '[{"svc": "charge", "est_min": 40, "must_do": true, "status": "pending", "target_soc": 100}, {"svc": "fault_repair", "est_min": 76, "must_do": true, "status": "pending"}]';
 BEGIN
   SELECT r.sim_run_id, r.depot_id, r.sim_clock_current INTO v_run, v_depot, v_clock FROM public.ottoq_sim_runs r
@@ -134,14 +156,20 @@ BEGIN
       UPDATE public.vehicles SET current_state = 'staged_awaiting_service', current_soc = 40,
              config = (config - 'bay_need' - 'service_done') || jsonb_build_object('exception', jsonb_build_object('by', '0892 self-test', 'flagged_at', v_clock - interval '5 minutes')) WHERE id = v_car;
       UPDATE public.vehicles SET last_state_change = v_clock - interval '5 minutes' WHERE id = v_car;
+      -- 0891 asks by the same number: with both switches on, would the car give its post back for the bay
+      INSERT INTO public.ottoq_policy_params (scope_type, scope_id, param_key, param_value, updated_by) VALUES ('run', v_run, 'service_bay_stay_by_work', 1, '0892 self-test'), ('run', v_run, 'service_bay_before_charge', 1, '0892 self-test')
+        ON CONFLICT (scope_type, scope_id, param_key) DO UPDATE SET param_value = 1;
+      v_first := public.ottoq_takes_empty_service_bay_first(v_run, v_depot, v_car, v_clock);
+      DELETE FROM public.ottoq_policy_params WHERE scope_type = 'run' AND scope_id = v_run AND param_key IN ('service_bay_stay_by_work', 'service_bay_before_charge');
       PERFORM public.ottoq_decide_tick(v_run);
-      SELECT jsonb_build_object('waiting_longer', (SELECT count(*) FROM public.vehicles x WHERE x.home_depot_id = v_depot AND x.category = 'autonomous' AND x.last_state_change = v_clock - interval '1 hour'),
+      SELECT jsonb_build_object('bay_before_charge', v_first, 'waiting_longer', (SELECT count(*) FROM public.vehicles x WHERE x.home_depot_id = v_depot AND x.category = 'autonomous' AND x.last_state_change = v_clock - interval '1 hour'),
                'goes_to', (SELECT s.stall_type FROM public.ottoq_vehicle_commands c JOIN public.stalls s ON s.id = (c.payload->>'stall_id')::uuid WHERE c.vehicle_id = v_car AND c.sim_run_id = v_run AND c.issued_at = v_clock ORDER BY c.command_id DESC LIMIT 1)) INTO v;
       RAISE EXCEPTION USING ERRCODE = 'P0892', MESSAGE = v::text;
     EXCEPTION WHEN SQLSTATE 'P0892' THEN v_res := v_res || jsonb_build_object(CASE v_on WHEN 1 THEN 'at_140' ELSE 'at_40' END, SQLERRM::jsonb);
     END;
   END LOOP;
-  IF (v_res#>>'{at_40,waiting_longer}')::integer < 40 OR v_res#>>'{at_40,goes_to}' IS NOT NULL OR v_res#>>'{at_140,goes_to}' IS DISTINCT FROM 'service_bay' THEN RAISE EXCEPTION '0892 V3: %', v_res; END IF;
+  IF (v_res#>>'{at_40,waiting_longer}')::integer < 40 OR v_res#>>'{at_40,goes_to}' IS NOT NULL OR v_res#>>'{at_140,goes_to}' IS DISTINCT FROM 'service_bay'
+     OR v_res#>>'{at_40,bay_before_charge}' IS DISTINCT FROM 'false' OR v_res#>>'{at_140,bay_before_charge}' IS DISTINCT FROM 'true' THEN RAISE EXCEPTION '0892 V3: %', v_res; END IF;
   IF EXISTS (SELECT 1 FROM public.ottoq_policy_params WHERE param_key = k) THEN RAISE EXCEPTION '0892 V3: the self-test left something behind'; END IF;
   INSERT INTO _0892_selftest VALUES (v_res || jsonb_build_object('ran', true, 'run', v_run));
 END $v3$;

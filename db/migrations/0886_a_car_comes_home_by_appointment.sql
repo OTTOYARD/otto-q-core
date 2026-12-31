@@ -24,10 +24,13 @@
 --       whether a car may come home early.
 --   (c) The plan goes through the engine's own registry of who decides a call (0206,
 --       public.ottoq_recall_implementations). Number 4 is appointment_v1, and it is parked: a production run refuses it
---       (OQ210) until a person marks it active. Its evaluator, public.ottoq_recall_by_appointment_v1, asks the ladder
---       first. A fault, a report of a dirty car, lost contact, a battery at its last reserve or sensors that are due call
---       the car as the ladder says, plan or no plan. Only the ladder's battery line, its night wave and its wash day wait
---       for the plan. If the plan fails, the ladder decides that minute as before and the server log says so.
+--       (OQ210) until a person marks it active. The refusal is an error, and it stops the telemetry step for every car of
+--       that run, so in production the row is marked active first and the dial is set after it. Number 3 is retired and
+--       refused in every run (OQ211). The dial's ceiling of 2 kept it out until now; with the ceiling at 4 a check on
+--       public.ottoq_policy_params does (1, 2 or 4). Its evaluator, public.ottoq_recall_by_appointment_v1, asks the
+--       ladder first. A fault, a report of a dirty car, lost contact, a battery at its last reserve or sensors that are
+--       due call the car as the ladder says, plan or no plan. Only the ladder's battery line, its night wave and its wash
+--       day wait for the plan. If the plan fails, the ladder decides that minute as before and the server log says so.
 --   (d) A car that the plan holds at its line still answers every other question. The ladder names one reason only, the
 --       first; if that is the battery line, it is asked again with a full battery. Without that a report of a dirty car
 --       stayed unseen until the car's appointment.
@@ -63,9 +66,13 @@
 -- §5 CLASSIFICATION. forces_recert FALSE and forces_dial_restart FALSE: with recall_implementation_id at 1 every new
 --   branch is the old one. Who chooses number 4 certifies with it.
 --
--- ROLLBACK: EXECUTE each `definition` in ottoq_schema_snapshots WHERE label = '0886_pre'; DELETE FROM
---   public.ottoq_recall_implementations WHERE impl_id = 4; UPDATE public.ottoq_policy_param_catalog SET max_value = 2,
---   description = (the text of 0542) WHERE param_key = 'recall_implementation_id'; DROP FUNCTION
+-- ROLLBACK, the newest file first: 0894, 0889 must be undone before this one, in that order (those of them that are
+--   applied). They change the same functions or use what this file makes, and a snapshot holds a whole function: put back
+--   too early it takes their changes out without a word, and their own rollback then brings this file's half back. Then
+--   EXECUTE each `definition` in ottoq_schema_snapshots WHERE label = '0886_pre'; ALTER TABLE public.ottoq_policy_params
+--   DROP CONSTRAINT ottoq_policy_params_recall_implementation_known; DELETE FROM public.ottoq_policy_params WHERE
+--   param_key = 'recall_implementation_id' AND param_value = 4; DELETE FROM public.ottoq_recall_implementations WHERE
+--   impl_id = 4 (the dial's old ceiling and words are among the definitions); DROP FUNCTION
 --   public.ottoq_call_planner_on(uuid), public.ottoq_curve_at(float8[],float8),
 --   public.ottoq_curve_minutes(float8[],float8,float8), public.ottoq_charge_curves_fill(uuid),
 --   public.ottoq_charge_air_slowdown_fill(), public.ottoq_charge_slowdown(numeric),
@@ -103,7 +110,7 @@ BEGIN
     RAISE EXCEPTION '0886 P1: twin.ottoq_sim_advance_deployed_telemetry(uuid,timestamptz,numeric) is not the body this file was written against';
   END IF;
   IF (SELECT md5(p.prosrc) FROM pg_proc p WHERE p.oid = to_regprocedure('twin.ottoq_sim_auto_dispatch_tick(uuid,timestamptz,numeric)'))
-     IS DISTINCT FROM 'e6da0a61609c86019c4f303bd06def83' THEN
+     IS DISTINCT FROM 'b9a810101c430b02a9da3759b8e9c2e7' THEN
     RAISE EXCEPTION '0886 P1: twin.ottoq_sim_auto_dispatch_tick(uuid,timestamptz,numeric) is not the body this file was written against';
   END IF;
   IF to_regclass('public.ottoq_charge_curves') IS NOT NULL
@@ -163,6 +170,10 @@ BEGIN
   INSERT INTO public.ottoq_recall_implementations (impl_id, implementation, evaluator_function, status, note) VALUES
     (4, 'appointment_v1', 'ottoq_recall_by_appointment_v1', 'parked',
      '0886. naive_threshold_v1 with one change: the battery line, the night wave and the wash day call nobody by themselves. A car that needs the depot is called when its drive home ends at the minute a charging post opens (public.ottoq_plan_calls, once a tick). Parked: twin runs only, until a person marks it active.');
+  INSERT INTO public.ottoq_schema_snapshots (label, object_kind, schema_name, object_name, definition, def_md5)
+  SELECT '0886_pre', 'table_row', 'public', 'ottoq_policy_param_catalog', x.d, md5(x.d)
+    FROM (SELECT format('UPDATE public.ottoq_policy_param_catalog SET max_value = %s, description = %L WHERE param_key = %L', c.max_value, c.description, c.param_key) AS d
+            FROM public.ottoq_policy_param_catalog c WHERE c.param_key = 'recall_implementation_id') x;
   UPDATE public.ottoq_policy_param_catalog SET max_value = 4,
          description = replace(description, 'so the ceiling is 2 and the resolver refuses it in any run.', 'and the resolver refuses it in any run (OQ211).')
                        || ' 0886: 4 = appointment_v1, a car comes home by appointment; parked, so twin runs only until a person marks it active.'
@@ -170,6 +181,10 @@ BEGIN
   GET DIAGNOSTICS n = ROW_COUNT;
   IF n <> 1 THEN RAISE EXCEPTION '0886 P1: the row of recall_implementation_id is not the one of 0542'; END IF;
 END $reg$;
+-- number 3 is retired, and the resolver answers it with an error that stops every tick. NOT VALID: rows of runs that ended before 0542 hold a 3 and stay as they are
+ALTER TABLE public.ottoq_policy_params
+  ADD CONSTRAINT ottoq_policy_params_recall_implementation_known
+  CHECK (param_key <> 'recall_implementation_id' OR param_value IN (1, 2, 4)) NOT VALID;
 
 -- ── what each car needs on a post, by its own battery, and how the air changes it: worked out once, and again when a car or the charging function changes ──
 CREATE TABLE public.ottoq_charge_curves (
@@ -584,7 +599,7 @@ BEGIN
      AND NOT (COALESCE(a.should_return, false) AND a.return_trigger = 'sensor_soil' AND c.return_trigger <> 'low_soc_reserve') THEN
     RETURN QUERY SELECT true, c.return_trigger, CASE WHEN c.return_trigger = 'low_soc_reserve' THEN 'urgent' ELSE 'routine' END,
                         (CASE c.return_trigger WHEN 'low_soc_reserve' THEN 3 WHEN 'sensor_clean_ahead' THEN 5 ELSE 6 END)::smallint, false, 0::smallint, c.drive_min::numeric,
-                        a.evidence || jsonb_build_object('appointment_plan', jsonb_build_object('trigger', c.return_trigger, 'must', c.must, 'opens_in_min', c.opens_in_min, 'drive_min', c.drive_min,
+                        (a.evidence - 'decision') || jsonb_build_object('appointment_plan', jsonb_build_object('trigger', c.return_trigger, 'must', c.must, 'opens_in_min', c.opens_in_min, 'drive_min', c.drive_min,
                           'soc', c.soc, 'keeps', c.keeps, 'hours_out', c.hours_out, 'soil', c.soil))
                         || CASE WHEN a.should_return THEN jsonb_build_object('ladder_said', a.return_trigger) ELSE '{}'::jsonb END;
     RETURN;
@@ -681,7 +696,7 @@ BEGIN
     BEGIN
       DELETE FROM public.ottoq_policy_params WHERE scope_type = 'run' AND scope_id = v_run AND param_key IN (k, 'p99_burn_pct_per_min', 'reserve_margin_pct', 'call_plan_ahead_h', 'call_plan_ahead_spare_posts', 'call_plan_delay_min');
       INSERT INTO public.ottoq_policy_params (scope_type, scope_id, param_key, param_value, updated_by) VALUES ('run', v_run, k, c.impl, '0886 self-test'), ('run', v_run, 'p99_burn_pct_per_min', 0.11, '0886 self-test'),
-        ('run', v_run, 'reserve_margin_pct', 25, '0886 self-test'), ('run', v_run, 'call_plan_ahead_h', c.ahead, '0886 self-test'), ('run', v_run, 'call_plan_ahead_spare_posts', 29, '0886 self-test'), ('run', v_run, 'call_plan_delay_min', 0, '0886 self-test');
+        ('run', v_run, 'reserve_margin_pct', CASE WHEN c.ahead > 0 THEN 0 ELSE 25 END, '0886 self-test'), ('run', v_run, 'call_plan_ahead_h', c.ahead, '0886 self-test'), ('run', v_run, 'call_plan_ahead_spare_posts', 29, '0886 self-test'), ('run', v_run, 'call_plan_delay_min', 0, '0886 self-test');
       -- each car keeps 5% as its own reserve, has no fault, no report and clean sensors, and nobody waits in the depot or drives home
       UPDATE public.vehicles SET min_soc_threshold = 5 WHERE home_depot_id = v_depot AND category = 'autonomous';
       UPDATE public.ottoq_vehicle_wear SET soil_index = 0, km_at_last_pm = drive_km_total, hours_at_last_calibration = drive_hours_total, open_dtc_count = 0, worst_open_dtc_rank = 99 WHERE sim_run_id = v_run;
@@ -707,6 +722,12 @@ BEGIN
       v := COALESCE(v, '{}'::jsonb);
       v := v || jsonb_build_object('plan_rows', (SELECT count(*) FROM public.ottoq_call_plans q WHERE q.sim_run_id = v_run), 'ahead_of_rush', (SELECT count(*) FROM public.ottoq_call_plan_calls q WHERE q.sim_run_id = v_run AND q.return_trigger = 'ahead_of_rush'),
         'planner_on', public.ottoq_call_planner_on(v_run));
+      -- a car that the ladder would leave out and the plan calls: its evidence does not say that it stays out
+      IF c.ahead > 0 THEN
+        v := v || (SELECT jsonb_build_object('called_against_the_ladder', count(*) FILTER (WHERE NOT l.should_return), 'told_to_stay', count(*) FILTER (WHERE e.should_return AND e.evidence ? 'decision'))
+                     FROM public.ottoq_call_plan_calls q CROSS JOIN LATERAL public.ottoq_evaluate_return_need(q.vehicle_id, v_run, v_clock, 1, q.soc::numeric) e
+                     CROSS JOIN LATERAL public.ottoq_recall_naive_threshold_v1(q.vehicle_id, v_run, v_clock, 1, q.soc::numeric) l WHERE q.sim_run_id = v_run);
+      END IF;
       RAISE EXCEPTION USING ERRCODE = 'P0886', MESSAGE = v::text;
     EXCEPTION WHEN SQLSTATE 'P0886' THEN v_res := v_res || jsonb_build_object(c.name, SQLERRM::jsonb);
     END;
@@ -715,9 +736,16 @@ BEGIN
      OR v_res->'every_post_taken' <> '{"at_8": "stays out", "at_25": "stays out", "dirty": "rider_flag_cleaning", "plan_rows": 1, "ahead_of_rush": 0, "planner_on": true}'::jsonb
      OR v_res->'one_post_open' <> '{"at_8": "low_soc_reserve by appointment", "at_25": "stays out", "dirty": "rider_flag_cleaning", "plan_rows": 1, "ahead_of_rush": 0, "planner_on": true}'::jsonb
      OR v_res->'no_plan_made' <> '{"at_8": "low_soc_reserve", "at_25": "low_soc_reserve", "dirty": "low_soc_reserve", "plan_rows": 0, "ahead_of_rush": 0, "planner_on": true}'::jsonb
-     OR v_res#>>'{rush_not_looked_at,ahead_of_rush}' IS DISTINCT FROM '0' OR COALESCE((v_res#>>'{rush_seen_ahead,ahead_of_rush}')::integer, 0) < 1 THEN
+     OR v_res#>>'{rush_not_looked_at,ahead_of_rush}' IS DISTINCT FROM '0' OR COALESCE((v_res#>>'{rush_seen_ahead,ahead_of_rush}')::integer, 0) < 1
+     OR COALESCE((v_res#>>'{rush_seen_ahead,called_against_the_ladder}')::integer, 0) < 1 OR v_res#>>'{rush_seen_ahead,told_to_stay}' IS DISTINCT FROM '0' THEN
     RAISE EXCEPTION '0886 V3: %', v_res;
   END IF;
+  -- the retired number 3 cannot be chosen
+  BEGIN
+    INSERT INTO public.ottoq_policy_params (scope_type, scope_id, param_key, param_value, updated_by) VALUES ('run', v_run, k, 3, '0886 self-test');
+    RAISE EXCEPTION '0886 V3: number 3 was taken';
+  EXCEPTION WHEN check_violation THEN v_res := v_res || '{"number_3": "refused"}';
+  END;
   IF EXISTS (SELECT 1 FROM public.ottoq_policy_params WHERE param_key LIKE 'call_plan_%' OR (param_key = k AND scope_id = v_run)) OR EXISTS (SELECT 1 FROM public.ottoq_call_plans) OR EXISTS (SELECT 1 FROM public.ottoq_call_line_waits) THEN
     RAISE EXCEPTION '0886 V3: the self-test left something behind';
   END IF;

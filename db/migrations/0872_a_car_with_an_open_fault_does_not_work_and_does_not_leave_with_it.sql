@@ -35,9 +35,10 @@
 --       closed. twin.ottoq_sim_codes_read writes them in the tick in which the car sends them, from the source the wear
 --       counters read. The ledger's count and rank are then the faults that are open now (public.ottoq_codes_recount):
 --       messages do not count.
---   (c) The call: any open fault, in the list or in the car's own profile, calls the car in that tick. fault_major: it
---       needs a service bay. fault_at_post: it does not. Urgent, rung 2 as today, no lead time, and nobody may put it
---       off. A fault of rank 0 is fault_safety_critical as today, and an empty battery still comes first.
+--   (c) The call: any open fault, in the list or in the car's own profile, calls the car in the next tick, a minute later
+--       in a run with one-minute ticks (the tick asks about the call before it reads the codes). fault_major: it needs a
+--       service bay. fault_at_post: it does not. Urgent, rung 2 as today, no lead time, and nobody may put it off. A
+--       fault of rank 0 is fault_safety_critical as today, and an empty battery still comes first.
 --   (d) The work: the visit gets a repair when a fault needs a service bay (public.ottoq_codes_need_a_bay in the twin's
 --       observer), and beside the charge the clean, the restart, the look or the update that the other codes ask for
 --       (public.ottoq_code_work in the visit writer). Work of the same kind that is on the visit already becomes work the
@@ -45,7 +46,8 @@
 --   (e) The door: public.ottoq_card_work_owed names the work of every open code, and a repair for a fault in the car's
 --       profile at any severity. So a fault that comes on the drive home, or in the yard, is put on the visit by the
 --       departure recheck and holds the car. A job of the same kind that was finished before the code came does not
---       answer it.
+--       answer it. Nor does the walkaround that the cameras of the arrival arch do at night in 30 seconds (0851): a low
+--       tire or a blocked door asks for a technician.
 --   (f) The close: public.ottoq_wear_mark_serviced closes the codes whose own work is done (public.ottoq_codes_done). An
 --       exterior wash cleans the cameras too, as it does for the ledger's dirt. A maintenance visit is no repair and
 --       closes none.
@@ -79,8 +81,9 @@
 --   one car with a blocked camera and a slow lidar. With the switch at 0 nobody is called for them and the door does not
 --   ask for them. At 1 the call is fault_major, the door asks for both jobs, and the visit writer adds the sensor clean.
 --   A maintenance visit closes neither. The repair closes the lidar and leaves the camera (fault_at_post), the clean
---   closes the camera, and then no fault calls the car. A fault of severity 4 in the profile calls it (fault_major) and
---   holds it.
+--   closes the camera, and then no fault calls the car. A low tire stays open when the arch's cameras end their
+--   walkaround, the door still asks for the look, and a technician's look closes it. A fault of severity 4 in the profile
+--   calls it (fault_major) and holds it.
 --
 -- §5 EVIDENCE (lab copies of this engine, simulation only, lab/research/p4_max_throughput, rules 11, where p4_codes.sql
 --   has the same rule). 116 cars with 40 times the codes, 7 hours (run ef230d94-0b46-4762-ba19-1f7ce8dab65a): 55 of 55
@@ -92,13 +95,16 @@
 -- §6 CLASSIFICATION. forces_recert FALSE and forces_dial_restart FALSE: at 0 nothing changes. Who turns the switch on
 --   certifies with it on.
 --
--- ROLLBACK: EXECUTE each `definition` in ottoq_schema_snapshots WHERE label = '0872_pre'; DROP FUNCTION
---   twin.ottoq_sim_codes_read(uuid,timestamptz,numeric,uuid[]), public.ottoq_codes_done(uuid,uuid,text,timestamptz),
---   public.ottoq_codes_recount(uuid,uuid), public.ottoq_codes_need_a_bay(uuid,uuid),
---   public.ottoq_open_code_services(uuid,uuid), public.ottoq_code_work(uuid,uuid),
---   public.ottoq_code_work_min(uuid,uuid,text), public.ottoq_open_faults(uuid,uuid); DELETE FROM
---   public.ottoq_run_scope_registry WHERE table_name IN ('ottoq_open_codes', 'ottoq_dtc_response'); DROP TABLE
---   public.ottoq_open_codes, public.ottoq_dtc_response; DELETE FROM public.ottoq_policy_params WHERE param_key IN
+-- ROLLBACK, the newest file first: 0894, 0889, 0887, 0886, 0885, 0882, 0879, 0876, 0875, 0874, 0873 must be undone before
+--   this one, in that order (those of them that are applied). They change the same functions or use what this file makes,
+--   and a snapshot holds a whole function: put back too early it takes their changes out without a word, and their own
+--   rollback then brings this file's half back. Then EXECUTE each `definition` in ottoq_schema_snapshots WHERE label =
+--   '0872_pre'; DROP FUNCTION twin.ottoq_sim_codes_read(uuid,timestamptz,numeric,uuid[]),
+--   public.ottoq_codes_done(uuid,uuid,text,timestamptz), public.ottoq_codes_recount(uuid,uuid),
+--   public.ottoq_codes_need_a_bay(uuid,uuid), public.ottoq_open_code_services(uuid,uuid),
+--   public.ottoq_code_work(uuid,uuid), public.ottoq_code_work_min(uuid,uuid,text), public.ottoq_open_faults(uuid,uuid);
+--   DELETE FROM public.ottoq_run_scope_registry WHERE table_name IN ('ottoq_open_codes', 'ottoq_dtc_response'); DROP
+--   TABLE public.ottoq_open_codes, public.ottoq_dtc_response; DELETE FROM public.ottoq_policy_params WHERE param_key IN
 --   ('no_car_works_with_an_open_fault'); DELETE FROM public.ottoq_policy_param_catalog WHERE param_key IN
 --   ('no_car_works_with_an_open_fault'); DELETE FROM public.ottoq_cert_lineage WHERE name LIKE '0872_%'.
 
@@ -389,12 +395,16 @@ END $fn$;
 -- ── a finished job closes the codes that asked for it. Never raises ──
 CREATE FUNCTION public.ottoq_codes_done(p_sim_run_id uuid, p_vehicle_id uuid, p_service text, p_clock timestamptz) RETURNS integer
 LANGUAGE plpgsql SECURITY DEFINER SET search_path TO 'pg_catalog', 'public' AS $fn$
-DECLARE v_closed integer := 0;
+DECLARE v_closed integer := 0; v_by_a_camera boolean;
 BEGIN
   IF p_sim_run_id IS NULL OR COALESCE(public.ottoq_policy_get(p_sim_run_id, 'no_car_works_with_an_open_fault', 0), 0) < 1 THEN RETURN 0; END IF;
+  -- 0851: at night the arch's cameras do the walkaround at the gate. A camera fills no tire: it closes no code that asks for a technician
+  v_by_a_camera := p_service = 'perimeter_walkaround' AND EXISTS (SELECT 1 FROM public.ottoq_visit_needs n CROSS JOIN LATERAL jsonb_array_elements(n.atoms) a
+       WHERE n.vehicle_id = p_vehicle_id AND n.sim_run_id = p_sim_run_id AND n.status IN ('open', 'in_progress')
+         AND a->>'svc' = p_service AND a->>'status' = 'in_progress' AND a->>'performed_by' = 'arrival_arch');
   UPDATE public.ottoq_open_codes o
      SET closed_at = p_clock, closed_by = p_service
-   WHERE o.sim_run_id = p_sim_run_id AND o.vehicle_id = p_vehicle_id AND o.closed_at IS NULL AND o.since <= p_clock
+   WHERE NOT v_by_a_camera AND o.sim_run_id = p_sim_run_id AND o.vehicle_id = p_vehicle_id AND o.closed_at IS NULL AND o.since <= p_clock
      AND (o.service = p_service OR (o.service = 'sensor_clean' AND p_service = 'exterior_wash'));
   GET DIAGNOSTICS v_closed = ROW_COUNT;
   -- ottoq_wear_mark_serviced sets the ledger's count to 0 with any repair or maintenance: what is still open counts again
@@ -456,7 +466,7 @@ $o$    'fault', ottoq_sim_seeded_random(p_seed, v_salt || ':fault') < COALESCE((
 $o$,
 $n$    -- 0872: or a fault that the car has, when it needs a service bay
     'fault', ottoq_sim_seeded_random(p_seed, v_salt || ':fault') < COALESCE((v_plan->>'fault_repair_p')::numeric, 0.02)
-             OR public.ottoq_codes_need_a_bay(p_sim_run_id, p_vehicle_id),
+             OR public.ottoq_codes_need_a_bay(COALESCE(p_sim_run_id, p_run), p_vehicle_id),
 $n$),
 (6, 'ottoq.ottoq_derive_visit_needs(uuid,uuid,uuid,timestamptz,uuid,jsonb)',
 $o$      'concurrency','bay','requires_bay','service_bay','requires_tech_greenlight',true);
@@ -467,7 +477,7 @@ $n$      'concurrency','bay','requires_bay','service_bay','requires_tech_greenli
   -- 0872: the work of the open codes that need no service bay. A job that is on the visit already becomes one it cannot leave without
   FOR v_atom IN SELECT x FROM public.ottoq_code_work(COALESCE(p_sim_run_id, v_run), p_vehicle_id) x LOOP
     IF EXISTS (SELECT 1 FROM jsonb_array_elements(v_m) e WHERE e->>'svc' = v_atom->>'svc') THEN
-      v_m := (SELECT jsonb_agg(CASE WHEN z.e->>'svc' = v_atom->>'svc' THEN z.e || v_atom ELSE z.e END ORDER BY z.k)
+      v_m := (SELECT jsonb_agg(CASE WHEN z.e->>'svc' = v_atom->>'svc' THEN (z.e - 'performed_by') || v_atom ELSE z.e END ORDER BY z.k)
                 FROM jsonb_array_elements(v_m) WITH ORDINALITY z(e, k));
     ELSE
       v_m := v_m || v_atom;
@@ -558,7 +568,7 @@ BEGIN
     JOIN public.ottoq_vehicle_dispatches d ON d.sim_run_id = r.sim_run_id AND d.dispatched_at <= r.sim_clock_current
     JOIN public.ottoq_vehicle_wear w ON w.sim_run_id = r.sim_run_id AND w.vehicle_id = d.vehicle_id
     JOIN public.vehicle_need_profile p ON p.vehicle_id = d.vehicle_id
-   WHERE r.status <> 'running'
+   WHERE r.status <> 'running' AND EXISTS (SELECT 1 FROM public.ottoq_visit_needs n WHERE n.vehicle_id = d.vehicle_id AND n.sim_run_id = r.sim_run_id)
    ORDER BY r.started_at DESC, d.dispatched_at DESC, d.dispatch_id LIMIT 1;
   IF NOT FOUND THEN
     INSERT INTO _0872_selftest VALUES ('{"ran": false, "why": "no finished run with a trip in it"}');
@@ -589,6 +599,17 @@ BEGIN
     v := v || jsonb_build_object('call_after_clean', (SELECT q.return_trigger FROM public.ottoq_recall_naive_threshold_v1(v_car, v_run, v_clock, 30, 100) q),
                                  'open_after_clean', (SELECT w.open_dtc_count FROM public.ottoq_vehicle_wear w WHERE w.vehicle_id = v_car AND w.sim_run_id = v_run),
                                  'door_after_clean', to_jsonb(public.ottoq_card_work_owed(v_car, v_run, v_clock)));
+    -- a low tire that came on the drive home: the arch's cameras do the walkaround at the gate, then a technician does his
+    INSERT INTO public.ottoq_open_codes (sim_run_id, vehicle_id, code, since, is_fault, severity_rank, service) VALUES (v_run, v_car, 'AV-SN001', v_clock - interval '1 minute', true, 3, 'perimeter_walkaround');
+    UPDATE public.ottoq_visit_needs n SET status = 'in_progress', atoms = '[{"svc": "perimeter_walkaround", "status": "in_progress", "performed_by": "arrival_arch", "must_do": true, "est_min": 0.5}]'
+     WHERE n.visit_id = (SELECT m.visit_id FROM public.ottoq_visit_needs m WHERE m.vehicle_id = v_car AND m.sim_run_id = v_run ORDER BY m.created_at DESC, m.visit_key DESC LIMIT 1);
+    PERFORM public.ottoq_wear_mark_serviced(v_car, v_run, 'perimeter_walkaround', v_clock);
+    UPDATE public.ottoq_visit_needs n SET atoms = jsonb_set(n.atoms, '{0,status}', '"done"') WHERE n.vehicle_id = v_car AND n.sim_run_id = v_run AND n.status = 'in_progress';
+    v := v || jsonb_build_object('open_after_the_cameras', (SELECT w.open_dtc_count FROM public.ottoq_vehicle_wear w WHERE w.vehicle_id = v_car AND w.sim_run_id = v_run),
+                                 'door_after_the_cameras', to_jsonb(public.ottoq_card_work_owed(v_car, v_run, v_clock)));
+    UPDATE public.ottoq_visit_needs n SET atoms = '[{"svc": "perimeter_walkaround", "status": "in_progress", "must_do": true, "est_min": 10}]' WHERE n.vehicle_id = v_car AND n.sim_run_id = v_run AND n.status = 'in_progress';
+    PERFORM public.ottoq_wear_mark_serviced(v_car, v_run, 'perimeter_walkaround', v_clock);
+    v := v || jsonb_build_object('open_after_the_technician', (SELECT w.open_dtc_count FROM public.ottoq_vehicle_wear w WHERE w.vehicle_id = v_car AND w.sim_run_id = v_run));
     UPDATE public.vehicle_need_profile SET open_fault_codes = '{C1A55}', worst_fault_severity = 4 WHERE vehicle_id = v_car;
     v := v || jsonb_build_object('call_for_an_old_fault', (SELECT q.return_trigger FROM public.ottoq_recall_naive_threshold_v1(v_car, v_run, v_clock, 30, 100) q),
                                  'door_for_an_old_fault', to_jsonb(public.ottoq_card_work_owed(v_car, v_run, v_clock)));
@@ -603,6 +624,7 @@ BEGIN
      OR v_res->'on_work' IS DISTINCT FROM '["sensor_clean"]'::jsonb OR (v_res->>'open_after_maintenance')::integer <> 2
      OR v_res->>'call_after_repair' IS DISTINCT FROM 'fault_at_post' OR v_res->'door_after_repair' ? 'fault_repair' OR NOT v_res->'door_after_repair' ? 'sensor_clean'
      OR COALESCE(v_res->>'call_after_clean', '') IN ('fault_major', 'fault_at_post') OR (v_res->>'open_after_clean')::integer <> 0 OR v_res->'door_after_clean' ?| ARRAY['fault_repair', 'sensor_clean']
+     OR (v_res->>'open_after_the_cameras')::integer <> 1 OR NOT v_res->'door_after_the_cameras' ? 'perimeter_walkaround' OR (v_res->>'open_after_the_technician')::integer <> 0
      OR v_res->>'call_for_an_old_fault' IS DISTINCT FROM 'fault_major' OR NOT v_res->'door_for_an_old_fault' ? 'fault_repair' THEN
     RAISE EXCEPTION '0872 V3: the switch is on and the rule does not hold: %', v_res;
   END IF;

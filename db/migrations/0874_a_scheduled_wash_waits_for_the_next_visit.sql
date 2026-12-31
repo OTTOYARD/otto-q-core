@@ -50,8 +50,11 @@
 -- §5 CLASSIFICATION. forces_recert FALSE and forces_dial_restart FALSE: at 0 nothing changes. Who turns the switch on
 --   certifies with it on.
 --
--- ROLLBACK: EXECUTE each `definition` in ottoq_schema_snapshots WHERE label = '0874_pre'; DELETE FROM
---   public.ottoq_policy_params WHERE param_key IN ('scheduled_wash_waits_for_a_visit'); DELETE FROM
+-- ROLLBACK, the newest file first: 0894, 0889, 0887, 0886, 0885, 0882, 0879, 0875 must be undone before this one, in that
+--   order (those of them that are applied). They change the same functions or use what this file makes, and a snapshot
+--   holds a whole function: put back too early it takes their changes out without a word, and their own rollback then
+--   brings this file's half back. Then EXECUTE each `definition` in ottoq_schema_snapshots WHERE label = '0874_pre';
+--   DELETE FROM public.ottoq_policy_params WHERE param_key IN ('scheduled_wash_waits_for_a_visit'); DELETE FROM
 --   public.ottoq_policy_param_catalog WHERE param_key IN ('scheduled_wash_waits_for_a_visit'); DELETE FROM
 --   public.ottoq_cert_lineage WHERE name LIKE '0874_%'.
 

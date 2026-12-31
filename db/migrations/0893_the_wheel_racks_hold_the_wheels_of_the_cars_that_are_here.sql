@@ -43,7 +43,8 @@
 -- §5 CLASSIFICATION. forces_recert FALSE and forces_dial_restart FALSE: at 0 every new branch is the old one. Who sets
 --   the switch certifies with it.
 --
--- ROLLBACK: EXECUTE each `definition` in ottoq_schema_snapshots WHERE label = '0893_pre'; DROP FUNCTION
+-- ROLLBACK (none of the files 0871 to 0894 has to be undone before it; a newer one may, see db/migrations/README.md):
+--   EXECUTE each `definition` in ottoq_schema_snapshots WHERE label = '0893_pre'; DROP FUNCTION
 --   public.ottoq_wheel_racks_tick(uuid,timestamptz); DELETE FROM public.ottoq_run_scope_registry WHERE table_name IN
 --   ('ottoq_wheel_set_moves'); DROP TABLE public.ottoq_wheel_set_moves; DELETE FROM public.ottoq_policy_params WHERE
 --   param_key IN ('wheel_racks_hold_present_cars', 'wheel_set_roll_min'); DELETE FROM public.ottoq_policy_param_catalog
@@ -78,7 +79,7 @@ BEGIN
     RAISE EXCEPTION '0893 P1: public.ottoq_service_bay_work_min(uuid,uuid,boolean) is not the body this file was written against';
   END IF;
   IF (SELECT md5(p.prosrc) FROM pg_proc p WHERE p.oid = to_regprocedure('public.ottoq_takes_empty_service_bay_first(uuid,uuid,uuid,timestamptz)'))
-     IS DISTINCT FROM 'e0f2d22aa0755ee09267818a406c3678' THEN
+     IS DISTINCT FROM '9e6803f0f9e620f5675afb5d40be4ac1' THEN
     RAISE EXCEPTION '0893 P1: public.ottoq_takes_empty_service_bay_first(uuid,uuid,uuid,timestamptz) is not the body this file was written against';
   END IF;
   IF to_regclass('public.ottoq_wheel_set_moves') IS NOT NULL

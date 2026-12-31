@@ -25,7 +25,9 @@
 --       has waited, and not the ratio.
 --   (b) The wait starts when the car stood parked at its calling line with no rider, in the city or here
 --       (public.ottoq_street_waits, from the rows that the plan of calls keeps, 0886). A car that waited in the street
---       does not wait again at the gate. Without the plan of calls it is the wait at the depot, as today.
+--       does not wait again at the gate. Who has no rider is the word of public.ottoq_car_on_the_road (0886), and today
+--       it says 'has riders' for every car. So until an operator's feed or the twin fills it, the minutes in the city are
+--       0 and the wait starts at the depot, as today; the same without the plan of calls.
 --   (c) A car that waits for a post only for its cabin clean takes its turn by the same clock
 --       (public.ottoq_cabin_post_stops).
 --   (d) The check of the agent's orders plays its futures in the same order (public.ottoq_charge_line_state,
@@ -54,7 +56,8 @@
 -- §5 CLASSIFICATION. forces_recert FALSE and forces_dial_restart FALSE: at 0 every new branch is the old one. Who sets
 --   the switch certifies with it.
 --
--- ROLLBACK: EXECUTE each `definition` in ottoq_schema_snapshots WHERE label = '0894_pre'; DROP FUNCTION
+-- ROLLBACK (none of the files 0871 to 0894 has to be undone before it; a newer one may, see db/migrations/README.md):
+--   EXECUTE each `definition` in ottoq_schema_snapshots WHERE label = '0894_pre'; DROP FUNCTION
 --   public.ottoq_street_waits(uuid,uuid); DELETE FROM public.ottoq_policy_params WHERE param_key IN
 --   ('charge_line_first_come'); DELETE FROM public.ottoq_policy_param_catalog WHERE param_key IN
 --   ('charge_line_first_come'); DELETE FROM public.ottoq_cert_lineage WHERE name LIKE '0894_%'.
@@ -108,7 +111,7 @@ SELECT '0894_pre', 'function', split_part(f, '.', 1), f, pg_get_functiondef(to_r
 
 -- ── the switches: rows of the catalogue only. No row of ottoq_policy_params: this file switches nothing on ──
 INSERT INTO public.ottoq_policy_param_catalog (param_key, description, default_value, min_value, max_value, affects, agent_writable) VALUES
-  ('charge_line_first_come', '0894, a proposal: at 1 the line for a charger is first come, first served, after immediate dispatch and the floor. The wait starts when the car stood parked at its calling line without a rider. At 0 the line is ordered by wait against minutes of charge, as before (0642). It changes the order that rule 14 names, so the owner of the depot''s rules decides. Acts only where charge_order_minutes is 1.', 0, 0, 1, 'ottoq_charge_order_keys, ottoq_cabin_post_stops, ottoq_charge_line_state, ottoq_agent_charge_queue_board', false);
+  ('charge_line_first_come', '0894, a proposal: at 1 the line for a charger is first come, first served, after immediate dispatch and the floor. The wait starts at the depot, and earlier for a car that stood parked at its calling line, once ottoq_car_on_the_road (0886) knows which cars have no rider. At 0 the line is ordered by wait against minutes of charge, as before (0642). It changes the order that rule 14 names, so the owner of the depot''s rules decides. Acts only where charge_order_minutes is 1.', 0, 0, 1, 'ottoq_charge_order_keys, ottoq_cabin_post_stops, ottoq_charge_line_state, ottoq_agent_charge_queue_board', false);
 
 -- ── the minutes each car stood parked at its calling line, without a rider, before it came home on its newest trip ──
 CREATE FUNCTION public.ottoq_street_waits(p_sim_run_id uuid, p_depot_id uuid)

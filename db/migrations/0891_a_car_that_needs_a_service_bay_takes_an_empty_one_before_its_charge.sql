@@ -20,14 +20,16 @@
 --       at the gate, or parked for at most 12 minutes, that has work for a service bay, while a bay stands empty that no
 --       car ahead of it will take, with a technician free. Its wheels, when it comes for new ones, must stand by a bay
 --       that is empty or will be within ten minutes. The car then gives back the post that was promised to it, and the
---       service step seats it.
+--       service step seats it. That step reads the 40 cars that have stood parked longest (0892 makes the number a
+--       setting), so a car with 40 or more ahead of it keeps its post and charges first.
 --   (b) At the gate it is given a parking stall and not told to go on to a charger.
---   (c) A car that needs a service bay is not sent to a wash or a clean while a bay that it can use stands empty
---       (public.ottoq_service_bay_open_for).
+--   (c) A car that needs a service bay is not sent to a wash or a clean while a bay that it can use stands empty and a
+--       technician is free (public.ottoq_service_bay_open_for).
 --
 -- RULE 9: the car gets all of its work and its full charge, in another order. RULE 14: the car goes before no other car
---   that needs a bay, whoever owns it, and it goes back into the charging line by its arrival. RULE 15: no car goes to a
---   service bay that would not have gone.
+--   that needs a bay, whoever owns it. After the bay it goes back into the charging line with the minutes that it has
+--   stood waiting; its time in the bay does not count as waiting. RULE 15: no car goes to a service bay that would not
+--   have gone.
 --
 -- §2 OFF. With the switch at 0 the function returns false before it reads or writes anything else, and the other two
 --   branches are passed over.
@@ -46,7 +48,10 @@
 -- §5 CLASSIFICATION. forces_recert FALSE and forces_dial_restart FALSE: at 0 every new branch is the old one. Who sets
 --   the switch certifies with it.
 --
--- ROLLBACK: EXECUTE each `definition` in ottoq_schema_snapshots WHERE label = '0891_pre'; DROP FUNCTION
+-- ROLLBACK, the newest file first: 0893, 0892 must be undone before this one, in that order (those of them that are
+--   applied). They change the same functions or use what this file makes, and a snapshot holds a whole function: put back
+--   too early it takes their changes out without a word, and their own rollback then brings this file's half back. Then
+--   EXECUTE each `definition` in ottoq_schema_snapshots WHERE label = '0891_pre'; DROP FUNCTION
 --   public.ottoq_service_bay_open_for(uuid,uuid,uuid),
 --   public.ottoq_takes_empty_service_bay_first(uuid,uuid,uuid,timestamptz); DELETE FROM public.ottoq_policy_params WHERE
 --   param_key IN ('service_bay_before_charge'); DELETE FROM public.ottoq_policy_param_catalog WHERE param_key IN
@@ -91,14 +96,19 @@ CREATE FUNCTION public.ottoq_service_bay_open_for(p_sim_run_id uuid, p_depot_id 
  STABLE
  SET search_path TO 'pg_catalog', 'public'
 AS $function$
+DECLARE v_bays int; v_taken int;
 BEGIN
-  RETURN COALESCE(public.ottoq_service_bay_work_min(p_sim_run_id, p_vehicle_id, false), 0) > 0 AND NOT public.ottoq_wheel_set_waits(p_vehicle_id)
-     AND EXISTS (SELECT 1 FROM public.stalls s WHERE s.depot_id = p_depot_id AND s.stall_type::text = 'service_bay' AND s.status::text NOT IN ('maintenance', 'closed')
+  IF COALESCE(public.ottoq_service_bay_work_min(p_sim_run_id, p_vehicle_id, false), 0) <= 0 OR public.ottoq_wheel_set_waits(p_vehicle_id) THEN RETURN false; END IF;
+  -- and a technician is free
+  SELECT count(*), count(*) FILTER (WHERE s.current_vehicle_id IS NOT NULL) INTO v_bays, v_taken
+    FROM public.stalls s WHERE s.depot_id = p_depot_id AND s.stall_type::text = 'service_bay' AND s.status::text NOT IN ('maintenance', 'closed');
+  IF twin.ottoq_sim_lane_capacity(p_sim_run_id, 'service_staff', v_bays) - v_taken <= 0 THEN RETURN false; END IF;
+  RETURN EXISTS (SELECT 1 FROM public.stalls s WHERE s.depot_id = p_depot_id AND s.stall_type::text = 'service_bay' AND s.status::text NOT IN ('maintenance', 'closed')
                     AND s.current_vehicle_id IS NULL AND public.ottoq_wheel_wall_admits(p_vehicle_id, s.id));
 END
 $function$;
 COMMENT ON FUNCTION public.ottoq_service_bay_open_for(uuid, uuid, uuid) IS
-  '0891: true when the car has work for a service bay and a bay that it can use stands empty.';
+  '0891: true when the car has work for a service bay, a bay that it can use stands empty and a technician is free.';
 
 -- ── should this car, whose turn for a charger has come, take an empty service bay first? If so it gives its post back ──
 CREATE FUNCTION public.ottoq_takes_empty_service_bay_first(p_sim_run_id uuid, p_depot_id uuid, p_vehicle_id uuid, p_clock timestamptz)
@@ -114,6 +124,9 @@ BEGIN
   IF COALESCE(public.ottoq_service_bay_work_min(p_sim_run_id, p_vehicle_id, false), 0) <= 0 OR public.ottoq_wheel_set_waits(p_vehicle_id) THEN RETURN false; END IF;
   SELECT v.current_state::text, v.last_state_change INTO v_state, v_since FROM public.vehicles v WHERE v.id = p_vehicle_id;
   IF v_state NOT IN ('arrived_at_gate', 'staged_awaiting_service') OR v_since < p_clock - interval '12 minutes' THEN RETURN false; END IF;
+  -- the service step, which would seat it, reads the 40 cars that have stood parked longest: a car behind them keeps its post
+  IF (SELECT count(*) FROM public.vehicles v WHERE v.home_depot_id = p_depot_id AND v.category = 'autonomous' AND v.current_state = 'staged_awaiting_service' AND v.id <> p_vehicle_id
+         AND (v_state = 'arrived_at_gate' OR (COALESCE(v.last_state_change, '-infinity'), v.id) < (v_since, p_vehicle_id))) >= 40 THEN RETURN false; END IF;
   SELECT count(*), count(*) FILTER (WHERE s.current_vehicle_id IS NULL) INTO v_bays, v_empty
     FROM public.stalls s WHERE s.depot_id = p_depot_id AND s.stall_type::text = 'service_bay' AND s.status::text NOT IN ('maintenance', 'closed');
   v_empty := LEAST(v_empty, twin.ottoq_sim_lane_capacity(p_sim_run_id, 'service_staff', v_bays) - (v_bays - v_empty));

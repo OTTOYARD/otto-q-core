@@ -23,7 +23,9 @@
 --       before the twin's service flow looks whose time is up. A job that is found during the stay lengthens it, a second
 --       breakdown in the bay too. The booking of the bay and the plan's step get the same end.
 --   (c) No service bay is held ahead (ottoq.ottoq_book_workflow_legs). The first car that is ready, in the engine's own
---       order, takes the first free bay. Washes are short and keep their holds.
+--       order, takes the first free bay. Washes are short and keep their holds. When the switch is turned on in a run
+--       under way, the bays that are held ahead by then are given back in the next tick: a stay that gets longer would
+--       run into them.
 --   (d) A bay in use counts as free from the end of the job in it (ottoq.ottoq_stall_free_between), not 45 minutes from
 --       now.
 --   (e) A wash or a deep clean that is still open does not keep a car out of a service bay that it needs. Without a hold
@@ -46,13 +48,17 @@
 --   as edited. V1 each function without its edits is the one from before. V3 on a finished run, rolled back: a car with
 --   maintenance and a calibration to do stays 40 minutes with the switch at 0 and 103 with it at 1; with a tire rotation
 --   alone 40 and 15, and the bay is offered to the next car after that; a planned service step gets a bay ahead with the
---   switch at 0 and none with it at 1; a car that broke down in the depot with a deep clean and its charge open is seen
---   by the service step only with it at 1.
+--   switch at 0 and none with it at 1, and a bay that was held for another car before the stay got longer is given back
+--   at 1 and stays held at 0; a car that broke down in the depot with a deep clean and its charge open is seen by the
+--   service step only with it at 1.
 --
 -- §5 CLASSIFICATION. forces_recert FALSE and forces_dial_restart FALSE: at 0 every new branch is the old one. Who sets
 --   the switch certifies with it.
 --
--- ROLLBACK: EXECUTE each `definition` in ottoq_schema_snapshots WHERE label = '0878_pre'; DROP FUNCTION
+-- ROLLBACK, the newest file first: 0894, 0893, 0892, 0891, 0890, 0889 must be undone before this one, in that order
+--   (those of them that are applied). They change the same functions or use what this file makes, and a snapshot holds a
+--   whole function: put back too early it takes their changes out without a word, and their own rollback then brings this
+--   file's half back. Then EXECUTE each `definition` in ottoq_schema_snapshots WHERE label = '0878_pre'; DROP FUNCTION
 --   public.ottoq_service_bay_work_min(uuid,uuid,boolean),
 --   public.ottoq_service_bay_stays_follow_work(uuid,uuid,timestamptz,boolean); DELETE FROM public.ottoq_policy_params
 --   WHERE param_key IN ('service_bay_stay_by_work', 'service_bay_changeover_min'); DELETE FROM
@@ -150,6 +156,19 @@ BEGIN
   END IF;
   -- at a depot with a real feed the technician ends the stay: nothing is written there until that rule is built
   IF NOT COALESCE(p_feed_sim, true) THEN RETURN 0; END IF;
+  -- a run in which the switch is turned on under way: the bays held ahead by then go back, or a stay that gets longer runs into them
+  BEGIN
+    WITH back AS (
+      UPDATE public.ottoq_stall_bookings b SET state = 'released', released_at = GREATEST(p_clock, b.booked_at_sim), release_reason = 'no_service_bay_is_held_ahead'
+        FROM public.stalls s
+       WHERE s.id = b.stall_id AND s.depot_id = p_depot_id AND s.stall_type::text = 'service_bay'
+         AND b.sim_run_id = p_sim_run_id AND b.state = 'held' AND lower(b.during) > p_clock
+      RETURNING b.stall_id, b.vehicle_id)
+    UPDATE public.stalls s SET reserved_by = NULL, reserved_at = NULL, reservation_expires_at = NULL
+      FROM back WHERE s.id = back.stall_id AND s.reserved_by = back.vehicle_id AND s.current_vehicle_id IS NULL;
+  EXCEPTION WHEN OTHERS THEN
+    RAISE WARNING 'service_bay_stay_by_work (bays held ahead): % %', SQLSTATE, SQLERRM;
+  END;
   FOR r IN SELECT v.id, v.last_state_change AS seat, v.current_stall_id AS bay, v.config->>'service_ends_at' AS ends, v.config->'bay_need'->>'ends_at' AS need_ends,
                   v.config->'bay_seat_work' AS had, public.ottoq_vehicle_fault_open(v.config) AND (v.config->'exception'->>'flagged_at')::timestamptz > v.last_state_change AS broke_here
              FROM public.vehicles v
@@ -294,9 +313,14 @@ BEGIN
       UPDATE public.stalls SET current_vehicle_id = v_cars[1], status = 'occupied' WHERE id = v_bay;
       INSERT INTO public.ottoq_stall_bookings (sim_run_id, stall_id, vehicle_id, during, state, purpose, booked_at_sim, why)
       VALUES (v_run, v_bay, v_cars[1], tstzrange(v_clock, v_clock + interval '40 minutes', '[)'), 'active', 'service', v_clock, '0878 self-test');
+      -- and the bay was promised to the second car after those 40 minutes
+      INSERT INTO public.ottoq_stall_bookings (sim_run_id, stall_id, vehicle_id, during, state, purpose, booked_at_sim, why)
+      VALUES (v_run, v_bay, v_cars[2], tstzrange(v_clock + interval '50 minutes', v_clock + interval '90 minutes', '[)'), 'held', 'service', v_clock, '0878 self-test, held ahead');
       PERFORM twin.ottoq_sim_advance_service_flow(v_run, v_clock + interval '1 minute', 1, v_depot);
       SELECT jsonb_build_object('stay_min', round(extract(epoch FROM (x.config->>'service_ends_at')::timestamptz - v_clock) / 60),
-               'booked_min', (SELECT round(extract(epoch FROM upper(b.during) - v_clock) / 60) FROM public.ottoq_stall_bookings b WHERE b.sim_run_id = v_run AND b.why = '0878 self-test')) INTO v FROM public.vehicles x WHERE x.id = v_cars[1];
+               'booked_min', (SELECT round(extract(epoch FROM upper(b.during) - v_clock) / 60) FROM public.ottoq_stall_bookings b WHERE b.sim_run_id = v_run AND b.why = '0878 self-test'),
+               'the_hold_ahead', (SELECT b.state FROM public.ottoq_stall_bookings b WHERE b.sim_run_id = v_run AND b.why = '0878 self-test, held ahead')) INTO v FROM public.vehicles x WHERE x.id = v_cars[1];
+      UPDATE public.ottoq_stall_bookings SET state = 'released', released_at = v_clock WHERE sim_run_id = v_run AND why = '0878 self-test, held ahead' AND state = 'held';   -- out of the way of the next steps
       -- the same car with one short job: when is the bay offered to the next one
       UPDATE public.ottoq_visit_needs n SET atoms = c_short WHERE n.vehicle_id = v_cars[1] AND n.sim_run_id = v_run AND n.status = 'in_progress';
       PERFORM twin.ottoq_sim_advance_service_flow(v_run, v_clock + interval '2 minutes', 1, v_depot);
@@ -321,11 +345,11 @@ BEGIN
     EXCEPTION WHEN SQLSTATE 'P0878' THEN v_res := v_res || jsonb_build_object(CASE v_on WHEN 1 THEN 'on' ELSE 'off' END, SQLERRM::jsonb);
     END;
   END LOOP;
-  IF v_res->'off' IS DISTINCT FROM '{"stay_min": 40, "booked_min": 40, "short_stay_min": 40, "free_after_20_min": false, "held_ahead": 1, "why_not": null, "the_service_step_sees_it": 0}'::jsonb
-     OR v_res->'on' IS DISTINCT FROM '{"stay_min": 103, "booked_min": 103, "short_stay_min": 15, "free_after_20_min": true, "held_ahead": 0, "why_not": "no_service_bay_is_held_ahead", "the_service_step_sees_it": 1}'::jsonb THEN
+  IF v_res->'off' IS DISTINCT FROM '{"stay_min": 40, "booked_min": 40, "the_hold_ahead": "held", "short_stay_min": 40, "free_after_20_min": false, "held_ahead": 1, "why_not": null, "the_service_step_sees_it": 0}'::jsonb
+     OR v_res->'on' IS DISTINCT FROM '{"stay_min": 103, "booked_min": 103, "the_hold_ahead": "released", "short_stay_min": 15, "free_after_20_min": true, "held_ahead": 0, "why_not": "no_service_bay_is_held_ahead", "the_service_step_sees_it": 1}'::jsonb THEN
     RAISE EXCEPTION '0878 V3: %', v_res;
   END IF;
-  IF EXISTS (SELECT 1 FROM public.ottoq_policy_params WHERE param_key = k) OR EXISTS (SELECT 1 FROM public.ottoq_stall_bookings WHERE why = '0878 self-test') THEN RAISE EXCEPTION '0878 V3: the self-test left something behind'; END IF;
+  IF EXISTS (SELECT 1 FROM public.ottoq_policy_params WHERE param_key = k) OR EXISTS (SELECT 1 FROM public.ottoq_stall_bookings WHERE why LIKE '0878 self-test%') THEN RAISE EXCEPTION '0878 V3: the self-test left something behind'; END IF;
   INSERT INTO _0878_selftest VALUES (v_res || jsonb_build_object('ran', true, 'run', v_run));
 END $v3$;
 

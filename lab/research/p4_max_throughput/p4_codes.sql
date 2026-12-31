@@ -10,7 +10,9 @@
 --                        twin never draws (battery sensor, coolant, inverter)
 --        sensor clean    a front camera that something covers: the clean at the charging post
 --        restart         the route planner timed out, the telemetry memory ran over: a restart, a self-check and the log, 15 minutes at the depot, while the car charges
---        a look          a door that something blocks, a tire that is low: a technician, 10 minutes, while the car charges
+--        a look          a door that something blocks, a tire that is low: a technician, 10 minutes, while the car charges. The cameras of the arch, which do the
+--                        walkaround at the gate at night, do not answer it. (Put right on 2026-12-31, after the days were played: on seven of them 12 such codes came up, and
+--                        a technician closed each one.)
 --      OUR SORTING, not a car maker's. With every fault sent to a service bay the two bays carry about 260 cars, with this sorting about 470 (bays_alone.c).
 --      An update that waits is done on the next visit, before the car leaves.
 --   2. The open codes of each car, by name (lab.open_codes). The engine keeps a number and a worst rank and clears both with any repair or maintenance. Here a code
@@ -80,7 +82,9 @@ SELECT lab.swap(lab.fn('twin', 'ottoq_sim_advance_wear_counters'), '  RETURN COA
 CREATE OR REPLACE FUNCTION lab.codes_done(p_run uuid, p_car uuid, p_service text, p_clock timestamptz) RETURNS void LANGUAGE plpgsql AS $f$
 BEGIN
   UPDATE lab.open_codes o SET closed_at = p_clock WHERE o.sim_run_id = p_run AND o.vehicle_id = p_car AND o.closed_at IS NULL AND o.since <= p_clock
-     AND (o.service = p_service OR (o.service = 'sensor_clean' AND p_service = 'exterior_wash'));
+     AND (o.service = p_service OR (o.service = 'sensor_clean' AND p_service = 'exterior_wash'))
+     AND NOT (p_service = 'perimeter_walkaround' AND EXISTS (SELECT 1 FROM public.ottoq_visit_needs n CROSS JOIN LATERAL jsonb_array_elements(n.atoms) a      -- by the arch's cameras (0851)
+                WHERE n.vehicle_id = p_car AND n.sim_run_id = p_run AND n.status IN ('open', 'in_progress') AND a->>'svc' = p_service AND a->>'status' = 'in_progress' AND a->>'performed_by' = 'arrival_arch'));
   PERFORM lab.codes_count(p_run, p_car);
 END $f$;
 SELECT lab.swap(lab.fn('public', 'ottoq_wear_mark_serviced'), '  v_wear_found := FOUND;', '  v_wear_found := FOUND;
@@ -98,7 +102,7 @@ SELECT lab.swap(lab.fn('public', 'ottoq_recall_naive_threshold_v1'),
 SELECT lab.swap(lab.fn('twin', 'ottoq_sim_observe_asset'),
   'OR EXISTS (SELECT 1 FROM public.ottoq_vehicle_wear wf WHERE wf.vehicle_id = p_vehicle_id AND wf.sim_run_id = p_sim_run_id
                           AND (wf.worst_open_dtc_rank <= 1 OR wf.open_dtc_count >= 3)),',
-  'OR lab.codes_open(p_sim_run_id, p_vehicle_id, ''fault_repair''),');
+  'OR lab.codes_open(COALESCE(p_sim_run_id, p_run), p_vehicle_id, ''fault_repair''),');
 CREATE OR REPLACE FUNCTION lab.code_work(p_run uuid, p_car uuid) RETURNS SETOF jsonb LANGUAGE sql STABLE AS $f$
   SELECT jsonb_build_object('svc', o.service, 'must_do', true, 'deferrable', false, 'confirm_required', false, 'confidence', 1.0,
                             'est_min', CASE o.service WHEN 'remote_diagnostics' THEN public.ottoq_policy_get(p_run, 'lab_code_restart_min', 15) WHEN 'perimeter_walkaround' THEN public.ottoq_policy_get(p_run, 'lab_code_look_min', 10)
@@ -117,7 +121,7 @@ SELECT lab.swap(lab.fn('ottoq', 'ottoq_derive_visit_needs'),
   -- LAB (p4_codes.sql): the work of the open codes that need no service bay. A job that is on the visit already becomes one it cannot leave without
   FOR v_atom IN SELECT x FROM lab.code_work(COALESCE(p_sim_run_id, v_run), p_vehicle_id) x LOOP
     IF EXISTS (SELECT 1 FROM jsonb_array_elements(v_m) e WHERE e->>''svc'' = v_atom->>''svc'') THEN
-      v_m := (SELECT jsonb_agg(CASE WHEN e->>''svc'' = v_atom->>''svc'' THEN e || v_atom ELSE e END ORDER BY k) FROM jsonb_array_elements(v_m) WITH ORDINALITY z(e, k));
+      v_m := (SELECT jsonb_agg(CASE WHEN e->>''svc'' = v_atom->>''svc'' THEN (e - ''performed_by'') || v_atom ELSE e END ORDER BY k) FROM jsonb_array_elements(v_m) WITH ORDINALITY z(e, k));
     ELSE v_m := v_m || v_atom; END IF;
   END LOOP;
 ');

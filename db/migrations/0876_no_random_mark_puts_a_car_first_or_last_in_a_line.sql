@@ -31,10 +31,10 @@
 -- §5 CLASSIFICATION. forces_recert FALSE and forces_dial_restart FALSE: at 0 every new branch is the old one. Who sets
 --   the switch certifies with it.
 --
--- ROLLBACK: EXECUTE each `definition` in ottoq_schema_snapshots WHERE label = '0876_pre'; DELETE FROM
---   public.ottoq_policy_params WHERE param_key IN ('twin_no_random_urgency'); DELETE FROM
---   public.ottoq_policy_param_catalog WHERE param_key IN ('twin_no_random_urgency'); DELETE FROM
---   public.ottoq_cert_lineage WHERE name LIKE '0876_%'.
+-- ROLLBACK (none of the files 0871 to 0894 has to be undone before it; a newer one may, see db/migrations/README.md):
+--   EXECUTE each `definition` in ottoq_schema_snapshots WHERE label = '0876_pre'; DELETE FROM public.ottoq_policy_params
+--   WHERE param_key IN ('twin_no_random_urgency'); DELETE FROM public.ottoq_policy_param_catalog WHERE param_key IN
+--   ('twin_no_random_urgency'); DELETE FROM public.ottoq_cert_lineage WHERE name LIKE '0876_%'.
 
 BEGIN;
 SET LOCAL lock_timeout = '5s';
@@ -46,7 +46,7 @@ BEGIN
     RAISE EXCEPTION '0876 P0: a run is live. Apply this between runs';
   END IF;
   IF (SELECT md5(p.prosrc) FROM pg_proc p WHERE p.oid = to_regprocedure('twin.ottoq_sim_observe_asset(uuid,uuid,uuid,bigint,timestamptz,uuid)'))
-     IS DISTINCT FROM '9bfbca61d7f20029dcc1927291afd345' THEN
+     IS DISTINCT FROM '207b9c54fbc57a486af35bbcefb2d5a3' THEN
     RAISE EXCEPTION '0876 P1: twin.ottoq_sim_observe_asset(uuid,uuid,uuid,bigint,timestamptz,uuid) is not the body this file was written against';
   END IF;
   IF EXISTS (SELECT 1 FROM public.ottoq_cert_lineage WHERE name LIKE '0876_%')

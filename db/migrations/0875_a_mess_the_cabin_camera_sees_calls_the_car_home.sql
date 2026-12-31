@@ -59,7 +59,10 @@
 -- §5 CLASSIFICATION. forces_recert FALSE and forces_dial_restart FALSE: at 0 nothing changes. Who sets the rate certifies
 --   with it.
 --
--- ROLLBACK: EXECUTE each `definition` in ottoq_schema_snapshots WHERE label = '0875_pre'; ALTER TABLE
+-- ROLLBACK, the newest file first: 0894, 0889, 0887, 0886, 0885, 0882, 0879 must be undone before this one, in that order
+--   (those of them that are applied). They change the same functions or use what this file makes, and a snapshot holds a
+--   whole function: put back too early it takes their changes out without a word, and their own rollback then brings this
+--   file's half back. Then EXECUTE each `definition` in ottoq_schema_snapshots WHERE label = '0875_pre'; ALTER TABLE
 --   public.ottoq_rider_cleaning_flags DROP COLUMN seen_by (after the four functions are back); DROP FUNCTION
 --   public.ottoq_flag_in_words(text,text); DELETE FROM public.ottoq_policy_params WHERE param_key IN
 --   ('camera_flag_daily_pct'); DELETE FROM public.ottoq_policy_param_catalog WHERE param_key IN
@@ -83,7 +86,7 @@ BEGIN
     RAISE EXCEPTION '0875 P1: public.ottoq_recall_naive_threshold_v1(uuid,uuid,timestamptz,numeric,numeric) is not the body this file was written against';
   END IF;
   IF (SELECT md5(p.prosrc) FROM pg_proc p WHERE p.oid = to_regprocedure('ottoq.ottoq_derive_visit_needs(uuid,uuid,uuid,timestamptz,uuid,jsonb)'))
-     IS DISTINCT FROM '95594a23bcfa56840f4d5f18c74851c7' THEN
+     IS DISTINCT FROM '2a4e81568456c8af22beda15e5202718' THEN
     RAISE EXCEPTION '0875 P1: ottoq.ottoq_derive_visit_needs(uuid,uuid,uuid,timestamptz,uuid,jsonb) is not the body this file was written against';
   END IF;
   IF (SELECT md5(p.prosrc) FROM pg_proc p WHERE p.oid = to_regprocedure('ottoq.ottoq_rider_flag_indepot_sweep(uuid,uuid,timestamptz)'))

@@ -17,10 +17,12 @@
 --   (b) Ahead. From nine tenths of its interval on, a car that stands finished at the depot may be given a turn: one job,
 --       the one closest to due (public.ottoq_upkeep_next, at most one car a tick). It gets one only when a service bay
 --       stands empty and a technician is free for it, when enough other cars are out or ready for what the riders ask,
---       and when no car that needs a bay would wait for it. For that public.ottoq_service_bay_timetable_admits puts the
---       cars that are known to need a bay in the order in which they will be ready (driving home, charging, being washed,
---       waiting), once with this job and once without. The job is let in only if it starts at once and starts nobody else
---       more than a minute later.
+--       and when no car that needs a bay would start more than a few minutes later for it. For that
+--       public.ottoq_service_bay_timetable_admits puts the cars that are known to need a bay in the order in which they
+--       will be ready (driving home, charging, being washed, waiting), once with this job and once without. The job is
+--       let in only if it starts at once and, by the jobs' own minutes, starts nobody else more than a minute later. The
+--       3 minutes to change cars after this job are not in that sum, so in fact another car can start up to about 4
+--       minutes later.
 --   (c) The turn is a row in public.ottoq_upkeep_turns, with the job, how near to due it was, when it was given and how
 --       it ended. The needs card reads it (public.ottoq_card_work_owed), so the engine's own check of a finished car puts
 --       the job on the visit, with the tire rotation if that is near too, and the car stays until it is done.
@@ -49,7 +51,8 @@
 -- §5 CLASSIFICATION. forces_recert FALSE and forces_dial_restart FALSE: at 0 every new branch is the old one. Who sets
 --   the switch certifies with it.
 --
--- ROLLBACK: EXECUTE each `definition` in ottoq_schema_snapshots WHERE label = '0889_pre'; DROP FUNCTION
+-- ROLLBACK (none of the files 0871 to 0894 has to be undone before it; a newer one may, see db/migrations/README.md):
+--   EXECUTE each `definition` in ottoq_schema_snapshots WHERE label = '0889_pre'; DROP FUNCTION
 --   public.ottoq_service_bay_timetable_admits(uuid,uuid,timestamptz,float8,float8),
 --   public.ottoq_upkeep_next(uuid,uuid,timestamptz),
 --   public.ottoq_upkeep_due(uuid,uuid,timestamptz,numeric,numeric,numeric,numeric),
@@ -70,7 +73,7 @@ BEGIN
   IF to_regprocedure('public.ottoq_service_bay_work_min(uuid,uuid,boolean)') IS NULL THEN RAISE EXCEPTION '0889 P1: public.ottoq_service_bay_work_min(uuid,uuid,boolean) does not exist: apply 0878 first'; END IF;
   IF to_regprocedure('public.ottoq_charge_curves_fill(uuid)') IS NULL THEN RAISE EXCEPTION '0889 P1: public.ottoq_charge_curves_fill(uuid) does not exist: apply 0886 first'; END IF;
   IF (SELECT md5(p.prosrc) FROM pg_proc p WHERE p.oid = to_regprocedure('ottoq.ottoq_derive_visit_needs(uuid,uuid,uuid,timestamptz,uuid,jsonb)'))
-     IS DISTINCT FROM '41e6ccb4bf03de6fb242ec831549ec03' THEN
+     IS DISTINCT FROM '1812923396da5e0950ff3d742a1621d4' THEN
     RAISE EXCEPTION '0889 P1: ottoq.ottoq_derive_visit_needs(uuid,uuid,uuid,timestamptz,uuid,jsonb) is not the body this file was written against';
   END IF;
   IF (SELECT md5(p.prosrc) FROM pg_proc p WHERE p.oid = to_regprocedure('public.ottoq_card_work_owed(uuid,uuid,timestamptz)'))
@@ -102,7 +105,7 @@ SELECT '0889_pre', 'function', split_part(f, '.', 1), f, pg_get_functiondef(to_r
 
 -- ── the switches: rows of the catalogue only. No row of ottoq_policy_params: this file switches nothing on ──
 INSERT INTO public.ottoq_policy_param_catalog (param_key, description, default_value, min_value, max_value, affects, agent_writable) VALUES
-  ('upkeep_by_timetable', '0889 (CLAUDE.md rules 9 and 15): at 1 maintenance and calibration within a tenth of due are done with the one that is due, and a finished car''s nearly due job goes into an empty service bay when no car that needs a bay would wait for it. Works only while service_bay_stay_by_work is 1. At 0 each job is done on the visit on which it falls due, as before.', 0, 0, 1, 'ottoq_upkeep_next, ottoq_upkeep_turn_here, ottoq_derive_visit_needs, ottoq_card_work_owed', false);
+  ('upkeep_by_timetable', '0889 (CLAUDE.md rules 9 and 15): at 1 maintenance and calibration within a tenth of due are done with the one that is due, and a finished car''s nearly due job goes into an empty service bay when no car that needs a bay would start more than a few minutes later for it. Works only while service_bay_stay_by_work is 1. At 0 each job is done on the visit on which it falls due, as before.', 0, 0, 1, 'ottoq_upkeep_next, ottoq_upkeep_turn_here, ottoq_derive_visit_needs, ottoq_card_work_owed', false);
 
 -- ── who was given a turn, for which job, and how it ended ──
 CREATE TABLE public.ottoq_upkeep_turns (
@@ -129,7 +132,7 @@ GRANT SELECT ON public.ottoq_upkeep_turns TO authenticated, service_role;
 INSERT INTO public.ottoq_run_scope_registry (table_schema, table_name, column_name, class, note) VALUES
   ('public', 'ottoq_upkeep_turns', 'sim_run_id', 'engine', '0889: the turns for upkeep given in this run; the purge takes them with the run');
 
--- ── would a job that is ready in p_ready_min minutes start at once, and make no car that is known to need a bay start more than a minute later? ──
+-- ── would a job that is ready in p_ready_min minutes start at once and, by the jobs' own minutes, make no car that is known to need a bay start more than a minute later? ──
 CREATE FUNCTION public.ottoq_service_bay_timetable_admits(p_sim_run_id uuid, p_depot_id uuid, p_clock timestamptz, p_ready_min float8, p_work_min float8)
  RETURNS boolean
  LANGUAGE plpgsql
@@ -183,7 +186,7 @@ BEGIN
 END
 $function$;
 COMMENT ON FUNCTION public.ottoq_service_bay_timetable_admits(uuid, uuid, timestamptz, float8, float8) IS
-  '0889: true when a job of p_work_min minutes can start in a service bay p_ready_min minutes from now and starts no car that is known to need a bay more than a minute later.';
+  '0889: true when a job of p_work_min minutes can start in a service bay p_ready_min minutes from now and, by the jobs'' own minutes (without the time to change cars after it), starts no car that is known to need a bay more than a minute later.';
 
 -- ── at most one finished car a tick gets its turn, for the job closest to due ──
 CREATE FUNCTION public.ottoq_upkeep_next(p_sim_run_id uuid, p_depot_id uuid, p_clock timestamptz)

@@ -40,7 +40,10 @@
 -- §5 CLASSIFICATION. forces_recert FALSE and forces_dial_restart FALSE: at 0 every new branch is the old one. Who sets
 --   the switch certifies with it.
 --
--- ROLLBACK: EXECUTE each `definition` in ottoq_schema_snapshots WHERE label = '0887_pre'; DROP FUNCTION
+-- ROLLBACK, the newest file first: 0889 must be undone before this one, in that order (those of them that are applied).
+--   They change the same functions or use what this file makes, and a snapshot holds a whole function: put back too early
+--   it takes their changes out without a word, and their own rollback then brings this file's half back. Then EXECUTE
+--   each `definition` in ottoq_schema_snapshots WHERE label = '0887_pre'; DROP FUNCTION
 --   ottoq.ottoq_wash_line_cars(uuid,uuid); DELETE FROM public.ottoq_policy_params WHERE param_key IN
 --   ('wash_by_car_clock', 'wash_by_car_clock_ratio', 'wash_by_car_clock_line_max'); DELETE FROM
 --   public.ottoq_policy_param_catalog WHERE param_key IN ('wash_by_car_clock', 'wash_by_car_clock_ratio',
@@ -56,7 +59,7 @@ BEGIN
     RAISE EXCEPTION '0887 P0: a run is live. Apply this between runs';
   END IF;
   IF (SELECT md5(p.prosrc) FROM pg_proc p WHERE p.oid = to_regprocedure('ottoq.ottoq_derive_visit_needs(uuid,uuid,uuid,timestamptz,uuid,jsonb)'))
-     IS DISTINCT FROM '33a7858ca7c695b7a4a582814409262a' THEN
+     IS DISTINCT FROM 'be824d918a144e2b75b1d17e715ce715' THEN
     RAISE EXCEPTION '0887 P1: ottoq.ottoq_derive_visit_needs(uuid,uuid,uuid,timestamptz,uuid,jsonb) is not the body this file was written against';
   END IF;
   IF to_regprocedure('ottoq.ottoq_wash_line_cars(uuid,uuid)') IS NOT NULL THEN
