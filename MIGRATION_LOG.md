@@ -264,7 +264,7 @@
 
 <!-- >>> BEGIN GENERATED INDEX — do not edit by hand; run scripts/gen-migration-index.py -->
 
-## Index, 0134–0870 — GENERATED, not a log
+## Index, 0134–0894 — GENERATED, not a log
 
 The rows above this marker are hand-written narrative. They run to 0133 (2026-08-31) and then
 resume for 0216, 0217, 0218, 0223, 0224, 0225, 0226, 0227, 0228, 0229, 0230, 0231, 0335, 0431, 0432, 0433, 0434, 0435, 0436, 0437, 0438, 0439, 0440, 0442, 0443, 0444, 0445, 0446, 0447, 0448, 0449, 0450, 0559, 0560, 0561, 0564, 0565, 0566, 0567, 0568, 0569, 0570, 0571, 0572, 0573, 0574, 0575, 0576, 0577, 0578, 0579, 0580, 0581, 0582, 0590, 0591, 0592, 0593, 0600, 0601, 0603, 0604, 0605, 0606, 0607, 0608, 0609, 0610, 0611, 0612, 0613, 0614, 0615, 0616, 0617, 0618, 0619, 0620, 0621, 0622, 0623, 0624, 0625, 0626, 0627, 0628, 0629, 0630, 0631, 0632, 0633, 0634, 0635, 0636, 0637, 0638, 0639, 0640, 0641, 0642, 0643, 0644, 0647, 0648, 0649, 0650, 0651, 0652, 0653, 0654, 0655, 0656, 0657, 0658, 0659, 0690, 0691, 0692, 0693, 0694, 0695, 0696, 0698, 0699, 0701, 0714, 0720, 0738, 0749, 0755, 0759, 0760, 0761, 0762, 0763, 0764, 0765, 0766, 0767, 0768, 0769, 0780, 0781, 0782, 0783, 0784, 0785, 0791, 0792, 0793, 0794, 0795, 0796, 0797, 0798, 0799, 0800, 0801, 0802, 0803, 0804, 0805, 0806, 0807, 0808, 0809, 0814, 0815 — which are indexed below as well as logged above; the log row is
@@ -961,7 +961,31 @@ no `supabase_migrations` row for the file — see task G18 and Section E of
 | [0868](db/migrations/0868_work_under_way_takes_the_place_of_the_new_visits_own_atom_and_the_car_stays_on_its_post.sql) | `20261206060109` | yes — ledger | **When a car is given a new visit, work under way on the visit it replaces takes the place of the new visit's |
 | [0869](db/migrations/0869_a_car_leaves_only_when_every_need_it_has_is_met_and_a_newer_software_version_is_a_need.sql) | `20261206172304` | yes — ledger | **A car does not leave the depot with a need the needs card has found: a service is must-do once it is due, |
 | [0870](db/migrations/0870_a_technician_renews_worn_brakes_on_a_maintenance_visit_with_the_tire_robot_parked.sql) | `20261206191317` | yes — ledger | **A maintenance visit renews worn brakes. A technician fits new pads in the service bay while the tire robot's |
+| [0871](db/migrations/0871_a_wait_for_a_charger_is_timed_from_the_gate_and_not_from_the_call_home.sql) | `PENDING` | no — pending | **A car's wait for a charger, and its minutes from door to door, are timed from its arrival at the gate, not from |
+| [0872](db/migrations/0872_a_car_with_an_open_fault_does_not_work_and_does_not_leave_with_it.sql) | `PENDING` | no — pending | **No car works with an open fault, and none leaves the depot with one. The first fault calls its car home at |
+| [0873](db/migrations/0873_a_car_that_had_a_collision_comes_home_and_is_repaired_before_it_works_again.sql) | `PENDING` | no — pending | **A car that had a collision and can still drive comes home at once, and is looked over and repaired in a service |
+| [0874](db/migrations/0874_a_scheduled_wash_waits_for_the_next_visit.sql) | `PENDING` | no — pending | **A wash that only the calendar asks for calls no car home. It is done on the next visit the car makes for |
+| [0875](db/migrations/0875_a_mess_the_cabin_camera_sees_calls_the_car_home.sql) | `PENDING` | no — pending | **A mess that the cabin camera shows calls the car home at once, like a rider's report, and the reasons say who |
+| [0876](db/migrations/0876_no_random_mark_puts_a_car_first_or_last_in_a_line.sql) | `PENDING` | no — pending | **The twin no longer marks arriving cars at random as first or last in line. Behind a switch, which is off.** |
+| [0877](db/migrations/0877_a_car_driving_home_is_not_counted_as_out_with_riders.sql) | `PENDING` | no — pending | **The dispatcher counts only cars that are out with riders, not cars that are already driving home. Behind a |
+| [0878](db/migrations/0878_a_car_stays_in_a_service_bay_as_long_as_its_work_takes.sql) | `PENDING` | no — pending | **A car stays in a service bay until the work it came in for can be done, and no bay is held for a car that is |
+| [0879](db/migrations/0879_a_riders_report_on_a_parked_car_asks_for_work_of_its_own.sql) | `PENDING` | no — pending | **A report of a dirty cabin on a parked car is not answered by a cleaning that was finished before the report |
+| [0880](db/migrations/0880_a_sensor_clean_the_arch_measured_needs_no_second_look.sql) | `PENDING` | no — pending | **A sensor clean that the arrival arch measured is done. A technician's unsure look no longer strikes it off |
+| [0881](db/migrations/0881_a_parking_stall_held_for_a_car_that_is_elsewhere_is_given_back.sql) | `PENDING` | no — pending | **A parking stall that is held for a car which is not there is given back, and a car without a stall is parked in |
+| [0882](db/migrations/0882_one_lost_message_does_not_call_a_car_home.sql) | `PENDING` | no — pending | **A car that has just left is not called home as silent because its last message is from before it left. Behind a |
+| [0883](db/migrations/0883_the_yard_never_holds_more_cars_than_it_has_places.sql) | `PENDING` | no — pending | **When the yard is full, a car that is finished and free to go leaves, also when no rider asks for one. Behind a |
+| [0884](db/migrations/0884_sensors_are_cleaned_on_every_visit_while_the_car_charges.sql) | `PENDING` | no — pending | **Every arriving car gets its sensors cleaned while it charges, not only a car whose sensors are over the line |
+| [0885](db/migrations/0885_a_car_whose_sensors_are_due_is_called_in_that_tick.sql) | `PENDING` | no — pending | **A car whose sensors are over the line is called home in that minute, however busy the chargers are. Behind a |
+| [0886](db/migrations/0886_a_car_comes_home_by_appointment.sql) | `PENDING` | no — pending | **OTTO-Q can call a car home for the minute a charging post opens. It is a fourth way to decide a call, parked: |
+| [0887](db/migrations/0887_a_wash_goes_by_the_cars_own_clock_on_a_visit_it_makes_anyway.sql) | `PENDING` | no — pending | **A scheduled wash goes by the car's own last wash, at any hour, on a visit the car makes anyway. Behind a |
+| [0888](db/migrations/0888_a_calibration_is_not_added_by_a_draw.sql) | `PENDING` | no — pending | **The twin no longer adds a sensor calibration in a service bay because a die said so. Behind a switch, which is |
+| [0889](db/migrations/0889_upkeep_goes_into_an_empty_service_bay_when_no_car_would_wait_for_it.sql) | `PENDING` | no — pending | **Planned upkeep that is nearly due is done in an empty service bay while the car stands finished, and one visit |
+| [0890](db/migrations/0890_a_wash_does_not_wait_for_the_technicians_signature.sql) | `PENDING` | no — pending | **A repaired car that only waits for the technician's signature goes on with its wash or its deep clean. Behind a |
+| [0891](db/migrations/0891_a_car_that_needs_a_service_bay_takes_an_empty_one_before_its_charge.sql) | `PENDING` | no — pending | **A car that comes home with work for a service bay takes an empty bay first and charges afterwards. Behind a |
+| [0892](db/migrations/0892_the_service_step_looks_at_every_waiting_car.sql) | `PENDING` | no — pending | **How many waiting cars the service step looks at in one tick becomes a setting. It stays at 40.** |
+| [0893](db/migrations/0893_the_wheel_racks_hold_the_wheels_of_the_cars_that_are_here.sql) | `PENDING` | no — pending | **The racks at the service bays hold the new wheels of cars that are at the depot or on their way, and a set |
+| [0894](db/migrations/0894_the_charge_line_is_first_come_first_served.sql) | `PENDING` | no — pending | **The line for a charger is first come, first served. A PROPOSAL: it changes the order that rule 14 names, so |
 
-678 migrations indexed.
+702 migrations indexed.
 
 <!-- <<< END GENERATED INDEX -->
