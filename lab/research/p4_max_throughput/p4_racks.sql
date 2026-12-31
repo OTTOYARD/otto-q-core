@@ -12,7 +12,7 @@
 -- And the set follows its car: when a car could take a bay now, the bay that holds its wheels is busy for more than 10 minutes and the other is
 -- empty, a technician rolls the set over to the empty one, and the car's stay there is 10 minutes longer (AN ASSUMPTION: four wheels on a cart,
 -- to the bay beside). Without this a car stood ready for 39 minutes beside an empty bay (550-car July day ee18d13c), and in the calculation of the
--- two bays alone 5.0 in 100 jobs wait over 30 minutes at 450 cars and not 4.0 (sweeps/bays_alone.txt).
+-- two bays alone 5.7 in 100 jobs wait over 30 minutes at 450 cars and not 4.5 (sweeps/bays_alone.txt).
 DO $lab_only$ BEGIN IF current_database() !~ '^ottoq_cap_' THEN RAISE EXCEPTION 'LAB ONLY: this file runs on a lab copy (ottoq_cap_...), not on %', current_database(); END IF; END $lab_only$;
 SELECT lab.swap(lab.fn('public', 'ottoq_wheel_wall_load'),
   'WHERE ws.kind = ''new'' AND ws.state = ''on_site'' AND (p_depot_id IS NULL OR ws.depot_id = p_depot_id)',

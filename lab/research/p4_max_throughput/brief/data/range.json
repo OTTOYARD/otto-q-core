@@ -12,9 +12,9 @@
    "input": "Miles a car drives on a midweek day, without the drive home",
    "in these days": "143",
    "if it is": "208",
-   "cars": 325,
+   "cars": 300,
    "against": 450,
-   "difference": -125
+   "difference": -150
   },
   {
    "input": "How often the sensors need a clean",
@@ -28,9 +28,9 @@
    "input": "Computer and sensors of a car",
    "in these days": "1 kW",
    "if it is": "2 kW",
-   "cars": 350,
+   "cars": 375,
    "against": 450,
-   "difference": -100
+   "difference": -75
   },
   {
    "input": "The cars",
@@ -65,7 +65,7 @@
    "difference": -25
   },
   {
-   "input": "The most cars riders want at once",
+   "input": "The most cars riders want at once, for the same miles a day",
    "in these days": "90% of the fleet",
    "if it is": "80%",
    "cars": 425,
@@ -84,17 +84,17 @@
    "input": "Computer and sensors of a car",
    "in these days": "1 kW",
    "if it is": "0.7 kW",
-   "cars": 500,
+   "cars": 475,
    "against": 450,
-   "difference": 50
+   "difference": 25
   },
   {
    "input": "How full each car is charged",
    "in these days": "100%",
    "if it is": "90%",
-   "cars": 525,
+   "cars": 500,
    "against": 450,
-   "difference": 75
+   "difference": 50
   },
   {
    "input": "Miles a car drives on a midweek day, without the drive home",
@@ -120,7 +120,7 @@
   },
   {
    "label": "Lab table read at",
-   "value": "2026-12-31T01:49:49+00:00"
+   "value": "2026-12-31T12:12:08+00:00"
   }
  ]
 }

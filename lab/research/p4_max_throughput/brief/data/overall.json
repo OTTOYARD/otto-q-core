@@ -5,14 +5,14 @@
    "between": 29,
    "with the drive back": 425,
    "a due wash calls the car": 350,
-   "a due wash calls the car, planned ahead": 400,
+   "a due wash calls the car, planned ahead": 425,
    "low": 275,
    "middle": 350,
    "high": 425,
-   "least": 275,
+   "least": 250,
    "most": 500,
    "inputs": 15,
-   "service bays, twice the repairs": 360
+   "service bays, twice the repairs": 340
   }
  ],
  "meta": [
@@ -22,7 +22,7 @@
   },
   {
    "label": "Lab table read at",
-   "value": "2026-12-31T01:49:49+00:00"
+   "value": "2026-12-31T12:12:08+00:00"
   }
  ]
 }

@@ -6,10 +6,10 @@
    "air, F": 18,
    "rain, mm": 0.0,
    "meets the standard": "yes",
-   "charges": 268,
+   "charges": 280,
    "within 30 minutes": 100.0,
-   "longest": 4.0,
-   "run": "666e6c5a"
+   "longest": 1.0,
+   "run": "0da93ad7"
   },
   {
    "day": "Saturday",
@@ -17,10 +17,10 @@
    "air, F": 57,
    "rain, mm": 11.4,
    "meets the standard": "no",
-   "charges": 589,
-   "within 30 minutes": 79.6,
-   "longest": 186.0,
-   "run": "229c00de"
+   "charges": 606,
+   "within 30 minutes": 94.1,
+   "longest": 133.0,
+   "run": "6fff2050"
   }
  ],
  "meta": [
@@ -30,7 +30,7 @@
   },
   {
    "label": "Lab table read at",
-   "value": "2026-12-31T01:49:49+00:00"
+   "value": "2026-12-31T12:12:08+00:00"
   }
  ]
 }

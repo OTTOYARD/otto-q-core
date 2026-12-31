@@ -1,11 +1,11 @@
 {
  "rows": [
   {
-   "days": 28,
-   "same verdict": 25,
-   "days by these rules": 11,
+   "days": 41,
+   "same verdict": 37,
+   "days by these rules": 13,
    "same verdict by these rules": 11,
-   "failed in the full twin only": 3
+   "failed in the full twin only": 4
   }
  ],
  "meta": [
@@ -15,7 +15,7 @@
   },
   {
    "label": "Lab table read at",
-   "value": "2026-12-31T01:49:49+00:00"
+   "value": "2026-12-31T12:12:08+00:00"
   }
  ]
 }

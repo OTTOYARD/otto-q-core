@@ -61,9 +61,9 @@
 2.0
 ],
 "flag_trips": [
-0.01,
-0.03,
-0.1
+0.02,
+0.06,
+0.13
 ],
 "soil_per_km": [
 0.0008,
@@ -92,7 +92,7 @@
 "wash_every_days": 3.0362,
 "wash_min": 5.8685,
 "repairs": 0.7512,
-"flag_trips": 0.0271,
+"flag_trips": 0.0467,
 "soil_per_km": 0.0022,
 "battery_holds": 0.9578
 },
@@ -102,8 +102,8 @@
 {
 "fleet": 350,
 "days": 336,
-"days_hold": 334,
-"within_30_pct": 99.94,
+"days_hold": 333,
+"within_30_pct": 99.9,
 "wait_mean": 1.21,
 "holds": true
 },
@@ -111,8 +111,8 @@
 "fleet": 375,
 "days": 336,
 "days_hold": 326,
-"within_30_pct": 99.37,
-"wait_mean": 2.42,
+"within_30_pct": 99.48,
+"wait_mean": 2.33,
 "holds": false
 }
 ]
@@ -131,27 +131,27 @@
 "wash_every_days": 2.0437,
 "wash_min": 7.5461,
 "repairs": 1.0391,
-"flag_trips": 0.0262,
+"flag_trips": 0.0453,
 "soil_per_km": 0.0026,
 "battery_holds": 0.9887
 },
 "holds": 275,
-"before": 275,
+"before": 300,
 "rows": [
 {
 "fleet": 275,
 "days": 336,
-"days_hold": 336,
+"days_hold": 335,
 "within_30_pct": 100.0,
-"wait_mean": 0.81,
+"wait_mean": 0.79,
 "holds": true
 },
 {
 "fleet": 300,
 "days": 336,
 "days_hold": 329,
-"within_30_pct": 99.76,
-"wait_mean": 2.05,
+"within_30_pct": 99.6,
+"wait_mean": 2.19,
 "holds": false
 }
 ]
@@ -170,7 +170,7 @@
 "wash_every_days": 4.2081,
 "wash_min": 5.6571,
 "repairs": 1.2238,
-"flag_trips": 0.0602,
+"flag_trips": 0.086,
 "soil_per_km": 0.0024,
 "battery_holds": 0.9603
 },
@@ -180,17 +180,17 @@
 {
 "fleet": 325,
 "days": 336,
-"days_hold": 333,
-"within_30_pct": 99.83,
-"wait_mean": 1.25,
+"days_hold": 331,
+"within_30_pct": 99.75,
+"wait_mean": 1.41,
 "holds": true
 },
 {
 "fleet": 350,
 "days": 336,
-"days_hold": 320,
+"days_hold": 325,
 "within_30_pct": 99.31,
-"wait_mean": 2.33,
+"wait_mean": 2.39,
 "holds": false
 }
 ]
@@ -209,27 +209,27 @@
 "wash_every_days": 2.2559,
 "wash_min": 8.1693,
 "repairs": 0.5571,
-"flag_trips": 0.0569,
+"flag_trips": 0.0823,
 "soil_per_km": 0.0013,
 "battery_holds": 0.9361
 },
-"holds": 450,
+"holds": 475,
 "before": 475,
 "rows": [
 {
-"fleet": 450,
+"fleet": 475,
 "days": 336,
-"days_hold": 336,
-"within_30_pct": 99.96,
-"wait_mean": 0.83,
+"days_hold": 333,
+"within_30_pct": 99.76,
+"wait_mean": 1.42,
 "holds": true
 },
 {
-"fleet": 475,
+"fleet": 500,
 "days": 336,
-"days_hold": 332,
-"within_30_pct": 99.8,
-"wait_mean": 1.25,
+"days_hold": 323,
+"within_30_pct": 99.15,
+"wait_mean": 2.4,
 "holds": false
 }
 ]
@@ -248,11 +248,11 @@
 "wash_every_days": 4.3433,
 "wash_min": 6.3453,
 "repairs": 1.3173,
-"flag_trips": 0.0385,
+"flag_trips": 0.062,
 "soil_per_km": 0.0021,
 "battery_holds": 0.9531
 },
-"holds": 400,
+"holds": 375,
 "before": 375,
 "rows": [
 {
@@ -260,23 +260,15 @@
 "days": 336,
 "days_hold": 335,
 "within_30_pct": 99.96,
-"wait_mean": 0.79,
+"wait_mean": 0.82,
 "holds": true
 },
 {
 "fleet": 400,
 "days": 336,
-"days_hold": 332,
-"within_30_pct": 99.67,
-"wait_mean": 1.88,
-"holds": true
-},
-{
-"fleet": 425,
-"days": 336,
-"days_hold": 307,
-"within_30_pct": 98.46,
-"wait_mean": 3.3,
+"days_hold": 331,
+"within_30_pct": 99.78,
+"wait_mean": 1.79,
 "holds": false
 }
 ]
@@ -295,27 +287,27 @@
 "wash_every_days": 2.737,
 "wash_min": 6.1261,
 "repairs": 1.2661,
-"flag_trips": 0.0615,
+"flag_trips": 0.0874,
 "soil_per_km": 0.0014,
 "battery_holds": 0.994
 },
-"holds": 400,
-"before": 400,
+"holds": 375,
+"before": 375,
 "rows": [
 {
-"fleet": 400,
+"fleet": 375,
 "days": 336,
-"days_hold": 335,
-"within_30_pct": 99.92,
-"wait_mean": 0.87,
+"days_hold": 336,
+"within_30_pct": 99.98,
+"wait_mean": 0.41,
 "holds": true
 },
 {
-"fleet": 425,
+"fleet": 400,
 "days": 336,
 "days_hold": 332,
-"within_30_pct": 99.74,
-"wait_mean": 1.42,
+"within_30_pct": 99.86,
+"wait_mean": 0.9,
 "holds": false
 }
 ]
@@ -334,27 +326,27 @@
 "wash_every_days": 2.5434,
 "wash_min": 7.6456,
 "repairs": 0.9749,
-"flag_trips": 0.0393,
+"flag_trips": 0.0629,
 "soil_per_km": 0.002,
 "battery_holds": 0.9672
 },
 "holds": 325,
-"before": 350,
+"before": 325,
 "rows": [
 {
 "fleet": 325,
 "days": 336,
-"days_hold": 334,
-"within_30_pct": 99.93,
-"wait_mean": 1.76,
+"days_hold": 335,
+"within_30_pct": 99.92,
+"wait_mean": 1.74,
 "holds": true
 },
 {
 "fleet": 350,
 "days": 336,
-"days_hold": 331,
-"within_30_pct": 99.67,
-"wait_mean": 2.74,
+"days_hold": 329,
+"within_30_pct": 99.64,
+"wait_mean": 2.84,
 "holds": false
 }
 ]
@@ -373,35 +365,27 @@
 "wash_every_days": 3.4468,
 "wash_min": 5.2532,
 "repairs": 0.7145,
-"flag_trips": 0.0163,
+"flag_trips": 0.0299,
 "soil_per_km": 0.0012,
 "battery_holds": 0.9969
 },
 "holds": 325,
-"before": 300,
+"before": 325,
 "rows": [
-{
-"fleet": 300,
-"days": 336,
-"days_hold": 335,
-"within_30_pct": 99.89,
-"wait_mean": 1.0,
-"holds": true
-},
 {
 "fleet": 325,
 "days": 336,
-"days_hold": 332,
-"within_30_pct": 99.79,
-"wait_mean": 1.42,
+"days_hold": 331,
+"within_30_pct": 99.81,
+"wait_mean": 1.4,
 "holds": true
 },
 {
 "fleet": 350,
 "days": 336,
-"days_hold": 329,
-"within_30_pct": 99.64,
-"wait_mean": 2.04,
+"days_hold": 330,
+"within_30_pct": 99.65,
+"wait_mean": 1.95,
 "holds": false
 }
 ]
@@ -420,27 +404,27 @@
 "wash_every_days": 2.9329,
 "wash_min": 9.0119,
 "repairs": 1.1526,
-"flag_trips": 0.0921,
+"flag_trips": 0.1213,
 "soil_per_km": 0.0023,
 "battery_holds": 0.9446
 },
 "holds": 325,
-"before": 350,
+"before": 325,
 "rows": [
 {
 "fleet": 325,
 "days": 336,
 "days_hold": 334,
-"within_30_pct": 99.86,
-"wait_mean": 1.35,
+"within_30_pct": 99.9,
+"wait_mean": 1.27,
 "holds": true
 },
 {
 "fleet": 350,
 "days": 336,
 "days_hold": 325,
-"within_30_pct": 99.45,
-"wait_mean": 2.27,
+"within_30_pct": 99.36,
+"wait_mean": 2.49,
 "holds": false
 }
 ]
@@ -459,27 +443,51 @@
 "wash_every_days": 4.8845,
 "wash_min": 7.2668,
 "repairs": 0.9441,
-"flag_trips": 0.0312,
+"flag_trips": 0.0531,
 "soil_per_km": 0.0011,
 "battery_holds": 0.963
 },
-"holds": 325,
-"before": 325,
+"holds": 275,
+"before": 375,
 "rows": [
+{
+"fleet": 275,
+"days": 336,
+"days_hold": 335,
+"within_30_pct": 99.96,
+"wait_mean": 0.32,
+"holds": true
+},
+{
+"fleet": 300,
+"days": 336,
+"days_hold": 333,
+"within_30_pct": 99.84,
+"wait_mean": 0.58,
+"holds": false
+},
 {
 "fleet": 325,
 "days": 336,
-"days_hold": 335,
-"within_30_pct": 99.91,
-"wait_mean": 0.65,
-"holds": true
+"days_hold": 332,
+"within_30_pct": 99.8,
+"wait_mean": 0.76,
+"holds": false
 },
 {
 "fleet": 350,
 "days": 336,
-"days_hold": 333,
-"within_30_pct": 99.8,
-"wait_mean": 0.8,
+"days_hold": 332,
+"within_30_pct": 99.84,
+"wait_mean": 0.78,
+"holds": false
+},
+{
+"fleet": 375,
+"days": 336,
+"days_hold": 328,
+"within_30_pct": 99.57,
+"wait_mean": 1.35,
 "holds": false
 }
 ]
@@ -498,35 +506,27 @@
 "wash_every_days": 3.8949,
 "wash_min": 6.9073,
 "repairs": 1.4565,
-"flag_trips": 0.0422,
+"flag_trips": 0.0661,
 "soil_per_km": 0.0018,
 "battery_holds": 0.9342
 },
 "holds": 300,
-"before": 275,
+"before": 300,
 "rows": [
-{
-"fleet": 275,
-"days": 336,
-"days_hold": 333,
-"within_30_pct": 99.99,
-"wait_mean": 0.58,
-"holds": true
-},
 {
 "fleet": 300,
 "days": 336,
-"days_hold": 335,
-"within_30_pct": 99.88,
-"wait_mean": 1.22,
+"days_hold": 333,
+"within_30_pct": 99.9,
+"wait_mean": 1.23,
 "holds": true
 },
 {
 "fleet": 325,
 "days": 336,
-"days_hold": 312,
-"within_30_pct": 98.92,
-"wait_mean": 2.45,
+"days_hold": 316,
+"within_30_pct": 99.06,
+"wait_mean": 2.44,
 "holds": false
 }
 ]
@@ -545,7 +545,7 @@
 "wash_every_days": 4.0102,
 "wash_min": 7.3523,
 "repairs": 1.0058,
-"flag_trips": 0.0352,
+"flag_trips": 0.0583,
 "soil_per_km": 0.0018,
 "battery_holds": 0.9822
 },
@@ -555,17 +555,17 @@
 {
 "fleet": 375,
 "days": 336,
-"days_hold": 334,
-"within_30_pct": 99.94,
-"wait_mean": 0.89,
+"days_hold": 335,
+"within_30_pct": 99.95,
+"wait_mean": 0.94,
 "holds": true
 },
 {
 "fleet": 400,
 "days": 336,
-"days_hold": 328,
-"within_30_pct": 99.56,
-"wait_mean": 2.06,
+"days_hold": 325,
+"within_30_pct": 99.35,
+"wait_mean": 2.24,
 "holds": false
 }
 ]
@@ -584,7 +584,7 @@
 "wash_every_days": 1.8697,
 "wash_min": 7.8134,
 "repairs": 0.8126,
-"flag_trips": 0.0298,
+"flag_trips": 0.0509,
 "soil_per_km": 0.0017,
 "battery_holds": 0.9913
 },
@@ -594,17 +594,17 @@
 {
 "fleet": 425,
 "days": 336,
-"days_hold": 335,
-"within_30_pct": 99.91,
+"days_hold": 334,
+"within_30_pct": 99.93,
 "wait_mean": 1.13,
 "holds": true
 },
 {
 "fleet": 450,
 "days": 336,
-"days_hold": 330,
-"within_30_pct": 99.66,
-"wait_mean": 1.73,
+"days_hold": 324,
+"within_30_pct": 99.32,
+"wait_mean": 2.18,
 "holds": false
 }
 ]
@@ -623,27 +623,35 @@
 "wash_every_days": 2.3113,
 "wash_min": 6.5064,
 "repairs": 0.7708,
-"flag_trips": 0.0744,
+"flag_trips": 0.1017,
 "soil_per_km": 0.0019,
 "battery_holds": 0.9175
 },
 "holds": 400,
-"before": 400,
+"before": 375,
 "rows": [
+{
+"fleet": 375,
+"days": 336,
+"days_hold": 335,
+"within_30_pct": 99.97,
+"wait_mean": 0.56,
+"holds": true
+},
 {
 "fleet": 400,
 "days": 336,
-"days_hold": 334,
+"days_hold": 336,
 "within_30_pct": 99.96,
-"wait_mean": 1.17,
+"wait_mean": 1.13,
 "holds": true
 },
 {
 "fleet": 425,
 "days": 336,
-"days_hold": 326,
-"within_30_pct": 99.43,
-"wait_mean": 2.04,
+"days_hold": 321,
+"within_30_pct": 99.22,
+"wait_mean": 2.38,
 "holds": false
 }
 ]
@@ -662,7 +670,7 @@
 "wash_every_days": 2.995,
 "wash_min": 5.75,
 "repairs": 1.3633,
-"flag_trips": 0.0552,
+"flag_trips": 0.0804,
 "soil_per_km": 0.0027,
 "battery_holds": 0.964
 },
@@ -672,17 +680,17 @@
 {
 "fleet": 275,
 "days": 336,
-"days_hold": 336,
-"within_30_pct": 99.97,
-"wait_mean": 1.31,
+"days_hold": 335,
+"within_30_pct": 99.93,
+"wait_mean": 1.37,
 "holds": true
 },
 {
 "fleet": 300,
 "days": 336,
-"days_hold": 301,
-"within_30_pct": 98.28,
-"wait_mean": 3.49,
+"days_hold": 308,
+"within_30_pct": 98.45,
+"wait_mean": 3.53,
 "holds": false
 }
 ]
@@ -701,27 +709,27 @@
 "wash_every_days": 3.3238,
 "wash_min": 8.0361,
 "repairs": 1.4208,
-"flag_trips": 0.0815,
+"flag_trips": 0.1095,
 "soil_per_km": 0.0013,
 "battery_holds": 0.9927
 },
-"holds": 275,
-"before": 275,
+"holds": 300,
+"before": 300,
 "rows": [
-{
-"fleet": 275,
-"days": 336,
-"days_hold": 336,
-"within_30_pct": 99.99,
-"wait_mean": 0.23,
-"holds": true
-},
 {
 "fleet": 300,
 "days": 336,
+"days_hold": 335,
+"within_30_pct": 99.89,
+"wait_mean": 0.4,
+"holds": true
+},
+{
+"fleet": 325,
+"days": 336,
 "days_hold": 333,
-"within_30_pct": 99.85,
-"wait_mean": 0.44,
+"within_30_pct": 99.82,
+"wait_mean": 0.58,
 "holds": false
 }
 ]
@@ -740,7 +748,7 @@
 "wash_every_days": 3.3125,
 "wash_min": 6.733,
 "repairs": 1.1044,
-"flag_trips": 0.0504,
+"flag_trips": 0.0751,
 "soil_per_km": 0.0021,
 "battery_holds": 0.9476
 },
@@ -750,7 +758,7 @@
 {
 "fleet": 375,
 "days": 336,
-"days_hold": 336,
+"days_hold": 335,
 "within_30_pct": 100.0,
 "wait_mean": 0.99,
 "holds": true
@@ -758,9 +766,9 @@
 {
 "fleet": 400,
 "days": 336,
-"days_hold": 331,
-"within_30_pct": 99.61,
-"wait_mean": 2.27,
+"days_hold": 321,
+"within_30_pct": 99.2,
+"wait_mean": 2.6,
 "holds": false
 }
 ]
@@ -779,7 +787,7 @@
 "wash_every_days": 2.7112,
 "wash_min": 6.6353,
 "repairs": 1.2164,
-"flag_trips": 0.0517,
+"flag_trips": 0.0766,
 "soil_per_km": 0.0014,
 "battery_holds": 0.9955
 },
@@ -789,17 +797,17 @@
 {
 "fleet": 500,
 "days": 336,
-"days_hold": 333,
-"within_30_pct": 99.85,
-"wait_mean": 1.62,
+"days_hold": 332,
+"within_30_pct": 99.75,
+"wait_mean": 1.98,
 "holds": true
 },
 {
 "fleet": 525,
 "days": 336,
-"days_hold": 309,
-"within_30_pct": 98.1,
-"wait_mean": 3.82,
+"days_hold": 312,
+"within_30_pct": 98.13,
+"wait_mean": 4.08,
 "holds": false
 }
 ]
@@ -818,27 +826,35 @@
 "wash_every_days": 3.77,
 "wash_min": 6.5923,
 "repairs": 1.0691,
-"flag_trips": 0.0491,
+"flag_trips": 0.0737,
 "soil_per_km": 0.0026,
 "battery_holds": 0.9987
 },
 "holds": 325,
-"before": 325,
+"before": 300,
 "rows": [
+{
+"fleet": 300,
+"days": 336,
+"days_hold": 336,
+"within_30_pct": 99.99,
+"wait_mean": 0.68,
+"holds": true
+},
 {
 "fleet": 325,
 "days": 336,
 "days_hold": 336,
 "within_30_pct": 99.98,
-"wait_mean": 1.12,
+"wait_mean": 1.22,
 "holds": true
 },
 {
 "fleet": 350,
 "days": 336,
-"days_hold": 329,
-"within_30_pct": 99.7,
-"wait_mean": 1.97,
+"days_hold": 330,
+"within_30_pct": 99.64,
+"wait_mean": 2.19,
 "holds": false
 }
 ]
@@ -857,27 +873,27 @@
 "wash_every_days": 4.1362,
 "wash_min": 7.1664,
 "repairs": 1.1729,
-"flag_trips": 0.021,
+"flag_trips": 0.0372,
 "soil_per_km": 0.002,
 "battery_holds": 0.9715
 },
 "holds": 350,
-"before": 375,
+"before": 350,
 "rows": [
 {
 "fleet": 350,
 "days": 336,
 "days_hold": 336,
-"within_30_pct": 99.99,
-"wait_mean": 0.8,
+"within_30_pct": 100.0,
+"wait_mean": 0.81,
 "holds": true
 },
 {
 "fleet": 375,
 "days": 336,
-"days_hold": 331,
-"within_30_pct": 99.67,
-"wait_mean": 1.72,
+"days_hold": 328,
+"within_30_pct": 99.62,
+"wait_mean": 1.76,
 "holds": false
 }
 ]
@@ -896,35 +912,27 @@
 "wash_every_days": 2.8908,
 "wash_min": 8.2689,
 "repairs": 1.7935,
-"flag_trips": 0.0196,
+"flag_trips": 0.0349,
 "soil_per_km": 0.0016,
 "battery_holds": 0.9881
 },
-"holds": 375,
+"holds": 325,
 "before": 350,
 "rows": [
 {
-"fleet": 350,
+"fleet": 325,
 "days": 336,
 "days_hold": 336,
-"within_30_pct": 99.99,
-"wait_mean": 1.01,
+"within_30_pct": 99.97,
+"wait_mean": 0.76,
 "holds": true
 },
 {
-"fleet": 375,
+"fleet": 350,
 "days": 336,
-"days_hold": 334,
-"within_30_pct": 99.79,
-"wait_mean": 1.86,
-"holds": true
-},
-{
-"fleet": 400,
-"days": 336,
-"days_hold": 283,
-"within_30_pct": 97.07,
-"wait_mean": 4.66,
+"days_hold": 331,
+"within_30_pct": 99.83,
+"wait_mean": 1.15,
 "holds": false
 }
 ]
@@ -943,27 +951,27 @@
 "wash_every_days": 3.5363,
 "wash_min": 6.9981,
 "repairs": 1.0307,
-"flag_trips": 0.0341,
+"flag_trips": 0.057,
 "soil_per_km": 0.0009,
 "battery_holds": 0.9406
 },
-"holds": 325,
-"before": 350,
+"holds": 300,
+"before": 325,
 "rows": [
 {
-"fleet": 325,
+"fleet": 300,
 "days": 336,
-"days_hold": 335,
-"within_30_pct": 99.92,
-"wait_mean": 0.51,
+"days_hold": 336,
+"within_30_pct": 99.96,
+"wait_mean": 0.39,
 "holds": true
 },
 {
-"fleet": 350,
+"fleet": 325,
 "days": 336,
-"days_hold": 332,
-"within_30_pct": 99.78,
-"wait_mean": 0.67,
+"days_hold": 333,
+"within_30_pct": 99.85,
+"wait_mean": 0.52,
 "holds": false
 }
 ]
@@ -982,7 +990,7 @@
 "wash_every_days": 2.8299,
 "wash_min": 7.6819,
 "repairs": 1.7698,
-"flag_trips": 0.0313,
+"flag_trips": 0.0532,
 "soil_per_km": 0.0019,
 "battery_holds": 0.9748
 },
@@ -992,17 +1000,17 @@
 {
 "fleet": 425,
 "days": 336,
-"days_hold": 336,
-"within_30_pct": 99.97,
-"wait_mean": 1.24,
+"days_hold": 334,
+"within_30_pct": 99.91,
+"wait_mean": 1.41,
 "holds": true
 },
 {
 "fleet": 450,
 "days": 336,
-"days_hold": 330,
-"within_30_pct": 99.52,
-"wait_mean": 2.34,
+"days_hold": 325,
+"within_30_pct": 99.36,
+"wait_mean": 2.46,
 "holds": false
 }
 ]
@@ -1021,7 +1029,7 @@
 "wash_every_days": 3.7368,
 "wash_min": 6.4248,
 "repairs": 1.1097,
-"flag_trips": 0.0234,
+"flag_trips": 0.0409,
 "soil_per_km": 0.0017,
 "battery_holds": 0.9865
 },
@@ -1032,16 +1040,16 @@
 "fleet": 325,
 "days": 336,
 "days_hold": 335,
-"within_30_pct": 99.93,
-"wait_mean": 1.19,
+"within_30_pct": 99.91,
+"wait_mean": 1.23,
 "holds": true
 },
 {
 "fleet": 350,
 "days": 336,
-"days_hold": 328,
-"within_30_pct": 99.71,
-"wait_mean": 1.78,
+"days_hold": 331,
+"within_30_pct": 99.73,
+"wait_mean": 1.74,
 "holds": false
 }
 ]
@@ -1060,7 +1068,7 @@
 "wash_every_days": 3.5168,
 "wash_min": 6.1922,
 "repairs": 1.2975,
-"flag_trips": 0.0717,
+"flag_trips": 0.0987,
 "soil_per_km": 0.0023,
 "battery_holds": 0.983
 },
@@ -1070,17 +1078,17 @@
 {
 "fleet": 325,
 "days": 336,
-"days_hold": 336,
-"within_30_pct": 99.98,
-"wait_mean": 1.84,
+"days_hold": 334,
+"within_30_pct": 99.89,
+"wait_mean": 1.88,
 "holds": true
 },
 {
 "fleet": 350,
 "days": 336,
-"days_hold": 321,
-"within_30_pct": 99.18,
-"wait_mean": 3.23,
+"days_hold": 322,
+"within_30_pct": 99.17,
+"wait_mean": 3.32,
 "holds": false
 }
 ]
@@ -1099,11 +1107,11 @@
 "wash_every_days": 3.1034,
 "wash_min": 8.5408,
 "repairs": 1.5685,
-"flag_trips": 0.0448,
+"flag_trips": 0.069,
 "soil_per_km": 0.0029,
 "battery_holds": 0.9253
 },
-"holds": 275,
+"holds": 250,
 "before": 250,
 "rows": [
 {
@@ -1111,23 +1119,15 @@
 "days": 336,
 "days_hold": 335,
 "within_30_pct": 100.0,
-"wait_mean": 0.48,
+"wait_mean": 0.54,
 "holds": true
 },
 {
 "fleet": 275,
 "days": 336,
-"days_hold": 335,
-"within_30_pct": 99.86,
-"wait_mean": 1.66,
-"holds": true
-},
-{
-"fleet": 300,
-"days": 336,
-"days_hold": 244,
-"within_30_pct": 95.06,
-"wait_mean": 5.73,
+"days_hold": 331,
+"within_30_pct": 99.78,
+"wait_mean": 1.64,
 "holds": false
 }
 ]
@@ -1146,27 +1146,35 @@
 "wash_every_days": 2.6211,
 "wash_min": 5.9748,
 "repairs": 0.9243,
-"flag_trips": 0.0645,
+"flag_trips": 0.0908,
 "soil_per_km": 0.0016,
 "battery_holds": 0.9528
 },
 "holds": 350,
-"before": 350,
+"before": 325,
 "rows": [
+{
+"fleet": 325,
+"days": 336,
+"days_hold": 335,
+"within_30_pct": 99.95,
+"wait_mean": 0.62,
+"holds": true
+},
 {
 "fleet": 350,
 "days": 336,
-"days_hold": 334,
-"within_30_pct": 99.92,
-"wait_mean": 0.9,
+"days_hold": 335,
+"within_30_pct": 99.97,
+"wait_mean": 0.92,
 "holds": true
 },
 {
 "fleet": 375,
 "days": 336,
-"days_hold": 328,
-"within_30_pct": 99.69,
-"wait_mean": 1.62,
+"days_hold": 327,
+"within_30_pct": 99.56,
+"wait_mean": 1.75,
 "holds": false
 }
 ]
@@ -1185,27 +1193,27 @@
 "wash_every_days": 3.1402,
 "wash_min": 8.8566,
 "repairs": 0.8653,
-"flag_trips": 0.0674,
+"flag_trips": 0.0939,
 "soil_per_km": 0.0018,
 "battery_holds": 0.97
 },
-"holds": 350,
+"holds": 375,
 "before": 375,
 "rows": [
 {
-"fleet": 350,
+"fleet": 375,
 "days": 336,
-"days_hold": 336,
-"within_30_pct": 100.0,
-"wait_mean": 0.68,
+"days_hold": 334,
+"within_30_pct": 99.85,
+"wait_mean": 1.3,
 "holds": true
 },
 {
-"fleet": 375,
+"fleet": 400,
 "days": 336,
-"days_hold": 331,
-"within_30_pct": 99.84,
-"wait_mean": 1.22,
+"days_hold": 304,
+"within_30_pct": 98.28,
+"wait_mean": 3.3,
 "holds": false
 }
 ]
@@ -1224,35 +1232,27 @@
 "wash_every_days": 3.6504,
 "wash_min": 8.411,
 "repairs": 1.6579,
-"flag_trips": 0.0473,
+"flag_trips": 0.0717,
 "soil_per_km": 0.0024,
 "battery_holds": 0.9197
 },
 "holds": 350,
-"before": 325,
+"before": 350,
 "rows": [
-{
-"fleet": 325,
-"days": 336,
-"days_hold": 334,
-"within_30_pct": 99.93,
-"wait_mean": 0.84,
-"holds": true
-},
 {
 "fleet": 350,
 "days": 336,
-"days_hold": 336,
-"within_30_pct": 99.95,
-"wait_mean": 1.25,
+"days_hold": 334,
+"within_30_pct": 99.83,
+"wait_mean": 1.34,
 "holds": true
 },
 {
 "fleet": 375,
 "days": 336,
-"days_hold": 321,
-"within_30_pct": 99.14,
-"wait_mean": 2.55,
+"days_hold": 319,
+"within_30_pct": 98.99,
+"wait_mean": 2.77,
 "holds": false
 }
 ]
@@ -1271,35 +1271,27 @@
 "wash_every_days": 3.2356,
 "wash_min": 7.0722,
 "repairs": 1.5071,
-"flag_trips": 0.0371,
+"flag_trips": 0.0605,
 "soil_per_km": 0.0015,
 "battery_holds": 0.9809
 },
-"holds": 450,
-"before": 425,
+"holds": 425,
+"before": 450,
 "rows": [
 {
 "fleet": 425,
 "days": 336,
-"days_hold": 334,
-"within_30_pct": 99.94,
-"wait_mean": 1.11,
+"days_hold": 336,
+"within_30_pct": 99.98,
+"wait_mean": 1.22,
 "holds": true
 },
 {
 "fleet": 450,
 "days": 336,
-"days_hold": 334,
-"within_30_pct": 99.87,
-"wait_mean": 1.78,
-"holds": true
-},
-{
-"fleet": 475,
-"days": 336,
-"days_hold": 324,
-"within_30_pct": 99.35,
-"wait_mean": 2.68,
+"days_hold": 333,
+"within_30_pct": 99.79,
+"wait_mean": 1.91,
 "holds": false
 }
 ]
@@ -1318,27 +1310,27 @@
 "wash_every_days": 2.4719,
 "wash_min": 9.4585,
 "repairs": 0.8978,
-"flag_trips": 0.0411,
+"flag_trips": 0.0649,
 "soil_per_km": 0.0016,
 "battery_holds": 0.978
 },
-"holds": 400,
+"holds": 375,
 "before": 400,
 "rows": [
 {
-"fleet": 400,
+"fleet": 375,
 "days": 336,
-"days_hold": 335,
-"within_30_pct": 99.88,
-"wait_mean": 1.54,
+"days_hold": 336,
+"within_30_pct": 100.0,
+"wait_mean": 0.71,
 "holds": true
 },
 {
-"fleet": 425,
+"fleet": 400,
 "days": 336,
-"days_hold": 315,
-"within_30_pct": 98.71,
-"wait_mean": 2.98,
+"days_hold": 332,
+"within_30_pct": 99.78,
+"wait_mean": 1.61,
 "holds": false
 }
 ]
@@ -1357,73 +1349,66 @@
 "wash_every_days": 2.184,
 "wash_min": 6.7843,
 "repairs": 1.5321,
-"flag_trips": 0.0771,
+"flag_trips": 0.1046,
 "soil_per_km": 0.0015,
 "battery_holds": 0.977
 },
 "holds": 375,
-"before": 350,
+"before": 375,
 "rows": [
-{
-"fleet": 350,
-"days": 336,
-"days_hold": 335,
-"within_30_pct": 99.99,
-"wait_mean": 0.59,
-"holds": true
-},
 {
 "fleet": 375,
 "days": 336,
-"days_hold": 333,
-"within_30_pct": 99.93,
-"wait_mean": 0.91,
+"days_hold": 335,
+"within_30_pct": 99.94,
+"wait_mean": 0.94,
 "holds": true
 },
 {
 "fleet": 400,
 "days": 336,
-"days_hold": 312,
-"within_30_pct": 98.85,
-"wait_mean": 2.46,
+"days_hold": 309,
+"within_30_pct": 98.87,
+"wait_mean": 2.4,
 "holds": false
 }
 ]
 }
 ],
 "held": {
-"275": 32,
+"250": 32,
+"275": 31,
 "300": 28,
-"325": 27,
-"350": 18,
+"325": 25,
+"350": 17,
 "375": 13,
-"400": 9,
+"400": 6,
 "425": 5,
-"450": 3,
-"475": 1,
+"450": 2,
+"475": 2,
 "500": 1,
 "525": 0
 },
 "median": 350,
 "one_in_ten_below": 275,
 "one_in_ten_above": 425,
-"least": 275,
+"least": 250,
 "most": 500,
 "moves": {
-"miles_a_day": -0.66,
-"charge_minutes": -0.57,
+"miles_a_day": -0.61,
+"charge_minutes": -0.59,
 "accessory_kw": -0.4,
-"soil_per_km": -0.36,
-"wash_every_days": -0.34,
-"kwh_mile": 0.28,
-"repairs": -0.11,
-"changeover_minutes": -0.1,
-"home_radius_km": -0.09,
-"wash_min": 0.09,
+"wash_every_days": -0.36,
+"soil_per_km": -0.27,
+"kwh_mile": 0.23,
+"repairs": -0.18,
+"flag_trips": 0.12,
+"changeover_minutes": -0.11,
 "battery_holds": 0.08,
-"standby_kw": 0.07,
-"late_trips": -0.07,
-"flag_trips": -0.02,
-"posts_down": -0.01
+"wash_min": 0.06,
+"posts_down": -0.05,
+"standby_kw": 0.04,
+"home_radius_km": -0.04,
+"late_trips": 0.0
 }
 }

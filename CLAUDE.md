@@ -330,6 +330,14 @@ When information is missing:
      (`ottoq_rules`, `HW.008.no_open_fault_on_the_road`, a draft). **The live engine does not do it yet (read 2026-12-30):** it
      lets a car work, and leave the depot, with one or two small codes (`dtc_debt_threshold` = 3), and it counts a message like
      a fault.
+     **Tried on lab copies of today's engine (2026-12-31), 116 cars, Friday 6 PM to Saturday 6 PM.** As it is today (run
+     `5d7ae604`) four faults came up. Two cars were called after more than three hours, for a low battery, and went out
+     again with the code open. The other two were still at work with it when the day ended. With the switches of this rule
+     and the next one on (run `2fd0b888`, the same cars) each was called after 1 minute, and no car left with one. **The
+     call alone does not make the repair come at once.** Today's engine charges first, also with a bay empty: the bay came
+     32 to 67 minutes after the gate, and for one car it was booked for 126. With `0878`, `0891` and `0895` on as well it
+     came after 0, 1, 1 and 1. So those belong to this rule. `TO_PRODUCTION.md` in the lab folder has the step, switch by
+     switch.
    - **A SCHEDULED WASH WAITS FOR THE NEXT VISIT. A CAR THAT IS KNOWN TO BE DIRTY COMES HOME — Chase, 2026-12-30, about
      8:30 PM CT:** *"there are scheduled washes that occur based on timing and a next normal depot arrival, and then flagged
      cleanings that need to occur based on a rider or camera confirmation, or otherwise confirming that the vehicle is
@@ -342,6 +350,10 @@ When information is missing:
      the litter that the camera sees (`cabin_litter_events`) and calls nobody for it; and it calls a car with dirty sensors
      only while the depot is not busy (`sensor_soil`, behind the contention gate, and it may be put off). The drafts `0874`,
      `0875` and `0885` close the three, each behind a switch that is off.
+     **On that same day** (lab copy, run `5d7ae604`) today's engine made 512 calls home, 116 of them for a wash day alone, and
+     88 of these came within 5 minutes of the car's leaving the depot, clean and with 99% battery: the rung asks for the date
+     and never for the car's last wash. With the rule on (run `2fd0b888`) there was no such call, 389 calls in all, and the
+     cars worked 1,420 hours and not 1,383.
    - **EVERY SIMILAR NEED, READ AGAINST THE SAME TWO RULES — 2026-12-30,** because Chase added: *"anything similar needs to be
      re-analyzed and confirmed as well. This goes for simulation and actual otto-twin testing."* "Chase" marks his own
      words. **"Proposed" marks a line that he has not confirmed: say so whenever you build on it.** The last column is the

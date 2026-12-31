@@ -5,9 +5,9 @@
    "day": "A mild week, 68 °F",
    "air": 20,
    "largest": 450,
-   "days that met the standard": 998,
+   "days that met the standard": 997,
    "of days": 1008,
-   "days in the full twin": 5,
+   "days in the full twin": 7,
    "next size, fails": 475,
    "played in": "the full twin and the fast model"
   },
@@ -16,7 +16,7 @@
    "day": "A week in July, 81 °F",
    "air": 27.1,
    "largest": 400,
-   "days that met the standard": 1004,
+   "days that met the standard": 1002,
    "of days": 1008,
    "days in the full twin": 1,
    "next size, fails": 425,
@@ -27,7 +27,7 @@
    "day": "A week in January, about 40 °F on average",
    "air": 4.2,
    "largest": 125,
-   "days that met the standard": 990,
+   "days that met the standard": 991,
    "of days": 1008,
    "days in the full twin": 1,
    "next size, fails": 150,
@@ -41,7 +41,7 @@
   },
   {
    "label": "Lab table read at",
-   "value": "2026-12-31T01:49:49+00:00"
+   "value": "2026-12-31T12:12:08+00:00"
   }
  ]
 }

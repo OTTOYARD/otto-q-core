@@ -1,0 +1,40 @@
+-- first_step_check.sql : did Chase's two rules of 2026-12-30 hold in the newest run of the twin depot? One row a question, with what the answer should be.
+-- For the demo run after "The first step that is ready" (TO_PRODUCTION.md), once the draft files 0871 to 0896 are in and their switches are on. It only reads. Another run: put its id into the first line of WITH.
+-- psql -d DB -f first_step_check.sql, or the Supabase SQL editor.
+WITH run AS (SELECT sim_run_id AS id, sim_clock_start AS t0, sim_clock_current AS t1 FROM public.ottoq_sim_runs ORDER BY started_at DESC LIMIT 1),
+trips AS (SELECT d.vehicle_id, d.dispatched_at AS left_at, d.returning_started_at AS called_at, d.actual_return_at AS gate_at, d.return_trigger AS why, d.return_evidence->'open_codes' AS named
+            FROM public.ottoq_vehicle_dispatches d, run WHERE d.sim_run_id = run.id),
+codes AS (SELECT o.vehicle_id, o.code, o.since, o.closed_at, o.service, COALESCE(r.no_charge_before_repair, false) AS repair_first
+            FROM public.ottoq_open_codes o JOIN run ON o.sim_run_id = run.id LEFT JOIN public.ottoq_dtc_response r ON r.dtc_code = o.code WHERE o.is_fault
+          UNION ALL          -- a fault that the car had before the run stands in no list, only in the call for it. Nobody has sorted those codes, so each counts as a battery or power fault. Open until the visit's repair is done
+         (SELECT DISTINCT ON (t.vehicle_id) t.vehicle_id, t.named::text || ' from before the run', run.t0,
+                 (SELECT min((a->>'done_at')::timestamptz) FROM public.ottoq_visit_needs v, jsonb_array_elements(v.atoms) a WHERE v.sim_run_id = run.id AND v.vehicle_id = t.vehicle_id AND a->>'svc' = 'fault_repair' AND (a->>'done_at')::timestamptz > t.called_at),
+                 'fault_repair', true
+            FROM trips t, run WHERE t.why LIKE 'fault%' AND jsonb_array_length(COALESCE(t.named, '[]')) > 0
+             AND NOT EXISTS (SELECT 1 FROM public.ottoq_open_codes o WHERE o.sim_run_id = run.id AND o.vehicle_id = t.vehicle_id AND t.named ? o.code) ORDER BY t.vehicle_id, t.called_at)),
+-- a fault that came up while the car was out and had not been called: how long until its call
+road AS (SELECT c.*, t.called_at, t.gate_at, t.why, extract(epoch FROM COALESCE(t.called_at, run.t1) - c.since) / 60 AS min_to_call
+           FROM codes c CROSS JOIN run JOIN trips t ON t.vehicle_id = c.vehicle_id AND t.left_at <= c.since AND (t.called_at IS NULL OR t.called_at >= c.since)),
+-- a fault for a service bay on a car that reached the gate: how long until the bay
+bay AS (SELECT c.vehicle_id, c.code, g.gate_at, extract(epoch FROM COALESCE(b.at, run.t1) - g.gate_at) / 60 AS min_to_bay, b.at IS NULL AS not_yet
+          FROM codes c CROSS JOIN run
+          CROSS JOIN LATERAL (SELECT t.gate_at FROM trips t WHERE t.vehicle_id = c.vehicle_id AND t.gate_at >= c.since ORDER BY t.gate_at LIMIT 1) g
+          LEFT JOIN LATERAL (SELECT min(lower(k.during)) AS at FROM public.ottoq_stall_bookings k JOIN public.stalls s ON s.id = k.stall_id
+                              WHERE k.sim_run_id = run.id AND k.vehicle_id = c.vehicle_id AND s.stall_type::text = 'service_bay' AND k.state IN ('active', 'done') AND upper(k.during) > g.gate_at) b ON true
+         WHERE c.service = 'fault_repair'),
+said AS (SELECT e.rule_code, count(*) AS asked, count(*) FILTER (WHERE NOT e.passed) AS refused FROM public.ottoq_rule_evaluations e, run
+          WHERE e.sim_run_id = run.id AND e.rule_code IN ('HW.007.repair_before_charge', 'HW.008.no_open_fault_on_the_road') GROUP BY 1),
+answers(n, question, answer, should_be) AS (
+  SELECT 0, 'the run', id::text || ', ' || to_char(t0 AT TIME ZONE 'America/Chicago', 'YYYY-MM-DD HH24:MI') || ' to ' || to_char(t1 AT TIME ZONE 'America/Chicago', 'YYYY-MM-DD HH24:MI') || ' CT', 'the demo run' FROM run
+  UNION ALL SELECT 1, 'faults on the road', count(*)::text, 'about 5 a day with 116 cars' FROM road
+  UNION ALL SELECT 2, 'the longest time from such a fault to the call home, minutes', COALESCE(round(max(min_to_call))::text, 'no fault'), '1 or 2' FROM road
+  UNION ALL SELECT 3, 'departures with a fault open', count(*)::text, '0' FROM trips t JOIN codes c ON c.vehicle_id = t.vehicle_id AND c.since < t.left_at AND (c.closed_at IS NULL OR c.closed_at > t.left_at)
+  UNION ALL SELECT 4, 'faults for a service bay: minutes from the gate to the bay, average and longest', COALESCE(round(avg(min_to_bay)) || ', ' || round(max(min_to_bay)) || CASE WHEN bool_or(not_yet) THEN ' (' || count(*) FILTER (WHERE not_yet) || ' not in a bay yet)' ELSE '' END, 'no such fault'),
+            'a few minutes, unless both bays are taken' FROM bay
+  UNION ALL SELECT 5, 'charges begun with a battery or power fault open', count(*)::text, '0 with repair_before_charge on' FROM public.ocpp_sessions s JOIN run ON s.sim_run_id = run.id
+            JOIN codes c ON c.vehicle_id = s.vehicle_id AND c.repair_first AND c.since < s.started_at AND (c.closed_at IS NULL OR c.closed_at > s.started_at)
+  UNION ALL SELECT 6, 'calls home for a wash day alone (wash_cadence)', count(*)::text, '0' FROM trips WHERE why = 'wash_cadence'
+  UNION ALL SELECT 7, 'calls home within 5 minutes of the car''s leaving, and their reasons', count(*) || COALESCE(' (' || string_agg(DISTINCT why, ', ') || ')', ''), 'few: 0882 cures those for one lost message' FROM trips WHERE called_at <= left_at + interval '5 minutes' AND why <> 'prime_inbound'
+  UNION ALL SELECT 8, 'the register: ' || c.code || ', asked and refused', COALESCE(s.asked, 0) || ', ' || COALESCE(s.refused, 0), 'asked, and refused only if a step before it slipped'
+            FROM (VALUES ('HW.007.repair_before_charge'), ('HW.008.no_open_fault_on_the_road')) c(code) LEFT JOIN said s ON s.rule_code = c.code)
+SELECT question, answer, should_be FROM answers ORDER BY n, question;

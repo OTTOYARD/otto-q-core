@@ -23,6 +23,14 @@
 --   (5) A fault the car had before the run calls nobody. It stands in public.vehicle_need_profile (open_fault_codes,
 --       worst_fault_severity; about 1 car in 200 at a run's start, 0847), and the call home reads only the run's ledger.
 --       At the door the severities 1 to 3 hold the car, 4 does not.
+--   How that looks in one day: on a lab copy of today's engine (run 5d7ae604-358b-4531-804d-4a005b0c324c, 116 cars,
+--     Friday 6 PM to Saturday 6 PM CT) four faults came up. Two cars were called after 190 and 193 minutes, both for a
+--     low battery, and went out again with the code open. The other two were still at work with it at the end of the day,
+--     71 and 103 minutes later. A car with a battery fault from before the run (P0AA6) was called at 8:05 PM, for its low
+--     battery. The same day with Chase's rules on (this file, 0874, 0875, 0884, 0885 and the line of 0896; run
+--     2fd0b888-5bba-4bef-8847-2e9d09f3f67d): each of the four was called after 1 minute and the fifth car at 6:01 PM,
+--     three of the four were put right and out again the same day, the last one was in the depot when the day ended, and
+--     none of the 403 departures carried a fault. It is one day of one seed.
 --
 -- §1 WHAT THIS DOES, with the switch no_car_works_with_an_open_fault at 1.
 --   (a) public.ottoq_dtc_response says of each code whether it is a fault or a message, which work closes it, and how

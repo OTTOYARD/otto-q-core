@@ -2,63 +2,91 @@
  "rows": [
   {
    "cars": 300,
-   "over 30 minutes": 1.4,
-   "jobs a day": 8.3
+   "over 30 minutes": 1.6,
+   "jobs a day": 8.6,
+   "days": 20000
   },
   {
    "cars": 350,
-   "over 30 minutes": 2.2,
-   "jobs a day": 9.8
+   "over 30 minutes": 2.3,
+   "jobs a day": 10.1,
+   "days": 20000,
+   "over 30 minutes on a Saturday": 2.9,
+   "jobs on a Saturday": 11.5,
+   "limit on a Saturday": 420
   },
   {
    "cars": 400,
-   "over 30 minutes": 2.9,
-   "jobs a day": 11.1
+   "over 30 minutes": 3.3,
+   "jobs a day": 11.5,
+   "days": 20000,
+   "over 30 minutes on a Saturday": 4.2,
+   "jobs on a Saturday": 13.2,
+   "limit on a Saturday": 420
   },
   {
    "cars": 425,
-   "over 30 minutes": 3.3,
-   "jobs a day": 11.8
+   "over 30 minutes": 3.8,
+   "jobs a day": 12.2,
+   "days": 20000
   },
   {
    "cars": 450,
-   "over 30 minutes": 4.0,
-   "jobs a day": 12.6
+   "over 30 minutes": 4.5,
+   "jobs a day": 12.9,
+   "days": 20000,
+   "over 30 minutes on a Saturday": 6.0,
+   "jobs on a Saturday": 14.8,
+   "limit on a Saturday": 420
   },
   {
    "cars": 475,
-   "over 30 minutes": 4.7,
-   "jobs a day": 13.2
+   "over 30 minutes": 5.2,
+   "jobs a day": 13.7,
+   "days": 20000
   },
   {
    "cars": 500,
-   "over 30 minutes": 5.6,
-   "jobs a day": 13.9
+   "over 30 minutes": 6.0,
+   "jobs a day": 14.3,
+   "days": 20000,
+   "over 30 minutes on a Saturday": 7.6,
+   "jobs on a Saturday": 16.3,
+   "limit on a Saturday": 420
   },
   {
    "cars": 550,
-   "over 30 minutes": 7.4,
-   "jobs a day": 15.3
+   "over 30 minutes": 7.9,
+   "jobs a day": 15.8,
+   "days": 20000,
+   "over 30 minutes on a Saturday": 10.5,
+   "jobs on a Saturday": 17.9,
+   "limit on a Saturday": 420
   },
   {
    "cars": 600,
-   "over 30 minutes": 9.0,
-   "jobs a day": 16.7
+   "over 30 minutes": 10.0,
+   "jobs a day": 17.2,
+   "days": 20000,
+   "over 30 minutes on a Saturday": 13.0,
+   "jobs on a Saturday": 19.4,
+   "limit on a Saturday": 420
   },
   {
    "cars": 650,
-   "over 30 minutes": 11.9,
-   "jobs a day": 18.2
+   "over 30 minutes": 12.6,
+   "jobs a day": 18.6,
+   "days": 20000
   }
  ],
  "meta": [
   {
    "label": "What it is",
-   "value": "The 2 service bays alone, a calculation of 2,000 days for each size: of the jobs that come by themselves, the share that waits over 30 minutes."
+   "value": "The 2 service bays alone, a calculation of 20,000 days for each size: of the jobs that come by themselves, the share that waits over 30 minutes, on the average day of the week and on a Saturday alone, which has more jobs."
   },
   {
    "label": "Lab table read at",
-   "value": "2026-12-31T01:49:49+00:00"
+   "value": "2026-12-31T12:12:08+00:00"
   }
  ]
 }

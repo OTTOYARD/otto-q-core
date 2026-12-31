@@ -2,13 +2,13 @@
  "rows": [
   {
    "what": "Places to park away from the depot, at night",
-   "value": 304,
+   "value": 311,
    "unit": "cars",
    "note": "The depot has places for 131 cars. At 3 AM riders need few cars, so the rest park elsewhere."
   },
   {
    "what": "Places to park away from the depot, by day",
-   "value": 55,
+   "value": 78,
    "unit": "cars",
    "note": "The most at one time between the busy hours."
   },
@@ -26,7 +26,7 @@
   },
   {
    "what": "Cars through the gate, in or out, in the busiest hour",
-   "value": 82,
+   "value": 84,
    "unit": "cars",
    "note": "The twin has no line at the gate itself."
   }
@@ -34,11 +34,11 @@
  "meta": [
   {
    "label": "What it is",
-   "value": "What a depot needs around it for 450 cars: the most of the 5 days that the full twin played with them. The people are an assumption."
+   "value": "What a depot needs around it for 450 cars: the most of the 8 days that the full twin played with them. The people are an assumption."
   },
   {
    "label": "Lab table read at",
-   "value": "2026-12-31T01:49:49+00:00"
+   "value": "2026-12-31T12:12:08+00:00"
   }
  ]
 }

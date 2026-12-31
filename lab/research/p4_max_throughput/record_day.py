@@ -117,7 +117,8 @@ def follow(db: str, out: str) -> None:
 SCORE = ("charge_wait", "wash_wait", "bay_wait", "any_wait_within_30_pct", "over_30", "never_plugged", "visits", "visits_per_car", "departures", "washes",
          "gate_to_ready", "hours_pct", "rider_hours_met_pct", "met_of_all_riders_pct", "posts_charging", "charges", "kwh_per_car", "miles_per_car", "battery_stock_pct", "why",
          "emptiest_at_gate_pct", "towed_or_stranded", "left_short", "left_with_work_open", "most_resting_elsewhere", "most_inside", "from", "to",
-         "pass", "fails_on", "rules", "left_with_one_or_two_small_codes_open", "most_resting_elsewhere_day", "most_resting_elsewhere_night", "most_parked_in_the_city_day", "most_parked_in_the_city_night", "longest_out_h", "cars_not_seen")
+         "pass", "fails_on", "rules", "left_with_one_or_two_small_codes_open", "most_resting_elsewhere_day", "most_resting_elsewhere_night", "most_parked_in_the_city_day", "most_parked_in_the_city_night", "longest_out_h", "cars_not_seen",
+         "faults", "reports", "left_with_a_fault_open")
 
 
 def pack(src: str, name: str, scores: str, start: str | None, hours: float, out: str) -> None:

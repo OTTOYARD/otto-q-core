@@ -78,6 +78,12 @@
 --   steps keep such a car away before them. Two bays cannot keep up with so many faults: 13 of the 26 were repaired, and
 --   then charged, by the end of the day. One more stood in a bay, and 12 in line, off the road and off the chargers.
 --
+-- And on one plain day of today's engine with Chase's rules on (0872, 0874, 0875, 0884, 0885 and the line of 0896; run
+--   2fd0b888-5bba-4bef-8847-2e9d09f3f67d, 116 cars): the car that began the day with P0AA6 was called at 6:01 PM and at
+--   the gate at 7:12 PM. Without this file it was on a charger in that minute with the fault open, although a service bay
+--   stood empty, and in the bay 67 minutes after the gate. From the same start with this switch, 0878 and 0891 on as well
+--   it was in the bay 1 minute after the gate and charged after its repair.
+--
 -- §3 WHAT IT DOES NOT DO. It does not end a charge that is under way when the code comes, and it does not move a car that
 --   stands on a post already. In the twin no code comes to a car in the depot. At a real depot ending the charge is the
 --   work of the car's battery and the charger, and the car is not plugged in again before its repair. It does not say

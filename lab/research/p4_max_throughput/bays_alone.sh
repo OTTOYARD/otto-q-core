@@ -26,13 +26,17 @@ all "both, and every day alike (the calculation until 2026-12-30)" change=0 coll
 all "a Saturday alone" only=5
 all "a repair takes 90 minutes on average, not 75" repair_longer=1.2
 all "every job takes a tenth longer" longer=1.1
+SIZES="200 250 300 350 400 450 500 550 600"
 all "every job takes a quarter longer" longer=1.25
 all "one repair in ten takes 6 hours longer" slow_repair=0.1
+SIZES="350 400 450 500 550 600"
 all "nobody knows how long a repair will take" blind=1
 all "repairs a quarter more often" serious=0.0083 repair=0.0038
+SIZES="200 250 300 350 400 450 500 550 600"
 all "repairs twice as often" serious=0.0132 repair=0.0061
 all "half as many faults again" serious=0.0099 small=0.0146
 all "twice as many faults" serious=0.0132 small=0.0194
+SIZES="350 400 450 500 550 600"
 all "no small fault needs a bay" small=0
 all "a finished car stands 3.4 hours, not 2" stand=3.4
 all "the technician passes every repair" redo=0

@@ -181,6 +181,7 @@ class Rules:
     session_fault: float = 0.035        # charges that stop early; the car goes back to the front of the line (the engine's days: 3.1 to 3.7%)
     # the car
     target: float = 100.0               # charge to
+    ipace_target: float = 0.0           # the I-PACEs charge to this much at most (0: as every car). Jaguar's recall of 2026 asks for 90 until its final repair (NHTSA 26V-067)
     battery_holds: float = 1.0          # what each battery still holds of what it held when new. The twin's cars are 88 to 100% healthy, 96% on average, but there that only slows the charge (both programs have it): each holds as much as a new one
     accessory_kw: float = 1.0           # self-driving computer and sensors, always on
     traction: float = 1.0               # scales the energy a mile
@@ -337,6 +338,7 @@ def _play(r: Rules, line: bool = False, end: bool = False) -> tuple:
     rng = np.random.default_rng(r.seed)
     begin = json.load(open(r.start))["cars"] if r.start else None
     names = list(MODELS)
+    full = np.array([min(r.target, r.ipace_target) if r.ipace_target and "I-Pace" in k else r.target for k in names], float)      # each model's charge limit
     if begin:
         n = len(begin)
         model = np.array([names.index(model_of(x)) for x in begin], np.int32)
@@ -350,7 +352,7 @@ def _play(r: Rules, line: bool = False, end: bool = False) -> tuple:
         rng.shuffle(model)
         soc = rng.uniform(r.call_at + 3, r.target, n)      # spread over the cycle, not all full at once
         st = np.where(rng.random(n) < r.peak * RIDERS[6], 0, 10).astype(np.int32)
-        soc = np.where(st == 10, r.target, soc)            # a parked car is a finished car
+        soc = np.minimum(np.where(st == 10, r.target, soc), full[model])      # a parked car is a finished car
         left = -rng.uniform(0, 12 * 60, n)
         washed = -rng.uniform(0, r.wash_every_days * 1440, n)
     p = np.array([float(getattr(r, k)) for k in NUMBERS])
@@ -369,7 +371,7 @@ def _play(r: Rules, line: bool = False, end: bool = False) -> tuple:
     wx, burn = np.array(wxs + wxs[-1:], float), np.array(burns + burns[-1:], float)
     final = np.zeros((n, 7)) if end else None
     dirt0 = np.array([[x["soil"], x["soil_rate"], 60 * x.get("wash_h", 0), x.get("use", 0), x.get("speed", 0)] for x in begin], float) if begin and all("soil" in x for x in begin) else None      # the engine's own cars: as dirty as they were, each with its own time between washes, its own thirst and its own charging speed
-    k = lib().fast_run(d(p), n, len(names), d(table), d(cap), i32(model), d(riders), d(air), d(slow), d(warm), d(wx), d(burn), d(np.array(dirt + dirt[-1:], float)), d(soc), i32(st), d(left), d(washed), d(v), room,
+    k = lib().fast_run(d(p), n, len(names), d(table), d(np.concatenate([cap, full])), i32(model), d(riders), d(air), d(slow), d(warm), d(wx), d(burn), d(np.array(dirt + dirt[-1:], float)), d(soc), i32(st), d(left), d(washed), d(v), room,
                        d(hours), d(states), d(tot), d(trace) if line else None, d(final) if end else None, d(dirt0) if dirt0 is not None else None)
     return n, v[:k], hours, states, tot, trace, final, [names[m] for m in model]
 

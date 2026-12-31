@@ -32,21 +32,24 @@
 --
 --   6. A bay needs 3 minutes to change cars: one out, the next one in and lifted. The twin gave it none (69 of 73 changes on three days took 0 or 1 minute). Assumed.
 --
--- What they are worth: bays_alone.c plays the two bays alone over 2,000 days, with the engine's own rates of repairs and small trouble codes, repairs of 30 to 119
+-- What they are worth: bays_alone.c plays the two bays alone over 20,000 days, with the engine's own rates of repairs and trouble codes, repairs of 30 to 119
 -- minutes of which 8 in 100 are done twice, the worn tires of p4_upkeep.sql, a collision for one car in 700 a day, 3 minutes to change cars in a bay, and the riders
 -- of each day of the week (sweeps/bays_alone.txt has every run). Of the jobs that come by themselves, this many in 100 wait over 30 minutes:
---     cars                                                        350   400   450   500   550   600   650
---     upkeep only when it is due, charge first                   13.4  18.3  23.5  28.7  34.1  41.9  49.5
---     the timetable, charge first                                 5.0   6.8   8.3  11.0  12.7  16.1  19.4
---     the timetable and an empty bay first (here)                 2.2   2.9   4.0   5.6   7.4   9.0  11.9
---     the same, and the third small code by appointment           1.4   2.1   2.3   3.5   4.1   5.0   6.5
--- So by the pass mark (95 in 100 within 30 minutes) two bays hold to about 480 cars, and the chargers to 450. The margin is thin, and what makes it is assumed: the
--- length of a repair, and technicians day and night. At 450 cars 4.0 in 100 wait. It is 7.8 if a repair takes 90 minutes on average and not 75, 6.2 if every job
--- takes a tenth longer, 13.9 if one repair in ten takes 6 hours more, and 9.1 if repairs come twice as often. With technicians from 6 AM to 10 PM only 20.8 in 100
--- wait at 150 cars already. A third bay leaves much more room: 0.8 in 100 at 600 cars.
--- THE FIGURES ABOVE ARE THOSE OF RULES 10, under which one or two small codes stayed open and a third called the car. Since rules 11 (p4_codes.sql) every fault
--- calls its car at once, and only those that need hands on the car take a bay: then 4.6 in 100 wait at 450 cars, and two bays hold to about 470. If every fault took
--- a bay they would hold to about 260, and if every code did, the messages too, to under 200. bays_alone.txt is being played again under rules 11.
+--     cars                                                        250   300   350   400   450   500   550   600
+--     upkeep only when it is due, charge first                         10.3  14.2  18.8  23.7  29.7  36.3  43.5
+--     the timetable, charge first                                       4.1   5.6   7.6   9.5  11.6  14.3  17.1
+--     the timetable and an empty bay first (here)                       1.6   2.3   3.3   4.5   6.0   7.9  10.0
+--     the same, and every fault put right in a bay                4.2   7.0  11.0  16.3  23.3                  
+--     the same, and every code, the messages too                 10.6  18.2  28.2  42.0 100.0                  
+--     one or two small codes may stay open (until rules 10)             1.4   2.1   3.0   4.1   5.5   7.2   9.0
+-- So by the pass mark (95 in 100 within 30 minutes) two bays hold to about 470 cars, and the chargers to 450. The margin is thin, and what makes it is assumed: the
+-- length of a repair, and technicians day and night. At 450 cars 4.5 in 100 wait. It is 8.0 if a repair takes 90 minutes on average and not 75, 6.5 if every job
+-- takes a tenth longer, 14.9 if one repair in ten takes 6 hours more, and 10.9 if repairs come twice as often. With technicians from 6 AM to 10 PM only 21.1 in 100
+-- wait at 150 cars already. More jobs come on a Saturday: there 6.0 in 100 wait at 450 cars, and the two bays hold to about 420. A third bay leaves much more room:
+-- 0.9 in 100 at 600 cars.
+-- What decides is where a fault is put right (p4_codes.sql). Every fault calls its car at once, and here only those that need hands on the car take a bay. If every
+-- fault took one, two bays would hold to about 260 cars, and if every code did, the messages too, to 190. The sorting is ours until a car maker gives its own
+-- (TO_PRODUCTION.md, row 12). A blank is a size that was not played, or one at which the bays cannot keep up.
 
 -- the cars whose set of wheels a technician rolled over to the other bay (p4_racks.sql)
 DO $lab_only$ BEGIN IF current_database() !~ '^ottoq_cap_' THEN RAISE EXCEPTION 'LAB ONLY: this file runs on a lab copy (ottoq_cap_...), not on %', current_database(); END IF; END $lab_only$;

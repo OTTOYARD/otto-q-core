@@ -19,7 +19,7 @@
    "Wednesday": 672,
    "Thursday": 672,
    "Friday": 670,
-   "Saturday": 657,
+   "Saturday": 664,
    "Sunday": 672,
    "of": 672,
    "meets the standard": "yes"
@@ -30,21 +30,21 @@
    "Tuesday": 672,
    "Wednesday": 672,
    "Thursday": 672,
-   "Friday": 666,
-   "Saturday": 643,
-   "Sunday": 669,
+   "Friday": 664,
+   "Saturday": 642,
+   "Sunday": 671,
    "of": 672,
    "meets the standard": "yes"
   },
   {
    "cars": 475,
    "Monday": 672,
-   "Tuesday": 671,
+   "Tuesday": 672,
    "Wednesday": 671,
-   "Thursday": 671,
-   "Friday": 648,
-   "Saturday": 578,
-   "Sunday": 657,
+   "Thursday": 670,
+   "Friday": 632,
+   "Saturday": 573,
+   "Sunday": 660,
    "of": 672,
    "meets the standard": "no"
   },
@@ -53,10 +53,10 @@
    "Monday": 48,
    "Tuesday": 47,
    "Wednesday": 47,
-   "Thursday": 45,
-   "Friday": 35,
-   "Saturday": 28,
-   "Sunday": 44,
+   "Thursday": 48,
+   "Friday": 29,
+   "Saturday": 18,
+   "Sunday": 38,
    "of": 48,
    "meets the standard": "no"
   },
@@ -64,11 +64,11 @@
    "cars": 525,
    "Monday": 48,
    "Tuesday": 47,
-   "Wednesday": 47,
-   "Thursday": 39,
-   "Friday": 4,
-   "Saturday": 2,
-   "Sunday": 10,
+   "Wednesday": 46,
+   "Thursday": 35,
+   "Friday": 2,
+   "Saturday": 0,
+   "Sunday": 6,
    "of": 48,
    "meets the standard": "no"
   }
@@ -80,7 +80,7 @@
   },
   {
    "label": "Lab table read at",
-   "value": "2026-12-31T01:49:49+00:00"
+   "value": "2026-12-31T12:12:08+00:00"
   }
  ]
 }

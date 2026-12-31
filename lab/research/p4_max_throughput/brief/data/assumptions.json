@@ -22,15 +22,15 @@
   },
   {
    "no": 6,
-   "assumption": "A car also comes home when its sensors are dirty, after a rider's report, or with a fault. That can be at any battery, and the car charges on the same visit."
+   "assumption": "A car also comes home when its sensors are dirty, when a rider or the cabin camera reports a mess, or with a fault. That can be at any battery, and the car charges on the same visit."
   },
   {
    "no": 7,
-   "assumption": "The twin calls a car for a sensor clean at 35% dirt. Before a rush for the chargers, a car can come at 25% dirt. With 450 cars that is about 145 visits a day. So each car comes for a clean about once in 3 days. Each visit cleans the sensors."
+   "assumption": "The twin calls a car for a sensor clean at 35% dirt. Before a rush for the chargers, a car can come at 25% dirt. With 450 cars that is about 143 visits a day. So each car comes for a clean about once in 3 days. Each visit cleans the sensors."
   },
   {
    "no": 8,
-   "assumption": "Rain does not dirty the sensors in these days. The twin has a rule for that, but a fault stops it. If rain sends cars home, a wet day holds far fewer cars."
+   "assumption": "Rain does not dirty the sensors in these days. The twin has a rule for that, but an error in its program stops it. If rain sends cars home, a wet day holds far fewer cars."
   },
   {
    "no": 9,
@@ -50,7 +50,7 @@
   },
   {
    "no": 13,
-   "assumption": "The drive home comes before the 30 minutes. It takes 25 minutes on average, and 9 to 50 for 90 of 100 cars."
+   "assumption": "The drive home comes before the 30 minutes. It takes 24 minutes on average, and 8 to 49 for 90 of 100 cars."
   },
   {
    "no": 14,
@@ -86,7 +86,7 @@
   },
   {
    "no": 22,
-   "assumption": "A car is washed about every third day, on a visit that it makes anyway. A wash takes 6.5 minutes. If a wash comes due while the car is out, the car gets it on its next visit. That time does not count as a wait. Counted from the minute it falls due, 50 of 100 washes start within 30 minutes."
+   "assumption": "A car is washed about every third day, on a visit that it makes anyway. A wash takes 6.5 minutes. If a wash comes due while the car is out, the car gets it on its next visit. That time does not count as a wait. Counted from the minute it falls due, 51 of 100 washes start within 30 minutes."
   },
   {
    "no": 23,
@@ -114,26 +114,38 @@
   },
   {
    "no": 29,
-   "assumption": "A third small trouble code calls a car to a service bay at once. A car with 1 or 2 small codes keeps its work, as in the live twin."
+   "assumption": "Each fault calls its car home at once, and no car leaves the depot with one. On the full twin's days each car had a fault about once in 3 weeks, with the breakdowns. Nobody publishes a real rate."
   },
   {
    "no": 30,
-   "assumption": "A repair takes 30 to 119 minutes, and 8 of 100 are done twice. A calibration takes 60 minutes and maintenance 40. 1 car in 5 also gets new brakes then, for 90 minutes more. A service bay needs 3 minutes to change cars."
+   "assumption": "About half of the faults end at the charger: the robot cleans a lens, the system starts again, or a technician looks at the car. The others need a service bay."
   },
   {
    "no": 31,
-   "assumption": "Technicians and parts are there day and night."
+   "assumption": "A message is not a fault, for example a software update that waits. It calls no car home. Its work is done on the next visit."
   },
   {
    "no": 32,
-   "assumption": "The time for a car to send its driving data is not in these days."
+   "assumption": "Riders report 3 of 100 cars a day as dirty, and the cabin camera finds as many more. Each of these cars comes home at once. Both rates are assumptions."
   },
   {
    "no": 33,
-   "assumption": "A car that leaves can take a rider at once. The minutes of the drive back to the riders do not count. With 11 to 12 minutes for it after each visit, and no delays, the most is 425 cars."
+   "assumption": "A repair takes 30 to 119 minutes, and 8 of 100 are done twice. A calibration takes 60 minutes and maintenance 40. 1 car in 5 also gets new brakes then, for 90 minutes more. A service bay needs 3 minutes to change cars."
   },
   {
    "no": 34,
+   "assumption": "Technicians and parts are there day and night."
+  },
+  {
+   "no": 35,
+   "assumption": "The time for a car to send its driving data is not in these days."
+  },
+  {
+   "no": 36,
+   "assumption": "A car that leaves can take a rider at once. The minutes of the drive back to the riders do not count. With 11 to 12 minutes for it after each visit, and no delays, the most is 425 cars."
+  },
+  {
+   "no": 37,
    "assumption": "Cars never block one another inside the depot, and there is no line at the gate itself."
   }
  ],
@@ -144,7 +156,7 @@
   },
   {
    "label": "Lab table read at",
-   "value": "2026-12-31T01:49:49+00:00"
+   "value": "2026-12-31T12:12:08+00:00"
   }
  ]
 }

@@ -7,9 +7,9 @@
 -- WHY (CLAUDE.md rules 9 and 15). The hour of a repair cannot be chosen, the hour of upkeep can. Today maintenance and
 --   calibration are done on the visit on which they fall due, whatever the two service bays are doing, so upkeep and
 --   broken cars meet at the bays, and a maintenance and a calibration a few days apart are two visits. In the calculation
---   of the two bays alone (lab/research/p4_max_throughput, bays_alone.c, 2,000 days a line, every car charging first) 9.4
---   in 100 waits for a service bay pass 30 minutes at 450 cars when upkeep is done ahead, and 23.6 when it is not; at 300
---   cars 4.1 and 9.9.
+--   of the two bays alone (lab/research/p4_max_throughput, bays_alone.c, 20,000 days a line, every car charging first)
+--   9.5 in 100 waits for a service bay pass 30 minutes at 450 cars when upkeep is done ahead, and 23.7 when it is not; at
+--   300 cars 4.1 and 10.3.
 --
 -- §1 WHAT THIS DOES, with the switch upkeep_by_timetable at 1 and service_bay_stay_by_work (0878) at 1.
 --   (a) Together. When maintenance, calibration or the tire rotation is due on a visit, maintenance and calibration that

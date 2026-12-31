@@ -32,8 +32,8 @@
 --      July 600 cars 1 in 16, then 24 in 24; January 450 1 in 24, then 24 in 24; Saturday 550 (at 15 and 30) 22, then 24. The average wait goes from 3 to 5 minutes.
 --      Until rules 8 that hour counted for every car, with a rush ahead or not, so nearly every car came home at about 17% battery and none waited for its
 --      10%. From rules 9 it counts only for a car that the plan had to move forward (lab_ahead_rush_only 1). Fast model, 144 mild weeks: 450 cars by the old
---      way (25% battery at most), 450 cars by this one, 275 cars if no car is ever called early, 375 cars if none is for its sensors. At 450 cars 120 calls a
---      day are for a low battery, at 11% on average, and 178 for a rush ahead, at 17%.
+--      way (25% battery at most), 450 cars by this one, 300 cars if no car is ever called early, 375 cars if none is for its sensors. At 450 cars 123 calls a
+--      day are for a low battery, at 11% on average, and 167 for a rush ahead, at 17%.
 -- Calls for a fault, a rider's report, lost contact, a due service or sensors that are due stay the engine's own. The engine's
 -- battery line and wash wave no longer call anybody; nor does its night wave in a run with the dial overnight_recall_enabled = 0.
 -- Its critical-battery call stays as a net under this one, and so does its fixed timer, at 48 hours (timer_backstop_min = 2880).

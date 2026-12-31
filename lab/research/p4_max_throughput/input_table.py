@@ -4,8 +4,8 @@
 Usage: python3 -I input_table.py [--out-dir .]      writes inputs.md and inputs.json
 
 No fleet size here is typed. The last column is read from sweep.py's files (the fast model: 48 weeks for each size around the limit,
-144 for the rules on early calls) and from the calculation of the two service bays (sweeps/bays_alone.txt). It says which inputs matter. A what-if whose sweep has not
-been played is left out and named on the screen. "Measured" values come from input_sheet.json, what cars and stations did on a finished day of the full twin.
+144 for a size that the 48 leave open and for the rules on early calls) and from the calculation of the two service bays (sweeps/bays_alone.txt). It says which inputs matter. A what-if whose sweep has not
+been played is left out and named on the screen. "Measured" values come from input_sheet.json, what cars and stations did on the finished days of the full twin.
 """
 from __future__ import annotations
 
@@ -25,9 +25,10 @@ ROWS = [
      "More than 7 million miles a week on more than 7,000 Waymo cars, [December 2026](https://evxl.co/2026/12/23/waymo-2026-15-cities-7000-vehicles-925000-weekly-rides/)",
      "Published, but the division is ours. Cars in California drive about 208", [(f"{m} on a midweek day", "miles", f"{m} miles a car a day on a midweek day") for m in (100, 125, 157, 172, 208)]),
     ("The mix of cars", "copies of the live twin's 116 cars. With 450 cars: 41% Waymo (about half Ojai, half I-PACE), 27% Tesla (most of them Model Y), 27% Zoox, 5% Lucid Gravity", "the twin", "No operator has this mix",
-     [("half Ojai, half I-PACE", "mix", "half Ojai, half I-PACE (Waymo)"), ("all I-PACE", "mix", "all I-PACE"), ("all I-PACE, and called before a rush at 30% battery at most, not 20%", "mix", "all I-PACE, called before a rush at 30%"), ("all Ojai", "mix", "all Ojai"), ("all Model Y", "mix", "all Model Y"), ("all Zoox", "mix", "all Zoox"),
+     [("half Ojai, half I-PACE", "mix", "half Ojai, half I-PACE (Waymo)"), ("all I-PACE", "mix", "all I-PACE"), ("all I-PACE, and called before a rush at 30% battery at most, not 20%", "mix", "all I-PACE, called before a rush at 30%"), ("all I-PACE, charged to 90% at most", "mix", "all I-PACE, charged to 90%"), ("half Ojai, half I-PACE, the I-PACEs to 90%", "mix", "half Ojai, half I-PACE (Waymo), the I-PACEs charged to 90%"), ("all Ojai", "mix", "all Ojai"), ("all Model Y", "mix", "all Model Y"), ("all Zoox", "mix", "all Zoox"),
       ("all Cybercab, with the 48 kWh battery and about 0.24 kWh a mile in all", "mix", "all Cybercab (48 kWh, 0.10 kWh a mile to move, 0.5 kW computer)")]),
-    ("How full a car is charged", "100%", "Chase, 2026-09-27", "His to set. Owners' contracts allow 80 to 100%", [("90%", "target", "charge to 90%"), ("80%", "target", "charge to 80%")]),
+    ("How full a car is charged", "100%", "Chase, 2026-09-27", "His to set. Owners' contracts allow 80 to 100%. Jaguar asks for 90% at most on the I-PACE of 2020 and 2021 until its recall is repaired ([NHTSA 26V-067](https://static.nhtsa.gov/odi/rcl/2026/RCAK-26V067-3237.pdf), February 2026)",
+     [("90%", "target", "charge to 90%"), ("80%", "target", "charge to 80%"), ("90% for the I-PACEs alone", "mix", "lab mix, the I-PACEs charged to 90%")]),
     ("Minutes on a charger", "{charge} ({measured}), each model by its own curve", "the twin's own charging curves", "The last 20% of an I-PACE, 52 minutes here, is the least sure: nobody has published a measurement, and finding R-20 reads the public models as about 2 hours. The top speeds of the Ojai (200 kW) and of the Zoox (100 kW) are assumptions. "
      "{same_charge}{slower}", [("that last 20% in 74 minutes", "mix", "lab mix, the I-PACE's last 20% in 74 min, not 52"), ("in 2 hours, as finding R-20 has it", "mix", "lab mix, the I-PACE's last 20% in 120 min")]),
     ("How much a battery still holds", "as much as a new one. The twin's batteries are 88 to 100% healthy, 96% on average, and that only slows their charge", "the twin, which does not take it from the range of a car (`TO_PRODUCTION.md`, part 2)",
@@ -47,7 +48,7 @@ ROWS = [
     ("What heat does to a charge", "5% longer at 40 °C", "eight cars measured by U.S. national laboratories ([six at Argonne](https://www.osti.gov/servlets/purl/2572891), [two at NREL](https://www.osti.gov/servlets/purl/3013242)): 4% on average", "Good. The twin's own rule, twice as long at 40 °C, is not used here (finding G186)", []),
     ("When riders ask for cars", "the hours of a month of 7.0 million trips in Chicago, for each day of the week", "the city's open data (`ridehail/demand_shape.py`)", "Good for the shape. Nashville's own is not public",
      [("riders counted by their hours, not by their trips", "inputs", "riders counted by their hours, not their trips")]),
-    ("Riders at the busiest hour", "ask for 90% of the fleet at one time", "the twin's setting", "An assumption", [("80% (each car then drives as many miles a day in fewer hours, and 450 miss by one Saturday of 48)", "inputs", "riders ask for 80% of the fleet at the peak, not 90%")]),
+    ("Riders at the busiest hour", "ask for 90% of the fleet at one time", "the twin's setting", "An assumption", [("80% (each car then drives as many miles a day in fewer hours)", "inputs", "riders ask for 80% of the fleet at the peak, not 90%")]),
     ("The battery at which a car comes home to charge", "near 10%, except before a rush (next row). {called}", "Chase, 2026-12-29", "His rule, as the lab reads it: near 5% at the gate, so a call near 10%", []),
     ("Calls before a rush for the chargers", "at 20% battery or less, and only when the day's plan, which keeps 3 chargers free, moves the car's charge forward. {early}", "a rule of these lab files", "**Chase's to decide**: he also said that a car at 20 or 30% should still be out earning",
      [("never", "limit", "0"), ("at 15% or less", "limit", "15"), ("at 25% or less", "limit", "25"), ("at 35% or less", "limit", "35"), ("at 25% or less, and up to an hour early whenever a charger is open", "limit", "25 an hour early")]),
@@ -68,12 +69,12 @@ ROWS = [
      [("none out for repair (3 of 100 charges still break off)", "inputs", "no charger ever down"), ("3 at a time", "inputs", "3 chargers down, not 1.4")]),
     ("A wash", "6.5 minutes, about every third day, on a visit that the car makes anyway", "the twin's wash program. Chase's rule is every third night. Here it is every third day, at any hour", "**Chase's to confirm**. The minutes are a maker's kind of figure. A wash that falls due while the car is out waits for its next visit",
      [("a due wash calls the car home at that minute", "kind", "a car whose wash is due"), ("... and the car may come ahead of time, while chargers and wash bays have room", "kind", "and before that, while chargers"), ("10 minutes", "inputs", "10 min a wash, not 6.5"), ("every day", "inputs", "wash every day, not every third")]),
-    ("Riders' reports of a dirty car", "3 of 100 cars a day", "the twin's setting. No published figure found, only the fees are public", "An assumption", [("10 of 100", "inputs", "rider reports 10% a day, not 3")]),
-    ("Repairs, tires and trouble codes", "{jobs}. A bay needs 3 minutes to change cars. A car with one or two small codes works on, and the third calls it at once", "the engine's fault rates and job minutes. Upkeep once in 90 days is Chase's rule", "An assumption, with technicians and parts there day and night",
-     [("what the chargers and the wash bays hold with twice the repairs", "inputs", "twice the repairs"), ("the two bays alone, as they are", "bays", "The rules here"), ("... a repair takes 90 minutes on average, not 75", "bays", "a repair takes 90 minutes"), ("... every job a tenth longer", "bays", "every job takes a tenth longer"),
+    ("A car that is known to be dirty", "riders report 3 of 100 cars a day, and the cabin camera finds as many more. Each comes home at once", "the first is the twin's setting, the second is ours. No published figure found, only the fees are public", "An assumption", [("10 of 100 by riders", "inputs", "riders report 10% of the cars a day as dirty"), ("no camera looks for dirt", "inputs", "no camera looks for dirt")]),
+    ("Faults, repairs and tires", "{jobs}. One open fault calls its car home. A lens is cleaned, a system restarted and a door looked at while the car charges, and the rest takes a service bay. A bay needs 3 minutes to change cars", "one fault is enough: Chase, 2026-12-30. The rates and the job minutes are the engine's, and the sorting of its 22 codes is the lab's (`p4_codes.sql`). Upkeep once in 90 days is Chase's rule", "An assumption, with technicians and parts there day and night. **To ask**: the car maker's own list of codes",
+     [("what the chargers and the wash bays hold with twice the repairs", "inputs", "twice the repairs"), ("... when each message calls the car home too", "inputs", "every message calls the car home too"), ("... when a car works on with one or two small codes, as in the live twin", "inputs", "a car works on with 1 or 2 small error codes"),
+      ("the two bays alone, as they are", "bays", "The rules here"), ("... a repair takes 90 minutes on average, not 75", "bays", "a repair takes 90 minutes"), ("... every job a tenth longer", "bays", "every job takes a tenth longer"),
       ("... repairs twice as often", "bays", "repairs twice as often"), ("... one repair in ten 6 hours longer", "bays", "one repair in ten"), ("... technicians from 6 AM to 10 PM only", "bays", "technicians only from"),
-      ("... a third small trouble code sends no car to a bay", "bays", "a third small trouble code sends no car"), ("... it comes when a bay is open for it, after 4 hours at most", "bays", "A third small trouble code by appointment"),
-      ("... every small code is repaired before the car leaves", "bays", "No car leaves with a trouble code open"), ("... every moderate one is", "bays", "Only the moderate codes"), ("... one bay shut", "bays", "one bay is shut"), ("... a third bay", "bays", "a third bay")]),
+      ("... every fault takes a bay", "bays", "Every fault is put right in a service bay"), ("... every code does, the messages too", "bays", "Every code is, the messages too"), ("... one or two small codes may stay open and the third takes a bay, as in the live twin", "bays", "One or two small codes may stay open"), ("... one bay shut", "bays", "one bay is shut"), ("... a third bay", "bays", "a third bay")]),
     ("Data that a car must unload at the depot", "none", "no operator has said how much", "**To ask**", [(f"{m} minutes at the charger", "data", f"a car keeps its charger {m} minutes at least, to unload its data") for m in (45, 60, 90)]),
     ("Where cars rest when riders need few", "near the riders. The depot has places for 131", "a rule of these lab files", "**To arrange**: most of the fleet at night", []),
     ("The drive from the depot back to the riders", "its minutes are not counted: a car that leaves can take a rider at once. Its miles are in the day's, because the published miles have every mile in them", "a rule of the twin", "An assumption on the kind side. From the fast model's distances the drive back is 11 to 12 minutes a visit when nothing delays it",
@@ -85,7 +86,7 @@ ROWS = [
 
 
 def bay_marks(path: str, tops: dict) -> dict[str, int | None]:
-    """The calculation of the two bays: for each block of rules, the fleet at which 5 of 100 jobs wait over 30 minutes, on a straight line between two sizes, down to 10 cars."""
+    """The calculation of the two bays: for each block of rules, the fleet at which 5 of 100 jobs wait over 30 minutes, on a straight line between two sizes, to the nearest 10 cars."""
     out, name, rows = {}, None, []
 
     def close() -> None:
@@ -98,7 +99,7 @@ def bay_marks(path: str, tops: dict) -> dict[str, int | None]:
             return
         for (a, x), (b, y) in zip(rows, rows[1:]):
             if y > 5:
-                out[name] = int((a + (5 - x) / (y - x) * (b - a)) // 10 * 10)
+                out[name] = int((a + (5 - x) / (y - x) * (b - a)) / 10 + 0.5) * 10
                 return
         out[name] = None                                              # never late at the sizes played
     for line in open(path):
@@ -167,9 +168,9 @@ def main() -> None:
     # a day of the two bays at the size that holds, and the chargers' highest quarter hour on the mild days of the full twin at their largest size
     here = files.get("weeks", {}).get("mild", {}).get("holds")
     for line in open(os.path.join(HERE, "sweeps", "bays_alone.txt")):
-        if m := re.match(rf"\s*{here} cars.*?ahead\s+([\d.]+).*?repairs ([\d.]+), third codes ([\d.]+), tires ([\d.]+)", line):
+        if m := re.match(rf"\s*{here} cars.*?ahead\s+([\d.]+).*?repairs ([\d.]+), small codes ([\d.]+), tires ([\d.]+)", line):
             up, rep, codes, tires = map(float, m.groups())
-            s["jobs"] = f"at {here} cars about {rep:g} repairs, {codes:g} cars with a third small trouble code, {tires:g} sets of tires and {up:.0f} upkeep jobs a day, by the calculation of the two bays"
+            s["jobs"] = f"at {here} cars about {rep:g} repairs of serious faults and {codes:g} of small ones, {tires:g} sets of tires and {up:.0f} upkeep jobs a day, by the calculation of the two bays"
             break
     edge = [x for x in load("edge").get("rows", []) if x["what"].startswith("every charge 3% longer")]
     pure = min({x["what"] for x in edge}, key=len, default=None)              # that alone, not with each car's own speed and energy use
@@ -191,10 +192,10 @@ def main() -> None:
         s["called"] = f"With {x['fleet']} cars, {low[0]:.0f} calls a day come near {low[2]:.0f}% (the fast model, a mild week)"
         s["early"] = f"With {x['fleet']} cars that is {early[0]:.0f} calls a day, at {early[2]:.0f}% in the middle, against {low[0]:.0f} near {low[2]:.0f}% (the fast model, a mild week)"
         s["sensors"] = f"With {x['fleet']} cars that is {dirty[0]:.0f} a day when due, at {dirty[2]:.0f}% battery in the middle, and {soon[0]:.0f} before a rush, at {soon[2]:.0f}% (the fast model, a mild week)"
-    # the days that the measured values are from: the last day of each run that input_sheet.py read
+    # the days that the measured values are from: every whole day of the runs that input_sheet.py read
     order, days = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"), {}
     for d in sheet.get("days", []):
-        hits = [(order.index(x["day"]), k["kind"].split()[0], x["fleet"]) for k in table.get("days", []) for x in k["levels"] if x["run"] == d["run"]]
+        hits = [(order.index(x["day"]), k["kind"].split()[0], x["fleet"]) for k in table.get("days", []) for x in k["levels"] if x["run"] == d["run"] and x["day"] == d["day"]]
         if hits:
             day, kind, fleet = max(hits)
             days[kind, order[day], fleet] = days.get((kind, order[day], fleet), 0) + 1
@@ -203,7 +204,7 @@ def main() -> None:
             raise SystemExit("input_sheet.json has a day that capacity.json does not know: build the table first")
         one = {day for _, day, _ in days}
         s["measured"] = f"the full twin, {len(sheet['days'])} {one.pop() + 's' if len(one) == 1 else 'days'}"
-        named = [f"{n} {kind} {day}{'s' if n > 1 else ''} with {fleet} cars" for (kind, day, fleet), n in days.items()]
+        named = [f"{n} {kind} {day}{'s' if n > 1 else ''} with {fleet} cars" for (kind, day, fleet), n in sorted(days.items(), key=lambda kv: (-kv[0][2], order.index(kv[0][1])))]
     p = os.path.join(HERE, "parts.json")          # the two programs part by part, on the days of the table (compare_parts.py)
     g = json.load(open(p))["together"] if os.path.exists(p) else None
     s["same_charge"] = f"The two programs agree on the charge: from the plug-in on, {g['charges']:,} charges of {g['days']:g} days of the full twin took {g['charge_ratio']:.2f} times the fast model's minutes for the same car, battery and air. " if g else ""
@@ -219,8 +220,8 @@ def main() -> None:
     json.dump(doc, open(os.path.join(a.out_dir, "inputs.json"), "w"), indent=1, ensure_ascii=False)
     with open(os.path.join(a.out_dir, "inputs.md"), "w") as f:
         f.write("# What the simulated days stand on\n\nMade by `input_table.py` from the sweeps. The last column says how many cars the depot would hold in a mild week if that one input is something else, "
-                f"all others as they are. With the inputs here it is **{base} cars**. These sizes are from the fast model alone: 48 weeks for each size, in steps of 25, so a difference of 25 may be chance. They say which inputs matter. "
-                "These rows differ. A week in July or January, a worn battery, the rules on early calls, the daily check, the drive back, due washes that call a car and dirt that stays have 144 weeks for each size at their edge. The rows on the two service bays are a calculation of 2,000 days that leaves the chargers out. "
+                f"all others as they are. With the inputs here it is **{base} cars**. These sizes are from the fast model alone: 48 weeks for each size, 144 where the 48 leave it open, in steps of 25, so a difference of 25 may be chance. They say which inputs matter. "
+                "These rows differ. A week in July or January, a worn battery, the rules on early calls, the daily check, the drive back, due washes that call a car and dirt that stays have 144 weeks for each size at their edge. The rows on the two service bays are a calculation of " + f"{table['bays']['days']:,}" + " days that leaves the chargers out. "
                 + cold + (f"\"{s['measured'][0].upper() + s['measured'][1:]}\" stands for {', '.join(named[:-1])} and {named[-1]}. " if sheet and len(named) > 1 else "") +
                 "The sizes to quote are in `capacity.md`.\n\n| input | in these days | from | how sure | cars, if it is something else |\n|---|---|---|---|---|\n")
         for r in rows:

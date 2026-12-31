@@ -18,11 +18,11 @@ Usage: python3 sweep.py <name> [name ...]     THREADS=2 for two at a time. Write
   year         18 Nashville years, day after day, by fleet size;   year_measured_heat: the same days with the cabin's heat as measured on two standing cars, for four sizes
   policy       what each habit of OTTO-Q's planner is worth over mild weeks
   target       the same weeks with cars charged to 90% and to 80%
-  inputs       one input at a time set to another value;   miles, mix, january, data: the same for miles a day, the kinds of car, the cold and unloading data
+  inputs       one input at a time set to another value;   miles, mix, january, data: the same for miles a day, the kinds of car, the cold and unloading data. 48 weeks a size, and 144 for a size that the 48 leave open
   surge        10 to 80 cars called home in the same minute, and an evening without a transformer, by fleet size
   limit        the sizes at the edge again, 144 weeks each: only the rule for calling a car home before it is near 10% changes
   ways         the other ways of calling a car home at their own edges, over the same 144 weeks
-  all_weeks    the sizes at the edge on all 672 mild weeks that were drawn to judge them, 336 of them by two independent reviewers: each set by itself and all together, and every day that was missed
+  all_weeks    the sizes at the edge on all 672 mild weeks that were drawn to judge them, 336 of them by two separate checks inside this project: each set by itself and all together, and every day that was missed
   kind         three things that the twin leaves out or takes the easy way, turned around: the drive back to the riders, due washes that call no car, dirt that dries off a parked car
   edge         the sizes at the edge again, the same 144 weeks: only the charge changes (each car its own charging speed and thirst; 3% longer; a quicker change of cars)
   seasons      July and January at the sizes around the edge, 96 weeks more
@@ -137,11 +137,17 @@ def largest(rows) -> int:
     return best
 
 
-def climb(kw: dict, start: int, pool, season: str = "mild", runs: int = 2, days: int = 84, step: int = 25, seeds=()) -> list[dict]:
-    """Sizes a step apart around the limit: up while they hold, down until one does, and one more below it. 2 runs are 24 weeks, 4 runs the 48 weeks of `weeks`. `seeds` names the runs instead."""
+def climb(kw: dict, start: int, pool, season: str = "mild", runs: int = 2, days: int = 84, step: int = 25, seeds=(), more=()) -> list[dict]:
+    """Sizes a step apart around the limit: up while they hold, down until one does, and one more below it. 2 runs are 24 weeks, 4 runs the 48 weeks of `weeks`. `seeds` names the runs instead.
+    `more`: further runs for a size that the first ones leave open. With 48 weeks that is a size whose weakest day of the week holds 43 to 47 times, where the mark is 46."""
     rows, n = {}, start
+    one = lambda some: list(pool.map(chain, [(kw, n, season, s, days) for s in some]))
     while 50 <= n <= 1500:
-        x = rows[n] = together(list(pool.map(chain, [(kw, n, season, s, days) for s in seeds]))) if seeds else play(kw, [n], season, runs, days, pool)[0]
+        ys = one(seeds or [100 + s for s in range(runs)])
+        x = together(ys)
+        if more and 89 <= min(v["days_hold_pct"] for v in x["week"].values()) < 100:
+            x = together(ys + one(more))
+        rows[n] = x
         far = 4 * step if (x["days_hold_pct"] == 100 and x["wait_mean"] < 0.7) or x["days_hold_pct"] < 40 else 2 * step if x["days_hold_pct"] < 75 else step
         up = n + (far if x["holds"] else step)
         if x["holds"]:
@@ -193,7 +199,11 @@ INPUTS = {
 }
 MIX = {"half Ojai, half I-PACE (Waymo)": dict(mix="waymo"), "all I-PACE": dict(mix="ipace"), "all I-PACE, called before a rush at 30% at most, not 20%": dict(mix="ipace", ahead_max_battery=30.0), "all Ojai": dict(mix="ojai"), "all Model Y": dict(mix="modely"), "all Zoox": dict(mix="zoox"),
        "all Cybercab (48 kWh, 0.10 kWh a mile to move, 0.5 kW computer)": dict(mix="cybercab", kwh_mile=0.10, accessory_kw=0.5), "lab mix, the I-PACE's last 20% in 74 min, not 52": dict(mix="lab_slow_ipace"),
-       "lab mix, the I-PACE's last 20% in 120 min": dict(mix="lab_slowest_ipace")}
+       "lab mix, the I-PACE's last 20% in 120 min": dict(mix="lab_slowest_ipace"),
+       "lab mix, the I-PACEs charged to 90% at most": dict(ipace_target=90.0), "half Ojai, half I-PACE (Waymo), the I-PACEs charged to 90% at most": dict(mix="waymo", ipace_target=90.0), "all I-PACE, charged to 90% at most": dict(mix="ipace", ipace_target=90.0)}
+# Jaguar's recall of February 2026 covers I-PACEs of 2020 and 2021. Its letter to the owners of the 2021 cars with Waymo's driving system asks them to charge to 90% at most, and to charge and park outside, away from
+# structures, until a first software update is in. The update then holds the car at 90% until the final repair, which Jaguar does not have yet (NHTSA campaign 26V-067, letter of 2026-03-30,
+# https://static.nhtsa.gov/odi/rcl/2026/RIONL-26V067-8347.pdf, read 2026-12-31). The twin's I-PACEs are of 2023 to 2026: none of them is recalled. This is a what-if
 # the cabin's heat is the engine's formula, 0.15 kW a degree. Two cars held at 22 C while they stood still in the U.S. Department of Energy's cold chamber (Program Record of 12 September 2024, table 2,
 # https://www.energy.gov/sites/default/files/2024-10/Impact_of_Cold_Ambient_Temperature_on_BEV_Performance_v15_TechEditFinal_12Sep2024__0.pdf, read 2026-12-30) drew 1.8 and 2.9 kW at -7 C, 3.4 and 3.7 at
 # -18 C, and 0.4 or less for all else: 0.08 to 0.11 kW a degree. A car whose doors open all day needs more than that
@@ -331,7 +341,7 @@ ALL_WEEKS = {"weeks": range(100, 104), "limit": range(700, 708), "more": range(9
 
 def all_weeks(pool) -> dict:
     """The three sizes at the edge on every mild week that was drawn to judge them: the 48 weeks of `weeks`, the 96 that `limit` puts beside them (450 cars missed the mark on those 96 alone, by one Saturday), 192 more, 96 that
-    an independent reviewer drew after all of that, and 240 that a second one fixed before the first of them was played. Each set by itself and all together, with every day that was missed: the air, the share in time and the longest wait."""
+    a separate check inside this project drew after all of that, and 240 that a second check fixed before the first of them was played. Each set by itself and all together, with every day that was missed: the air, the share in time and the longest wait."""
     runs, rows = [(name, run) for name, some in ALL_WEEKS.items() for run in some], []
     for n in (425, 450, 475):
         got = list(pool.map(chain, [(dict(RULE), n, "mild", run, 84) for _, run in runs]))
@@ -510,7 +520,8 @@ def main() -> None:
                 season, start, arms = ARMS[name]
                 done = {}
                 for arm, kw in arms.items():
-                    rows = climb(kw, start, pool, season, runs=4, seeds=EDGE if season == "january" else ())      # the same 48 weeks as in `weeks`, and for January the 144 that judge it: so "base" gives the size of the table
+                    # the 48 weeks of `weeks`, and the 144 of EDGE for a size that the 48 leave open. In January all 144: so "base" gives the size of the table (the 48 alone gave 425 cars in a mild week, one Saturday short of 450)
+                    rows = climb(kw, start, pool, season, seeds=EDGE if season == "january" else EDGE[:4], more=EDGE[4:] if season == "mild" else ())
                     show(arm, rows)
                     done[arm] = dict(rules=kw, season=season, holds=largest(rows), rows=rows)
                     json.dump(done, open(to + ".part", "w"), indent=0, default=clean)

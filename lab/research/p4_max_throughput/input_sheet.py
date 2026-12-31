@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""The input sheet of a finished lab day: what the cars and the stations really did in its measured 24 hours. How far, how long, how often.
+"""The input sheet of finished lab runs: what the cars and the stations really did in each of their whole days, 6 AM to 6 AM Central. How far, how long, how often.
 
 score_day.py says how long cars waited. This says what they waited FOR: the drive home, the minutes on a charger by car model, every job's own
 minutes, trips home and miles a day, and the battery at each step. It reads the engine's own records and works out nothing else.
 
-Usage: /var/tmp/ottoq_lab_venv/bin/python -I input_sheet.py DB... [--out input_sheet.json]      (every day given counts the same)
+Usage: /var/tmp/ottoq_lab_venv/bin/python -I input_sheet.py DB... [--out input_sheet.json]      (every whole day counts the same)
 """
 from __future__ import annotations
 
 import argparse
 import json
+from datetime import timedelta
+from zoneinfo import ZoneInfo
 
 import psycopg
 
@@ -27,24 +29,31 @@ def shape(xs: list[float]) -> dict | None:
     return {"n": len(xs), "mean": round(sum(xs) / len(xs), 1), "p5": round(q(.05), 1), "p50": round(q(.5), 1), "p95": round(q(.95), 1)}
 
 
-def read(db: str) -> dict:
+def read(db: str) -> list[dict]:
+    """Every whole day of the run, 6 AM to 6 AM. The first twelve hours, in which the engine finds its rhythm, are left out."""
     with psycopg.connect(host="/var/tmp", port=55433, user="postgres", dbname=db) as c:
         c.execute("SET default_transaction_read_only = on")
-        run, t1, fleet = c.execute(f"""SELECT sim_run_id, sim_clock_current, (SELECT count(*) FROM vehicles WHERE home_depot_id = '{TWIN}' AND category = 'autonomous')
-                                         FROM ottoq_sim_runs WHERE sim_run_id = {RUN}""").fetchone()
-        day = (t1, t1)
-        # a trip: out of the gate, called, back at the gate
-        trips = c.execute("""SELECT extract(epoch FROM returning_started_at - dispatched_at) / 3600.0, extract(epoch FROM actual_return_at - returning_started_at) / 60.0, miles_driven::float,
-                                      (return_evidence->'lab_appointment'->>'drive_min')::float          -- what the planner took this drive to be, when it made the appointment
-                               FROM ottoq_vehicle_dispatches WHERE sim_run_id = %s AND actual_return_at > %s - interval '24 hours' AND actual_return_at <= %s AND returning_started_at IS NOT NULL""", (run, *day)).fetchall()
-        # a charge that ran to its end: minutes with power, battery before and after, energy, by car
-        charges = c.execute("""SELECT v.make || ' ' || v.model, v.battery_capacity_kwh::float, v.inlet_max_kw::float, extract(epoch FROM s.ended_at - s.started_at) / 60.0, s.soc_start::float, s.soc_end::float, s.energy_delivered_kwh::float
-                                 FROM ocpp_sessions s JOIN vehicles v ON v.id = s.vehicle_id JOIN stalls st ON st.id = s.stall_id
-                                WHERE s.sim_run_id = %s AND s.ended_at > %s - interval '24 hours' AND s.ended_at <= %s AND st.stall_type = 'dcfc' AND s.soc_end - s.soc_start >= 3""", (run, *day)).fetchall()
-        jobs = c.execute("""SELECT leg_type, COALESCE(duration_basis->>'atom', ''), extract(epoch FROM actual_end_sim - actual_start_sim) / 60.0 FROM ottoq_itinerary_legs
-                             WHERE sim_run_id = %s AND status = 'done' AND actual_end_sim > %s - interval '24 hours' AND actual_end_sim <= %s AND actual_start_sim IS NOT NULL""", (run, *day)).fetchall()
+        run, t0, t1, fleet = c.execute(f"""SELECT sim_run_id, sim_clock_start + interval '12 hours', sim_clock_current, (SELECT count(*) FROM vehicles WHERE home_depot_id = '{TWIN}' AND category = 'autonomous')
+                                             FROM ottoq_sim_runs WHERE sim_run_id = {RUN}""").fetchone()
         mix = c.execute(f"""SELECT v.make || ' ' || v.model, v.battery_capacity_kwh::float, v.inlet_max_kw::float, count(*) FROM vehicles v WHERE v.home_depot_id = '{TWIN}' AND v.category = 'autonomous' GROUP BY 1, 2, 3 ORDER BY 4 DESC""").fetchall()
-    return {"db": db, "run": str(run), "fleet": fleet, "trips": trips, "charges": charges, "jobs": jobs, "mix": mix}
+        whole = round((t1 - t0).total_seconds() / 86400)
+        if whole < 1 or abs((t1 - t0).total_seconds() - whole * 86400) > 120:
+            raise SystemExit(f"{db}: the run does not end with a whole day ({t0} to {t1})")
+        days = []
+        for k in range(whole):
+            span = (t0 + timedelta(days=k), t0 + timedelta(days=k + 1))
+            # a trip: out of the gate, called, back at the gate
+            trips = c.execute("""SELECT extract(epoch FROM returning_started_at - dispatched_at) / 3600.0, extract(epoch FROM actual_return_at - returning_started_at) / 60.0, miles_driven::float,
+                                          (return_evidence->'lab_appointment'->>'drive_min')::float          -- what the planner took this drive to be, when it made the appointment
+                                   FROM ottoq_vehicle_dispatches WHERE sim_run_id = %s AND actual_return_at > %s AND actual_return_at <= %s AND returning_started_at IS NOT NULL""", (run, *span)).fetchall()
+            # a charge that ran to its end: minutes with power, battery before and after, energy, by car
+            charges = c.execute("""SELECT v.make || ' ' || v.model, v.battery_capacity_kwh::float, v.inlet_max_kw::float, extract(epoch FROM s.ended_at - s.started_at) / 60.0, s.soc_start::float, s.soc_end::float, s.energy_delivered_kwh::float
+                                     FROM ocpp_sessions s JOIN vehicles v ON v.id = s.vehicle_id JOIN stalls st ON st.id = s.stall_id
+                                    WHERE s.sim_run_id = %s AND s.ended_at > %s AND s.ended_at <= %s AND st.stall_type = 'dcfc' AND s.soc_end - s.soc_start >= 3""", (run, *span)).fetchall()
+            jobs = c.execute("""SELECT leg_type, COALESCE(duration_basis->>'atom', ''), extract(epoch FROM actual_end_sim - actual_start_sim) / 60.0 FROM ottoq_itinerary_legs
+                                 WHERE sim_run_id = %s AND status = 'done' AND actual_end_sim > %s AND actual_end_sim <= %s AND actual_start_sim IS NOT NULL""", (run, *span)).fetchall()
+            days.append({"db": db, "run": str(run), "fleet": fleet, "day": span[0].astimezone(ZoneInfo("America/Chicago")).strftime("%A"), "trips": trips, "charges": charges, "jobs": jobs, "mix": mix})
+    return days
 
 
 def sheet(days: list[dict]) -> dict:
@@ -61,7 +70,7 @@ def sheet(days: list[dict]) -> dict:
         by.setdefault((m, float(kwh), float(kw or 0)), []).append((mins, s0, s1, e))
     kept = [(float(x[1]) - x[3], x[3]) for x in trips if x[3] is not None]          # minutes past the plan, and the plan
     late = [x for x, _ in kept if x > 3]
-    out = {"days": [{"db": d["db"], "run": d["run"], "fleet": d["fleet"]} for d in days],
+    out = {"days": [{"db": d["db"], "run": d["run"], "fleet": d["fleet"], "day": d["day"]} for d in days],
            "trips_home_a_car_a_day": round(len(trips) / n, 2), "hours_out_before_the_call": shape(f(trips, 0)), "minutes_from_the_call_to_the_gate": shape(f(trips, 1)), "miles_a_trip": shape(f(trips, 2)),
            "drives_against_the_plan": {"n": len(kept), "planned_min": round(sum(p for _, p in kept) / len(kept), 1), "over_it_on_average_min": round(sum(x for x, _ in kept) / len(kept), 1), "within_2_min_pct": round(100 * sum(abs(x) <= 2 for x, _ in kept) / len(kept)),
                                        "late_pct": round(100 * len(late) / len(kept)), "late_by_on_average_min": round(sum(late) / max(1, len(late)))} if kept else None,
@@ -92,11 +101,11 @@ def main() -> None:
     ap.add_argument("db", nargs="+")
     ap.add_argument("--out")
     a = ap.parse_args()
-    s = sheet([read(d) for d in a.db])
+    s = sheet([x for d in a.db for x in read(d)])
     if a.out:
         json.dump(s, open(a.out, "w"), indent=1)
     w = lambda x, u: "none" if not x else f"{x['mean']}{u} on average (5 in 100 under {x['p5']}, half under {x['p50']}, 95 in 100 under {x['p95']}; n {x['n']})"
-    print("days:", ", ".join(f"{d['fleet']} cars {d['run'][:8]}" for d in s["days"]))
+    print("days:", ", ".join(f"{d['day']} {d['run'][:8]}, {d['fleet']} cars" for d in s["days"]))
     print("trips home a car a day:", s["trips_home_a_car_a_day"])
     print("out before the call:", w(s["hours_out_before_the_call"], " h"))
     print("from the call to the gate:", w(s["minutes_from_the_call_to_the_gate"], " min"))

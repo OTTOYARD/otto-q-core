@@ -84,6 +84,7 @@ typedef struct {
   uint8_t *dirt_first;                                                      /* 1: its sensors will be due before its battery (look_ahead) */
   double *due_at; int *due_idle;                                            /* sensors: the minute their dirt reached the limit on the road, -1 if it has not, and the minutes the car has stood parked since */
   double stand_kw;                                                          /* what a car draws that stands in traffic in this hour's weather: cabin and computer */
+  const double *full;                                                       /* the battery at which each car's charge ends: P(target), or its model's own limit when that is lower */
 } Sim;
 #define P(x) (S->p[P_##x])
 
@@ -153,7 +154,7 @@ static void schedule(const Sim *S, double *plan, int np) {
   int j = 0; for (int k = 0; k < np; k++) plan[k] = S->t;
   for (int i = 0; i < S->n && j < np; i++) if (S->st[i] >= PLUG && S->st[i] <= UNPLUG) {
     double rest = S->ends[i] - S->t;
-    if (S->st[i] == PLUG) rest += post_minutes(S, i, S->soc[i], P(target)) + P(plan_after);
+    if (S->st[i] == PLUG) rest += post_minutes(S, i, S->soc[i], S->full[i]) + P(plan_after);
     else if (S->st[i] == CHARGE) rest = rest * S->quick[i] + P(plan_after);      /* the plan reads the battery, and the rest of the charge from the model's curve */
     plan[j++] = S->t + (rest > 0 ? rest : 0);
   }
@@ -161,13 +162,13 @@ static void schedule(const Sim *S, double *plan, int np) {
   for (int i = 0; i < S->n && m < 4096; i++) {
     if (S->st[i] == WAIT_POST) line[m++] = (Item){S->gate[i], i};
     else if (S->st[i] == HOME) line[m++] = (Item){S->ends[i], i};
-    else if (S->st[i] == BAY && S->soc[i] < P(target) - 3) line[m++] = (Item){S->ends[i], i};
+    else if (S->st[i] == BAY && S->soc[i] < S->full[i] - 3) line[m++] = (Item){S->ends[i], i};
   }
   in_order(line, m);
   for (int k = 0; k < m; k++) {
     int b = smallest(plan, np);
     double begin = plan[b] > line[k].key ? plan[b] : line[k].key; int i = line[k].i;
-    plan[b] = begin + P(plan_before) + post_minutes(S, i, S->soc[i] > 2 ? S->soc[i] : 2, P(target)) + P(plan_after);
+    plan[b] = begin + P(plan_before) + post_minutes(S, i, S->soc[i] > 2 ? S->soc[i] : 2, S->full[i]) + P(plan_after);
   }
 }
 
@@ -184,7 +185,7 @@ static int call_to_plan(Sim *S, double *plan, int np, Item *who, int m, int why,
       if (!due && !(must && S->soc[i] - burn - step <= keeps(S, i)) && most < m) continue;   /* a surplus car holds no opening */
       if (due || (must && S->soc[i] - burn - step <= keeps(S, i))) { turn_home(S, i, why); called++; }
       double begin = plan[b] > S->t + drive ? plan[b] : S->t + drive, left = S->soc[i] - burn;
-      plan[b] = begin + P(plan_before) + post_minutes(S, i, left > 2 ? left : 2, P(target)) + P(plan_after);
+      plan[b] = begin + P(plan_before) + post_minutes(S, i, left > 2 ? left : 2, S->full[i]) + P(plan_after);
     }
     return called;
   }
@@ -194,7 +195,7 @@ static int call_to_plan(Sim *S, double *plan, int np, Item *who, int m, int why,
     int open = plan[b] <= S->t + S->guess;
     if (open || (must && S->soc[i] <= P(floor) + burn + step)) {
       double begin = plan[b] > S->t + S->guess ? plan[b] : S->t + S->guess, left = S->soc[i] - burn / 1.6;
-      plan[b] = begin + P(plan_before) + post_minutes(S, i, left > 2 ? left : 2, P(target)) + P(plan_after);
+      plan[b] = begin + P(plan_before) + post_minutes(S, i, left > 2 ? left : 2, S->full[i]) + P(plan_after);
       turn_home(S, i, why); called++;
     } else if (!must) break;
   }
@@ -206,7 +207,7 @@ static int call_to_plan(Sim *S, double *plan, int np, Item *who, int m, int why,
  * leave room for the ones after it. A car whose turn has come is called even though its battery is not low yet, because if it
  * stayed out it would meet the rush; with no rush ahead nobody is called early. late[i] is that minute, or a huge number. */
 static void look_ahead(const Sim *S, double *late, int np, const double *kw_ahead, const double *dirt_ahead, Item *who) {
-  double from[256], full = P(target); int m = 0, steps = (int)(P(look_ahead_h) * 6);
+  double from[256]; int m = 0, steps = (int)(P(look_ahead_h) * 6);
   if (np > 256) np = 256;
   for (int q = 0; q < np; q++) from[q] = 1e18;
   static _Thread_local double arrives[8192];                                /* a car that comes for its sensors: its battery at the gate, -1 for one that comes for its battery */
@@ -228,11 +229,11 @@ static void look_ahead(const Sim *S, double *late, int np, const double *kw_ahea
   in_order(who, m);                                      /* the latest first */
   for (int k = 0; k < m; k++) {
     int i = who[k].i, b = largest(from, np); double by = -who[k].key;
-    double low = arrives[i] >= 0 ? arrives[i] : line_at(S, i), need = P(plan_before) + minutes_at(S, i, low, full, by) + P(plan_after), at = from[b] - need < by ? from[b] - need : by;
+    double low = arrives[i] >= 0 ? arrives[i] : line_at(S, i), need = P(plan_before) + minutes_at(S, i, low, S->full[i], by) + P(plan_after), at = from[b] - need < by ? from[b] - need : by;
     if (at < by) {                                                          /* earlier than it must: fuller, so quicker */
       double spare = 0; for (int j = (int)((at - S->t) / 10); j < (int)((by - S->t) / 10) && j < steps; j++) if (j >= 0) spare += ten[j];
       double soc = low + spare / S->cap[i] * 100; if (soc > S->soc[i]) soc = S->soc[i];
-      need = P(plan_before) + minutes_at(S, i, soc, full, at > S->t ? at : S->t) + P(plan_after); at = from[b] - need < by ? from[b] - need : by;
+      need = P(plan_before) + minutes_at(S, i, soc, S->full[i], at > S->t ? at : S->t) + P(plan_after); at = from[b] - need < by ? from[b] - need : by;
     }
     late[i] = from[b] = at; if (P(ahead_rush_only) > 0 && at >= by) late[i] = 1e18;      /* its own latest minute stands: no rush for it */
   }
@@ -254,7 +255,7 @@ static void after_post(Sim *S, int i) {
 static double stock(const Sim *S, const double *rate, int total) {
   (void)total; double a = 0, b = 0;
   for (int i = 0; i < S->n; i++) {
-    double s = S->st[i] == CHARGE && S->ends[i] > S->t ? pct_after(S, i, at_pct(S->table + 101 * S->model[i], P(target)) - (S->ends[i] - S->t) / rate[i]) : S->soc[i];
+    double s = S->st[i] == CHARGE && S->ends[i] > S->t ? pct_after(S, i, at_pct(S->table + 101 * S->model[i], S->full[i]) - (S->ends[i] - S->t) / rate[i]) : S->soc[i];
     a += (s < 0 ? 0 : s) * S->cap[i]; b += S->cap[i];
   }
   return a / b;
@@ -271,7 +272,7 @@ static double repair_draw(double mean, double u) {
 int fast_run(const double *p, int n, int nmodels, const double *table, const double *cap_model, const int *model, const double *riders,
              const double *air_all, const double *slow_all, const double *warm_all, const double *wx_all, const double *burn_all, const double *dirt_all, double *soc0, const int *st0, const double *left0, const double *washed0, double *visits, int maxvisits,
              double *hours, double *states, double *totals, double *line5, double *final, const double *dirt0) {
-  (void)nmodels; const double *air = air_all;
+  const double *air = air_all; double *top = malloc(n * 8); for (int i = 0; i < n; i++) top[i] = cap_model[nmodels + model[i]];      /* cap_model: each model's battery, then the battery at which its charge ends */
   double *cap = malloc(n * 8), *ends = calloc(n, 8), *gate = calloc(n, 8), *left = malloc(n * 8), *washed = malloc(n * 8), *work_end = calloc(n, 8);
   double *km = malloc(n * 8), *ride_left = calloc(n, 8), *wash_at = malloc(n * 8), *speed = calloc(n, 8), *active = calloc(n, 8), *scalar = malloc(n * 8), *noise = malloc(n * 8), *plan = malloc(1024 * 8), *began = calloc(n, 8), *cut = calloc(n, 8), *rate = malloc(n * 8), *late = malloc(n * 8);
   uint8_t *flag = calloc(n, 1), *st = malloc(n), *ww = calloc(n, 1), *wb = calloc(n, 1), *early = calloc(n, 1); int *vi = malloc(n * 4), *group = malloc(n * 4), *till = calloc((int)p[P_posts] + 1, 4);
@@ -282,7 +283,7 @@ int fast_run(const double *p, int n, int nmodels, const double *table, const dou
     /* the engine draws each car's condition when a run starts (ottoq_run_boot_draw): charging speed 0.85 to 1.10, energy 0.88 to 1.18, any value as likely */
     for (int i = 0; i < n; i++) { quick[i] = p[P_own_charge] > 0 ? (0.85 + 0.25 * U(&own)) * p[P_own_charge_level] : 1; uses[i] = (0.88 + 0.30 * U(&own)) * p[P_own_use_level]; if (dirt0 && dirt0[5 * i + 4] > 0) quick[i] = dirt0[5 * i + 4] * p[P_own_charge_level]; } }
   Sim sim = {.p = p, .table = table, .cap = cap, .model = model, .n = n, .soc = soc0, .ends = ends, .gate = gate, .left = left, .washed = washed,
-             .work_end = work_end, .st = st, .want_wash = ww, .want_bay = wb, .early = early, .visit = vi, .visits = visits, .maxvisits = maxvisits, .km = km, .ride_left = ride_left, .rate = rate, .slow = slow_all, .warm = warm_all, .wx = wx_all[0], .burn = burn_all[0], .low = calloc(n, sizeof(int)), .at_line = calloc(n, sizeof(int)), .dirt_first = calloc(n, 1), .due_at = due_at, .soil = soil, .srate = srate, .due_idle = calloc(n, sizeof(int)), .hour = 6,
+             .work_end = work_end, .st = st, .want_wash = ww, .want_bay = wb, .early = early, .visit = vi, .visits = visits, .maxvisits = maxvisits, .km = km, .ride_left = ride_left, .rate = rate, .slow = slow_all, .warm = warm_all, .wx = wx_all[0], .burn = burn_all[0], .low = calloc(n, sizeof(int)), .full = top, .at_line = calloc(n, sizeof(int)), .dirt_first = calloc(n, 1), .due_at = due_at, .soil = soil, .srate = srate, .due_idle = calloc(n, sizeof(int)), .hour = 6,
              .strike = strike, .late_min = late_min, .stands = stands, .code_at = code_at, .quick = quick}, *S = &sim;
   seed(&S->rng, (uint64_t)P(seed) * 7919 + 17);
   S->posts = (int)P(posts); double *soc = soc0; int tick = (int)P(tick), days = (int)P(days), total = days * DAY - (int)P(stop_min), m0 = P(settle_days) > 0 ? (int)P(settle_days) * DAY : days * DAY - DAY;
@@ -300,7 +301,7 @@ int fast_run(const double *p, int n, int nmodels, const double *table, const dou
     km[i] = P(home_radius_km) * sqrt(U(&S->rng));
     wash_at[i] = P(wash_every_days) * DAY * (P(wash_spread) > 0 ? 2.0 / 3 + 2.0 / 3 * U(&S->rng) : 1); if (dirt0 && dirt0[5 * i + 2] > 0) wash_at[i] = dirt0[5 * i + 2];   /* each car's own interval: 48 to 96 hours when the mean is 72 */
     if (st[i] == HOME) { ends[i] = 10; open_visit(S, i, W_BEFORE, -5); }
-    if (st[i] == CHARGE) ends[i] = post_minutes(S, i, soc[i], P(target)) / quick[i];
+    if (st[i] == CHARGE) ends[i] = post_minutes(S, i, soc[i], top[i]) / quick[i];
     if (st[i] == WASH) { ends[i] = P(wash_min) / 2; ww[i] = 1; } if (st[i] == WAIT_WASH) ww[i] = 1; if (st[i] == BAY) { ends[i] = P(repair_min) / 2; wb[i] = 1; }
   }
   double busy = 0, miles = 0, kwh = 0, held = 0, upkeep = 0; int most_inside = 0, line_max = 0; double sessions = 0, soc_out = 0;
@@ -394,26 +395,26 @@ int fast_run(const double *p, int n, int nmodels, const double *table, const dou
           wb[i] = why == W_FAULT || code_at[i] >= 0 ? 2 : U(&S->rng) < (P(bay_a_day) - P(fault_trips) - P(code_trips)) * (t - last) / DAY;     /* what is due grows with the time since the last visit, not with the visits */
           code_at[i] = -1; strike[i] = 1e18;
           if (wb[i] && P(bay_first) > 0 && bays_free(S) > 0) { st[i] = BAY; ends[i] = t + bay_minutes(S, i); if (v) v[V_BAY_WAIT] = 0; break; }
-          if (soc[i] < P(target) - 3 || flag[i]) { st[i] = WAIT_POST; ends[i] = t; if (v) v[V_ASKED_POST] = t; } else after_post(S, i);
+          if (soc[i] < top[i] - 3 || flag[i]) { st[i] = WAIT_POST; ends[i] = t; if (v) v[V_ASKED_POST] = t; } else after_post(S, i);
           break; }
         case PLUG: {
-          st[i] = CHARGE; began[i] = t; rate[i] = S->slow[hour] / (1 - P(charge_loss)) / quick[i]; double m = post_minutes(S, i, soc[i], P(target)) / quick[i] * (0.97 + 0.06 * U(&S->rng)); if (m < P(post_min)) m = P(post_min);
+          st[i] = CHARGE; began[i] = t; rate[i] = S->slow[hour] / (1 - P(charge_loss)) / quick[i]; double m = post_minutes(S, i, soc[i], top[i]) / quick[i] * (0.97 + 0.06 * U(&S->rng)); if (m < P(post_min)) m = P(post_min);
           if (U(&S->rng) < P(session_fault)) { early[i] = 2; m *= U(&S->rng); }
           if (flag[i]) { double least = flag[i] == 3 ? P(post_fix_min) : P(deep_clean_min); if (m < least) m = least; flag[i] = 0; }   /* the post's arm cleans the cabin while the car charges, or the fault is fixed there: a covered camera, a restart with its self-check, a door */
           ends[i] = t + ceil(m / tick) * tick; break; }
         case CHARGE:
           if (early[i] == 2) {                                               /* the session failed: the car goes back to the line, first */
-            soc[i] = pct_after(S, i, at_pct(table + 101 * model[i], soc[i]) + (t - began[i]) / rate[i]); if (soc[i] > P(target)) soc[i] = P(target);
+            soc[i] = pct_after(S, i, at_pct(table + 101 * model[i], soc[i]) + (t - began[i]) / rate[i]); if (soc[i] > top[i]) soc[i] = top[i];
             st[i] = UNPLUG; ends[i] = t + P(after_charge); break;
           }
-          if (early[i]) early[i] = 0; else soc[i] = P(target);
+          if (early[i]) early[i] = 0; else soc[i] = top[i];
           if (measured) { sessions++; soc_out += soc[i]; }
           v = visit(S, i); if (v) v[V_SOC_OUT] = soc[i];
           st[i] = UNPLUG; ends[i] = t + P(after_charge); break;
         case UNPLUG: if (early[i] == 2) { early[i] = 0; st[i] = WAIT_POST; ends[i] = cut[i] = t; } else after_post(S, i); break;
-        case WASH: washed[i] = t; ww[i] = 0; st[i] = soc[i] < full - 3 || flag[i] ? WAIT_POST : wb[i] ? WAIT_BAY : READY; ends[i] = t;
+        case WASH: washed[i] = t; ww[i] = 0; st[i] = soc[i] < (full < top[i] ? full : top[i]) - 3 || flag[i] ? WAIT_POST : wb[i] ? WAIT_BAY : READY; ends[i] = t;
           v = visit(S, i); if (v && v[V_PLUG] < 0 && v[V_ASKED_POST] >= 0) v[V_ASKED_POST] += P(wash_min); break;       /* minutes in a wash bay are no wait for a post */
-        case BAY: wb[i] = 0; st[i] = soc[i] < full - 3 || flag[i] ? WAIT_POST : ww[i] ? WAIT_WASH : READY; ends[i] = t;
+        case BAY: wb[i] = 0; st[i] = soc[i] < (full < top[i] ? full : top[i]) - 3 || flag[i] ? WAIT_POST : ww[i] ? WAIT_WASH : READY; ends[i] = t;
           v = visit(S, i); if (v && st[i] == WAIT_POST && v[V_PLUG] < 0) v[V_ASKED_POST] = t; break;
         default: break;
       }
@@ -422,16 +423,16 @@ int fast_run(const double *p, int n, int nmodels, const double *table, const dou
 
     if (t % tick == 0) {
       int m = 0, k; EACH(i, st, WAIT_POST, n) {
-        double w = t - gate[i], c = post_minutes(S, i, soc[i], P(target)); if (c < 1) c = 1;
+        double w = t - gate[i], c = post_minutes(S, i, soc[i], top[i]); if (c < 1) c = 1;
         who[m++] = (Item){P(wait_floor_min) <= 0 ? gate[i] - (P(line_order) > 0 && visit(S, i) ? visit(S, i)[V_STREET] : 0) : w >= P(wait_floor_min) ? -1e6 - w : -(w + c) / c, i};
       }
       if (m && P(busy_target) > 0 && t % 5 == 0) for (int i = 0; i < n; i++) if (st[i] == CHARGE && !early[i]) {
-        double rest = post_minutes(S, i, P(busy_target), P(target)) / quick[i];
-        if (ends[i] - rest <= t && t < ends[i]) { soc[i] = pct_after(S, i, at_pct(table + 101 * model[i], P(target)) - (ends[i] - t) / rate[i]); ends[i] = t; early[i] = 1; }
+        double rest = post_minutes(S, i, P(busy_target), top[i]) / quick[i];
+        if (ends[i] - rest <= t && t < ends[i]) { soc[i] = pct_after(S, i, at_pct(table + 101 * model[i], top[i]) - (ends[i] - t) / rate[i]); ends[i] = t; early[i] = 1; }
       }
       if (P(inside_kw) > 0 && t % 5 == 0) {                                   /* a finished car that lost ten points standing in the yard goes back to a post that nobody needs: one that riders do not need for days would run flat */
         int spare = posts_free(S) - count(S, WAIT_POST, WAIT_POST) - 3;
-        for (int i = 0; i < n && spare > 0; i++) if (st[i] == READY && soc[i] < P(target) - 10) { double *v = visit(S, i); if (v && v[V_PLUG] < 0) v[V_ASKED_POST] = t; st[i] = WAIT_POST; ends[i] = t; who[m++] = (Item){1e12, i}; spare--; }
+        for (int i = 0; i < n && spare > 0; i++) if (st[i] == READY && soc[i] < top[i] - 10) { double *v = visit(S, i); if (v && v[V_PLUG] < 0) v[V_ASKED_POST] = t; st[i] = WAIT_POST; ends[i] = t; who[m++] = (Item){1e12, i}; spare--; }
       }
       /* posts: the engine's own line (0642): a wait of 90 minutes first, then the wait against the minutes of charge, no owner before another */
       in_order(who, m); int open = posts_free(S);
@@ -558,10 +559,10 @@ int fast_run(const double *p, int n, int nmodels, const double *table, const dou
   }
   totals[0] = miles; totals[1] = kwh; totals[2] = busy; totals[3] = held; totals[4] = most_inside; totals[5] = line_max; totals[6] = sessions; totals[7] = soc_out; S->t = total; totals[9] = stock(S, rate, total);
   if (final) for (int i = 0; i < n; i++) {
-    double *q = final + 7 * i; q[5] = soil[i]; q[6] = srate[i]; q[0] = st[i]; q[1] = st[i] == CHARGE ? pct_after(S, i, at_pct(table + 101 * model[i], P(target)) - (ends[i] - total) / rate[i]) : soc[i];
+    double *q = final + 7 * i; q[5] = soil[i]; q[6] = srate[i]; q[0] = st[i]; q[1] = st[i] == CHARGE ? pct_after(S, i, at_pct(table + 101 * model[i], top[i]) - (ends[i] - total) / rate[i]) : soc[i];
     q[2] = total - left[i]; q[3] = (total - washed[i]) / wash_at[i]; q[4] = st[i] == HOME ? ends[i] - total : 0;
   }
   int nv = S->nvisits;
-  free(cap); free(ends); free(gate); free(left); free(washed); free(work_end); free(speed); free(active); free(scalar); free(noise); free(plan); free(began); free(cut); free(till); free(rate); free(late); free(quick); free(uses); free(st); free(ww); free(wb); free(early); free(vi); free(group); free(S->low); free(S->at_line); free(who); free(km); free(ride_left); free(wash_at); free(flag); free(strike); free(late_min); free(stands); free(code_at); free(soil); free(srate); free(state); free(back); free(road); free(went); free(idle);
+  free(cap); free(top); free(ends); free(gate); free(left); free(washed); free(work_end); free(speed); free(active); free(scalar); free(noise); free(plan); free(began); free(cut); free(till); free(rate); free(late); free(quick); free(uses); free(st); free(ww); free(wb); free(early); free(vi); free(group); free(S->low); free(S->at_line); free(who); free(km); free(ride_left); free(wash_at); free(flag); free(strike); free(late_min); free(stands); free(code_at); free(soil); free(srate); free(state); free(back); free(road); free(went); free(idle);
   return nv;
 }

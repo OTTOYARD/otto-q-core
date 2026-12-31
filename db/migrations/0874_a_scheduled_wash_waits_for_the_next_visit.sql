@@ -16,7 +16,15 @@
 --   Neither looks at when the car was last washed. On a lab copy of this engine (run
 --     5d7ae604-358b-4531-804d-4a005b0c324c, 116 cars, a Friday from 6 PM to 10 PM CT) 31 cars were called home for their
 --     wash day in the first hour after 9 PM, with 73% of their battery left on average. 57 were called for a low battery.
---     At least 9 of the 31 had been washed less than 18 hours before.
+--     At least 9 of the 31 had been washed less than 18 hours before. Played on to Saturday 6 PM, the wash day made 116
+--     calls for 36 cars. 88 of them came within 5 minutes of the car's leaving the depot, with 99% battery and next to no
+--     dirt: the car goes out, and the same rung calls it again that night, up to five times. 22 of the 41 night waves
+--     took a car that had just left, too. The live twin's demo runs seldom reach these hours: one of the 26 kept there
+--     since 2026-12-04 did.
+--   The same day with Chase's rules on (this file, 0872, 0875, 0884, 0885 and the line of 0896; run
+--     2fd0b888-5bba-4bef-8847-2e9d09f3f67d, the same cars from the same evening): no call for a wash day, no night wave
+--     for a car that had just left, 389 calls home and not 512, 105 washes and not 134, and 1,420 car-hours at work and
+--     not 1,383. It is one day of one seed.
 --
 -- §1 WHAT THIS DOES, with the switch scheduled_wash_waits_for_a_visit at 1: the car's wash day no longer counts as a need
 --   in the night waves, and no longer makes the wash_cadence call. Two conditions of one function, and nothing else.

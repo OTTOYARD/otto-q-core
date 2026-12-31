@@ -11,8 +11,8 @@
 --
 -- The charger does not lose by it: the car charges after the repair, and the post it would have taken goes to the next
 --   car in the line. In the lab's bays-only test this rule halves the share of cars that wait more than 30 minutes for a
---   service bay: 4.6 in 100 against 9.4 at 450 cars, 1.7 against 4.1 at 300
---   (lab/research/p4_max_throughput/sweeps/bays_alone.txt, 2,000 simulated days a line).
+--   service bay: 4.5 in 100 against 9.5 at 450 cars, 1.6 against 4.1 at 300
+--   (lab/research/p4_max_throughput/sweeps/bays_alone.txt, 20,000 simulated days a line).
 --
 -- §1 WHAT THIS DOES, with the switch service_bay_before_charge at 1. It acts only where service_bay_stay_by_work (0878)
 --   is 1 too, because it needs the true end of each stay.
