@@ -56,7 +56,7 @@
 -- §6 CLASSIFICATION. forces_recert FALSE and forces_dial_restart FALSE: at 0 nothing changes. Who turns the switch on
 --   certifies with it on.
 --
--- ROLLBACK (none of the files 0871 to 0894 has to be undone before it; a newer one may, see db/migrations/README.md):
+-- ROLLBACK (none of the files 0871 to 0896 has to be undone before it; a newer one may, see db/migrations/README.md):
 --   DROP TRIGGER trg_incident_opens_a_fault ON public.ottoq_vehicle_incidents; DROP FUNCTION
 --   twin.ottoq_sim_incident_opens_a_fault(); DELETE FROM public.ottoq_policy_params WHERE param_key IN
 --   ('collision_gets_its_repair'); DELETE FROM public.ottoq_policy_param_catalog WHERE param_key IN

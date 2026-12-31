@@ -290,9 +290,16 @@ When information is missing:
        3. **A message is not a fault:** an update waits, it rains, the planner took another road, a person took over. No trip
           for it alone. Its work is done on the next visit, before the car leaves. Weather outside what the maker approves
           stops the car by the car's own system.
+       4. **A battery or power fault is repaired before the car charges** (added 2026-12-31, proposed like the others). When
+          both service bays are taken, a car with a fault charges first and is repaired after it. With a fault in the
+          battery, its coolant or the motor inverter, that would be a charge at up to 350 kW with the fault open. A car that
+          breaks down in the depot has been repaired first since `0557`; a code from the road slips past that rule. Draft
+          `0895` closes the gap, its switch off. Jaguar's recalls of the I-PACE, a car that Waymo runs, say why it matters:
+          a fault inside a battery can overheat it when it is charged above about 85% (the research note, section 5).
      **Which code is which, and where each is put right, belongs to the car maker's list.** We have none yet. Until then the
      lab's sorting of the twin's 22 codes stands in: 17 faults and 5 messages (`lab.code_says` in
-     `lab/research/p4_max_throughput/p4_codes.sql`). A code that a restart clears is cleared at the depot, not on the road,
+     `lab/research/p4_max_throughput/p4_codes.sql`). The twin never sends 7 of the 22: four for a low tire, and the three about
+     the battery and the power. A code that a restart clears is cleared at the depot, not on the road,
      unless the maker's list says otherwise.
      **What the rules of others say** was read in their own words: `docs/research/direct/2026-12-30-error-codes-and-dirty-cars.md`.
      Where they are strict, "repaired, or checked and cleared" comes before the next trip. None says in so many words that a
@@ -306,8 +313,16 @@ When information is missing:
      technician at the charging post; a service bay only for hands-on work) two service bays hold about 470 cars. If every
      fault took a bay, about 260. If every code did, messages too, under 200 (`bays_alone.c`, 2,000 days a size). It also
      keeps rule 15: about 1.9 bay visits a day for faults on 116 cars, against 4.0 if every fault took a bay.
-     **Built in the lab only. The live engine does not do it yet (read 2026-12-30):** it lets a car work, and leave the
-     depot, with one or two small codes (`dtc_debt_threshold` = 3), and it counts a message like a fault.
+     **Who waits for the bay and who charges first matters as much.** At 450 cars 4.6 in 100 waits for a bay pass 30 minutes
+     (the mark is 5). If one repair in ten is a battery or power fault and may not charge first (step 4), it is 4.8. If every
+     car whose fault needs a bay waited there for its repair, it would be 11.0, and two bays would hold about 310 cars
+     (`sweeps/bays_alone.txt`). On eight full days in the full twin 50 of 65 such cars had a bay within 3 minutes of the
+     gate. The other 15 charged first, because both bays were taken, and had their bay after 29 to 98 minutes.
+     **Built in the lab, and written for the live engine as drafts, applied nowhere, every switch off:** `0872` (the call, the
+     work, the door), `0873` (a collision), `0895` (step 4), and `0896`, the rule's own line in the engine's register of rules
+     (`ottoq_rules`, `HW.008.no_open_fault_on_the_road`, a draft). **The live engine does not do it yet (read 2026-12-30):** it
+     lets a car work, and leave the depot, with one or two small codes (`dtc_debt_threshold` = 3), and it counts a message like
+     a fault.
    - **A SCHEDULED WASH WAITS FOR THE NEXT VISIT. A CAR THAT IS KNOWN TO BE DIRTY COMES HOME — Chase, 2026-12-30, about
      8:30 PM CT:** *"there are scheduled washes that occur based on timing and a next normal depot arrival, and then flagged
      cleanings that need to occur based on a rider or camera confirmation, or otherwise confirming that the vehicle is
@@ -318,7 +333,8 @@ When information is missing:
      **The live engine differs in three places (read 2026-12-30):** it calls a car between 9 PM and 7 AM because its wash
      day has come (`wash_cadence`), and that day also counts as a need in the night waves (`overnight_prestage`); it counts
      the litter that the camera sees (`cabin_litter_events`) and calls nobody for it; and it calls a car with dirty sensors
-     only while the depot is not busy (`sensor_soil`, behind the contention gate, and it may be put off).
+     only while the depot is not busy (`sensor_soil`, behind the contention gate, and it may be put off). The drafts `0874`,
+     `0875` and `0885` close the three, each behind a switch that is off.
    - **EVERY SIMILAR NEED, READ AGAINST THE SAME TWO RULES — 2026-12-30,** because Chase added: *"anything similar needs to be
      re-analyzed and confirmed as well. This goes for simulation and actual otto-twin testing."* "Chase" marks his own
      words. **"Proposed" marks a line that he has not confirmed: say so whenever you build on it.** The last column is the
@@ -328,8 +344,9 @@ When information is missing:
      |---|---|---|---|
      | A fault that stops the car (step 1 above) | Safe stop, towed or sent home empty, first for a service bay | Proposed | Called at once, drives home by itself |
      | Any other fault | Home now, out again only when cleared | Chase | A major one at once, small ones at the third |
+     | A fault in the battery or the power system | Home now, and on no charger before its repair | Proposed | A car that broke down in the depot is repaired first (`0557`). One with only a warning code may charge first |
      | A message, not a fault | No trip. Its work on the next visit | Proposed | Counted like a fault |
-     | It had a collision | Stops. Looked over and repaired before it works again | Proposed | No look, no repair |
+     | It had a collision | Stops. Looked over and repaired before it works again. If its battery may be damaged, it stands 50 feet from buildings and other cars, or behind a solid wall, until it is checked | Proposed | No look, no repair |
      | A rider reports a dirty car | Home now | Chase | The same |
      | The cabin camera shows a mess | Home now. Light litter waits for the next visit | Chase; the line between the two is proposed | Counted, calls nobody |
      | Sensors too dirty to drive well | Home now | Chase; the mark (dirt 0.35) is proposed | Called, but not while the depot is busy |
@@ -337,6 +354,7 @@ When information is missing:
      | Maintenance, calibration, tire rotation | Planned on a normal visit before it is due. A trip of its own only when the maker's limit would pass | Proposed | Due maintenance and calibration call the car, but not while the depot is busy |
      | Worn tires or brakes | Done on the visit that finds them. No car leaves with them | Proposed | The same for tires. Brake wear under critical is not held (G556) |
      | A software update | Next visit, before it leaves. A safety recall when the maker says | Proposed | Next visit, before it leaves (0869) |
+     | A charge limit from the maker, after a recall | That limit is the car's full charge, and it leaves with it. The depot keeps the maker's other words too: where the car charges and stands | Proposed | Kept as the owner's limit, car by car (`0539`, `0605`). No limit goes by model |
      | Low battery | Works until it is near 10%. Earlier, at 20% at most, only before the chargers fill up | Near 10%: Chase. Earlier: **asked, not answered** | Called at 40 to 45% |
      | No contact with the car | No new rider. Home if the contact stays away | Proposed | Called after 3 silent ticks (1.5 minutes at a 30-second tick) |
      | A lost item, data to unload, a light tidy, an inspection | Next visit | Proposed | The same |

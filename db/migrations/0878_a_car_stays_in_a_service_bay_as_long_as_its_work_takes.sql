@@ -55,7 +55,7 @@
 -- §5 CLASSIFICATION. forces_recert FALSE and forces_dial_restart FALSE: at 0 every new branch is the old one. Who sets
 --   the switch certifies with it.
 --
--- ROLLBACK, the newest file first: 0894, 0893, 0892, 0891, 0890, 0889 must be undone before this one, in that order
+-- ROLLBACK, the newest file first: 0895, 0894, 0893, 0892, 0891, 0890, 0889 must be undone before this one, in that order
 --   (those of them that are applied). They change the same functions or use what this file makes, and a snapshot holds a
 --   whole function: put back too early it takes their changes out without a word, and their own rollback then brings this
 --   file's half back. Then EXECUTE each `definition` in ottoq_schema_snapshots WHERE label = '0878_pre'; DROP FUNCTION

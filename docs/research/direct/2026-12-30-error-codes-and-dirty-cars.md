@@ -14,6 +14,8 @@ search engine's summary of it.
   when the car can no longer drive by itself, for a car that watches its own faults, and for a record of repairs. Chase's rule
   is stricter than the letter of these laws, and it answers all of them.
 - **Nobody publishes how often a robotaxi has a fault or a dirty cabin.** Both rates in the lab are assumptions.
+- **A battery fault is the one kind that a charge can make worse, and one car in the lab's mix has a recall for it** (section 5,
+  added on 2026-12-31).
 
 ## 2. Faults: what the rules say
 
@@ -48,3 +50,34 @@ search engine's summary of it.
   same thing as fault codes.
 - Not found, and worth asking an operator or a car maker: the list of codes with their severity, which of them the car clears
   by a restart and a self-check, and how many a car has in a month.
+
+## 5. A fault in the battery or the power system, and the charger
+
+**Found by direct search, 2026-12-31 between 2:35 and 3:00 AM CT.** The question: may a car with a battery or power fault go on a
+fast charger before its repair? OTTO-Q lets a car with a fault charge first when both service bays are taken.
+
+**In short.** For one car that Waymo runs, the 2021 Jaguar I-PACE, the maker asks for a limit until its recall is repaired: 90%
+charge at most, and charge and park outside, because the battery may overheat, which raises the risk of a fire. Of the same car of 2019 and 2020 it says
+that faults inside the battery do this above about 85% charge. No source read here gives a general rule for robotaxis. The build track's proposal is the careful one: such a car is repaired before
+it charges (`CLAUDE.md`, rule 9, and draft migration `0895`).
+
+| Claim | Applies to | Source |
+|---|---|---|
+| "The high voltage battery may overheat." Owners are asked "to park outside and away from structures, charge outside, and limit their charge to a maximum of 90% until the recall repair is complete". Until then a software update limits the charge to 90%. "The final remedy is currently under development" | Jaguar I-PACE of 2020 and 2021, 2,278 cars, recall 26V-067 of 2026-02-09, read. It replaces three earlier recalls | https://static.nhtsa.gov/odi/rcl/2026/RCAK-26V067-3237.pdf |
+| The letter to the owners of the "2021MY Jaguar I-PACE Self Driving System (WAYMO)" says the same three things and adds: "Please be advised that Jaguar does not yet have the permanent remedy." The car's own warnings are "Traction Battery Fault" and "Stop Safely Battery Fault" | The same recall, letter of 2026-03-30, read | https://static.nhtsa.gov/odi/rcl/2026/RIONL-26V067-8347.pdf |
+| Why the charge matters: the battery packs have "a greater propensity for short circuits in the battery cells which generates heat build-up and will, where the battery State Of Charge (SOC) is greater than circa 85% trigger thermal overload". Until the repair: 75% at most, away from structures, outside | I-PACE of 2019 and 2020, recall 24V-183, edition of 2024-08-09, read | https://static.nhtsa.gov/odi/rcl/2024/RCRIT-24V183-9979.pdf |
+| 80% at most, and Jaguar buys the cars back | I-PACE of 2019, recall 24V-633, read | https://static.nhtsa.gov/odi/rcl/2024/RCRIT-24V633-0026.pdf |
+| After a crash: "Do not store a vehicle with a damaged or burning lithium-ion battery within 50 feet of a structure or another vehicle until the battery is discharged." Or behind "a barrier of earth, steel, concrete, or solid masonry" on all sides. When airbags have opened, the battery is checked, its temperature among other things | Guidance of NHTSA and SAE J2990 as the US accident board quotes them, NTSB report SR-20/01 of 2020-11-13, read | https://www.ntsb.gov/safety/safety-studies/Documents/SR2001.pdf |
+| A charger tests the car's insulation before each fast charge and refuses the charge when it is bad | IEC 61851-23, summary only | https://www.ti.com/document-viewer/lit/html/TIDUEZ8/GUID-4CC70371-50B9-4686-8755-77284AA43C6C |
+
+**What it means here.**
+
+- **The limit costs the depot nothing in cars.** The last tenth of a charge is the slowest. In the engine it is the owner's own
+  charge limit (`0539`, `0605`), one car at a time. No limit goes by model.
+- **"Charge outside, and away from buildings" is a question about the depot's layout,** and one for Chase, the partners and the
+  insurer: 88 of the lab's 450 cars and 22 of the live twin's 116 are I-PACEs. Which of them fall under the recall, only their
+  owner knows.
+- **The other codes wait for the car maker's list.** Which battery codes allow a charge, and up to how much, the maker has to say.
+  Until then the three that the twin's catalogue has (`AV-SN010`, `AV-PT001`, `AV-PT010`) allow none.
+- Not found, and worth asking: what an operator does today with a car that reports such a fault, and whether the car refuses the
+  charge by itself.

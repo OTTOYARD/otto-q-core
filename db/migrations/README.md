@@ -77,7 +77,7 @@ SELECT DISTINCT left(later.label, 4) AS undo_first
 ```
 
 A file can also stand on a table, a dial or a function that an older one made. The `ROLLBACK` paragraph of `0871` to
-`0894` names both kinds.
+`0896` names both kinds.
 
 ### Honest note on rules 1, 2 and 7
 

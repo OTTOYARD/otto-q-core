@@ -6,17 +6,18 @@
 --   1. What each code asks for (lab.code_says). The twin's list has 22 codes, and it counts all of them alike: "heavy rain" and "an update is waiting" too. Those
 --      are messages: the car has no fault, and no car comes home for one alone. Every other code is a fault. It calls the car at once, and where it is put right
 --      decides what the depot can carry:
---        service bay     lidar that turns too slowly, stereo cameras out of calibration, steering motor hot, brake pads worn, main computer fault, and four codes the
---                        twin never draws (battery sensor, coolant, inverter)
+--        service bay     lidar that turns too slowly, stereo cameras out of calibration, steering motor hot, brake pads worn, main computer fault, and three codes the
+--                        twin never draws: battery sensor, battery coolant, motor inverter (p4_battery.sql has a rule of their own)
 --        sensor clean    a front camera that something covers: the clean at the charging post
 --        restart         the route planner timed out, the telemetry memory ran over: a restart, a self-check and the log, 15 minutes at the depot, while the car charges
---        a look          a door that something blocks, a tire that is low: a technician, 10 minutes, while the car charges. The cameras of the arch, which do the
+--        a look          a door that something blocks, a tire that is low (four codes, which the twin never draws): a technician, 10 minutes, while the car charges. The cameras of the arch, which do the
 --                        walkaround at the gate at night, do not answer it. (Put right on 2026-12-31, after the days were played: on seven of them 12 such codes came up, and
 --                        a technician closed each one.)
 --      OUR SORTING, not a car maker's. With every fault sent to a service bay the two bays carry about 260 cars, with this sorting about 470 (bays_alone.c).
 --      An update that waits is done on the next visit, before the car leaves.
 --   2. The open codes of each car, by name (lab.open_codes). The engine keeps a number and a worst rank and clears both with any repair or maintenance. Here a code
---      is closed by its own work, and the engine's number and rank follow the faults that are still open.
+--      is closed by its own work, and the engine's number and rank follow the faults that are still open. A code that comes again while it is open is one code. (Since
+--      2026-12-31. It changes none of the days played before: none of their 374 codes came a second time on a car that still had it.)
 --   3. The call: any open fault, in the next minute. fault_major: it needs a service bay. fault_at_post: it does not. A ride under way is finished first (p4_road.sql).
 --   4. The work goes on the visit from the call on, a fault that comes on the drive home when the car charges, and the check at the door holds a car with one left.
 --   5. A collision is a fault for the service bay (it replaces p4_traps.sql, 7).
@@ -69,6 +70,7 @@ BEGIN
       INSERT INTO lab.open_codes (sim_run_id, vehicle_id, code, since, fault, rank, service, closed_at)
       SELECT p_run, s.car, s.code, s.at, y.fault, public.ottoq_dtc_severity_rank(k.severity), y.service, CASE WHEN y.service IS NULL THEN s.at END      -- a message with nothing to do is over as it comes
         FROM sent s JOIN lab.code_says y ON y.code = s.code JOIN public.ottoq_dtc_catalog k ON k.dtc_code = s.code
+       WHERE NOT EXISTS (SELECT 1 FROM lab.open_codes o WHERE o.sim_run_id = p_run AND o.vehicle_id = s.car AND o.code = s.code AND o.closed_at IS NULL)
       ON CONFLICT DO NOTHING RETURNING 1)
     SELECT DISTINCT s.car FROM sent s
   LOOP

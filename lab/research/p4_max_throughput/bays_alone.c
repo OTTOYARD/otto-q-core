@@ -12,6 +12,8 @@
 //   rule=2   the timetable: a job goes ahead in an empty bay when no car already known to need a bay would start later because of it. rule=0  upkeep only
 //            when it is due. rule=1  only while no car anywhere has service-bay work open (rules 4)
 //   first=1  a car that needs a bay and finds one empty at the gate takes it and charges after. first=0  it charges first, as the engine does now
+//   hold=0   the share of the repairs that may not charge first (a battery or power fault: the proposed rule of 2026-12-31). Such a car stands in the line for a bay from the
+//            gate on, and its wait counts from there. hold=1  no car with a fault charges before its repair. The twin never draws a battery or power fault, so 0 is the rules here
 //   keep=0   this many bays must stay empty beside the job that goes ahead
 //   week=1   each day of the week drives its own hours (Friday and Saturday a quarter more than a Wednesday, p4_week.sql). week=0  every day alike. only=5: only Saturdays counted
 //   change=3 minutes a bay stands empty between two cars. An assumption; the twin gave it no time until rules 8
@@ -58,7 +60,7 @@ static double DRIVE[24] = {154, 86, 64, 56, 96, 163, 282, 401, 514, 500, 427, 42
 static double SAT[24] = {490, 388, 284, 191, 144, 130, 183, 218, 282, 355, 415, 438, 461, 477, 488, 490, 490, 491, 488, 489, 487, 489, 487, 489}, WK[7] = {.88, 1, 1, 1, 1.24, 1.25, .94};
 #define PICK(a) a[(int)(U() * (sizeof(a) / sizeof(a[0])))]
 enum { REPAIR, THIRD_CODE, TIRE, BODY, DUE, AHEAD };
-typedef struct { double gate, ready, est, work, base; int car, kind, cal, pm, tire, seen, rack; } Job;      // rack: the bay that holds the car's wheels, -1 none
+typedef struct { double gate, ready, est, work, base; int car, kind, cal, pm, tire, seen, rack, hold; } Job;      // rack: the bay that holds the car's wheels, -1 none
 static int B, nq, m, first, blind; static double carry, slack, change, began[8], end[8]; static Job *q, in[8];
 static int isrep(const Job *j) { return j->kind == REPAIR || j->kind == THIRD_CODE; }
 static double known(const Job *j) { return (blind && isrep(j) ? 75 : j->work) + change; }                 // minutes a waiting job is taken to need
@@ -111,7 +113,7 @@ int main(int c, char **v) {
   double more = A("miles", 143) / 143, visits = A("visits", 1.02) * (0.5 + 0.5 * more), Q = A("quarter", 90) * 1440, Qc = A("calib_days", Q / 1440) * 1440, L = 28000 / A("miles", 143) * A("tire_life", 1) * 1440;
   double serious = A("serious", 0.0066), small = A("small", 0.0097), others = A("repair", 0.0030), body = A("body", 0.0005), brakes = A("brakes", 0.2), longer = A("longer", 1), slow = A("slow_repair", 0), rep = A("repair_longer", 1);
   double redo = A("redo", 0.08), window = A("window", 0.10), err = A("lead_error", 20), late = A("late", 0.18), limit = A("limit", 240), flat = A("flat", 0), coll = A("coll", 0.00147) * more, hours = A("hours", 24), ds = 0;
-  int week = A("week", 1), only = A("only", -1); long counted = 0; double rest = A("stand", 2);
+  int week = A("week", 1), only = A("only", -1); double hold = A("hold", 0); long held_n = 0, held_over = 0; double held_wait = 0; long counted = 0; double rest = A("stand", 2);
   blind = A("blind", 0); change = A("change", 3); for (int h = 0; h < 24; h++) ds += SAT[h] / 24;
   long over_of[6] = {0}, late_days[40] = {0}, jobs_days = 0, road30 = 0, gate30 = 0, gate60 = 0; double work_of[6] = {0}; int today = 0, came_today = 0, okday = 0; double longest_sum = 0, longest = 0;
   s0 = (u64)(A("seed", 1) * 7919) + 12345; s1 = 88172645463325252ULL; for (int i = 0; i < 20; i++) nx();
@@ -166,6 +168,7 @@ int main(int c, char **v) {
       if (has) {
         double x = U(), delay = U() < late ? (x < .65 ? 5 + x / .65 * 15 : x < .9 ? 20 + (x - .65) / .25 * 25 : 45 + (x - .9) / .1 * 45) : 0;
         j.gate = t + 20 + 6 * Z(); if (j.gate < t + 5) j.gate = t + 5; j.gate += delay; j.ready += delay; if (j.gate > j.ready) j.gate = j.ready;
+        if (hold > 0 && isrep(&j) && U() < hold) { j.hold = 1; j.ready = j.gate; }
         j.est = j.ready + err * Z(); if (nq < 4096) q[nq++] = j; from[i] = 1e18; till[i] = -1;
       } else { from[i] = t + 85; till[i] = t + 85 + stand; }
     }
@@ -183,13 +186,13 @@ int main(int c, char **v) {
     int staffed = hours >= 24 || (m / 60 % 24 >= 6 && m / 60 % 24 < 6 + hours);
     if (first) for (int x = 0; x < nq; x++) if (!q[x].seen && q[x].gate <= m && q[x].ready > m) {      // at the gate: an empty bay that nobody ready waits for
       q[x].seen = 1; int b = bay_for(&q[x]), line = 0; for (int y = 0; y < nq; y++) if (y != x && q[y].ready <= m) line = 1;
-      if (staffed && b >= 0 && !line) { Job j = q[x]; q[x--] = q[--nq]; seat(j, b); if (count) { came++; came_today++; n_of[j.kind]++; work_of[j.kind] += in[b].work; busy += in[b].work; if (j.kind == DUE) due += j.cal + j.pm; } }
+      if (staffed && b >= 0 && !line) { Job j = q[x]; q[x--] = q[--nq]; seat(j, b); if (count) { came++; came_today++; n_of[j.kind]++; work_of[j.kind] += in[b].work; busy += in[b].work; held_n += j.hold; if (j.kind == DUE) due += j.cal + j.pm; } }
     }
     if (staffed) for (;;) {                                                  // the first ready car takes the first free bay
       int k = -1; for (int x = 0; x < nq; x++) if (q[x].ready <= m && (k < 0 || q[x].ready < q[k].ready) && bay_for(&q[x]) >= 0) k = x;
       if (k < 0) break;
       int b = bay_for(&q[k]); Job j = q[k]; q[k] = q[--nq]; seat(j, b); double w = m - j.ready; if (w < 1) w = 0;
-      if (count) { gate30 += m - j.gate > 30; gate60 += m - j.gate > 60;  came++; came_today++; wait += w; n_of[j.kind]++; work_of[j.kind] += in[b].work; busy += in[b].work; over += w > 30; over_of[j.kind] += w > 30; today += w > 30; if (w > longest) longest = w; over60 += w > 60; if (j.kind == DUE) due += j.cal + j.pm; }
+      if (count) { gate30 += m - j.gate > 30; gate60 += m - j.gate > 60;  came++; came_today++; wait += w; held_n += j.hold; held_over += j.hold && w > 30; held_wait += j.hold * w; n_of[j.kind]++; work_of[j.kind] += in[b].work; busy += in[b].work; over += w > 30; over_of[j.kind] += w > 30; today += w > 30; if (w > longest) longest = w; over60 += w > 60; if (j.kind == DUE) due += j.cal + j.pm; }
     }
     int free_bay = bay_for(0);
     if (!staffed) free_bay = -1;
@@ -213,6 +216,7 @@ int main(int c, char **v) {
   printf("%4d cars  came by themselves %5.1f a day, %4.1f%% over 30 min (%4.1f%% over 60), %4.1f min on average, %.2f a day late | upkeep a day: ahead %4.1f, fell due %4.1f | bays busy %2.0f%% | repairs %.1f, small codes %.1f, tires %.1f, body %.1f, due %.1f a day",
          N, came / D, 100.0 * over / came, 100.0 * over60 / came, wait / came, over / D, ahead / D, due / D, 100 * busy / (B * (double)counted), n_of[REPAIR] / D, n_of[THIRD_CODE] / D, n_of[TIRE] / D, n_of[BODY] / D, n_of[DUE] / D);
   if (called) printf(" | a third code waits %.0f min on the road for its call, %.1f%% of them the full %.0f", held / called, 100.0 * forced / called, limit);
+  if (held_n) printf(" | %.1f a day may not charge first: %.0f min on average from the gate to the bay, %.1f%% over 30", held_n / D, held_wait / held_n, 100.0 * held_over / held_n);
   if (!A("long", 0)) { printf("\n"); return 0; }
   printf("\n      late by kind: repair %.1f%%, small code %.1f%%, tires %.1f%%, body %.1f%%, due %.1f%% ; all but small codes %.1f%% | minutes a job: repair %.0f, small code %.0f, tires %.0f, body %.0f, ahead %.0f | small codes over 30 min on the road for the call: %.0f%%",
          100. * over_of[0] / (n_of[0] + 1e-9), 100. * over_of[1] / (n_of[1] + 1e-9), 100. * over_of[2] / (n_of[2] + 1e-9), 100. * over_of[3] / (n_of[3] + 1e-9), 100. * over_of[4] / (n_of[4] + 1e-9), 100. * (over - over_of[1]) / (came - n_of[1] + 1e-9),

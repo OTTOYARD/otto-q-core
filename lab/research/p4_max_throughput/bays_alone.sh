@@ -12,6 +12,9 @@ all "Every code is, the messages too" small=0.0444
 SIZES="300 350 400 450 475 500 550 600 650"
 all "One or two small codes may stay open, the third calls the car at once (rules 10, and the live twin today)" small=0.0444 debt=3
 all "The third by appointment, after 4 hours at most (rules 6 to 9)" small=0.0444 debt=3 codes=1
+SIZES="200 300 350 400 425 450 475 500"
+all "A car with a battery or power fault (one repair in ten) waits for its repair and charges after it (proposed 2026-12-31)" hold=0.1
+all "Every car whose fault needs a service bay waits for its repair and charges after it" hold=1
 SIZES="300 350 400 450 500 550 600 650"
 all "The rules here, but every car charges first" first=0
 all "The same, and no upkeep ahead" first=0 rule=0

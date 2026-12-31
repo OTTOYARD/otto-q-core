@@ -1,5 +1,5 @@
--- What 0871-0894 are applied to in tests/test_step1_drafts_sql.py. Written by a program from the engine's catalog, 2026-12-31.
---   1. stand-ins of the tables that the 24 files write to or refer to: the real columns, no triggers, no rules, enums and map types as text
+-- What 0871-0896 are applied to in tests/test_step1_drafts_sql.py. Written by a program from the engine's catalog, 2026-12-31.
+--   1. stand-ins of the tables that the 26 files write to or refer to: the real columns, no triggers, no rules, enums and map types as text
 --   2. the rows of four small tables that the files read when they are applied
 --   3. the live texts of the functions that the files change, and of the few that their new functions call
 -- The texts are proved by the files themselves: each checks the md5 of every body before it changes it.
@@ -630,6 +630,34 @@ CREATE TABLE public.ottoq_vehicle_wear (
   updated_at timestamp with time zone DEFAULT now(),
   PRIMARY KEY (vehicle_id, sim_run_id)
 );
+CREATE TABLE public.ottoq_rules (
+  rule_id uuid DEFAULT gen_random_uuid(),
+  rule_code text,
+  version integer DEFAULT 1,
+  category text,
+  title text,
+  description text,
+  rationale text,
+  severity text DEFAULT 'error'::text,
+  enforcement text DEFAULT 'block'::text,
+  override_allowed boolean DEFAULT false,
+  override_min_role text,
+  scope text,
+  evaluator_function text,
+  default_parameters jsonb DEFAULT '{}'::jsonb,
+  applies_to_actions text[],
+  applies_to_entities text[],
+  status text DEFAULT 'active'::text,
+  introduced_in text,
+  deprecated_at timestamp with time zone,
+  deprecation_reason text,
+  successor_rule_code text,
+  created_at timestamp with time zone DEFAULT now(),
+  updated_at timestamp with time zone DEFAULT now(),
+  created_by text,
+  external_references jsonb DEFAULT '{}'::jsonb,
+  PRIMARY KEY (rule_id)
+);
 -- the files' ON CONFLICT and the engine's one-active-row rules are not needed here
 
 INSERT INTO public.ottoq_dtc_catalog SELECT * FROM jsonb_populate_record(NULL::public.ottoq_dtc_catalog, $row${"category": "sensor", "description": "SOC reading variance above normal (sensor drift suspected)", "dtc_code": "AV-SN010", "introduced_in": "20260613_a4_3", "severity": "moderate", "title": "Battery sensor noisy"}$row$::jsonb);
@@ -678,6 +706,7 @@ INSERT INTO public.ottoq_recall_implementations SELECT * FROM jsonb_populate_rec
 INSERT INTO public.ottoq_recall_implementations SELECT * FROM jsonb_populate_record(NULL::public.ottoq_recall_implementations, $row${"evaluator_function": "ottoq_recall_fixed_window_dummy", "impl_id": 2, "implementation": "fixed_window_dummy", "note": "The swap proof and nothing more: recalls every deployed asset inside a policy window (recall_fixed_window_from_hour .. to_hour, depot-local). Not a policy anyone should run. Selecting it is a policy write; no call site changes.", "status": "parked"}$row$::jsonb);
 INSERT INTO public.ottoq_policy_param_catalog SELECT * FROM jsonb_populate_record(NULL::public.ottoq_policy_param_catalog, $row${"affects": "ottoq_evaluate_return_need -> ottoq_recall_decisions.implementation; every return-to-depot decision", "agent_max_drift_pct": null, "agent_max_value": null, "agent_min_value": null, "agent_writable": false, "default_value": 1, "description": "Which registered Recall Decision procedure decides (ottoq_recall_implementations.impl_id): 1 = naive_threshold_v1, the live ladder; 2 = fixed_window_dummy, the swap proof; 3 = interval_scheduled_v1 (0448), interval maintenance as scheduled work. 0542: 3 (interval_scheduled_v1) is RETIRED under CLAUDE.md rule 9 (it let a car work past its maintenance interval before recall), so the ceiling is 2 and the resolver refuses it in any run.", "max_exclusive": null, "max_value": 2, "min_exclusive": null, "min_value": 1, "param_key": "recall_implementation_id"}$row$::jsonb);
 CREATE TYPE public.ottoq_decide_tick_result AS (tick_seq bigint, sim_clock timestamp with time zone, requests_built integer, enacted integer, overridden integer, deferred integer, errored integer, shield_disarmed integer, total_latency_ms integer);
+CREATE TYPE public.ottoq_rule_result AS (passed boolean, reason text, severity_override text, payload jsonb, suggested_action text);
 
 CREATE FUNCTION public.ottoq_certification_in_flight(p_x boolean) RETURNS integer LANGUAGE sql AS 'SELECT 0';
 
@@ -782,15 +811,68 @@ AS $function$
        AND public.ottoq_tire_replacement_due(p.tire_tread_mm))
 $function$;
 
-CREATE OR REPLACE FUNCTION public.ottoq_vehicle_fault_open(p_config jsonb)
- RETURNS boolean
- LANGUAGE sql
- IMMUTABLE PARALLEL SAFE
+CREATE OR REPLACE FUNCTION ottoq.ottoq_add_fault_repair(p_sim_run_id uuid, p_depot_id uuid, p_vehicle_id uuid, p_clock timestamp with time zone)
+ RETURNS uuid
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'twin', 'ottoq', 'public', 'extensions'
 AS $function$
-  -- 0555 (G290): a car carries a vehicle fault that has not been repaired while config.exception is an object. The fault
-  -- handler writes it when the fault is raised; the service bay's repair (fault_repair credited) removes it, and a run's
-  -- seed strips it at the start of a run. Nothing else removes it.
-  SELECT COALESCE(jsonb_typeof(p_config->'exception') = 'object', false)
+-- 0555 (G290, CLAUDE.md rule 9): a vehicle fault is service-bay work the car owes, and the card is where the depot keeps
+-- what a car owes. Returns the visit that carries the repair, or NULL when the car has no open fault.
+DECLARE
+  v_cfg jsonb; v_exc jsonb; v_visit uuid; v_atoms jsonb; v_min int; v_atom jsonb; v_key text;
+BEGIN
+  SELECT config INTO v_cfg FROM public.vehicles WHERE id = p_vehicle_id;
+  IF NOT public.ottoq_vehicle_fault_open(v_cfg) THEN RETURN NULL; END IF;
+  v_exc := v_cfg->'exception';
+  v_min := COALESCE((SELECT round(cp.est_min_default)::int FROM public.service_cadence_policy cp
+                      WHERE cp.svc = 'fault_repair' AND cp.is_active LIMIT 1), 76);
+  v_atom := jsonb_build_object(
+    'svc', 'fault_repair', 'must_do', true, 'deferrable', false, 'est_min', v_min, 'status', 'pending',
+    'concurrency', 'bay', 'requires_bay', 'service_bay', 'raised_in_depot', true,
+    'fault_class', v_exc->>'fault_class', 'fault_severity', v_exc->>'severity',
+    'immobilizing', COALESCE((v_exc->>'immobilizing')::boolean, false),
+    'why', format('Vehicle fault %s (%s%s), raised %s. It is repaired in the service bay before anything else, and the '
+                  || 'car does not leave until it is (CLAUDE.md rule 9).',
+                  COALESCE(v_exc->>'fault_class', 'unclassified'), COALESCE(v_exc->>'severity', 'severity unknown'),
+                  CASE WHEN COALESCE((v_exc->>'immobilizing')::boolean, false) THEN ', immobilizing' ELSE '' END,
+                  COALESCE(v_exc->>'flagged_at', 'at an unknown time')));
+
+  -- the newest open visit of the run: the one twin.ottoq_sim_advance_service_flow's bay exit reads and credits
+  SELECT n.visit_id, n.atoms INTO v_visit, v_atoms
+    FROM public.ottoq_visit_needs n
+   WHERE n.vehicle_id = p_vehicle_id AND n.status IN ('open', 'in_progress')
+     AND COALESCE(n.sim_run_id, '00000000-0000-0000-0000-000000000000'::uuid)
+       = COALESCE(p_sim_run_id, '00000000-0000-0000-0000-000000000000'::uuid)
+   ORDER BY n.created_at DESC, n.visit_key DESC LIMIT 1;
+
+  IF v_visit IS NOT NULL THEN
+    IF EXISTS (SELECT 1 FROM jsonb_array_elements(COALESCE(v_atoms, '[]'::jsonb)) a WHERE a->>'svc' = 'fault_repair') THEN
+      -- one fault_repair per visit: an open one is made must-do, a done one from an earlier fault is reopened
+      UPDATE public.ottoq_visit_needs n
+         SET atoms = (SELECT jsonb_agg(CASE WHEN x.a->>'svc' = 'fault_repair'
+                                            THEN (x.a - 'done_at' - 'closed_at' - 'started_at' - 'ends_at') || v_atom
+                                            ELSE x.a END ORDER BY x.o)
+                        FROM jsonb_array_elements(n.atoms) WITH ORDINALITY x(a, o))
+       WHERE n.visit_id = v_visit;
+    ELSE
+      UPDATE public.ottoq_visit_needs n
+         SET atoms = COALESCE(n.atoms, '[]'::jsonb) || jsonb_build_array(v_atom)
+       WHERE n.visit_id = v_visit;
+    END IF;
+  ELSE
+    v_key := p_vehicle_id::text || ':vf:' || to_char(p_clock AT TIME ZONE 'UTC', 'YYYYMMDDHH24MISS');
+    INSERT INTO public.ottoq_visit_needs (vehicle_id, sim_run_id, depot_id, arrived_at, visit_key, archetype, urgency,
+                                          atoms, status, source, meta)
+    VALUES (p_vehicle_id, p_sim_run_id, p_depot_id, p_clock, v_key, 'F_vehicle_fault', 'tech_hold',
+            jsonb_build_array(v_atom), 'open', 'vehicle_fault_repair',
+            jsonb_build_object('generator', 'ottoq_add_fault_repair', 'fault_class', v_exc->>'fault_class'))
+    ON CONFLICT (vehicle_id, visit_key, (COALESCE(sim_run_id, '00000000-0000-0000-0000-000000000000'::uuid)))
+    DO UPDATE SET atoms = EXCLUDED.atoms, status = 'open', meta = EXCLUDED.meta
+    RETURNING visit_id INTO v_visit;
+  END IF;
+  RETURN v_visit;
+END
 $function$;
 
 CREATE OR REPLACE FUNCTION ottoq.ottoq_book_workflow_legs(p_sim_run_id uuid, p_vehicle_id uuid, p_depot_id uuid, p_clock timestamp with time zone, p_max_shift_min integer DEFAULT 240, p_shift_step_min integer DEFAULT 10, p_leg_types text[] DEFAULT NULL::text[], p_not_before timestamp with time zone DEFAULT NULL::timestamp with time zone, p_source text DEFAULT NULL::text)
@@ -1708,6 +1790,177 @@ EXCEPTION
   WHEN OTHERS THEN
     RAISE WARNING 'ottoq_rider_flag_indepot_sweep FAILED SAFELY: % %', SQLSTATE, SQLERRM;
     RETURN 0;
+END
+$function$;
+
+CREATE OR REPLACE FUNCTION ottoq.ottoq_route_faulted_cars_to_repair(p_sim_run_id uuid, p_depot_id uuid, p_clock timestamp with time zone)
+ RETURNS integer
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'twin', 'ottoq', 'public', 'extensions'
+AS $function$
+-- 0555 (G290): a car the tow brought into emergency staging, with no cut-short visit for the readmit to resume, is not
+-- left there for the rest of the day. Its repair goes on its card and it is staged for the service bay. The departure
+-- test holds it until the repair is done.
+-- 0557 (G291): and a car already staged with an open fault, on any step but need_service, goes back to need_service with
+-- its repair on the card. Whatever relabels a staged car (a sweep, a triage, an approval), a faulted car does not wait
+-- in the charge line or the wash line for work it does not get before its repair. A car already staged keeps its clock
+-- (0546 (a), G272): only a move into staging stamps it.
+-- 0558 (G292): and the plan a faulted car follows puts its repair first, with no charger held for it before the repair.
+-- (i) A held charge booking of a car with an open fault is released and its charge leg unbooked, and a charger reserved
+-- for it that it is not standing on is cleared: the emission gate refuses its charge (0557), so the charger would stand
+-- idle. (ii) A staged car awaiting its repair whose plan does not put the repair ahead of every charge and bay leg still
+-- to go is re-planned: those legs are skipped, their held bay bookings released (a parking hold stays), the plan closed,
+-- and the planner, which puts an open fault's repair first, plans again. The planner builds no plan over one with legs
+-- still to go, so without (ii) a car routed here from the charge line kept a plan whose first leg the gate refuses.
+DECLARE v_rec record; v_n int := 0; v_cars jsonb := '[]'::jsonb; v_visit uuid; v_was_staged boolean;
+        v_rel int := 0; v_unres int := 0; v_rp int := 0; v_relb int := 0; v_rp_cars jsonb := '[]'::jsonb; k int; kb int;
+BEGIN
+  IF p_depot_id IS NULL OR p_clock IS NULL THEN RETURN 0; END IF;
+  FOR v_rec IN
+    SELECT vh.id, vh.config, vh.current_state::text AS st
+      FROM public.vehicles vh
+     WHERE vh.home_depot_id = p_depot_id AND vh.category = 'autonomous'
+       AND public.ottoq_vehicle_fault_open(vh.config)
+       AND ((vh.current_state = 'emergency_staged'
+             AND COALESCE(vh.config->'exception'->>'status', '') = 'retrieved_staged')
+         OR (vh.current_state = 'staged_awaiting_service'
+             AND COALESCE(vh.config->>'svc_step', '') <> 'need_service'))
+     ORDER BY vh.id   -- run-stable cursor order (0050)
+  LOOP
+    v_was_staged := v_rec.st = 'staged_awaiting_service';
+    v_visit := ottoq.ottoq_add_fault_repair(p_sim_run_id, p_depot_id, v_rec.id, p_clock);
+    IF v_was_staged THEN
+      UPDATE public.vehicles
+         SET config = jsonb_set(COALESCE(config, '{}'::jsonb), '{svc_step}', to_jsonb('need_service'::text))
+                      || jsonb_build_object('exception', (config->'exception')
+                           || jsonb_build_object('status', 'awaiting_repair', 'routed_to_repair_at', p_clock))
+       WHERE id = v_rec.id;
+    ELSE
+      UPDATE public.vehicles
+         SET current_state = 'staged_awaiting_service'::vehicle_state, last_state_change = p_clock,
+             config = jsonb_set(COALESCE(config, '{}'::jsonb), '{svc_step}', to_jsonb('need_service'::text))
+                      || jsonb_build_object('exception', (config->'exception')
+                           || jsonb_build_object('status', 'awaiting_repair', 'routed_to_repair_at', p_clock))
+       WHERE id = v_rec.id;
+    END IF;
+    BEGIN
+      PERFORM public.ottoq_plan_visit_itinerary(p_sim_run_id, v_rec.id, p_clock);
+    EXCEPTION WHEN OTHERS THEN
+      RAISE WARNING '0555 route to repair: re-plan failed for %: % %', v_rec.id, SQLSTATE, SQLERRM;
+    END;
+    v_n := v_n + 1;
+    v_cars := v_cars || jsonb_build_array(jsonb_build_object(
+                'vehicle_id', v_rec.id, 'visit_id', v_visit,
+                'from', CASE WHEN v_was_staged THEN 'staged on ' || COALESCE(v_rec.config->>'svc_step', 'no step')
+                             ELSE 'emergency_staged' END,
+                'fault_class', v_rec.config->'exception'->>'fault_class',
+                'severity', v_rec.config->'exception'->>'severity',
+                'immobilizing', v_rec.config->'exception'->'immobilizing'));
+  END LOOP;
+
+  -- 0558 (G292) (i): no charger held for a car that cannot charge before its repair
+  FOR v_rec IN
+    SELECT b.booking_id, b.leg_id
+      FROM public.ottoq_stall_bookings b
+      JOIN public.vehicles vh ON vh.id = b.vehicle_id
+     WHERE b.sim_run_id = p_sim_run_id AND b.state = 'held' AND b.purpose IN ('charge_dcfc', 'charge_l2')
+       AND vh.home_depot_id = p_depot_id AND public.ottoq_vehicle_fault_open(vh.config)
+     ORDER BY b.vehicle_id, lower(b.during), b.stall_id   -- run-stable cursor order (0050): no minted id
+  LOOP
+    UPDATE public.ottoq_stall_bookings b
+       SET state = 'released', released_at = GREATEST(p_clock, COALESCE(b.booked_at_sim, p_clock)),
+           release_reason = 'vehicle_fault_open'
+     WHERE b.booking_id = v_rec.booking_id AND b.state = 'held';
+    UPDATE public.ottoq_itinerary_legs SET to_stall_id = NULL
+     WHERE leg_id = v_rec.leg_id AND status = 'planned';
+    v_rel := v_rel + 1;
+  END LOOP;
+  UPDATE public.stalls s
+     SET reserved_by = NULL, reserved_at = NULL, reservation_expires_at = NULL
+    FROM public.vehicles vh
+   WHERE s.reserved_by = vh.id AND s.current_vehicle_id IS NULL AND s.depot_id = p_depot_id
+     AND s.stall_type::text IN ('dcfc', 'l2')
+     AND vh.home_depot_id = p_depot_id AND public.ottoq_vehicle_fault_open(vh.config);
+  GET DIAGNOSTICS v_unres = ROW_COUNT;
+
+  -- 0558 (G292) (ii): a staged car awaiting its repair follows a plan with the repair first
+  FOR v_rec IN
+    SELECT vh.id
+      FROM public.vehicles vh
+     WHERE vh.home_depot_id = p_depot_id AND vh.category = 'autonomous'
+       AND vh.current_state = 'staged_awaiting_service'
+       AND COALESCE(vh.config->>'svc_step', '') = 'need_service'
+       AND public.ottoq_vehicle_fault_open(vh.config)
+       -- the visit the planner reads (the newest open one) still owes the repair
+       AND EXISTS (SELECT 1
+                     FROM (SELECT n.atoms FROM public.ottoq_visit_needs n
+                            WHERE n.vehicle_id = vh.id AND n.status IN ('open', 'in_progress')
+                              AND COALESCE(n.sim_run_id, '00000000-0000-0000-0000-000000000000'::uuid)
+                                = COALESCE(p_sim_run_id, '00000000-0000-0000-0000-000000000000'::uuid)
+                            ORDER BY n.created_at DESC, n.visit_key DESC LIMIT 1) nv,
+                          jsonb_array_elements(nv.atoms) a
+                    WHERE a->>'svc' = 'fault_repair' AND COALESCE(a->>'status', 'pending') NOT IN ('done', 'cancelled'))
+       -- and its plan does not have the repair ahead of every charge and bay leg still to go
+       AND NOT EXISTS (
+             SELECT 1
+               FROM public.ottoq_vehicle_itineraries i
+               JOIN public.ottoq_itinerary_legs lr ON lr.itinerary_id = i.itinerary_id
+              WHERE i.vehicle_id = vh.id AND i.sim_run_id = p_sim_run_id AND i.status = 'active'
+                AND lr.status IN ('planned', 'active') AND lr.leg_type = 'service'
+                AND lr.duration_basis->>'atom' = 'fault_repair'
+                AND NOT EXISTS (SELECT 1 FROM public.ottoq_itinerary_legs lo
+                                 WHERE lo.itinerary_id = i.itinerary_id AND lo.status IN ('planned', 'active')
+                                   AND lo.leg_type IN ('charge_dcfc', 'charge_l2', 'wash', 'detail', 'service')
+                                   AND lo.seq < lr.seq))
+     ORDER BY vh.id   -- run-stable cursor order (0050)
+  LOOP
+    BEGIN
+      UPDATE public.ottoq_stall_bookings b
+         SET state = 'released', released_at = GREATEST(p_clock, COALESCE(b.booked_at_sim, p_clock)),
+             release_reason = 'replanned_repair_first'
+        FROM public.ottoq_itinerary_legs l
+        JOIN public.ottoq_vehicle_itineraries i ON i.itinerary_id = l.itinerary_id
+       WHERE b.leg_id = l.leg_id AND b.vehicle_id = v_rec.id AND b.state = 'held'
+         AND b.purpose IN ('charge_dcfc', 'charge_l2', 'wash', 'detail', 'service', 'inspect')
+         AND i.vehicle_id = v_rec.id AND i.sim_run_id = p_sim_run_id AND i.status = 'active' AND l.status = 'planned';
+      GET DIAGNOSTICS kb = ROW_COUNT;
+      UPDATE public.ottoq_itinerary_legs l SET status = 'skipped'
+        FROM public.ottoq_vehicle_itineraries i
+       WHERE l.itinerary_id = i.itinerary_id AND i.vehicle_id = v_rec.id AND i.sim_run_id = p_sim_run_id
+         AND i.status = 'active' AND l.status = 'planned';
+      UPDATE public.ottoq_vehicle_itineraries SET status = 'completed'
+       WHERE vehicle_id = v_rec.id AND sim_run_id = p_sim_run_id AND status = 'active';
+      k := COALESCE(public.ottoq_plan_visit_itinerary(p_sim_run_id, v_rec.id, p_clock), 0);
+      v_rp := v_rp + 1; v_relb := v_relb + kb;
+      v_rp_cars := v_rp_cars || jsonb_build_array(jsonb_build_object(
+                     'vehicle_id', v_rec.id, 'legs_planned', k, 'bay_bookings_released', kb));
+    EXCEPTION WHEN OTHERS THEN
+      RAISE WARNING '0558 re-plan repair first: failed for %: % %', v_rec.id, SQLSTATE, SQLERRM;
+    END;
+  END LOOP;
+
+  IF v_n > 0 OR v_rel > 0 OR v_unres > 0 OR v_rp > 0 THEN
+    BEGIN
+      PERFORM public.ottoq_record_event(
+        p_actor_type := 'ottoq_engine', p_actor_id := 'route_faulted_cars_to_repair',
+        p_event_type := 'ottoq.faulted_car_routed_to_repair', p_entity_type := 'depot', p_entity_id := p_depot_id,
+        p_depot_id := p_depot_id,
+        p_payload := jsonb_build_object('routed', v_n, 'cars', v_cars,
+          'charge_bookings_released', v_rel, 'charger_reservations_cleared', v_unres,
+          'replanned_repair_first', v_rp, 'replanned_cars', v_rp_cars, 'bay_bookings_released', v_relb,
+          'note', 'a faulted car goes to the service bay for its repair before anything else, and does not charge or '
+                  || 'leave until it is repaired (CLAUDE.md rule 9)'),
+        p_severity := 'warning', p_ingest_source := 'twin', p_data_source := 'twin', p_sim_run_id := p_sim_run_id);
+    EXCEPTION WHEN OTHERS THEN
+      RAISE WARNING '0555 route to repair: summary event dropped: % %', SQLSTATE, SQLERRM;
+    END;
+  END IF;
+  RETURN v_n;
+EXCEPTION WHEN OTHERS THEN
+  -- never allowed to take the tick down (house rule 4)
+  RAISE WARNING 'ottoq.ottoq_route_faulted_cars_to_repair FAILED SAFELY: % %', SQLSTATE, SQLERRM;
+  RETURN 0;
 END
 $function$;
 
@@ -6034,6 +6287,17 @@ BEGIN
   out_telemetry_emitted:=v_telemetry_count; out_charge_advanced:=v_charge_adv; out_completed:=v_completed;
   RETURN NEXT;
 END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.ottoq_vehicle_fault_open(p_config jsonb)
+ RETURNS boolean
+ LANGUAGE sql
+ IMMUTABLE PARALLEL SAFE
+AS $function$
+  -- 0555 (G290): a car carries a vehicle fault that has not been repaired while config.exception is an object. The fault
+  -- handler writes it when the fault is raised; the service bay's repair (fault_repair credited) removes it, and a run's
+  -- seed strips it at the start of a run. Nothing else removes it.
+  SELECT COALESCE(jsonb_typeof(p_config->'exception') = 'object', false)
 $function$;
 
 CREATE OR REPLACE FUNCTION public.ottoq_visit_outcomes(p_run uuid)
