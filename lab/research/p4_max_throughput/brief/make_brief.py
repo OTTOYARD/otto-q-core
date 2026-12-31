@@ -2,7 +2,7 @@
 """The data files of the one-page capacity brief (index.html beside this file), from capacity.json and the fast model's sweeps. No figure is typed.
 
 Usage: python3 -I make_brief.py [--capacity ../capacity.json] [--out-dir data]
-Writes one file a dataset, {"rows": [...], "meta": [...]}: headline, edge, held, waits, wear, visits, anyhour, week, kinds, january, year, months, hours, calls, limit, planner, surge, outage, broken, range, conditions, overall, needs, bays, assumptions,
+Writes one file a dataset, {"rows": [...], "meta": [...]}: headline, edge, held, waits, wear, visits, anyhour, week, kinds, january, year, months, hours, calls, limit, planner, surge, outage, crowd, broken, range, conditions, overall, needs, bays, twins, assumptions,
 outside. The page is an artifact of the "Data" type on claude.ai: each file goes up as an attached file of the dataset with its name, and index.html as the page.
 A row that the table does not have is left out, never filled in. The rows of `outside` are other people's published figures: each has its address and the
 day it was read. The page names no operator and no car model of the simulated fleet: the cars are the twin's own mix, and no operator has it.
@@ -36,7 +36,7 @@ RULE = {"": "The planner of this page: each call home is an appointment with a f
         "cars come in waves at night as today, but at 10% battery": "As the software calls cars today, in waves at night, but at 10% battery and not at 40 to 45%"}
 PEOPLE = 15            # on duty at every minute in the twin: 10 general technicians, 3 service technicians, 2 at the wash
 RANGE = [               # what is changed, its value in these days, the other value, the sweep and its arm
-    ("Miles a car drives on a midweek day", "143", "100", "miles", "100 miles a car a day on a midweek day"), ("Miles a car drives on a midweek day", "143", "208", "miles", "208 miles a car a day on a midweek day"),
+    ("Miles a car drives on a midweek day, without the drive home", "143", "100", "miles", "100 miles a car a day on a midweek day"), ("Miles a car drives on a midweek day, without the drive home", "143", "208", "miles", "208 miles a car a day on a midweek day"),
     ("How full each car is charged", "100%", "80%", "target", "charge to 80%"), ("How full each car is charged", "100%", "90%", "target", "charge to 90%"),
     ("Computer and sensors of a car", "1 kW", "2 kW", "inputs", "computer 2 kW"), ("Computer and sensors of a car", "1 kW", "0.7 kW", "inputs", "computer 0.7 kW, not 1.0"),
     ("The cars", "a mix of 6 models", "all of one model (85 kWh, charges at up to 104 kW)", "mix", "all I-PACE"), ("The cars", "a mix of 6 models", "half of that model, half of one with 93 kWh and up to 200 kW", "mix", "half Ojai, half I-PACE (Waymo)"),
@@ -50,6 +50,8 @@ OUTSIDE = [
      "who": "the chief executive of a maker of charging robots, December 2025", "url": "https://ca.news.yahoo.com/recharge-those-robotaxis-more-robots-091401852.html", "read": "2026-12-30"},
     {"what": "cars_per_charger_paper", "value": 7, "words": "In the paper's model the chargers stop being the limit when about 14.3% of the fleet can charge at once, so 1 for each 7 cars. A car works for six hours at most, and a visit takes one hour",
      "who": "a research paper on robotaxi fleets, November 2026", "url": "https://arxiv.org/abs/2611.07699", "read": "2026-12-30"},
+    {"what": "fares_a_car_a_day", "value": 384, "words": "An annualized revenue run rate of $350 million as of December 2025, and about 2,500 cars in November 2025", "who": "a review of the year that cites press reports, December 2025. The price a car is our own division",
+     "url": "https://www.thedriverlessdigest.com/p/waymos-2025-year-in-review-the-year", "read": "2026-12-30"},
     *({"what": f"fares_an_hour_{k}", "value": v, "words": "An annualized revenue run rate of $350 million as of December 2025, and about 2,500 cars in November 2025: about $384 a car a day. That is $16 for each hour of a day of 24 hours in service, and $24 for each hour of 16",
        "who": "a review of the year that cites press reports, December 2025. The price an hour is our own division", "url": "https://www.thedriverlessdigest.com/p/waymos-2025-year-in-review-the-year", "read": "2026-12-30"} for k, v in (("low", 16), ("high", 24))),
     {"what": "rides_a_car_a_day", "value": 18.9, "words": "More than 925,000 rides a week on more than 7,000 cars", "who": "press reports on one large service, December 2026",
@@ -117,8 +119,8 @@ def main() -> None:
     write("edge", [{"cars": x["fleet"], "day": w["day"].capitalize(), "weeks": w["weeks"], "weeks drawn by a reviewer": w["sets"]["reviewer"] + w["sets"]["second_reviewer"], "times it met the standard": x["held"], "of 100": x["held_pct"], "one in": round(100 / (100 - x["held_pct"])) if x["held_pct"] < 100 else None,
                     **({"within 30 minutes on a day it missed, least": round(x["missed"]["within_least"]), "within 30 minutes on a day it missed, most": round(x["missed"]["within_most"]), "longest wait on a day it missed, least": round(x["missed"]["longest_least"]), "longest wait on a day it missed, most": round(x["missed"]["longest_most"])} if x["missed"] else {})} for x in w["rows"]],
           f"How near the mark the sizes at the edge stand: all {w['weeks']} mild weeks that were drawn to judge them in the fast model, {w['sets']['reviewer'] + w['sets']['second_reviewer']} of them by two independent reviewers. {w['day'].capitalize()} is the hardest day of the week. `one in`: one such day in so many missed the standard. The standard asks for 95 of 100.")
-    write("anyhour", [{"cars": x["fleet"], "day": x["day"].capitalize(), "at once, within 30 minutes": x["within_30"], "at once, within 10 minutes": x["within_10"]} for x in (c.get("any_hour") or {}).get("least", []) if x["fleet"] in (promise, size)],
-          "The emptiest cars on the road are all called home in one minute, on top of the calls of the day: the most of them with at least 95 in 100 on a charger within 30 minutes, and within 10, at the hour of the day at which that number is least (every third hour was played). The fast model, 24 days for each number.")
+    write("anyhour", [{"cars": x["fleet"], "day": x["day"].capitalize(), "at once, within 30 minutes": x["within_30"], "at once, within 10 minutes": x["within_10"], "hours tested": len({y["hour"] for y in c["any_hour"]["rows"]}), "least tried": min(c["any_hour"]["tried"])} for x in (c.get("any_hour") or {}).get("least", []) if x["fleet"] <= size],
+          "The emptiest cars on the road are all called home in one minute, on top of the calls of the day: the most of them with at least 95 in 100 on a charger within 30 minutes, and within 10, at the hour of the day at which that number is least (every third hour was played; 0 is fewer than the least that was tried). The fast model, 24 days for each number.")
     kinds = []
     for k, d in days.items():
         n = d["largest"] or d["holds_in_the_fast_model"]
@@ -128,8 +130,11 @@ def main() -> None:
     write("kinds", kinds, "The largest fleet that met the standard on every day of the week, by season, on how many of the fast model's days it did, and the next size, which did not.")
     path = os.path.join(a.sweeps, "january.json")
     cold = {k: v.get("holds") or 0 for k, v in json.load(open(path)).items()} if os.path.exists(path) else {}
-    write("january", [{"cars": cold["base"], "least": min(cold.values()), "most": max(cold.values()), "days in the full twin": days["January week"]["days_at_largest"] or 0}] if cold else [],
-          "A week in January again in the fast model, and only the heat of a car or its charge changes: " + "; ".join(f"{k}, {v or 'fewer than the smallest size played'}" for k, v in cold.items()) + ".")
+    heat = lambda words: next(v for k, v in cold.items() if words in k)
+    if cold and cold["base"] != days["January week"]["largest"]:
+        raise SystemExit(f"the sweep `january` holds {cold['base']} cars as it is, and the table {days['January week']['largest']}")
+    write("january", [{"cars": cold["base"], "with half as much heat again": heat("half as much again"), "with less heat, a warm battery and 80%": heat("all three"), "days in the full twin": days["January week"]["days_at_largest"] or 0}] if cold else [],
+          "A week in January again in the fast model, 144 weeks for each size around the limit, and only the heat of a car or its charge changes: " + "; ".join(f"{k}, {v or 'fewer than the smallest size played'}" for k, v in cold.items()) + ".")
     write("year", [{"cars": x["fleet"], "days of 100": x["days_pct"], "within 30 minutes": x["within"]} for x in c["year"]["sizes"]],
           f"{c['year']['years']} Nashville years in the fast model, {c['year']['days']} days without a break, each with its own heat, cold and rain and the riders of its day of the week: the percent of them on which a fleet of this size met the standard, and the percent of all its charges that started within 30 minutes.")
     year = next((x for x in c["year"]["sizes"] if x["fleet"] == size), None)
@@ -150,6 +155,8 @@ def main() -> None:
     count = lambda k: sum(w["visits"] for w in trips(k))
     at = lambda k: round(sum(w["battery_at_call"] * w["visits"] for w in trips(k)) / count(k), 1) if count(k) else None
     early, near = count("ahead_of_rush"), count("low_soc_reserve")
+    late = lambda k: sum(round(x[k]["n"] * (1 - x[k]["within"] / 100)) for x in played)          # jobs of all these days that waited over 30 minutes
+    names = " and ".join(f"{len(by_day[w])} {w}{'s' if len(by_day[w]) > 1 else ''}" for w in WEEK if by_day[w])
     drive = json.load(open(os.path.join(os.path.dirname(os.path.abspath(a.capacity)), "input_sheet.json")))["minutes_from_the_call_to_the_gate"]          # measured on the days of the full twin
     without = round(c["site"]["places"] / (1 - c["site"]["riders_least_pct"] / 100) / 5) * 5          # cars that the depot could keep with no parking elsewhere: the quietest hour of a midweek night
     write("headline", [{"cars": size, "size to plan with": plan, "size to promise": promise, "day": said, "chargers": c["site"]["posts"], "cars a charger": round(size / c["site"]["posts"], 1), "average wait": round(sum(x["charge"]["avg"] * x["charge"]["n"] for x in top) / jobs, 1),
@@ -159,7 +166,9 @@ def main() -> None:
                         "rider hours met": round(mean(top, lambda x: x["rider_hours_met"]), 1), "of all riders, least": int(min(x["all_riders_met"] for x in played)), "of all riders, most": round(max(x["all_riders_met"] for x in played)), "ready after the gate": round(mean(top, lambda x: x["gate_to_ready"])), "minutes to drive home": round(drive["mean"]), "minutes to drive home, 95 of 100": round(drive["p95"]), "minutes on a charger": round(mean(top, lambda x: x["posts_charging"] * 1440 / x["charges"])), "most inside in an hour": round(max(x["gate_hour"]["both"] for x in played)), "runs": runs, "days played": len(played),
                         "days of the fast model": here.get("days"), "of them met the standard": here.get("days_pass"), "average wait, fast model": here.get("avg"), "longest wait of any day, fast model": here.get("longest_any_day"), "within 30 minutes, fast model": here.get("within"), "charges a day, fast model": here.get("charges"),
                         "chargers in use, fast model": here.get("posts_charging"), "visits a car a day, fast model": here.get("visits_a_car"), "miles a car a day, fast model": here.get("miles_a_car"), "weeks of the fast model": here["week"]["monday"]["days"],
-                        "called early, of 100": round(100 * early / (early + near)) if early + near else None, "battery at an early call": at("ahead_of_rush"), "battery at the other calls": at("low_soc_reserve"), "fleet without other parking": without,
+                        "called early, of 100": round(100 * early / (early + near)) if early + near else None, "called early over a week, of 100": (c.get("early_calls") or {}).get("week_pct"),
+                        "days played, by name": names, "days of this name": n, "longest charge wait of all days": max(x["charge"]["max"] for x in played), "charges over 30 minutes": late("charge"), "washes over 30 minutes": late("wash"), "longest wash wait": max(x["wash"]["max"] for x in played),
+                        "bay jobs over 30 minutes": late("bay"), "longest bay wait": max(x["bay"]["max"] for x in played), "battery at an early call": at("ahead_of_rush"), "battery at the other calls": at("low_soc_reserve"), "fleet without other parking": without,
                         "battery at the call, middle": round(sum(x["median"] * x["n"] for x in calls) / sum(x["n"] for x in calls), 1) if calls else None, "battery at the call, most": max(x["most"] for x in calls) if calls else None,
                         "called over 20% battery, of 100": round(sum(x["over_20_pct"] * x["n"] for x in calls) / sum(x["n"] for x in calls), 1) if calls else None}],
           f"The fleet that met the standard on every day of a mild week, and what the depot did on a {said} with it, in the full twin (runs {runs}). The highest power and the busiest hour at the gate are of all {len(played)} days played with it. The fast model's figures are the average day of {here['week']['monday']['days']} weeks.")
@@ -205,18 +214,22 @@ def main() -> None:
     write("range", sorted(out, key=lambda r: r["cars"]), "The largest fleet for a mild week if one input is different, all others as they are. The fast model, 48 weeks or more for each size around the limit. Steps of 25 cars.")
     dirt, codes = {x["what"]: x for x in c["sensors"]["rows"]}, {x["what"]: x for x in c["codes"]["rows"]}
     find = lambda d, words: next(x for k, x in d.items() if words in k)
+    shift = next(v for k, v in bay_marks(os.path.join(a.sweeps, "bays_alone.txt"), {}).items() if "technicians only from 6 AM" in k) or 0          # under zero: late at that size already
     share = round(100 * c["codes"]["with_small"] / c["codes"]["left"]) if c["codes"]["left"] else None
     write("conditions", [{"condition": what, "cars": n, "fewer than": less, "of 100 departures": of} for what, n, less, of in (
             ("rain sends cars home for a sensor clean, by the twin's own rule", find(dirt, "twin's own rule")["largest"], (find(dirt, "twin's own rule")["next"] or {}).get("fleet"), None),
             ("rain does it by a tenth of that rule", find(dirt, "by a tenth")["largest"], (find(dirt, "by a tenth")["next"] or {}).get("fleet"), None),
             ("dirty sensors wait until the chargers have room, as in the software today", find(dirt, "OTTO-Q does today")["largest"], (find(dirt, "OTTO-Q does today")["next"] or {}).get("fleet"), None),
             ("a car leaves only when each small trouble code is repaired", find(codes, "every small code")["two_bays"], None, share),
-            ("a car leaves only when each moderate one is repaired", find(codes, "only the moderate")["two_bays"], None, None))],
-          "Rules of these days that change the number most if a real fleet works by other ones. The first three are the largest fleet for a mild week in the fast model, 48 weeks for each size around the limit. The last two are the fleet at which 5 in 100 jobs for the 2 service bays wait over 30 minutes, a calculation of 2,000 days. `fewer than` is the size that did not hold where no size that was played held. `of 100 departures` is how many carried one or two small trouble codes in the full twin's days.")
+            ("a car leaves only when each moderate one is repaired", find(codes, "only the moderate")["two_bays"], None, None),
+            ("technicians work from 6 AM to 10 PM only", max(shift, 0) or None, -min(shift, 0) or None, None))],
+          "Rules of these days that change the number most if a real fleet works by other ones. The first three are the largest fleet for a mild week in the fast model, 48 weeks for each size around the limit. The last three are the fleet at which 5 in 100 jobs for the 2 service bays wait over 30 minutes, a calculation of 2,000 days. `fewer than` is the size that did not hold where no size that was played held. `of 100 departures` is how many carried one or two small trouble codes in the full twin's days.")
     r, bays = c.get("range"), os.path.join(a.sweeps, "bays_alone.txt")
     twice = next((v for k, v in bay_marks(bays, {}).items() if "repairs twice as often" in k and (v or 0) > 0), None) if os.path.exists(bays) else None
-    write("overall", [{"sets": r["sets"], "low": r["low"], "middle": r["middle"], "high": r["high"], "least": r["least"], "most": r["most"], "inputs": len(r["inputs"]), "service bays, twice the repairs": twice}] if r else [],
-          "The largest fleet for a mild week when these inputs, which nobody has measured for this depot, are off at the same time. The mix of cars, the charge target, the cold and the early calls stay as they are. Each set draws every input between a low and a high end. One set in ten gives fewer than `low`, and one in ten more than `high`. These sizes count the chargers and the wash bays. The last field is the fleet at which 5 in 100 jobs for the 2 service bays wait over 30 minutes when repairs come twice as often.")
+    easy = {x["what"]: x["largest"] for x in (c.get("easy") or {}).get("rows", [])}
+    kind_of = lambda words: next((v for k, v in easy.items() if k.startswith(words)), None)
+    write("overall", [{"sets": r["sets"], "between": r["between"], "with the drive back": kind_of("a car drives to the riders first"), "a due wash calls the car": kind_of("a wash that falls due calls the car home at that minute"), "a due wash calls the car, planned ahead": kind_of("a wash that falls due calls the car home, and"), "low": r["low"], "middle": r["middle"], "high": r["high"], "least": r["least"], "most": r["most"], "inputs": len(r["inputs"]), "service bays, twice the repairs": twice}] if r else [],
+          "The largest fleet for a mild week when these inputs, which nobody has measured for this depot, are off at the same time. The mix of cars, the charge target, the cold and the early calls stay as they are. Each set draws every input between a low and a high end. `between` of the sets give `low` to `high`. The sets leave out the drive back to the riders and a wash that calls a car home: the most with each of these, by itself, is beside them (144 weeks for each size). These sizes count the chargers and the wash bays. The last field is the fleet at which 5 in 100 jobs for the 2 service bays wait over 30 minutes when repairs come twice as often.")
     write("held", [{"cars": x["fleet"], "cases": x["cases"], "of": r["sets"]} for x in r["held"]] if r else [],
           f"Of {r['sets'] if r else 0} cases, each with {len(r['inputs']) if r else 0} inputs off at the same time, in how many each fleet meets the standard on every day of a mild week. The size to plan with holds in at least half of them and the size to promise in at least 9 of 10. The fast model, {r['weeks'] if r else 0} weeks a size, the chargers and the wash bays only.")
     write("planner", sorted(rows, key=lambda r: (r["cars"], r["day"], r["planner"] != "yes", r["rule"])), "The same depot, cars and day under other rules for calling a car home. One simulated day a row, in the full twin.")
@@ -228,6 +241,11 @@ def main() -> None:
                      "average": x["avg"]} for x in r["rows"]] if r else [],
           "The sizes at the edge again, and only the rule changes by which the planner may call a car home before it is near 10% (0 is never). The fast model, the same 144 mild weeks for each line.")
     write("bays", [{"cars": b["fleet"], "over 30 minutes": b["late_pct"], "jobs a day": b["jobs_a_day"]} for b in c["bays"]["sizes"] if b["jobs_a_day"]], "The 2 service bays alone, a calculation of 2,000 days for each size: of the jobs that come by themselves, the share that waits over 30 minutes.")
+    pairs = c.get("both") or []
+    agree = lambda x: x["full"]["pass"] == (2 * x["fast"]["passes"] > x["fast"]["plays"])
+    same, ours = sum(map(agree, pairs)), [x for x in pairs if x["rules"] == max(y["rules"] for y in pairs)]          # ours: the days under the rules of this page
+    write("twins", [{"days": len(pairs), "same verdict": same, "days by these rules": len(ours), "same verdict by these rules": sum(map(agree, ours)), "failed in the full twin only": sum(not x["full"]["pass"] and 2 * x["fast"]["passes"] > x["fast"]["plays"] for x in pairs)}] if pairs else [],
+          "The same days in both programs, each from the same start: on how many the full twin and most of 16 plays of the fast model gave the same verdict, pass or fail. `by these rules`: the days under the rules of this page, the others are older ones.")
     write("assumptions", [{"no": i + 1, "assumption": FAHRENHEIT(s)} for i, s in enumerate(c["assumes"])], "What every simulated day stands on.")
     write("outside", OUTSIDE, "Figures that others have published, for scale. Each has its address and the day it was read.")
 

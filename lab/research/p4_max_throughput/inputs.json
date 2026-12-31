@@ -1,5 +1,5 @@
 {
- "read_at": "2026-12-31T00:17:19+00:00",
+ "read_at": "2026-12-31T00:50:48+00:00",
  "base": 450,
  "rows": [
   {
@@ -170,7 +170,7 @@
    "if": [
     {
      "is": "as here, a January week",
-     "fleet": 100
+     "fleet": 125
     },
     {
      "is": "as those two cars, a January week",
@@ -178,7 +178,7 @@
     },
     {
      "is": "half as much again, a January week",
-     "fleet": 100
+     "fleet": 125
     }
    ]
   },
@@ -190,7 +190,7 @@
    "if": [
     {
      "is": "a car warms its battery on the way home, a January week",
-     "fleet": 125
+     "fleet": 150
     }
    ]
   },

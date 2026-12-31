@@ -33,7 +33,7 @@ Two older readings are replaced here (read_day.py keeps them for the older arms)
   - "waiting for service" there counts a finished car the dispatcher has not released yet; here that car is on its own line.
 
 Usage: /var/tmp/ottoq_lab_venv/bin/python -I score_day.py DB [DB ...] [--hours 24] [--out scores.jsonl] [--long]
-       score_day.py DB --clock --out FILE                     also every job's start and wait, and the chargers' power each minute: what a recorded day's charts show
+       score_day.py DB --clock --out FILE                     also every job's start and wait, the chargers' power each minute, and how many cars riders would take: what a recorded day's charts show
        score_day.py DB --as-it-goes 3 --out scores.jsonl      a run of several days: each is scored as its 6 AM comes, on one unmoving view of the database
 Reads only. Nothing here touches production.
 """
@@ -101,6 +101,12 @@ def called(xs: list) -> dict | None:
         return None
     at = lambda q: round(xs[min(len(xs) - 1, int(q * len(xs)))], 1)
     return {"n": len(xs), "median": at(0.5), "p5": at(0.05), "p95": at(0.95), "most": round(xs[-1], 1), "over_20_pct": round(100.0 * sum(x > 20 for x in xs) / len(xs), 1)}
+
+
+def riders_each_minute(lo: datetime, t1: datetime, n: int, fleet: int, peak: float, shares: dict) -> list[int]:
+    """How many cars riders would take at each of n instants from lo to t1 if the fleet had no end. The lab asks for no more than `peak` of the cars (p4_week.sql)."""
+    at = [(lo + (t1 - lo) * i / max(1, n - 1)).astimezone(CT) for i in range(n)]
+    return [round(fleet * peak * shares[(t.isoweekday() % 7, t.hour)]) for t in at]
 
 
 def read(db: str, hours: float, until: datetime | None = None, clock: bool = False) -> dict:
@@ -529,7 +535,8 @@ def read(db: str, hours: float, until: datetime | None = None, clock: bool = Fal
               "riders, 8 AM to 10 PM": 100 * met_day >= RIDERS, "battery stock": bool(rules.get("real_week")) or (None not in stock and stock[1] >= stock[0] - STOCK), "no car left short or with work open": not short and not opened and not faulty, "no car ran flat": not low or min(low) > 1}
     return {
         "pass": all(checks.values()), "fails_on": [k for k, x in checks.items() if not x], "power_trips": outages,
-        **({"clock": {"jobs": [[round((at - lo).total_seconds()), k, round(x, 1), v] for at, k, x, v in sorted(jobs, key=lambda j: (j[0], j[1], j[3]))], "still_waiting": [[k, round(x, 1)] for k, x in ended], "kw": [round(float(x)) for x, in minute_kw]}} if clock else {}),
+        **({"clock": {"jobs": [[round((at - lo).total_seconds()), k, round(x, 1), v] for at, k, x, v in sorted(jobs, key=lambda j: (j[0], j[1], j[3]))], "still_waiting": [[k, round(x, 1)] for k, x in ended], "kw": [round(float(x)) for x, in minute_kw],
+                      **({"riders": riders_each_minute(lo, t1, len(minute_kw), len(ids), peak, shares)} if shares else {})}} if clock else {}),
         "db": db, "run": str(run), "fleet": len(ids), "rules": rules, "dials": dials, "ticks": ticks, "from": lo.isoformat(), "to": t1.isoformat(), "hours": round(H, 2),
         "charge_wait": shape(charge + stuck), "charge_wait_from_the_need": shape([x for r in day if r["plug"] for x in (r["gate_wait"] + r["need"], *r["again"])] + stuck), "gate_wait": shape([x for r in day if r["plug"] for x in (r["gate_wait"], *r["again"])]), "street_wait": shape([r["street"] for r in day if r["street"] > 0]),
         "sensors_due": {"cars_a_day": sum(r["due"] for r in day), "called_later_than_due": sum(r["due"] and r["held"] > 0 for r in day), "held": shape([r["held"] for r in day if r["due"]]), "wait": shape([r["charge_wait"] for r in day if r["due"] and r["plug"]]),
@@ -629,7 +636,7 @@ def main() -> None:
     ap.add_argument("--long", action="store_true")
     ap.add_argument("--as-it-goes", type=int, default=0, metavar="DAYS")
     ap.add_argument("--first", type=int, default=1, metavar="DAY", help="with --as-it-goes: the first day of the run to score")
-    ap.add_argument("--clock", action="store_true", help="also every job's start and wait, and the chargers' power each minute")
+    ap.add_argument("--clock", action="store_true", help="also every job's start and wait, the chargers' power each minute, and how many cars riders would take")
     ap.add_argument("--until", type=datetime.fromisoformat, help="the last minute to read, with its hour from UTC: a day of a longer run that is already past")
     a = ap.parse_args()
     if a.as_it_goes:

@@ -5,7 +5,7 @@
            every tick and write what changed, one JSON line a tick. Read-only: the run cannot tell it is watched. Started again
            on the same file, it goes on from the last line: also on a copy of the day made by continue_day.py, which keeps the run.
   pack     turn those lines, the depot's layout and the day's score into the one file the cockpit's recorded-day page plays. A score made with
-           score_day.py --clock also carries each job's start and wait and the chargers' power each minute, for the page's moving charts.
+           score_day.py --clock also carries each job's start and wait, the chargers' power each minute and how many cars riders would take, for the page's moving charts.
 
 Only what the yard draws is kept: each car's state, stall and battery; its bay seat; the arm's work in its cabin; the timed
 legs of cars on site; and stalls held, faulted or on the arm. Nothing is worked out here that the engine did not say.
@@ -198,6 +198,8 @@ def pack(src: str, name: str, scores: str, start: str | None, hours: float, out:
         day["jobs"] = [[at, kinds[k], x, car[v]] for at, k, x, v in score["clock"]["jobs"]]
         day["still_waiting"] = [[kinds[k], x] for k, x in score["clock"]["still_waiting"]]
         day["kw"] = score["clock"]["kw"]
+        if score["clock"].get("riders"):
+            day["riders"] = score["clock"]["riders"]          # what riders would take; a tick's own `asked` stops at 90% of the fleet
     with open(out, "w") as f:
         json.dump(day, f, separators=(",", ":"))
     print(f"{name}: {len(ticks)} ticks from {lo:%H:%M} UTC, {os.path.getsize(out) / 1e6:.2f} MB, {len(states)} states, {len(ports)} inlets", file=sys.stderr)

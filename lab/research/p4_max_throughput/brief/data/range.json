@@ -9,7 +9,7 @@
    "difference": -250
   },
   {
-   "input": "Miles a car drives on a midweek day",
+   "input": "Miles a car drives on a midweek day, without the drive home",
    "in these days": "143",
    "if it is": "208",
    "cars": 325,
@@ -97,7 +97,7 @@
    "difference": 75
   },
   {
-   "input": "Miles a car drives on a midweek day",
+   "input": "Miles a car drives on a midweek day, without the drive home",
    "in these days": "143",
    "if it is": "100",
    "cars": 600,
@@ -120,7 +120,7 @@
   },
   {
    "label": "Lab table read at",
-   "value": "2026-12-31T00:17:18+00:00"
+   "value": "2026-12-31T00:50:48+00:00"
   }
  ]
 }

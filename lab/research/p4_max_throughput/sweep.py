@@ -137,11 +137,11 @@ def largest(rows) -> int:
     return best
 
 
-def climb(kw: dict, start: int, pool, season: str = "mild", runs: int = 2, days: int = 84, step: int = 25) -> list[dict]:
-    """Sizes a step apart around the limit: up while they hold, down until one does, and one more below it. 2 runs are 24 weeks, 4 runs the 48 weeks of `weeks`."""
+def climb(kw: dict, start: int, pool, season: str = "mild", runs: int = 2, days: int = 84, step: int = 25, seeds=()) -> list[dict]:
+    """Sizes a step apart around the limit: up while they hold, down until one does, and one more below it. 2 runs are 24 weeks, 4 runs the 48 weeks of `weeks`. `seeds` names the runs instead."""
     rows, n = {}, start
     while 50 <= n <= 1500:
-        x = rows[n] = play(kw, [n], season, runs, days, pool)[0]
+        x = rows[n] = together(list(pool.map(chain, [(kw, n, season, s, days) for s in seeds]))) if seeds else play(kw, [n], season, runs, days, pool)[0]
         far = 4 * step if (x["days_hold_pct"] == 100 and x["wait_mean"] < 0.7) or x["days_hold_pct"] < 40 else 2 * step if x["days_hold_pct"] < 75 else step
         up = n + (far if x["holds"] else step)
         if x["holds"]:
@@ -507,7 +507,7 @@ def main() -> None:
                 season, start, arms = ARMS[name]
                 done = {}
                 for arm, kw in arms.items():
-                    rows = climb(kw, start, pool, season, runs=4)      # the same 48 weeks as in `weeks`, so "base" gives the size of `weeks`
+                    rows = climb(kw, start, pool, season, runs=4, seeds=EDGE if season == "january" else ())      # the same 48 weeks as in `weeks`, and for January the 144 that judge it: so "base" gives the size of the table
                     show(arm, rows)
                     done[arm] = dict(rules=kw, season=season, holds=largest(rows), rows=rows)
                     json.dump(done, open(to + ".part", "w"), indent=0, default=clean)

@@ -42,6 +42,7 @@ Three tests, and a size must pass them all:
   any_hour  the most cars that can be called home in one minute, for every third hour of a mild Wednesday and Saturday (sweeps/crowds.json, sweep.py crowds).
   work      the hours that all cars of a size work for riders in a day, in the fast model. More cars work more hours, also past the size that holds: the 30 minutes set the size, not
             the income. `money` is an estimate: those hours at the price the project's own margin ledger has for one (db/migrations/0569), from one operator's public figures.
+  sundays   the two weekends of 450 cars go on to Monday 6 AM (sundays.json): what a Sunday gives back to the batteries. Not a day that counts for a size.
   A season that the full twin has not played stands in the table with the fast model's answer alone (holds_in_the_fast_model) and no `largest`.
 
 Writes capacity.json (what the cockpit's Capacity tab and findings/P4.sql carry) and capacity.md.
@@ -482,7 +483,7 @@ def main() -> None:
             n[int(x["hh"])] = n.get(int(x["hh"]), 0) + float(x["n"])
     site = {"posts": 30, "wash_bays": 3, "service_bays": 2, "places": 131, "riders_least_pct": round(90 * min(n.values()) / max(n.values()), 1)}      # the quietest hour of a midweek night: this share of the fleet is out for riders
     two_bays = {"days": 2000, "sizes": bays, "largest": mark(bays)}
-    doc = {"v": 5, "read_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "standard_min": 30, "pass_pct": PASS, "site": site, "days": out, "surge": surge, "outage": outage, "bays": two_bays, "assumes": ASSUMES}
+    doc = {"v": 5, "rules": rules, "read_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "standard_min": 30, "pass_pct": PASS, "riders_pct": 97, "site": site, "days": out, "surge": surge, "outage": outage, "bays": two_bays, "assumes": ASSUMES}
     path = os.path.join(HERE, "sweeps", "bays_alone.txt")         # what the bays carry if a small trouble code may not stay open
     base10 = [x for d in out for x in d["levels"] if not x["arm"] and x["small_codes"] is not None]
     doc["codes"] = {"left": sum(x["left"] for x in base10), "with_small": sum(x["small_codes"] for x in base10), "with_moderate": sum(x["moderate_codes"] for x in base10), "days": len(base10), "rows": [
@@ -647,8 +648,9 @@ def main() -> None:
     if os.path.exists(path):         # the same days in both programs, from the same cars at 6 AM (fast_model.py check --out both.json)
         doc["both"] = json.load(open(path))
     if aside:
-        again = {(x["run"], x["day"]): x["fast"] for x in doc.get("both", [])}
-        doc["other_air"] = [{**x, "fast": again.get((x["run"], x["day"]))} for x in sorted(aside, key=lambda x: (x["air_c"], x["fleet"], x["run"]))]
+        again = {(x["run"], x["day"]): x for x in doc.get("both", [])}         # there a cold day is judged against what the same cars give riders with a charger each
+        doc["other_air"] = [{**x, "fast": y["fast"] if y else None, "holds": y["full"]["pass"] if y else x["pass"], "riders_day": y["full"].get("riders") if y else None}
+                            for x in sorted(aside, key=lambda x: (x["air_c"], x["fleet"], x["run"])) for y in [again.get((x["run"], x["day"]))]]
     q = next((x for x in next(d for d in out if d["kind"] == ORDER[0])["chance"] if doc.get("week") and x["fleet"] == doc["week"]["largest"]), None)
     calls = q and sum(q["why"].get(k, [0])[0] for k in ("sensor clean", "sensor clean, before a rush"))          # how often that is, by the fast model's weeks at the size of this table
     doc["assumes"] = [x.replace("{often}", f"With {q['fleet']} cars that is about {round(calls)} visits a day. So each car comes for a clean about once in {round(q['fleet'] / calls)} days. " if calls else "") for x in doc["assumes"]]
@@ -727,13 +729,20 @@ def main() -> None:
         lv = [x for x in cold["levels"] if not x["arm"] and x["fleet"] == cold["largest"]] if cold else []
         if lv:
             icy = [x for x in aside if "January" in x["kind"] and not x["arm"]]
-            f.write(f"\n**January is the least sure size.** Its coldest days set it, and the full twin " + ("has played " + " and ".join(f"one with {x['fleet']} cars at {x['air_c']:g} °C ({x['charge']['within']:g}% of the charges within 30 minutes)" for x in icy) if icy else "has not played one of those") + f". Its January {'day' if len(lv) == 1 else 'days'} with {cold['largest']} cars had the average air, {cold['air_c']:g} °C, and {sum(x['posts_charging'] for x in lv) / len(lv):.0f} of the 30 chargers were at work on average. "
-                    f"Between 8 PM and 1 AM riders were up to {100 - min(min(x['late_evening']) for x in lv):.0f} in 100 short of cars in an hour, though no car waited more than {max(2, *(x['charge']['max'] for x in lv)):.0f} minutes for a charger: too many were in to charge, which a larger depot does not change.\n")
+            thin = [x for x in doc.get("other_air", []) if "January" in x["kind"] and x["fast"] and x["fast"].get("riders_with_a_charger_each")]        # on so cold a day the cars themselves are the limit
+            f.write(f"\n**January is the least sure size.** Its coldest days set it, and the full twin " + ("has played " + " and ".join(f"one with {x['fleet']} cars at {x['air_c']:g} °C ({x['charge']['within']:g}% of the charges within 30 minutes, the longest wait {x['charge']['max']:g})" for x in icy) if icy else "has not played one of those") + f". Its January {'day' if len(lv) == 1 else 'days'} with {cold['largest']} cars had the average air, {cold['air_c']:g} °C, and {sum(x['posts_charging'] for x in lv) / len(lv):.0f} of the 30 chargers were at work on average. "
+                    f"Between 8 PM and 1 AM riders were up to {100 - min(min(x['late_evening']) for x in lv):.0f} in 100 short of cars in an hour, though no car waited more than {max(2, *(x['charge']['max'] for x in lv)):.0f} minutes for a charger: too many were in to charge, which a larger depot does not change."
+                    + "".join(f" On the day at {x['air_c']:g} °C riders got {x['riders_day']}% of the car-hours they ask for from 8 AM to 10 PM. With a charger for every car the same cars would give them {x['fast']['riders_with_a_charger_each']}% (the fast model). So the cold takes those hours, not the depot." for x in thin if x["holds"]) + "\n")
         mild = [x for x in next(d for d in out if d["kind"] == ORDER[0])["levels"] if not x["arm"]]
         chain = {}
         for x in mild:
             if x["day"] in ("Friday", "Saturday", "Sunday"):
                 chain.setdefault((x["fleet"], x["run"]), {})[x["day"]] = x["battery"]
+        path = os.path.join(HERE, "sundays.json")         # the same runs on to Monday 6 AM: for the batteries and the wait for a charger, not for a size (the file says why)
+        after = json.load(open(path)) if os.path.exists(path) else {"days": []}
+        after["days"] = [x for x in after["days"] if (x["fleet"], x["run"]) in chain and "Sunday" not in chain[x["fleet"], x["run"]]]
+        for x in after["days"]:
+            chain[x["fleet"], x["run"]]["Sunday"] = x["battery"]
         chain = {k: v for k, v in chain.items() if len(v) > 1}
         if chain:
             f.write("\n## What a weekend takes out of the batteries, and what Sunday gives back\n\nThe battery of the whole fleet at 6 AM, in percent of all that it can hold, on the weekends of the full twin. A single day passes only if the fleet ends it with about as much as it began. In a real week a Friday and a Saturday may take more, because lighter days follow, "
@@ -741,6 +750,9 @@ def main() -> None:
             for (n, run), v in sorted(chain.items()):
                 at = {**{k: v[k][0] for k in v}, **{e: v[k][1] for k, e in (("Friday", "Saturday"), ("Saturday", "Sunday"), ("Sunday", "Monday")) if k in v}}
                 f.write(f"| {n} | `{run[:8]}` | " + " | ".join(f"{at[k]:.1f}%" if k in at else "not played" for k in ("Friday", "Saturday", "Sunday", "Monday")) + " |\n")
+            if after["days"]:
+                f.write(f"\nOn a Sunday riders ask for fewer cars than there are, so the chargers catch up. On {'this Sunday' if len(after['days']) == 1 else 'these Sundays'} {' and '.join(str(x['charges']) for x in after['days'])} charges waited {' and '.join(format(x['charge_wait']['avg'], 'g') for x in after['days'])} minutes on average and {max(x['charge_wait']['max'] for x in after['days']):.0f} at most. "
+                        "The washes and the service bays of that day cannot be judged: the computer stopped two hours of the clock before its end, and the lab's notes of when each job fell due were lost (`sundays.json`). So the Sunday counts for the batteries only.\n")
         f.write(f"\n## How long cars wait, by the size of the fleet\n\nThe fast model, the average day of a season. `Hours of work` are the hours that all cars together drive for riders in a day, and the last column is what they would earn at ${FARE[0]} to ${FARE[1]} an hour: "
                 "an estimate from one operator's public figures (`db/migrations/0569`), before any cost, and not a result of the simulation. More cars work more hours also past the size that holds: the 30 minutes set the size, not the income.\n")
         for d in out:
@@ -865,8 +877,9 @@ def main() -> None:
                                                         + (f"{x['sensors_due']['wait']['avg']} / {x['sensors_due']['wait']['max']} min" if x["sensors_due"]["wait"] else "-") + f" | {x['small_codes']} of {x['left']} ({x['moderate_codes']}) | {x['rider_hours_met']}% | {x['all_riders_met']}% | {x['hours_over_90']} | {x['rest_night']} | `{x['run'][:8]}` |\n" for x in harder))
         if doc.get("other_air"):
             f.write("\n## Single days at another air, in the full twin\n\nOne day cannot judge a size, so none of these counts above. They test the fast model on the kind of day that decides a size. The fast model played each of them again from the same cars at 6 AM, 16 times with other chances.\n\n"
-                    "| cars | day | average air | passes in the full twin | charge wait: average / 95th / longest | within 30 | riders' hours met | battery | fast model: passes, average wait, within 30 (the least and the most of 16) | run |\n|---|---|---|---|---|---|---|---|---|---|\n"
-                    + "".join(f"| {x['fleet']} | {x['day']}, {x['kind'].split()[-2]} | {x['air_c']:g} °C | {'yes' if x['pass'] else 'no: ' + ', '.join(x['fails_on'])} | {x['charge']['avg']} / {x['charge']['p95']} / {x['charge']['max']} min | {x['charge']['within']}% of {x['charge']['n']} | {x['rider_hours_met']}% | {x['battery'][0]} to {x['battery'][1]}% | "
+                    "Riders' hours are those from 8 AM to 10 PM. In brackets, on a day on which riders got less than 97% of them: what the same cars would give them in a depot with a charger for every car, by the fast model. The day is judged against that.\n\n"
+                    "| cars | day | average air | holds in the full twin | charge wait: average / 95th / longest | within 30 | riders' hours met | battery | fast model: passes, average wait, within 30 (the least and the most of 16) | run |\n|---|---|---|---|---|---|---|---|---|---|\n"
+                    + "".join(f"| {x['fleet']} | {x['day']}, {x['kind'].split()[-2]} | {x['air_c']:g} °C | {'yes' if x['holds'] else 'no: ' + ', '.join(x['fails_on'])} | {x['charge']['avg']} / {x['charge']['p95']} / {x['charge']['max']} min | {x['charge']['within']}% of {x['charge']['n']} | {x['rider_hours_met'] if x['riders_day'] is None else x['riders_day']}%{" ({}%)".format(x["fast"]["riders_with_a_charger_each"]) if x["fast"] and x["fast"].get("riders_with_a_charger_each") else ""} | {x['battery'][0]} to {x['battery'][1]}% | "
                               + (f"{x['fast']['passes']} of {x['fast']['plays']}, {x['fast']['avg']:.1f} min, {x['fast']['within']}% ({x['fast']['within_least']} to {x['fast']['within_most']})" if x["fast"] else "-") + f" | `{x['run'][:8]}` |\n" for x in doc["other_air"]))
         if once:
             f.write(f"\n## Many cars at once, by fleet size\n\nAt 5 PM on a mild Wednesday the emptiest cars on the road are all called home in one minute, on top of the day's own calls. The fast model, {doc['at_once']['days']} days a line.\n"

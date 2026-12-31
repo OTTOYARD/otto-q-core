@@ -17,6 +17,7 @@
    "kwh_a_car": 94.1,
    "battery_end": 71.9,
    "own_cars": false,
+   "riders": 99.8,
    "pass": false
   },
   "fast": {
@@ -36,7 +37,9 @@
     "most": 70.5
    },
    "passes": 1,
-   "plays": 16
+   "plays": 16,
+   "riders": 99.8,
+   "riders_with_a_charger_each": null
   }
  },
  {
@@ -57,6 +60,7 @@
    "kwh_a_car": 72.8,
    "battery_end": 71.9,
    "own_cars": false,
+   "riders": 99.9,
    "pass": true
   },
   "fast": {
@@ -76,7 +80,9 @@
     "most": 73.8
    },
    "passes": 16,
-   "plays": 16
+   "plays": 16,
+   "riders": 99.9,
+   "riders_with_a_charger_each": null
   }
  },
  {
@@ -97,6 +103,7 @@
    "kwh_a_car": 68.2,
    "battery_end": 67.6,
    "own_cars": false,
+   "riders": 99.9,
    "pass": false
   },
   "fast": {
@@ -116,7 +123,9 @@
     "most": 69.8
    },
    "passes": 1,
-   "plays": 16
+   "plays": 16,
+   "riders": 99.9,
+   "riders_with_a_charger_each": null
   }
  },
  {
@@ -137,6 +146,7 @@
    "kwh_a_car": 94.4,
    "battery_end": 69.87,
    "own_cars": false,
+   "riders": 99.6,
    "pass": false
   },
   "fast": {
@@ -156,7 +166,9 @@
     "most": 71.3
    },
    "passes": 11,
-   "plays": 16
+   "plays": 16,
+   "riders": 99.8,
+   "riders_with_a_charger_each": null
   }
  },
  {
@@ -177,6 +189,7 @@
    "kwh_a_car": 84.6,
    "battery_end": 57.75,
    "own_cars": false,
+   "riders": 99.9,
    "pass": false
   },
   "fast": {
@@ -196,7 +209,9 @@
     "most": 59.8
    },
    "passes": 15,
-   "plays": 16
+   "plays": 16,
+   "riders": 99.8,
+   "riders_with_a_charger_each": null
   }
  },
  {
@@ -217,6 +232,7 @@
    "kwh_a_car": 65.1,
    "battery_end": 79.4,
    "own_cars": false,
+   "riders": 99.9,
    "pass": true
   },
   "fast": {
@@ -236,7 +252,9 @@
     "most": 77.3
    },
    "passes": 16,
-   "plays": 16
+   "plays": 16,
+   "riders": 99.9,
+   "riders_with_a_charger_each": null
   }
  },
  {
@@ -257,6 +275,7 @@
    "kwh_a_car": 72.8,
    "battery_end": 72.2,
    "own_cars": false,
+   "riders": 99.9,
    "pass": true
   },
   "fast": {
@@ -276,7 +295,9 @@
     "most": 73.3
    },
    "passes": 16,
-   "plays": 16
+   "plays": 16,
+   "riders": 99.9,
+   "riders_with_a_charger_each": null
   }
  },
  {
@@ -297,6 +318,7 @@
    "kwh_a_car": 68.8,
    "battery_end": 69.5,
    "own_cars": false,
+   "riders": 99.9,
    "pass": false
   },
   "fast": {
@@ -316,7 +338,9 @@
     "most": 72.4
    },
    "passes": 16,
-   "plays": 16
+   "plays": 16,
+   "riders": 99.9,
+   "riders_with_a_charger_each": null
   }
  },
  {
@@ -337,6 +361,7 @@
    "kwh_a_car": 68.6,
    "battery_end": 73.08,
    "own_cars": false,
+   "riders": 99.9,
    "pass": true
   },
   "fast": {
@@ -356,7 +381,9 @@
     "most": 73.0
    },
    "passes": 16,
-   "plays": 16
+   "plays": 16,
+   "riders": 99.9,
+   "riders_with_a_charger_each": null
   }
  },
  {
@@ -377,6 +404,7 @@
    "kwh_a_car": 88.7,
    "battery_end": 68.06,
    "own_cars": false,
+   "riders": 99.7,
    "pass": true
   },
   "fast": {
@@ -396,7 +424,9 @@
     "most": 68.7
    },
    "passes": 16,
-   "plays": 16
+   "plays": 16,
+   "riders": 99.9,
+   "riders_with_a_charger_each": null
   }
  },
  {
@@ -417,6 +447,7 @@
    "kwh_a_car": 83.4,
    "battery_end": 63.91,
    "own_cars": false,
+   "riders": 99.9,
    "pass": true
   },
   "fast": {
@@ -436,7 +467,9 @@
     "most": 68.1
    },
    "passes": 16,
-   "plays": 16
+   "plays": 16,
+   "riders": 99.9,
+   "riders_with_a_charger_each": null
   }
  },
  {
@@ -457,6 +490,7 @@
    "kwh_a_car": 116.9,
    "battery_end": 63.03,
    "own_cars": false,
+   "riders": 98.9,
    "pass": true
   },
   "fast": {
@@ -476,7 +510,9 @@
     "most": 60.3
    },
    "passes": 16,
-   "plays": 16
+   "plays": 16,
+   "riders": 98.3,
+   "riders_with_a_charger_each": null
   }
  },
  {
@@ -497,6 +533,7 @@
    "kwh_a_car": 88.4,
    "battery_end": 64.28,
    "own_cars": false,
+   "riders": 99.8,
    "pass": false
   },
   "fast": {
@@ -516,7 +553,9 @@
     "most": 67.6
    },
    "passes": 0,
-   "plays": 16
+   "plays": 16,
+   "riders": 99.8,
+   "riders_with_a_charger_each": null
   }
  },
  {
@@ -537,6 +576,7 @@
    "kwh_a_car": 83.7,
    "battery_end": 62.76,
    "own_cars": false,
+   "riders": 99.9,
    "pass": false
   },
   "fast": {
@@ -556,7 +596,9 @@
     "most": 66.4
    },
    "passes": 0,
-   "plays": 16
+   "plays": 16,
+   "riders": 99.9,
+   "riders_with_a_charger_each": null
   }
  },
  {
@@ -577,6 +619,7 @@
    "kwh_a_car": 85.1,
    "battery_end": 64.25,
    "own_cars": false,
+   "riders": 99.9,
    "pass": false
   },
   "fast": {
@@ -596,7 +639,9 @@
     "most": 65.3
    },
    "passes": 0,
-   "plays": 16
+   "plays": 16,
+   "riders": 99.8,
+   "riders_with_a_charger_each": null
   }
  },
  {
@@ -617,6 +662,7 @@
    "kwh_a_car": 83.5,
    "battery_end": 64.6,
    "own_cars": false,
+   "riders": 99.9,
    "pass": false
   },
   "fast": {
@@ -636,7 +682,9 @@
     "most": 66.7
    },
    "passes": 0,
-   "plays": 16
+   "plays": 16,
+   "riders": 99.9,
+   "riders_with_a_charger_each": null
   }
  },
  {
@@ -657,6 +705,7 @@
    "kwh_a_car": 84.1,
    "battery_end": 64.34,
    "own_cars": false,
+   "riders": 99.9,
    "pass": false
   },
   "fast": {
@@ -676,7 +725,9 @@
     "most": 64.3
    },
    "passes": 0,
-   "plays": 16
+   "plays": 16,
+   "riders": 99.8,
+   "riders_with_a_charger_each": null
   }
  },
  {
@@ -697,6 +748,7 @@
    "kwh_a_car": 119.6,
    "battery_end": 62.29,
    "own_cars": true,
+   "riders": 99.3,
    "pass": true
   },
   "fast": {
@@ -716,7 +768,52 @@
     "most": 63.1
    },
    "passes": 16,
-   "plays": 16
+   "plays": 16,
+   "riders": 98.2,
+   "riders_with_a_charger_each": null
+  }
+ },
+ {
+  "fleet": 116,
+  "day": "Saturday",
+  "seed": 577215,
+  "air_c": -8.0,
+  "rules": 10.0,
+  "run": "666e6c5a-3ec9-41e8-bf7d-56fb783e2772",
+  "full": {
+   "avg": 0.0,
+   "p95": 0.0,
+   "max": 4.0,
+   "within": 100.0,
+   "charges": 268,
+   "visits": 266,
+   "washes": 35,
+   "kwh_a_car": 178.0,
+   "battery_end": 70.78,
+   "own_cars": true,
+   "riders": 93.7,
+   "pass": true
+  },
+  "fast": {
+   "avg": 0.46,
+   "p95": 3,
+   "max": 15,
+   "within": 100.0,
+   "within_least": 100.0,
+   "within_most": 100.0,
+   "charges": 264,
+   "visits": 264,
+   "washes": 35,
+   "kwh_a_car": 176.1,
+   "battery_end": {
+    "avg": 71.4,
+    "least": 69.6,
+    "most": 72.8
+   },
+   "passes": 16,
+   "plays": 16,
+   "riders": 93.3,
+   "riders_with_a_charger_each": 93.8
   }
  },
  {
@@ -737,6 +834,7 @@
    "kwh_a_car": 119.6,
    "battery_end": 66.24,
    "own_cars": true,
+   "riders": 98.8,
    "pass": true
   },
   "fast": {
@@ -756,7 +854,9 @@
     "most": 68.6
    },
    "passes": 16,
-   "plays": 16
+   "plays": 16,
+   "riders": 98.6,
+   "riders_with_a_charger_each": null
   }
  },
  {
@@ -777,6 +877,7 @@
    "kwh_a_car": 89.1,
    "battery_end": 64.16,
    "own_cars": true,
+   "riders": 99.4,
    "pass": true
   },
   "fast": {
@@ -796,7 +897,9 @@
     "most": 65.1
    },
    "passes": 16,
-   "plays": 16
+   "plays": 16,
+   "riders": 99.3,
+   "riders_with_a_charger_each": null
   }
  },
  {
@@ -817,6 +920,7 @@
    "kwh_a_car": 83.6,
    "battery_end": 62.6,
    "own_cars": true,
+   "riders": 99.8,
    "pass": true
   },
   "fast": {
@@ -836,7 +940,9 @@
     "most": 66.1
    },
    "passes": 16,
-   "plays": 16
+   "plays": 16,
+   "riders": 99.8,
+   "riders_with_a_charger_each": null
   }
  },
  {
@@ -857,6 +963,7 @@
    "kwh_a_car": 84.4,
    "battery_end": 61.24,
    "own_cars": true,
+   "riders": 99.8,
    "pass": true
   },
   "fast": {
@@ -876,7 +983,9 @@
     "most": 64.6
    },
    "passes": 16,
-   "plays": 16
+   "plays": 16,
+   "riders": 99.8,
+   "riders_with_a_charger_each": null
   }
  },
  {
@@ -897,6 +1006,7 @@
    "kwh_a_car": 84.1,
    "battery_end": 62.6,
    "own_cars": true,
+   "riders": 99.8,
    "pass": true
   },
   "fast": {
@@ -916,7 +1026,9 @@
     "most": 65.5
    },
    "passes": 16,
-   "plays": 16
+   "plays": 16,
+   "riders": 99.8,
+   "riders_with_a_charger_each": null
   }
  },
  {
@@ -937,6 +1049,7 @@
    "kwh_a_car": 85.6,
    "battery_end": 62.16,
    "own_cars": true,
+   "riders": 99.8,
    "pass": true
   },
   "fast": {
@@ -956,7 +1069,9 @@
     "most": 65.3
    },
    "passes": 16,
-   "plays": 16
+   "plays": 16,
+   "riders": 99.8,
+   "riders_with_a_charger_each": null
   }
  }
 ]

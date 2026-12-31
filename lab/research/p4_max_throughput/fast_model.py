@@ -520,12 +520,16 @@ def check(scores: str = "", starts: str = "", out: str = "") -> None:
         print(f"{name} | fast | {span([x['wait_mean'] for x in rows], '{:.1f}')} | {span([x['wait_p95'] for x in rows])} | {span([x['wait_max'] for x in rows])} | "
               f"{span([x['within_30_pct'] for x in rows], '{:.1f}')}% of {span([x['charges'] for x in rows])} | {span([x['visits'] for x in rows])} | {span([x['posts_charging'] for x in rows], '{:.1f}')} | "
               f"{span([x['kwh_a_car'] for x in rows], '{:.1f}')} | {span(stock, '{:.1f}')}", flush=True)
-        ok = [min(x["within_30_pct"], x["wash_within_30_pct"]) >= 95 and x["riders_served_8am_10pm_pct"] >= 97 and not x["flat"] for x in rows]
+        # riders: 97% of what they ask for, or of what the same cars would give them with a charger for every car, where that is less (a cold day, thirsty cars): as sweep.py's holds_day
+        short = min(x["riders_served_8am_10pm_pct"] for x in rows) < 97 or "riders, 8 AM to 10 PM" in (s.get("fails_on") or [])
+        reach = [run(Rules(start=path, seed=k, **dict(kw, posts=max(60, s["fleet"]), wash_bays=40, service_bays=20)))["riders_served_8am_10pm_pct"] for k in range(1, 17)] if short else [100.0] * 16
+        ok = [min(x["within_30_pct"], x["wash_within_30_pct"]) >= 95 and x["riders_served_8am_10pm_pct"] >= 0.97 * y and not x["flat"] for x, y in zip(rows, reach)]
+        full_ok = bool(s["pass"] or (s.get("fails_on") == ["riders, 8 AM to 10 PM"] and s["rider_hours_met_8am_10pm_pct"] >= 0.97 * sum(reach) / 16))
         ends = dict(avg=round(sum(stock) / len(stock), 1), least=round(min(stock), 1), most=round(max(stock), 1))
         done.append(dict(fleet=s["fleet"], day=day, seed=int(s["db"].removeprefix("ottoq_cap_normal_day_").split("_")[1]), air_c=kw["air_mean"], rules=s["rules"].get("rules"), run=s["run"],
-                         full=dict(avg=c["mean"], p95=c["p95"], max=c["max"], within=c["within_30_pct"], charges=c["n"], visits=s["visits"], washes=s["washes"], kwh_a_car=used, battery_end=s["battery_stock_pct"][1], own_cars=all("use" in x for x in begin["cars"]), **{"pass": s["pass"]}),
+                         full=dict(avg=c["mean"], p95=c["p95"], max=c["max"], within=c["within_30_pct"], charges=c["n"], visits=s["visits"], washes=s["washes"], kwh_a_car=used, battery_end=s["battery_stock_pct"][1], own_cars=all("use" in x for x in begin["cars"]), riders=s.get("rider_hours_met_8am_10pm_pct"), **{"pass": full_ok}),
                          fast=dict(avg=round(mean("wait_mean"), 2), p95=round(mean("wait_p95")), max=round(mean("wait_max")), within=round(mean("within_30_pct"), 1), within_least=float(min(x["within_30_pct"] for x in rows)),
-                                   within_most=float(max(x["within_30_pct"] for x in rows)), charges=round(mean("charges")), visits=round(mean("visits")), washes=round(mean("wash_jobs")), kwh_a_car=round(float(mean("kwh_a_car")), 1), battery_end=ends, passes=sum(map(bool, ok)), plays=len(ok))))
+                                   within_most=float(max(x["within_30_pct"] for x in rows)), charges=round(mean("charges")), visits=round(mean("visits")), washes=round(mean("wash_jobs")), kwh_a_car=round(float(mean("kwh_a_car")), 1), battery_end=ends, passes=sum(map(bool, ok)), plays=len(ok), riders=round(float(mean("riders_served_8am_10pm_pct")), 1), riders_with_a_charger_each=round(float(sum(reach) / 16), 1) if short else None)))
     if out:
         json.dump(sorted(done, key=lambda x: (x["rules"] or 0, x["fleet"], x["run"], x["day"])), open(out, "w"), indent=1, default=float)
 

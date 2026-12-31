@@ -38,6 +38,15 @@
    "miles a car a day, fast model": 154,
    "weeks of the fast model": 144,
    "called early, of 100": 82,
+   "called early over a week, of 100": 60,
+   "days played, by name": "2 Fridays and 2 Saturdays",
+   "days of this name": 2,
+   "longest charge wait of all days": 20.0,
+   "charges over 30 minutes": 0,
+   "washes over 30 minutes": 1,
+   "longest wash wait": 45.0,
+   "bay jobs over 30 minutes": 1,
+   "longest bay wait": 39.0,
    "battery at an early call": 17.9,
    "battery at the other calls": 11.4,
    "fleet without other parking": 145,
@@ -53,7 +62,7 @@
   },
   {
    "label": "Lab table read at",
-   "value": "2026-12-31T00:17:18+00:00"
+   "value": "2026-12-31T00:50:48+00:00"
   }
  ]
 }

@@ -39,7 +39,7 @@ In the fast model a size at an edge is judged on 144 weeks. 450 cars hold on 137
 
 The mark is 95 in 100. With 450 cars about 1 Saturday in 23 misses it: **450 is the edge itself**, and 425 cars hold with some room (1 in 45 misses). None of this counts the minutes of the drive back to the riders. With 11 to 12 minutes for it after each visit, and no delays on it, the most is **425** cars in the fast model. On the 29 Saturdays that 450 cars missed, 77.4 to 94.6 in 100 charges started within 30 minutes, 32 to 134 cars waited longer, and the longest wait of the day was 97 to 207 minutes. 26 of those 29 days had 12 to 17 °C outside: a cool day on which the cabins need heat, and the chargers have no hours left for it. The full twin has not played such a day: its days have the average air of the season.
 
-**January is the least sure size.** Its coldest days set it, and the full twin has not played one of those. Its January day with 125 cars had the average air, 4.2 °C, and 9 of the 30 chargers were at work on average. Between 8 PM and 1 AM riders were up to 7 in 100 short of cars in an hour, though no car waited more than 2 minutes for a charger: too many were in to charge, which a larger depot does not change.
+**January is the least sure size.** Its coldest days set it, and the full twin has played one with 116 cars at -8 °C (100% of the charges within 30 minutes, the longest wait 4). Its January day with 125 cars had the average air, 4.2 °C, and 9 of the 30 chargers were at work on average. Between 8 PM and 1 AM riders were up to 7 in 100 short of cars in an hour, though no car waited more than 2 minutes for a charger: too many were in to charge, which a larger depot does not change. On the day at -8 °C riders got 93.7% of the car-hours they ask for from 8 AM to 10 PM. With a charger for every car the same cars would give them 93.8% (the fast model). So the cold takes those hours, not the depot.
 
 ## What a weekend takes out of the batteries, and what Sunday gives back
 
@@ -47,8 +47,10 @@ The battery of the whole fleet at 6 AM, in percent of all that it can hold, on t
 
 | cars | run | Friday 6 AM | Saturday 6 AM | Sunday 6 AM | Monday 6 AM |
 |---|---|---|---|---|---|
-| 450 | `591c3895` | 65.5% | 62.6% | 61.2% | not played |
-| 450 | `f8d39310` | 66.2% | 62.6% | 62.2% | not played |
+| 450 | `591c3895` | 65.5% | 62.6% | 61.2% | 67.3% |
+| 450 | `f8d39310` | 66.2% | 62.6% | 62.2% | 68.0% |
+
+On a Sunday riders ask for fewer cars than there are, so the chargers catch up. On these Sundays 468 and 451 charges waited 2.7 and 1.4 minutes on average and 17 at most. The washes and the service bays of that day cannot be judged: the computer stopped two hours of the clock before its end, and the lab's notes of when each job fell due were lost (`sundays.json`). So the Sunday counts for the batteries only.
 
 ## How long cars wait, by the size of the fleet
 
@@ -328,6 +330,7 @@ Each full day played again in the fast model, from the same cars with the same b
 
 | rules | cars | day | full twin: average / 95th / longest wait | within 30 min | fast model: average / 95th / longest | within 30 min, the least and the most of 16 | the day passes in the full twin; in the fast model | run |
 |---|---|---|---|---|---|---|---|---|
+| 10 | 116 | Saturday, -8 °C | 0.0 / 0 / 4 min | 100.0% of 268 | 0.5 / 3 / 15 min | 100.0% (100.0 to 100.0) | yes; 16 of 16 | `666e6c5a` |
 | 10 | 116 | Saturday, 4.2 °C | 0.0 / 0 / 2 min | 100.0% of 176 | 0.0 / 0 / 0 min | 100.0% (100.0 to 100.0) | yes; 16 of 16 | `03222382` |
 | 10 | 125 | Saturday, 4.2 °C | 0.0 / 0 / 1 min | 100.0% of 190 | 0.0 / 0 / 0 min | 100.0% (100.0 to 100.0) | yes; 16 of 16 | `526bc43a` |
 | 10 | 450 | Friday, 19.8 °C | 2.4 / 10 / 15 min | 100.0% of 546 | 1.7 / 9 / 22 min | 100.0% (99.8 to 100.0) | yes; 16 of 16 | `591c3895` |
@@ -357,6 +360,7 @@ The energy of the same days, for the days whose cars bring their own energy use 
 
 | cars | day | a car used: full twin / fast model | the fleet's battery at the end: full twin | fast model, and the least and the most of 16 | run |
 |---|---|---|---|---|---|
+| 116 | Saturday, -8 °C | 178.0 / 176.1 kWh | 70.8% | 71.4% (69.6 to 72.8) | `666e6c5a` |
 | 116 | Saturday, 4.2 °C | 119.6 / 118.7 kWh | 62.3% | 59.6% (57.9 to 63.1) | `03222382` |
 | 125 | Saturday, 4.2 °C | 119.6 / 119.6 kWh | 66.2% | 64.1% (61.0 to 68.6) | `526bc43a` |
 | 450 | Friday, 19.8 °C | 83.6 / 83.8 kWh | 62.6% | 64.0% (62.5 to 66.1) | `591c3895` |
@@ -414,6 +418,16 @@ The same days by harder questions. *From the need*: the wait for a charger from 
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 116 | Saturday | 0.0 / 2.0 min | 100.0% | 30: 0 | 0.0 / 0.0 min | 87 of 184 (54) | 98.4% | 86.9% | 11.0 | 68 | `03222382` |
 | 125 | Saturday | 0.0 / 1.0 min | 100.0% | 37: 0 | 0.0 / 0.0 min | 88 of 192 (53) | 98.7% | 87.2% | 11.0 | 63 | `526bc43a` |
+
+## Single days at another air, in the full twin
+
+One day cannot judge a size, so none of these counts above. They test the fast model on the kind of day that decides a size. The fast model played each of them again from the same cars at 6 AM, 16 times with other chances.
+
+Riders' hours are those from 8 AM to 10 PM. In brackets, on a day on which riders got less than 97% of them: what the same cars would give them in a depot with a charger for every car, by the fast model. The day is judged against that.
+
+| cars | day | average air | holds in the full twin | charge wait: average / 95th / longest | within 30 | riders' hours met | battery | fast model: passes, average wait, within 30 (the least and the most of 16) | run |
+|---|---|---|---|---|---|---|---|---|---|
+| 116 | Saturday, January | -8 °C | yes | 0.0 / 0.0 / 4.0 min | 100.0% of 268 | 93.7% (93.8%) | 68.48 to 70.78% | 16 of 16, 0.5 min, 100.0% (100.0 to 100.0) | `666e6c5a` |
 
 ## Many cars at once, by fleet size
 

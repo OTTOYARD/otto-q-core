@@ -17,6 +17,14 @@
    "read": "2026-12-30"
   },
   {
+   "what": "fares_a_car_a_day",
+   "value": 384,
+   "words": "An annualized revenue run rate of $350 million as of December 2025, and about 2,500 cars in November 2025",
+   "who": "a review of the year that cites press reports, December 2025. The price a car is our own division",
+   "url": "https://www.thedriverlessdigest.com/p/waymos-2025-year-in-review-the-year",
+   "read": "2026-12-30"
+  },
+  {
    "what": "fares_an_hour_low",
    "value": 16,
    "words": "An annualized revenue run rate of $350 million as of December 2025, and about 2,500 cars in November 2025: about $384 a car a day. That is $16 for each hour of a day of 24 hours in service, and $24 for each hour of 16",
@@ -48,7 +56,7 @@
   },
   {
    "label": "Lab table read at",
-   "value": "2026-12-31T00:17:18+00:00"
+   "value": "2026-12-31T00:50:48+00:00"
   }
  ]
 }

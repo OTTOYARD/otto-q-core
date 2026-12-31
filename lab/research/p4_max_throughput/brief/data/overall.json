@@ -2,6 +2,10 @@
  "rows": [
   {
    "sets": 32,
+   "between": 29,
+   "with the drive back": 425,
+   "a due wash calls the car": 350,
+   "a due wash calls the car, planned ahead": 400,
    "low": 275,
    "middle": 350,
    "high": 425,
@@ -14,11 +18,11 @@
  "meta": [
   {
    "label": "What it is",
-   "value": "The largest fleet for a mild week when these inputs, which nobody has measured for this depot, are off at the same time. The mix of cars, the charge target, the cold and the early calls stay as they are. Each set draws every input between a low and a high end. One set in ten gives fewer than `low`, and one in ten more than `high`. These sizes count the chargers and the wash bays. The last field is the fleet at which 5 in 100 jobs for the 2 service bays wait over 30 minutes when repairs come twice as often."
+   "value": "The largest fleet for a mild week when these inputs, which nobody has measured for this depot, are off at the same time. The mix of cars, the charge target, the cold and the early calls stay as they are. Each set draws every input between a low and a high end. `between` of the sets give `low` to `high`. The sets leave out the drive back to the riders and a wash that calls a car home: the most with each of these, by itself, is beside them (144 weeks for each size). These sizes count the chargers and the wash bays. The last field is the fleet at which 5 in 100 jobs for the 2 service bays wait over 30 minutes when repairs come twice as often."
   },
   {
    "label": "Lab table read at",
-   "value": "2026-12-31T00:17:18+00:00"
+   "value": "2026-12-31T00:50:48+00:00"
   }
  ]
 }
