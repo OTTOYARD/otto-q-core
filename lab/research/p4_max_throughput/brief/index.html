@@ -147,7 +147,7 @@
 <div class="scroll"><table data-source="visits" data-row-key="why">
 <thead><tr><th data-field="why">Why a car comes home</th><th data-field="of 100 visits" class="num">Of 100 visits</th><th data-field="battery at the call" class="num">Battery at the call</th></tr></thead>
 <tbody data-draw="visits"></tbody></table></div>
-<div data-draw="ifplanner" data-source="planner">
+<div>
 <p class="sub" style="margin-top:22px">One such day each, played in full, minute by minute:</p>
 <div class="scroll"><table data-source="planner" data-row-key="rule,cars,day">
 <thead><tr><th data-field="cars" class="num">Cars</th><th data-field="day">Day</th><th data-field="rule">When a car comes home</th><th data-field="within 30 minutes" class="num">Charger within 30 min</th><th data-field="average" class="num">Average wait</th><th data-field="longest" class="num">Longest wait</th></tr></thead>
@@ -423,7 +423,6 @@ dash.draw('range', (el) => { if (failed(el, 'range')) return;
   lines.done(); svg.attr('viewBox', `0 0 ${W} ${H + 6}`).attr('height', H + 6);
   });
 
-dash.draw('ifplanner', (el) => { el.hidden = !(rows('planner') || []).length; });
 dash.draw('planner', (body) => {
   const d = rows('planner');
   body.replaceChildren(...(d || []).map((r) => { const tr = document.createElement('tr'); tr.dataset.key = [r.rule, r.cars, r.day].map((v) => encodeURIComponent(v)).join(',');
