@@ -69,7 +69,7 @@ def main() -> None:
         + near_the_mark(d, n) + ("It is " + ", and ".join(f"{k} too if " + " or ".join(x["if"] for x in low if x["largest"] == k) for k in sorted({x["largest"] for x in low}, reverse=True)) + ". " if low else "")
         + f"With {len(off['inputs'])} unmeasured inputs off at once in mild weather, {plan['fleet']} cars, the size to plan with, hold in {plan['cases']} of {plan['of']} cases, and {promise['fleet']}, the size to promise, in {'all ' if promise['cases'] == promise['of'] else ''}{promise['cases']} (fast model, chargers and wash bays only). "
         + season("July week", "A week in July") + season("January week", "A week in January")
-        + (f"Over {d['year']['years']} Nashville years in the fast model {n} cars hold on {year['days_pct']:g}% of the days" + (f", and the largest fleet played that holds on {least} of 100 days is {whole}. " if whole else ". ") if year else "")
+        + (f"Over {d['year']['years']} Nashville years in the fast model {n} cars hold on {year['days_pct']:g}% of the days" + (f", all days counted together. The largest that holds on {least} of 100 is {whole}. " if whole else ". ") if year else "")
         + (f"OTTO-Q calls {round(early['week_pct'] / 10)} in 10 of the cars that need a charge early here, before a rush, at 20% battery at most. " if early else "")
         + (f"With calls near 10% only it is {near['largest']} cars. " if near and near["largest"] else "")
         + (f"The two service bays reach their limit at about {d['bays']['largest']} cars, by a calculation of {d['bays']['days']:,} days. " if d.get("bays") and d["bays"].get("largest") else "")

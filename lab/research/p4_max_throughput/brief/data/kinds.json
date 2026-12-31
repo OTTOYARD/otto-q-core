@@ -7,7 +7,7 @@
    "largest": 450,
    "days that met the standard": 998,
    "of days": 1008,
-   "days in the full twin": 4,
+   "days in the full twin": 5,
    "next size, fails": 475,
    "played in": "the full twin and the fast model"
   },
@@ -37,11 +37,11 @@
  "meta": [
   {
    "label": "What it is",
-   "value": "The largest fleet that met the standard on every day of the week, by season, on how many of the fast model's days it did, and the next size, which did not."
+   "value": "The largest fleet that met the standard by season, each day of the week at least 95 times in 100, on how many of the fast model's days it did, and the next size, which did not."
   },
   {
    "label": "Lab table read at",
-   "value": "2026-12-31T00:50:48+00:00"
+   "value": "2026-12-31T01:49:49+00:00"
   }
  ]
 }

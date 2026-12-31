@@ -109,6 +109,14 @@ def riders_each_minute(lo: datetime, t1: datetime, n: int, fleet: int, peak: flo
     return [round(fleet * peak * shares[(t.isoweekday() % 7, t.hour)]) for t in at]
 
 
+def home_delays(c, run: str, lo: datetime, t1: datetime) -> dict | None:
+    """The delays that the twin's own card gave the drives home of these hours: its factor for rain and cold (1 on a mild, dry day), the most rain of a day in mm, and how many came late."""
+    n, late, factor, rain = c.execute("""SELECT count(*), count(*) FILTER (WHERE (k.meta->>'will_delay')::boolean), avg((k.meta->>'weather_mult')::numeric), max((k.meta->>'precip_mm')::numeric)
+                                           FROM public.ottoq_variability_cards k JOIN public.ottoq_vehicle_dispatches d ON d.dispatch_id::text = k.scope_instance
+                                          WHERE k.sim_run_id = %s AND k.var_key = 'eta_delay' AND d.actual_return_at >= %s AND d.actual_return_at <= %s""", (run, lo, t1)).fetchone()
+    return {"n": n, "late_pct": round(100 * late / n, 1), "factor": round(float(factor), 3), "rain_mm": float(rain)} if n else None
+
+
 def read(db: str, hours: float, until: datetime | None = None, clock: bool = False) -> dict:
     """The hours before the run's clock, or before `until`: a day of a longer run that is already past, read as it stood at its end.
     clock: with every job's start and wait, and the chargers' power each minute (record_day.py packs them for the cockpit's charts)."""
@@ -244,6 +252,7 @@ def read(db: str, hours: float, until: datetime | None = None, clock: bool = Fal
         # a transformer that was tripped on purpose (transformer_out.sql): from when to when, the posts it stopped, and how many of the 30 were left meanwhile
         outages = [dict(node=n, tripped=a.isoformat(), back=b.isoformat(), posts_stopped=p, cars_on_them=k, posts_left=round(sum(r[1] for r in plan if a <= r[0] <= b) / max(1, sum(a <= r[0] <= b for r in plan)), 1))
                  for n, a, b, p, k in c.execute("SELECT node_code, tripped_at_sim, recovers_at_sim, posts_faulted, sessions_stopped FROM ottoq_power_node_trips WHERE sim_run_id = %s AND tripped_at_sim >= %s AND tripped_at_sim <= %s ORDER BY tripped_at_sim", (run, lo, t1))]
+        drives_home = home_delays(c, run, lo, t1)
         faults = c.execute("SELECT count(*) FROM ottoq_vehicle_dispatches WHERE sim_run_id = %s AND status IN ('towed', 'stranded', 'incident') AND dispatched_at <= %s", (run, t1)).fetchone()[0]
         # sensors: the first minute of each trip in which OTTO-Q read them as due
         dirty = float(c.execute("SELECT public.ottoq_policy_get(%s, 'sensor_soil_threshold', 0.35)", (run,)).fetchone()[0])
@@ -578,6 +587,7 @@ def read(db: str, hours: float, until: datetime | None = None, clock: bool = Fal
                     "battery_at_plug": round(sum(r["soc_in"] for r in day if r["why"] == k and r["soc_in"] is not None) / max(1, sum(1 for r in day if r["why"] == k and r["soc_in"] is not None)), 1),
                     "wait": shape([r["charge_wait"] for r in day if r["why"] == k and r["plug"]])["mean"]} for k, m in why.most_common()},
         "called_to_charge": called(sorted(r["soc_call"] for r in day if r["why"] in CHARGE_ONLY and r["soc_call"] is not None)),
+        "drives_home": drives_home,
         "posts_down": round(30 - sum(p[1] for p in plan) / len(plan), 2) if plan else None, "emptiest_at_gate_pct": round(min(low), 1) if low else None, "at_gate_under_5_pct": sum(x < 5 for x in low),
         "towed_or_stranded": faults, "collisions": crashes, "towed_after_a_collision": towed_in, "cars_out_of_work_after_a_collision": len(crashed), "left_short": short, "left_with_work_open": opened, "left_with_a_fault_open": faulty,
         "left_with_one_or_two_small_codes_open": small_codes, "left_with_a_moderate_code_open": moderate_codes,

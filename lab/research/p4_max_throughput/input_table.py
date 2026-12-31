@@ -26,7 +26,7 @@ ROWS = [
      "Published, but the division is ours. Cars in California drive about 208", [(f"{m} on a midweek day", "miles", f"{m} miles a car a day on a midweek day") for m in (100, 125, 157, 172, 208)]),
     ("The mix of cars", "copies of the live twin's 116 cars. With 450 cars: 41% Waymo (about half Ojai, half I-PACE), 27% Tesla (most of them Model Y), 27% Zoox, 5% Lucid Gravity", "the twin", "No operator has this mix",
      [("half Ojai, half I-PACE", "mix", "half Ojai, half I-PACE (Waymo)"), ("all I-PACE", "mix", "all I-PACE"), ("all I-PACE, and called before a rush at 30% battery at most, not 20%", "mix", "all I-PACE, called before a rush at 30%"), ("all Ojai", "mix", "all Ojai"), ("all Model Y", "mix", "all Model Y"), ("all Zoox", "mix", "all Zoox"),
-      ("all Cybercab, with the 48 kWh battery and about 0.23 kWh a mile in all", "mix", "all Cybercab (48 kWh, 0.10 kWh a mile to move, 0.5 kW computer)")]),
+      ("all Cybercab, with the 48 kWh battery and about 0.24 kWh a mile in all", "mix", "all Cybercab (48 kWh, 0.10 kWh a mile to move, 0.5 kW computer)")]),
     ("How full a car is charged", "100%", "Chase, 2026-09-27", "His to set. Owners' contracts allow 80 to 100%", [("90%", "target", "charge to 90%"), ("80%", "target", "charge to 80%")]),
     ("Minutes on a charger", "{charge} ({measured}), each model by its own curve", "the twin's own charging curves", "The last 20% of an I-PACE, 52 minutes here, is the least sure: nobody has published a measurement, and finding R-20 reads the public models as about 2 hours. The top speeds of the Ojai (200 kW) and of the Zoox (100 kW) are assumptions. "
      "{same_charge}{slower}", [("that last 20% in 74 minutes", "mix", "lab mix, the I-PACE's last 20% in 74 min, not 52"), ("in 2 hours, as finding R-20 has it", "mix", "lab mix, the I-PACE's last 20% in 120 min")]),
@@ -43,11 +43,11 @@ ROWS = [
     ("The battery in the cold", "nothing warms it before the charge", "the twin's charging curves by temperature", "Some models warm it on the way to a charger", [("a car warms its battery on the way home, a January week", "january", "a car warms its battery on the way home")]),
     ("A car parked away from the depot", "0.5 kW", "the twin's setting. No published figure found", "An assumption", [("1 kW", "inputs", "a car parked in the city 1.0 kW, not 0.5"), ("1.5 kW", "inputs", "a car parked in the city 1.5 kW")]),
     ("A car parked in the depot", "switched off", "the twin counts no energy inside", "An assumption", [("0.5 kW, and a car that stands there until 90% is charged again", "inputs", "a car parked in the depot 0.5 kW, not 0")]),
-    ("Weather", "a mild week, about 20 °C. In the fast model each day has its own air and rain. Every day of the full twin has the same average air", "NOAA normals 1991 to 2020 and the station's daily record, Nashville", "Good", [("a week in July", "weeks", "july"), ("a week in January", "weeks", "january")]),
+    ("Weather", "a mild week, about 20 °C. In the fast model each day has its own air and rain. The full twin's days that count for a size have the average air of their season", "NOAA normals 1991 to 2020 and the station's daily record, Nashville", "Good", [("a week in July", "weeks", "july"), ("a week in January", "weeks", "january")]),
     ("What heat does to a charge", "5% longer at 40 °C", "eight cars measured by U.S. national laboratories ([six at Argonne](https://www.osti.gov/servlets/purl/2572891), [two at NREL](https://www.osti.gov/servlets/purl/3013242)): 4% on average", "Good. The twin's own rule, twice as long at 40 °C, is not used here (finding G186)", []),
     ("When riders ask for cars", "the hours of a month of 7.0 million trips in Chicago, for each day of the week", "the city's open data (`ridehail/demand_shape.py`)", "Good for the shape. Nashville's own is not public",
      [("riders counted by their hours, not by their trips", "inputs", "riders counted by their hours, not their trips")]),
-    ("Riders at the busiest hour", "ask for 90% of the fleet at one time", "the twin's setting", "An assumption", [("80%", "inputs", "riders ask for 80% of the fleet at the peak, not 90%")]),
+    ("Riders at the busiest hour", "ask for 90% of the fleet at one time", "the twin's setting", "An assumption", [("80% (each car then drives as many miles a day in fewer hours, and 450 miss by one Saturday of 48)", "inputs", "riders ask for 80% of the fleet at the peak, not 90%")]),
     ("The battery at which a car comes home to charge", "near 10%, except before a rush (next row). {called}", "Chase, 2026-12-29", "His rule, as the lab reads it: near 5% at the gate, so a call near 10%", []),
     ("Calls before a rush for the chargers", "at 20% battery or less, and only when the day's plan, which keeps 3 chargers free, moves the car's charge forward. {early}", "a rule of these lab files", "**Chase's to decide**: he also said that a car at 20 or 30% should still be out earning",
      [("never", "limit", "0"), ("at 15% or less", "limit", "15"), ("at 25% or less", "limit", "25"), ("at 35% or less", "limit", "35"), ("at 25% or less, and up to an hour early whenever a charger is open", "limit", "25 an hour early")]),
@@ -160,7 +160,8 @@ def main() -> None:
         if not x:
             missing.append(f"{group}: {arm}")
             return None
-        return x["holds"] or f"under {min(r['fleet'] for r in x['rows'])}"      # none of the sizes played
+        sizes = sorted(r["fleet"] for r in x["rows"])
+        return x["holds"] or f"none of the sizes played, {sizes[0]} to {sizes[-1]}" + (f", and none by much: {min(r['within_30_pct'] for r in x['rows']):.1f} to {max(r['within_30_pct'] for r in x['rows']):.1f}% of the charges start in time" if min(r["within_30_pct"] for r in x["rows"]) >= 95 else "")
     base = got("inputs", "base")
     s = dict(sheet.get("say", {}))
     # a day of the two bays at the size that holds, and the chargers' highest quarter hour on the mild days of the full twin at their largest size

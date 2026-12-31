@@ -19,7 +19,7 @@ One fleet works every day of the week, so a size holds in a season when it passe
 
 | season | average air | largest fleet that holds | days it holds in the fast model | charges within 30 min in the fast model | charge wait in the fast model: average / 95 of 100 / longest, each on an average day; the longest on any day | days in the full twin (listed below) | fewer than one car a day over 30 min up to (fast model and bay calculation) | the next size |
 |---|---|---|---|---|---|---|---|---|
-| mild week | 20 °C | **450** | 998 of 1008 | 99.8% | 1.4 / 6 / 18 min; 207 min | 4 | 425 | 475: in the fast model it holds on 125 of 144 Saturdays |
+| mild week | 20 °C | **450** | 998 of 1008 | 99.8% | 1.4 / 6 / 18 min; 207 min | 5 | 425 | 475: in the fast model it holds on 125 of 144 Saturdays |
 | July week | 27.1 °C | **400** | 1004 of 1008 | 99.92% | 1.2 / 5 / 14 min; 84 min | 1 | 400 | 425: in the fast model it holds on 129 of 144 Saturdays |
 | January week | 4.2 °C | **125** | 990 of 1008 | 99.68% | 0.3 / 1 / 3 min; 159 min | 1 | 125 | 150: in the fast model it holds on 129 of 144 Fridays |
 
@@ -37,9 +37,9 @@ In the fast model a size at an edge is judged on 144 weeks. 450 cars hold on 137
 | **450** | 137 | 183 | 90 | 233 | 643: 95.7 in 100 |
 | 475 | 125 | 170 | 82 | 201 | 578: 86.0 in 100 |
 
-The mark is 95 in 100. With 450 cars about 1 Saturday in 23 misses it: **450 is the edge itself**, and 425 cars hold with some room (1 in 45 misses). None of this counts the minutes of the drive back to the riders. With 11 to 12 minutes for it after each visit, and no delays on it, the most is **425** cars in the fast model. On the 29 Saturdays that 450 cars missed, 77.4 to 94.6 in 100 charges started within 30 minutes, 32 to 134 cars waited longer, and the longest wait of the day was 97 to 207 minutes. 26 of those 29 days had 12 to 17 °C outside: a cool day on which the cabins need heat, and the chargers have no hours left for it. The full twin has not played such a day: its days have the average air of the season.
+The mark is 95 in 100. With 450 cars about 1 Saturday in 23 misses it: **450 is the edge itself**, and 425 cars hold with some room (1 in 45 misses). None of this counts the minutes of the drive back to the riders. With 11 to 12 minutes for it after each visit, and no delays on it, the most is **425** cars in the fast model. On the 29 Saturdays that 450 cars missed, 77.4 to 94.6 in 100 charges started within 30 minutes, 32 to 134 cars waited longer, and the longest wait of the day was 97 to 207 minutes. 26 of those 29 days had 12 to 17 °C outside: a cool day on which the cabins need heat, and the chargers have no hours left for it. The full twin played one such Saturday, at 14 °C with 450 cars: 79.6% of its 589 charges started within 30 minutes, and the longest wait was 186 minutes. It was a wet day too: 11 mm of rain, and 27 in 100 drives home came late, where a dry day has 18. From the same cars at 6 AM the fast model misses the mark in 16 of 16 plays, and in 16 of 16 with the delays of a dry day.
 
-**January is the least sure size.** Its coldest days set it, and the full twin has played one with 116 cars at -8 °C (100% of the charges within 30 minutes, the longest wait 4). Its January day with 125 cars had the average air, 4.2 °C, and 9 of the 30 chargers were at work on average. Between 8 PM and 1 AM riders were up to 7 in 100 short of cars in an hour, though no car waited more than 2 minutes for a charger: too many were in to charge, which a larger depot does not change. On the day at -8 °C riders got 93.7% of the car-hours they ask for from 8 AM to 10 PM. With a charger for every car the same cars would give them 93.8% (the fast model). So the cold takes those hours, not the depot.
+**January is the least sure size.** Its coldest days set it, and the full twin has played one with 116 cars at -8 °C (100% of the charges within 30 minutes, the longest wait 4). Its January day with 125 cars had the average air, 4.2 °C, and 9 of the 30 chargers were at work on average. Between 8 PM and 1 AM riders were up to 7 in 100 short of cars in an hour, though no car waited more than 2 minutes for a charger: too many were in to charge, which a larger depot does not change. On the day at -8 °C riders got 93.7% of the car-hours they ask for from 8 AM to 10 PM. With a charger for every car the same cars would give them 93.4% (the fast model). So the cold takes those hours, not the depot. Between 8 PM and 1 AM up to 22 in 100 of the cars that riders ask for were missing in an hour. In that cold 62 in 100 calls for a charge came above 20% battery, the highest at 44%, so that no car runs flat in traffic, and 2 cars still reached the gate with less than 5%.
 
 ## What a weekend takes out of the batteries, and what Sunday gives back
 
@@ -150,7 +150,7 @@ How many of that day hold, the average wait for a charger, and how many in 100 c
 
 ## A whole year
 
-18 Nashville years in the fast model, each 365 days without a break: each day has its own cold, heat and rain, and the riders of its day of the week.
+18 Nashville years in the fast model, each 365 days without a break: each day has its own cold, heat and rain, and the riders of its day of the week. Rain makes the drives home later here, but it sends no car home for a sensor clean. All days count together here, not each day of the week by itself as for the sizes above.
 
 | cars | 200 | 250 | 275 | 300 | 350 | 400 | 425 | 450 | 475 | 500 | 550 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -158,6 +158,8 @@ How many of that day hold, the average wait for a charger, and how many in 100 c
 | charges that start within 30 minutes | 99.27% | 98.43% | 97.25% | 95.54% | 93.34% | 87.39% | 83.90% | 81.23% | 77.68% | 70.70% | 49.05% |
 | average wait, minutes | 1.0 | 2.4 | 4.5 | 8.0 | 14.0 | 31.2 | 43.1 | 54.5 | 68.5 | 92.8 | 167.6 |
 | longest run of days that do not hold | 7 | 12 | 13 | 22 | 20 | 33 | 34 | 34 | 50 | 65 | 91 |
+| the weakest day of the week, days that hold | Fri 97.4% | Sat 93.6% | Sat 88.6% | Sat 81.4% | Sat 76.7% | Sat 66.9% | Sat 59.5% | Sat 51.6% | Sat 42.0% | Sat 20.1% | Sat 0.0% |
+| cars that ran flat, a year | 8 | 10 | 15 | 15 | 20 | 23 | 25 | 25 | 26 | 32 | 35 |
 | days that hold if a cabin takes the heat measured on two standing cars, 0.10 kW a degree and not 0.15 |  |  | 97.6% |  | 94.5% |  | 83.8% | 80.0% |  |  |  |
 
 By month, the share of days that hold:
@@ -218,7 +220,7 @@ In both programs a battery holds as much as a new one. The twin gives each car a
 
 ## What to plan with, and what to promise
 
-**In mild weather, plan with 350 cars and promise 275, while nobody has measured the inputs.** A January week holds far fewer: 125 with every input as it stands, and no such cases were played for it. 450 is the most in mild weather with every input as it stands in inputs.md. 15 of them nobody has measured for this depot. Here they are off at the same time, for better or for worse: 32 cases, each with its own set of inputs drawn between a low and a high end, and the largest fleet that holds in a mild week in each case (the fast model, 48 weeks a size). 350 cars hold in 18 of the 32 cases, and 275 in all 32. 29 of the 32 cases give 275 to 425, the least is 275 and the most 500. Over a whole year with its winter, 275 cars meet the standard on 94.7% of the days, 350 on 89.5% and 450 on 71.8%. 250 is the largest size played that does so on 95 of 100 days of the year.
+**In mild weather, plan with 350 cars and promise 275, while nobody has measured the inputs.** A January week holds far fewer: 125 with every input as it stands, and no such cases were played for it. 450 is the most in mild weather with every input as it stands in inputs.md. 15 of them nobody has measured for this depot. Here they are off at the same time, for better or for worse: 32 cases, each with its own set of inputs drawn between a low and a high end, and the largest fleet that holds in a mild week in each case (the fast model, 48 weeks a size). 350 cars hold in 18 of the 32 cases, and 275 in all 32. 29 of the 32 cases give 275 to 425, the least is 275 and the most 500. Over a whole year with its winter, 275 cars meet the standard on 94.7% of the days, 350 on 89.5% and 450 on 71.8%. 250 is the largest size played that does so on 95 of 100 days of the year. That counts all days together. By the test of the sizes above, each day of the week by itself, it is 200: with 250 cars 94 in 100 Saturdays of the year hold.
 
 | fleet | 275 | 300 | 325 | 350 | 375 | 400 | 425 | 450 | 475 | 500 | 525 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -292,11 +294,11 @@ Until rules 9 the engine's own gate stood in front of this call: while the depot
 | rain dirties the sensors by the twin's own rule (10 mm makes a day 6 times as dirty) | **125** | 150: 322 of 336 days, 99.4% within 30 minutes |
 | rain dirties them by a tenth of that | **275** | 300: 327 of 336 days, 96.8% within 30 minutes |
 
-Every day of the full twin here was dry, and the twin's rule for rain never works (it looks for the day under another name). So these sizes hold for days on which rain sends no car home for a sensor clean. How often a real robotaxi needs a clean that its own washers cannot do, dry and wet, is the thing to ask an operator.
+The twin's rule for rain never works (it looks for the day under another name), and the days of the full twin that count for a size were dry. So these sizes hold for days on which rain sends no car home for a sensor clean. How often a real robotaxi needs a clean that its own washers cannot do, dry and wet, is the thing to ask an operator.
 
 ## If no car may leave with a trouble code open
 
-In the twin a car with one or two small trouble codes goes on working, and the third calls it to a service bay. In the full twin's days here 1,466 of 3,076 departures carried one or two (858 of them a moderate one, such as "front brake pads near minimum thickness"). By the twin's own draw 43 in 100 small codes are moderate, 26 are minor, and 31 are notices such as "software update available". If they had to be repaired in a bay before the car goes out again, the two bays and not the chargers would hold the fleet (the calculation of 2,000 days):
+In the twin a car with one or two small trouble codes goes on working, and the third calls it to a service bay. In the full twin's days here 1,661 of 3,482 departures carried one or two (973 of them a moderate one, such as "front brake pads near minimum thickness"). By the twin's own draw 43 in 100 small codes are moderate, 26 are minor, and 31 are notices such as "software update available". If they had to be repaired in a bay before the car goes out again, the two bays and not the chargers would hold the fleet (the calculation of 2,000 days):
 
 | rule | cars at which 5 in 100 jobs start late: two bays | with a third bay |
 |---|---|---|
@@ -315,11 +317,11 @@ At most 5 in 100 of the jobs that come by themselves may wait over 30 minutes. T
 |---|---|---|---|---|---|---|---|
 | 300 | 8.3 | 1.4% | 1.1 min | 7.3 | 33% | none yet | - |
 | 350 | 9.8 | 2.2% | 1.7 min | 8.6 | 39% | 0 of 9 on 1 day | 0.0 to 45.6% |
-| 400 | 11.1 | 2.9% | 2.3 min | 9.8 | 44% | 1 of 50 on 5 days | 0.2 to 16.4% |
-| 425 | 11.8 | 3.3% | 2.7 min | 10.4 | 47% | 1 of 50 on 5 days | 0.2 to 16.4% |
-| 450 | 12.6 | 4.0% | 3.1 min | 11.0 | 50% | 1 of 50 on 5 days | 0.2 to 16.4% |
-| 475 | 13.2 | 4.7% | 3.8 min | 11.6 | 52% | 1 of 41 on 4 days | 0.3 to 19.4% |
-| 500 | 13.9 | 5.6% | 4.4 min | 12.2 | 56% | 1 of 41 on 4 days | 0.3 to 19.4% |
+| 400 | 11.1 | 2.9% | 2.3 min | 9.8 | 44% | 2 of 64 on 6 days | 0.6 to 15.6% |
+| 425 | 11.8 | 3.3% | 2.7 min | 10.4 | 47% | 2 of 64 on 6 days | 0.6 to 15.6% |
+| 450 | 12.6 | 4.0% | 3.1 min | 11.0 | 50% | 2 of 64 on 6 days | 0.6 to 15.6% |
+| 475 | 13.2 | 4.7% | 3.8 min | 11.6 | 52% | 2 of 55 on 5 days | 0.7 to 17.8% |
+| 500 | 13.9 | 5.6% | 4.4 min | 12.2 | 56% | 2 of 55 on 5 days | 0.7 to 17.8% |
 | 550 | 15.3 | 7.4% | 5.7 min | 13.4 | 61% | none yet | - |
 | 600 | 16.7 | 9.0% | 7.3 min | 14.6 | 66% | none yet | - |
 | 650 | 18.2 | 11.9% | 9.7 min | 15.8 | 72% | none yet | - |
@@ -330,11 +332,14 @@ Each full day played again in the fast model, from the same cars with the same b
 
 | rules | cars | day | full twin: average / 95th / longest wait | within 30 min | fast model: average / 95th / longest | within 30 min, the least and the most of 16 | the day passes in the full twin; in the fast model | run |
 |---|---|---|---|---|---|---|---|---|
-| 10 | 116 | Saturday, -8 °C | 0.0 / 0 / 4 min | 100.0% of 268 | 0.5 / 3 / 15 min | 100.0% (100.0 to 100.0) | yes; 16 of 16 | `666e6c5a` |
+| 10 | 116 | Saturday, -8 °C | 0.0 / 0 / 4 min | 100.0% of 268 | 0.4 / 3 / 14 min | 100.0% (100.0 to 100.0) | yes; 16 of 16 | `666e6c5a` |
 | 10 | 116 | Saturday, 4.2 °C | 0.0 / 0 / 2 min | 100.0% of 176 | 0.0 / 0 / 0 min | 100.0% (100.0 to 100.0) | yes; 16 of 16 | `03222382` |
 | 10 | 125 | Saturday, 4.2 °C | 0.0 / 0 / 1 min | 100.0% of 190 | 0.0 / 0 / 0 min | 100.0% (100.0 to 100.0) | yes; 16 of 16 | `526bc43a` |
+| 10 | 450 | Saturday, 14 °C | 20.8 / 105 / 186 min | 79.6% of 589 | 14.5 / 74 / 130 min | 82.9% (78.4 to 89.5) | no; 0 of 16 | `229c00de` |
 | 10 | 450 | Friday, 19.8 °C | 2.4 / 10 / 15 min | 100.0% of 546 | 1.7 / 9 / 22 min | 100.0% (99.8 to 100.0) | yes; 16 of 16 | `591c3895` |
 | 10 | 450 | Saturday, 19.8 °C | 2.2 / 10 / 17 min | 100.0% of 558 | 2.6 / 11 / 21 min | 100.0% (99.8 to 100.0) | yes; 16 of 16 | `591c3895` |
+| 10 | 450 | Friday, 19.8 °C | 8.0 / 36 / 55 min | 92.9% of 521 | 10.9 / 48 / 62 min | 86.3% (74.6 to 96.7) | no; 1 of 16 | `a7b423b7` |
+| 10 | 450 | Wednesday, 19.8 °C | 0.7 / 5 / 14 min | 100.0% of 434 | 1.2 / 8 / 16 min | 100.0% (100.0 to 100.0) | yes; 16 of 16 | `f795ef5d` |
 | 10 | 450 | Friday, 19.8 °C | 2.3 / 12 / 20 min | 100.0% of 549 | 1.8 / 9 / 20 min | 100.0% (99.8 to 100.0) | yes; 16 of 16 | `f8d39310` |
 | 10 | 450 | Saturday, 19.8 °C | 3.1 / 11 / 19 min | 100.0% of 567 | 3.2 / 12 / 23 min | 100.0% (99.8 to 100.0) | yes; 16 of 16 | `f8d39310` |
 | 10 | 400 | Saturday, 27.1 °C | 3.7 / 12 / 18 min | 100.0% of 523 | 2.4 / 11 / 20 min | 100.0% (100.0 to 100.0) | yes; 16 of 16 | `134975da` |
@@ -360,34 +365,41 @@ The energy of the same days, for the days whose cars bring their own energy use 
 
 | cars | day | a car used: full twin / fast model | the fleet's battery at the end: full twin | fast model, and the least and the most of 16 | run |
 |---|---|---|---|---|---|
-| 116 | Saturday, -8 °C | 178.0 / 176.1 kWh | 70.8% | 71.4% (69.6 to 72.8) | `666e6c5a` |
-| 116 | Saturday, 4.2 °C | 119.6 / 118.7 kWh | 62.3% | 59.6% (57.9 to 63.1) | `03222382` |
-| 125 | Saturday, 4.2 °C | 119.6 / 119.6 kWh | 66.2% | 64.1% (61.0 to 68.6) | `526bc43a` |
+| 116 | Saturday, -8 °C | 178.0 / 176.3 kWh | 70.8% | 70.9% (68.6 to 72.8) | `666e6c5a` |
+| 116 | Saturday, 4.2 °C | 119.6 / 118.8 kWh | 62.3% | 60.4% (57.3 to 63.1) | `03222382` |
+| 125 | Saturday, 4.2 °C | 119.6 / 119.6 kWh | 66.2% | 65.1% (61.4 to 67.7) | `526bc43a` |
+| 450 | Saturday, 14 °C | 91.1 / 91.8 kWh | 62.3% | 63.3% (61.0 to 65.2) | `229c00de` |
 | 450 | Friday, 19.8 °C | 83.6 / 83.8 kWh | 62.6% | 64.0% (62.5 to 66.1) | `591c3895` |
 | 450 | Saturday, 19.8 °C | 84.4 / 84.9 kWh | 61.2% | 63.0% (61.3 to 64.6) | `591c3895` |
+| 450 | Friday, 19.8 °C | 83.3 / 83.4 kWh | 65.3% | 65.7% (64.6 to 66.5) | `a7b423b7` |
+| 450 | Wednesday, 19.8 °C | 67.6 / 68.4 kWh | 68.7% | 69.2% (67.1 to 71.4) | `f795ef5d` |
 | 450 | Friday, 19.8 °C | 84.1 / 84.2 kWh | 62.6% | 63.8% (62.3 to 65.5) | `f8d39310` |
 | 450 | Saturday, 19.8 °C | 85.6 / 85.2 kWh | 62.2% | 63.4% (62.0 to 65.3) | `f8d39310` |
 | 400 | Saturday, 27.1 °C | 89.1 / 89.5 kWh | 64.2% | 64.1% (63.0 to 65.1) | `134975da` |
 
 ## The full twin's days: mild week
 
-Service bays, all these days together: 97.6% of the 41 jobs that came by themselves started within 30 minutes, the longest wait 39.0 minutes (61 jobs more were upkeep that started ahead of its day). The full twin played this size on 4 days. On the average of them, 71 of its 450 cars were out for more than 25 hours at one time, and 8 did not come to the depot in the 24 hours. The longest time out was 35.7 hours. A car keeps 5% of its battery for the gate, or more in the cold. None of the 2,165 visits came in with less than 5%.
+Service bays, all these days together: 96.4% of the 55 jobs that came by themselves started within 30 minutes, the longest wait 55.0 minutes (68 jobs more were upkeep that started ahead of its day). The full twin played this size on 5 days. On the average of them, 81 of its 450 cars were out for more than 25 hours at one time, and 9 did not come to the depot in the 24 hours. The longest time out was 40.6 hours. A car keeps 5% of its battery for the gate, or more in the cold. None of the 2,590 visits came in with less than 5%.
 
 | cars | day | rules | pass | charge wait: average / 95th / longest | within 30 | of them at the gate: average / longest | wash: average / longest | bay within 30 | over 30 min: charge, wash, bay | upkeep done / the schedule needs | riders' hours met | out + ready | posts charging | energy a day / highest quarter hour | miles a car | battery | run |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 450 | Wednesday | base | yes | 0.7 / 5.0 / 14.0 min | 100.0% of 434 | 0.7 / 14.0 min | 0.7 / 10.2 min | 92.9% of 14 | 0, 0, 1 | 8 / 10.1 | 99.8% | 93.2% | 18.7 | 30.7 MWh / 2.4 MW | 145.2 | 67.88 to 68.65% | `f795ef5d` |
 | 450 | Friday | base | yes | 2.4 / 10.0 / 15.0 min | 100.0% of 546 | 2.3 / 15.0 min | 1.3 / 45.0 min | 100.0% of 10 | 0, 1, 0 | 17 / 10.1 | 99.9% | 91.8% | 23.1 | 36.1 MWh / 2.3 MW | 181.6 | 65.47 to 62.6% | `591c3895` |
 | 450 | Saturday | base | yes | 2.2 / 10.0 / 17.0 min | 100.0% of 558 | 2.2 / 17.0 min | 0.5 / 1.2 min | 92.3% of 13 | 0, 0, 1 | 17 / 10.1 | 99.8% | 91.5% | 23.8 | 37.3 MWh / 2.1 MW | 183.0 | 62.6 to 61.24% | `591c3895` |
 | 450 | Friday | base | yes | 2.3 / 12.0 / 20.0 min | 100.0% of 549 | 2.3 / 20.0 min | 0.7 / 7.2 min | 100.0% of 9 | 0, 0, 0 | 8 / 10.1 | 99.9% | 92.0% | 23.0 | 36.1 MWh / 2.2 MW | 182.0 | 66.18 to 62.6% | `f8d39310` |
 | 450 | Saturday | base | yes | 3.1 / 11.0 / 19.0 min | 100.0% of 567 | 3.0 / 19.0 min | 0.7 / 6.0 min | 100.0% of 9 | 0, 0, 0 | 19 / 10.1 | 99.9% | 91.2% | 24.4 | 38.2 MWh / 2.2 MW | 184.9 | 62.6 to 62.16% | `f8d39310` |
+| 450 | Friday | no planner: each car comes home near 10% battery, whatever the chargers do | no: charge, every job | 8.0 / 36.0 / 55.0 min | 92.9% of 521 | 8.0 / 55.0 min | 0.9 / 34.0 min | 91.7% of 12 | 37, 1, 1 | 20 / 10.1 | 99.9% | 91.5% | 22.5 | 36.5 MWh / 2.5 MW | 181.6 | 67.23 to 65.29% | `a7b423b7` |
 
 The same days by harder questions. *From the need*: the wait for a charger from the first minute at which the car was at its calling line or its sensors were due, whether it was still earning then or not. *All riders*: how much of what riders would take in the 24 hours the fleet gave them, if what they ask for above 90% of the fleet counts too.
 
 | cars | day | from the need: average / longest | within 30 | cars with sensors due: called later than due | their wait: average / longest | departures with one or two small trouble codes (moderate) | riders' hours met | of all riders | hours in which they ask for more than 90% | parked elsewhere, the most by night | run |
 |---|---|---|---|---|---|---|---|---|---|---|---|
+| 450 | Wednesday | 0.8 / 31.0 min | 99.8% | 89: 0 | 0.8 / 13.0 min | 195 of 406 (115) | 99.8% | 99.8% | 0.0 | 304 | `f795ef5d` |
 | 450 | Friday | 2.4 / 31.0 min | 99.8% | 46: 0 | 1.5 / 15.0 min | 256 of 536 (151) | 99.9% | 92.0% | 8.0 | 257 | `591c3895` |
 | 450 | Saturday | 2.3 / 27.0 min | 100.0% | 60: 0 | 1.8 / 15.0 min | 261 of 555 (157) | 99.8% | 88.5% | 11.0 | 263 | `591c3895` |
 | 450 | Friday | 2.4 / 46.0 min | 99.8% | 71: 0 | 1.5 / 20.0 min | 242 of 531 (128) | 99.9% | 92.0% | 8.0 | 260 | `f8d39310` |
 | 450 | Saturday | 3.1 / 21.0 min | 100.0% | 56: 0 | 3.0 / 13.0 min | 268 of 558 (149) | 99.9% | 88.5% | 11.0 | 239 | `f8d39310` |
+| 450 | Friday | 8.0 / 55.0 min | 92.9% | 169: 0 | 7.6 / 53.0 min | 235 of 501 (139) | 99.9% | 92.0% | 8.0 | 256 | `a7b423b7` |
 
 ## The full twin's days: July week
 
@@ -427,7 +439,8 @@ Riders' hours are those from 8 AM to 10 PM. In brackets, on a day on which rider
 
 | cars | day | average air | holds in the full twin | charge wait: average / 95th / longest | within 30 | riders' hours met | battery | fast model: passes, average wait, within 30 (the least and the most of 16) | run |
 |---|---|---|---|---|---|---|---|---|---|
-| 116 | Saturday, January | -8 °C | yes | 0.0 / 0.0 / 4.0 min | 100.0% of 268 | 93.7% (93.8%) | 68.48 to 70.78% | 16 of 16, 0.5 min, 100.0% (100.0 to 100.0) | `666e6c5a` |
+| 116 | Saturday, January | -8 °C | yes | 0.0 / 0.0 / 4.0 min | 100.0% of 268 | 93.7% (93.4%) | 68.48 to 70.78% | 16 of 16, 0.4 min, 100.0% (100.0 to 100.0) | `666e6c5a` |
+| 450 | Saturday, mild | 14 °C, 11 mm of rain | no: charge, every job, no car left at the gate, no car ran flat | 20.8 / 105.0 / 186.0 min | 79.6% of 589 | 99.8% | 62.85 to 62.29% | 0 of 16, 14.5 min, 82.9% (78.4 to 89.5) | `229c00de` |
 
 ## Many cars at once, by fleet size
 
@@ -460,7 +473,7 @@ The emptiest cars on the road are all called home in one minute, on top of the d
 
 ## When something breaks, by fleet size
 
-A mild day with a failure at 5 PM. The fast model, 24 days a line: how many in 100 of the day's charges start within 30 minutes, the longest wait of the average day, and how many days pass. The full twin played one with 600 cars under rules 5: 94.5 in 100 within 30 minutes and 78 minutes at most (see "A transformer fails"). The fast model has 100.0 and 23 minutes for 500 cars, so read these sizes as the upper end. The two do not break the same: the fast model takes away the 5 chargers of a transformer, and the full twin's failure stopped 4 that worked and left about 24 of 30.
+A mild day with a failure at 5 PM. The fast model, 24 days a line: how many in 100 of the day's charges start within 30 minutes, the longest wait of the average day, and how many days pass. The full twin played one with 450 cars: 100 in 100 within 30 minutes and 17 minutes at most (see "A transformer fails"). The fast model has 100.0 and 19 minutes for 450 cars. The two do not break the same: the fast model takes away the 5 chargers of a transformer, and the full twin's failure stopped 5 that worked and left about 25 of 30.
 
 | cars in the fleet | one transformer out for 4 hours, on a Wednesday | every charger out for 1 hour, on a Wednesday | one transformer out for 4 hours, on a Saturday | every charger out for 1 hour, on a Saturday |
 |---|---|---|---|---|
@@ -486,12 +499,12 @@ The same at 5 PM on a mild Wednesday of the full twin (2026-09-16), one day for 
 
 ## A transformer fails
 
-The same day of the full twin twice, with and without the failure. The days under older rules are here for comparison only. Until rules 9 OTTO-Q could hold a car with dirty sensors out in the city, which eased the chargers. Under rules 5 no car is late on its way home, and OTTO-Q calls cars early at up to 35% battery.
+The same day of the full twin twice, with and without the failure. 
 
 | rules | fleet | failure | | wait for a charger: average / longest | within 30 min | cars over 30 min | riders' hours met | run |
 |---|---|---|---|---|---|---|---|---|
-| 5 | 600 | 4 working chargers stop from 4:59 PM to 8:59 PM; about 24 of 30 work | with it | 5.8 / 78.0 min | 94.5% | 31 | 99.9% | `a8a22c77` |
-| 5 | 600 | 4 working chargers stop from 4:59 PM to 8:59 PM; about 24 of 30 work | without it | 1.6 / 41.0 min | 99.6% | 2 | 99.9% | `a8a22c77` |
+| 10 | 450 | 5 working chargers stop from 4:59 PM to 8:59 PM; about 25 of 30 work | with it | 1.3 / 17.0 min | 100.0% | 0 | 99.8% | `f795ef5d` |
+| 10 | 450 | 5 working chargers stop from 4:59 PM to 8:59 PM; about 25 of 30 work | without it | 0.7 / 14.0 min | 100.0% | 0 | 99.8% | `f795ef5d` |
 
 ## What these days stand on
 
@@ -520,7 +533,7 @@ The same day of the full twin twice, with and without the failure. The days unde
 - A charger gives up to 350 kW. The site has power for every charger at full speed, and the chargers lose no energy.
 - Each charger breaks down about once in 2 days. So 1 or 2 of the 30 are out at a time. Half of the repairs take less than 1 hour, and 1 in 20 takes more than 7 hours.
 - At night riders need few cars, and most cars park away from the depot. The depot has places for 131 cars.
-- In the fast model each day has its own weather. The full twin plays dry days of average air.
+- In the fast model each day has its own weather. The full twin's days that count for a size are dry, with the average air of their season.
 - Each car has maintenance and a calibration about each 90 days. OTTO-Q does them up to 9 days early, when a service bay is empty. Today's software does not do this yet.
 - About 1 car in 100 breaks down each day, and about 1 in 700 has a collision. Each goes to a service bay before it works again. A car that has to be towed after a collision works no more in the full twin. The first rate is an assumption.
 - A third small trouble code calls a car to a service bay at once. A car with 1 or 2 small codes keeps its work, as in the live twin.

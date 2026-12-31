@@ -1,5 +1,5 @@
 {
- "read_at": "2026-12-31T00:50:48+00:00",
+ "read_at": "2026-12-31T01:49:50+00:00",
  "base": 450,
  "rows": [
   {
@@ -61,7 +61,7 @@
      "fleet": 525
     },
     {
-     "is": "all Cybercab, with the 48 kWh battery and about 0.23 kWh a mile in all",
+     "is": "all Cybercab, with the 48 kWh battery and about 0.24 kWh a mile in all",
      "fleet": 500
     }
    ]
@@ -224,7 +224,7 @@
   },
   {
    "input": "Weather",
-   "value": "a mild week, about 20 °C. In the fast model each day has its own air and rain. Every day of the full twin has the same average air",
+   "value": "a mild week, about 20 °C. In the fast model each day has its own air and rain. The full twin's days that count for a size have the average air of their season",
    "from": "NOAA normals 1991 to 2020 and the station's daily record, Nashville",
    "sure": "Good",
    "if": [
@@ -264,7 +264,7 @@
    "sure": "An assumption",
    "if": [
     {
-     "is": "80%",
+     "is": "80% (each car then drives as many miles a day in fewer hours, and 450 miss by one Saturday of 48)",
      "fleet": 425
     }
    ]
@@ -424,7 +424,7 @@
     },
     {
      "is": "only the average drive is known, not where each car is, and a car keeps 8%",
-     "fleet": "under 50"
+     "fleet": "none of the sizes played, 50 to 450, and none by much: 96.5 to 97.2% of the charges start in time"
     }
    ]
   },
@@ -604,7 +604,7 @@
   },
   {
    "input": "Power",
-   "value": "enough for every charger at full speed. The chargers draw at most 2.3 MW in a quarter hour with 450 cars",
+   "value": "enough for every charger at full speed. The chargers draw at most 2.4 MW in a quarter hour with 450 cars",
    "from": "the twin's site: 12.25 MW",
    "sure": "To confirm with the utility",
    "if": []

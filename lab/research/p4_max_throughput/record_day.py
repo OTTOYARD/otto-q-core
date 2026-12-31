@@ -197,9 +197,12 @@ def pack(src: str, name: str, scores: str, start: str | None, hours: float, out:
         kinds = {"charge": 0, "wash": 1, "bay": 2}
         day["jobs"] = [[at, kinds[k], x, car[v]] for at, k, x, v in score["clock"]["jobs"]]
         day["still_waiting"] = [[kinds[k], x] for k, x in score["clock"]["still_waiting"]]
-        day["kw"] = score["clock"]["kw"]
-        if score["clock"].get("riders"):
-            day["riders"] = score["clock"]["riders"]          # what riders would take; a tick's own `asked` stops at 90% of the fleet
+        for k in ("kw", "riders"):          # one value a tick; riders: what they would take, where a tick's own `asked` stops at 90% of the fleet
+            curve = score["clock"].get(k)
+            if curve and len(curve) - len(ticks) not in (0, 1):          # a run that ends with its day has no frame of its last minute (see follow)
+                raise SystemExit(f"{len(curve)} values of {k} for {len(ticks)} ticks: the recording has a gap")
+            if curve:
+                day[k] = curve[:len(ticks)]
     with open(out, "w") as f:
         json.dump(day, f, separators=(",", ":"))
     print(f"{name}: {len(ticks)} ticks from {lo:%H:%M} UTC, {os.path.getsize(out) / 1e6:.2f} MB, {len(states)} states, {len(ports)} inlets", file=sys.stderr)

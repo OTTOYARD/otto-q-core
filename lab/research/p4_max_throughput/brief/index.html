@@ -37,18 +37,18 @@
 .cap .heat th.num,.cap .heat td.num{padding-right:12px}
 .cap #week .num{padding-right:7px}.cap #week td{font-size:14px;line-height:1.5}
 @media (max-width:520px){.cap #week .tick{display:none}.cap #surge th.num{white-space:normal}.cap #surge .num{padding-right:6px}.cap #surge td{font-size:14px}.cap #income .wide{display:none}.cap #income th.num,.cap #income td.num{white-space:normal;padding-right:8px}.cap #income td{font-size:14px}}
-.cap ul{margin:12px 0 0;padding:0 0 0 18px;max-width:76ch}
+.cap ul{margin:12px 0 0;padding:0 0 0 18px;max-width:76ch;list-style:disc outside}
 .cap li{margin:0 0 6px}
 .cap a{color:inherit;text-underline-offset:3px}
 .cap details{margin-top:12px}
 .cap summary{cursor:pointer;padding:10px 0}
-@media print{.cap section{break-inside:avoid;margin-top:30px}.cap #stands{break-inside:auto}.cap h2,.cap .sub,.cap summary{break-after:avoid}.cap li,.cap tr{break-inside:avoid}
+@media print{.cap section{break-inside:avoid;margin-top:30px}.cap #stands{break-inside:auto}.cap h2,.cap .sub,.cap summary{break-after:avoid}.cap li,.cap tr,.cap .sub,.cap .note{break-inside:avoid}
 .cap .keys{grid-template-columns:repeat(4,1fr)}.cap .chart,.cap .short,.cap .three{min-height:0}.cap .tip{display:none}}
 </style>
 <article class="cap" data-read lang="en">
 <header id="top" data-embeddable>
 <h1 id="title">How many robotaxis one depot can look after</h1>
-<p class="lead">In simulation, a depot with <b data-draw="n" data-source="headline" data-field="chargers" data-row="0">—</b> fast chargers, 3 wash bays and 2 service bays looks after a fleet of about <b data-draw="n" data-source="headline" data-field="cars" data-row="0">—</b> robotaxis in a mild week. At least 95 in 100 charges and washes start within 30 minutes of when the car is at the depot and free for them. <span data-draw="edge" data-source="edge">—</span> The <span data-draw="n" data-source="headline" data-field="cars" data-row="0">—</span> also need every input of the simulation to be right, and nobody has measured these inputs at a real depot. Until then, the size to plan with in mild weather is <b data-draw="n" data-source="headline" data-field="size to plan with" data-row="0">—</b>, and the size to promise is <b data-draw="n" data-source="headline" data-field="size to promise" data-row="0">—</b>.</p>
+<p class="lead">In simulation, a depot with <b data-draw="n" data-source="headline" data-field="chargers" data-row="0">—</b> fast chargers, 3 wash bays and 2 service bays looks after a fleet of about <b data-draw="n" data-source="headline" data-field="cars" data-row="0">—</b> robotaxis in a mild week. At least 95 in 100 charges and washes start within 30 minutes of when the car is at the depot and free for them. The drive home, about <span data-draw="n" data-source="headline" data-field="minutes to drive home" data-row="0">—</span> minutes, comes before that. <span data-draw="edge" data-source="edge">—</span> The <span data-draw="n" data-source="headline" data-field="cars" data-row="0">—</span> also need every input of the simulation to be right, and nobody has measured these inputs at a real depot. Until then, the size to plan with in mild weather is <b data-draw="n" data-source="headline" data-field="size to plan with" data-row="0">—</b>, and the size to promise is <b data-draw="n" data-source="headline" data-field="size to promise" data-row="0">—</b>.</p>
 <p class="note">OTTO-Q, OTTOYARD's software, calls each car home and plans its charge, its wash and its repairs. At each charger a robot plugs the car in, and it cleans the cabin and the sensors during the charge. Two programs play the days. A fast model plays whole weeks and years. The full twin plays single days, with every car, stall and robot, minute by minute.</p>
 <p class="note">By the same standard the most is <b data-draw="n" data-source="kinds" data-field="largest" data-where="kind=July week">—</b> cars in a July week and <b data-draw="n" data-source="kinds" data-field="largest" data-where="kind=January week">—</b> in a January week. <span data-draw="allyear" data-source="year">—</span></p>
 <p class="note" data-draw="fulldays" data-source="headline"></p>
@@ -98,7 +98,7 @@
 </section>
 <section id="kinds" data-embeddable>
 <h2>Heat and cold hold fewer cars</h2>
-<p class="sub">The largest fleet that met the standard on every day of the week, by season, in the fast model.</p>
+<p class="sub">The largest fleet that met the standard by season, each day of the week at least 95 times in 100, in the fast model.</p>
 <div class="chart three" data-draw="kinds" data-source="kinds"></div>
 <p class="note" data-draw="january" data-source="january"></p>
 </section>
@@ -109,7 +109,7 @@
 <div class="two">
 <section id="year" data-embeddable>
 <h2>What a whole year holds</h2>
-<p class="sub">Of 100 days of a Nashville year, with its cold, heat, rain and weekends, the days on which each fleet size met the standard, in the fast model.</p>
+<p class="sub">Of 100 days of a Nashville year, with its cold, heat and weekends, the days on which each fleet size met the standard, in the fast model. Rain makes the drives home later here, but it sends no car home for a sensor clean.</p>
 <div class="chart short" data-draw="year" data-source="year"></div>
 <p class="note" data-draw="allyear" data-source="year"></p>
 </section>
@@ -169,7 +169,7 @@
 
 <section id="range" data-embeddable>
 <h2>What would change the number</h2>
-<p class="sub">The largest fleet for a mild week in the fast model, if one input is different. With the inputs of this page it is <span data-draw="n" data-source="range" data-field="against" data-row="0">—</span> cars, the line in the chart.</p>
+<p class="sub">The largest fleet for a mild week in the fast model, if one input is different. With the inputs of this page it is <span data-draw="n" data-source="range" data-field="against" data-row="0">—</span> cars, the line in the chart. These sizes count the chargers and the wash bays only.<span data-draw="needbays" data-source="bays"></span></p>
 <div class="chart" data-draw="range" data-source="range"></div>
 <p class="note" data-draw="worn" data-source="wear"></p>
 <p class="note" data-draw="rain" data-source="conditions"></p>
@@ -189,7 +189,7 @@
 <h2>How the days are judged</h2>
 <p class="note">A day meets the standard when at least 95 in 100 charges and washes start within 30 minutes, riders get at least 97 in 100 of the car-hours they ask for from 8 AM to 10 PM, and no car runs out of battery. On a very cold day the cars could not give riders that much even with a charger for every car. Then the mark is 97 in 100 of what they could give. A fleet meets the standard when each day of the week does so at least 95 times in 100. What riders ask for counts up to 90% of the fleet at one time. On the full days with this fleet, riders got <span data-draw="n" data-source="headline" data-field="of all riders, least" data-row="0">—</span> to <span data-draw="n" data-source="headline" data-field="of all riders, most" data-row="0">—</span> in 100 of everything that they asked for. If a wash comes due while a car is out, the car gets it on its next visit, and that time does not count as a wait.</p>
 <p class="note">The 30 minutes run from when a car is at the depot and free for the work, to when the work starts. A car that must stand in the city until a charger is free waits from then on, and so does a car that drives on with dirty sensors. The drive home comes before that. It takes <span data-draw="n" data-source="headline" data-field="minutes to drive home" data-row="0">—</span> minutes on average, and up to <span data-draw="n" data-source="headline" data-field="minutes to drive home, 95 of 100" data-row="0">—</span> for 95 of 100 cars. A charge then takes about <span data-draw="n" data-source="headline" data-field="minutes on a charger" data-row="0">—</span> minutes, and a car is ready about <span data-draw="n" data-source="headline" data-field="ready after the gate" data-row="0">—</span> minutes after it comes through the gate. A fast model played <span data-draw="n" data-source="headline" data-field="weeks of the fast model" data-row="0">—</span> mild weeks, in runs of 12 weeks without a break, and this fleet met the standard on <span data-draw="n" data-source="headline" data-field="of them met the standard" data-row="0">—</span> of <span data-draw="n" data-source="headline" data-field="days of the fast model" data-row="0">—</span> days. The longest wait of all those days was <span data-draw="n" data-source="headline" data-field="longest wait of any day, fast model" data-row="0">—</span> minutes.</p>
-<p class="note" data-draw="edgeall" data-source="edge"></p>
+<p class="note"><span data-draw="edgeall" data-source="edge"></span><span data-draw="hard" data-source="hard"></span></p>
 <p class="note" data-draw="bays" data-source="bays"></p>
 <p class="note">In the full twin OTTO-Q itself decides. The fast model is a simpler copy of the same rules, without OTTO-Q. The figures by week, season, month and year, the crowd table and the comparisons come from it. <span data-draw="twins" data-source="twins"></span></p>
 </section>
@@ -310,7 +310,7 @@ dash.draw('broken', (p) => { const all = rows('broken') || [], hold = (what, day
   if (every[0] !== undefined) said.push(every.some(Boolean) ? `With every charger out from 5 PM to 6 PM, ${up(every[0])} meets it on a Wednesday, and ${up(every[1])} on a Saturday.` : `With every charger out from 5 PM to 6 PM, ${up(0)} meets it on either day.`);
   p.textContent = said.join(' '); });
 dash.draw('outage', (p) => { const r = (rows('outage') || [])[0], v = r && +r['within 30 minutes'];
-  p.textContent = r ? `A transformer fails: on a ${r.day} with ${F.int(+r.cars)} cars, ${r['chargers stopped']} of the 30 chargers stopped from ${r.from} to ${r.to}. In the full twin ${F.one(v)} in 100 charges of that day started within 30 minutes, ${v >= 95 ? 'over' : 'under'} the standard of 95. Without the failure it was ${F.one(+r['within 30 minutes without it'])}. The longest wait was ${F.int(+r.longest)} min, not ${F.int(+r['longest without it'])}, and riders got ${F.one(+r['rider hours met'])}% of the car-hours they asked for.` : ''; });
+  p.textContent = r ? `A transformer fails: on a ${r.day} with ${F.int(+r.cars)} cars, ${r['chargers stopped']} of the 30 chargers stopped from ${r.from} to ${r.to}. In the full twin ${v === 100 ? 'every charge' : `${F.one(v)} in 100 charges`} of that day started within 30 minutes${v === 100 ? '' : `, ${v >= 95 ? 'over' : 'under'} the standard of 95. Without the failure it was ${F.one(+r['within 30 minutes without it'])}`}. The longest wait was ${F.int(+r.longest)} min, not ${F.int(+r['longest without it'])}, and riders got ${F.one(+r['rider hours met'])}% of the car-hours they asked for.` : ''; });
 dash.draw('crowd', (p) => { const all = [...(rows('crowd') || [])].sort((a, b) => a.cars - b.cars), h = (rows('headline') || [])[0];
   p.textContent = all.length && h ? `The full twin played this at 5 PM on one Wednesday, with ${F.int(+h.cars)} cars. ` + all.map((r) => `${F.int(+r.cars)} at once: ${F.one(+r.average)} min on average, ${F.int(+r.longest)} at most, and ${F.int(Math.floor(+r['within 30 minutes']))} in 100 within 30 minutes.`).join(' ') : ''; });
 
@@ -355,6 +355,10 @@ dash.draw('edge', (el) => { const e = near();
 dash.draw('edgeall', (p) => { const e = near(); if (!e) { p.textContent = ''; return; }
   p.textContent = `${e.at.day} is the hardest day of the week. The sizes at the edge were played on every mild week that was drawn to judge them, ${F.int(+e.at.weeks)} in all, ${F.int(+e.at['weeks drawn by a reviewer'])} of them by two independent reviewers. Of those ${F.int(+e.at.weeks)} ${e.at.day}s, `
     + e.all.map((x) => `${F.int(+x.cars)} cars met the standard on ${F.int(+x['times it met the standard'])}`).join(', ') + `. The standard asks for 95 in 100. On the ${e.at.day}s that ${F.int(+e.at.cars)} cars missed, ${F.int(+e.at['within 30 minutes on a day it missed, least'])} to ${F.int(+e.at['within 30 minutes on a day it missed, most'])} in 100 charges started within 30 minutes, and the longest wait of the day was ${F.int(+e.at['longest wait on a day it missed, least'])} to ${F.int(+e.at['longest wait on a day it missed, most'])} minutes.`; });
+// the days of the full twin in unusual air: the one that missed is said first
+dash.draw('hard', (el) => { const h = (rows('headline') || [])[0], d = rows('hard') || [], miss = d.find((r) => r['meets the standard'] === 'no' && h && +r.cars === +h.cars), cold = d.find((r) => r['meets the standard'] === 'yes');
+  el.textContent = (miss ? ` The full twin played one such ${miss.day}, at ${F.int(+miss['air, F'])} °F${+miss['rain, mm'] >= 1 ? ' and with rain' : ''}, and ${F.int(+miss.cars)} cars missed the mark there too: ${F.one(+miss['within 30 minutes'])} in 100 of its ${F.int(+miss.charges)} charges started within 30 minutes, and the longest wait was ${F.int(+miss.longest)} minutes.` : '')
+    + (cold ? ` It also played a ${cold.day} in January at ${F.int(+cold['air, F'])} °F with ${F.int(+cold.cars)} cars. That day met the standard.` : ''); });
 // January is the least sure size: what the heat of a car and its charge do to it
 dash.draw('january', (p) => { const r = (rows('january') || [])[0], more = r && +r['with half as much heat again'], less = r && +r['with less heat, a warm battery and 80%'];
   p.textContent = r ? `The January size stands on the fast model${+r['days in the full twin'] ? ` and ${+r['days in the full twin'] === 1 ? 'one day' : `${F.int(+r['days in the full twin'])} days`} in the full twin` : ' only'}, and it is the least sure one. The coldest days decide it. If a cabin takes half as much heat again, it ${more === +r.cars ? 'stays' : 'is'} ${F.int(more)} cars. If a cabin takes less heat, the battery is warmed on the way home and each charge ends at 80%, it is ${F.int(less)}.` : ''; });
@@ -374,6 +378,8 @@ dash.draw('allyear', (p) => { const h = (rows('headline') || [])[0] || {}, all =
   const three = ['size to promise', 'size to plan with', 'cars'].map((k) => all.find((r) => +r.cars === +h[k])), days = (r) => F.one(+r['days of 100']), name = (r) => +r.cars === +h['size to promise'] ? ', the size to promise,' : '';
   p.textContent = p.tagName === 'SPAN' ? (three.every(Boolean) ? `Over a whole Nashville year, winter included, ${F.int(+three[0].cars)} cars meet it on ${days(three[0])} of 100 days, ${F.int(+three[1].cars)} on ${days(three[1])}, and ${F.int(+three[2].cars)} on ${days(three[2])}.${a ? ` The largest fleet played that does so on 95 of 100 days is ${F.int(+a.cars)}.` : ''}` : '')
     : a && b ? `${F.int(+a.cars)} cars${name(a)} is the largest fleet played that meets the standard on 95 of 100 days of the whole year. It does so on ${days(a)}, and ${F.int(+b.cars)} cars${name(b)} on ${days(b)}.` : ''; });
+dash.draw('needbays', (el) => { const d = [...(rows('bays') || [])].sort((a, b) => a.cars - b.cars), k = d.findIndex((r) => +r['over 30 minutes'] > 5);
+  el.textContent = k > 0 ? ` The 2 service bays reach their limit between ${F.int(+d[k - 1].cars)} and ${F.int(+d[k].cars)} cars, so a larger fleet needs a third bay.` : ''; });
 dash.draw('bays', (p) => { const h = (rows('headline') || [])[0], r = h && (rows('bays') || []).find((x) => +x.cars === +h.cars);
   p.textContent = r ? `The 2 service bays do repairs, tires and upkeep. They have too few jobs a day to judge in a few weeks, so that work alone was calculated for 2,000 days. With ${F.int(+r.cars)} cars, about ${F.int(+r['jobs a day'])} jobs a day come by themselves, and ${F.one(+r['over 30 minutes'])} in 100 of them start later than 30 minutes.` : ''; });
 dash.draw('overall', (p) => { const r = (rows('overall') || [])[0], twice = r && r['service bays, twice the repairs'];
@@ -389,11 +395,11 @@ dash.draw('months', (el) => { if (failed(el, 'months')) return;
   if (!el.clientWidth) return;
   el.replaceChildren();
   const d = rows('months'), W = el.clientWidth, H = 230, m = {t: 22, r: 4, b: 26, l: 4}, X = d3.scaleBand().domain(d.map((r) => r.month)).range([m.l, W - m.r]).paddingInner(0.18), Y = d3.scaleLinear().domain([0, 100]).range([H - m.b, m.t]);
-  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', `Of 100 days of each month, the days on which ${d[0].cars} cars met the standard: ` + d.map((r) => `${r.month}, ${F.int(+r['days of 100'])}`).join('. ')), t = tip(el);
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', `Of 100 days of each month, the days on which ${d[0].cars} cars met the standard: ` + d.map((r) => `${r.month}, ${F.one(+r['days of 100'])}`).join('. ')), t = tip(el);
   svg.append('line').attr('class', 'axis').attr('x1', 0).attr('x2', W).attr('y1', H - m.b + 0.5).attr('y2', H - m.b + 0.5);
   d.forEach((r) => { const x = X(r.month), w = Math.min(X.bandwidth(), 40), at = x + (X.bandwidth() - w) / 2, v = +r['days of 100'], h = Math.max(1, Y(0) - Y(v)), k = Math.min(4, h, w / 2);
     svg.append('path').attr('d', `M${at},${Y(0)}v${k - h}q0,${-k} ${k},${-k}h${w - 2 * k}q${k},0 ${k},${k}v${h - k}z`).style('fill', dash.colors[0]);
-    svg.append('text').attr('class', 'strong').attr('x', at + w / 2).attr('y', Y(v) - 6).attr('text-anchor', 'middle').style('font-size', W < 420 ? '11px' : null).text(F.int(v));
+    svg.append('text').attr('class', 'strong').attr('x', at + w / 2).attr('y', Y(v) - 6).attr('text-anchor', 'middle').style('font-size', W < 420 ? '11px' : null).text(F.int(v < 100 ? Math.min(99, Math.round(v)) : 100));
     svg.append('text').attr('x', at + w / 2).attr('y', H - 8).attr('text-anchor', 'middle').text(W < 420 ? r.month[0] : r.month.slice(0, 3));
     svg.append('rect').attr('x', x).attr('y', 0).attr('width', X.bandwidth()).attr('height', H).attr('fill', 'transparent').on('pointermove pointerdown', () => t.show(at, Y(v), [r.month, `${F.int(+r.cars)} cars met the standard on ${F.one(v)} of 100 days`])).on('pointerleave', () => t.hide()); });
 });
