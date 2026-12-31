@@ -350,7 +350,12 @@ SELECT lab.swap(lab.fn('twin', 'ottoq_sim_advance_deployed_telemetry'),
         v_ret_urgency := CASE WHEN v_ret_trigger = ''low_soc_reserve'' THEN ''urgent'' ELSE ''routine'' END;
         v_ret_deferrable := false;
         v_ret_ev := COALESCE(v_ret_ev, ''{}''::jsonb) || jsonb_build_object(''lab_appointment'', v_lab_calls->v_dispatch.vehicle_id::text);
-      ELSIF v_should_return AND v_ret_trigger IN (''low_soc_reserve'', ''overnight_prestage'', ''wash_cadence'') THEN
+      ELSIF v_should_return AND v_ret_trigger = ''low_soc_reserve'' THEN
+        SELECT q.should_return AND q.return_trigger NOT IN (''overnight_prestage'', ''wash_cadence''), q.return_trigger, q.urgency, q.is_deferrable, q.evidence || jsonb_build_object(''soc'', v_new_soc, ''also'', ''low_soc_reserve'')
+          INTO v_ret_should, v_ret_trigger, v_ret_urgency, v_ret_deferrable, v_ret_ev
+          FROM public.ottoq_recall_naive_threshold_v1(v_dispatch.vehicle_id, v_dispatch.sim_run_id, p_sim_clock_now, p_tick_minutes, 100) q;
+        v_should_return := COALESCE(v_ret_should, false);
+      ELSIF v_should_return AND v_ret_trigger IN (''overnight_prestage'', ''wash_cadence'') THEN
         v_should_return := false;
       END IF;
     END IF;

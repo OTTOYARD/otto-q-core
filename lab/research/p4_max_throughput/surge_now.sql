@@ -25,5 +25,5 @@ SELECT lab.swap(lab.fn('public', 'ottoq_recall_naive_threshold_v1'),
   -- ===== 0018: RIDER-FLAGGED CLEANING RECALL =====');
 -- the planner turns down a call for the battery until a post will be open (p4_appointments.sql). This call is not its to turn down
 SELECT lab.swap(lab.fn('twin', 'ottoq_sim_advance_deployed_telemetry'),
-  'ELSIF v_should_return AND v_ret_trigger IN (''low_soc_reserve'', ''overnight_prestage'', ''wash_cadence'') THEN',
-  'ELSIF v_should_return AND v_ret_trigger IN (''low_soc_reserve'', ''overnight_prestage'', ''wash_cadence'') AND v_ret_ev->>''surge'' IS DISTINCT FROM ''true'' THEN');
+  'ELSIF v_should_return AND v_ret_trigger = ''low_soc_reserve'' THEN',
+  'ELSIF v_should_return AND v_ret_trigger = ''low_soc_reserve'' AND v_ret_ev->>''surge'' IS DISTINCT FROM ''true'' THEN');

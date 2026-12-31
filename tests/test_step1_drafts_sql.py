@@ -1,0 +1,259 @@
+"""db/migrations/0871-0894, EXECUTED in order on the live texts of the functions they change.
+
+WHY THIS EXISTS. The 24 files carry the rules that the capacity lab played (lab/research/p4_max_throughput) and the rules of
+2026-12-30 (CLAUDE.md, rule 9: no car works or leaves with an open fault, a scheduled wash waits, a car known to be dirty comes
+home) into the engine, each behind a switch that is off. They change 31 live functions, some of them in several files, so an edit in
+one file can break the file after it, and a switch that is not off would change the live twin at the apply. Their own self-tests
+need a played run and run at the apply. What can be checked without one is checked here, on a scratch PostgreSQL with
+tests/fixtures/step1_live_engine.sql (stand-in tables with the real columns, and the live bodies, whose md5 the files check):
+  - the files apply in order, and a second apply of each is refused by its own check;
+  - every switch is 0 and every number has the default that the code names, no agent may write one, and no file leaves a row in
+    ottoq_policy_params (even a 0 there changes every run's configuration hash);
+  - the snapshots of the files, put back from the last to the first, give the live bodies back;
+  - a new table has row security, gives an anonymous caller nothing and is registered with the runs it belongs to; no new function can
+    be called by an anonymous caller;
+  - the small new functions do what their headers say: which codes are faults and which need a service bay, how long the work in a bay
+    takes, how many cars the yard has too many, when only a signature is missing, how long a charge takes between two levels.
+It SKIPS where no scratch PostgreSQL is reachable.
+"""
+import glob
+import json
+import os
+import re
+import subprocess
+import sys
+import uuid
+
+import pytest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import test_agent_charge_order_sql as base  # noqa: E402  (the connection and the Db helper, shared on purpose)
+
+ROOT = base.ROOT
+STUB = os.path.join(ROOT, "tests", "fixtures", "step1_live_engine.sql")
+FILES = [f for f in sorted(glob.glob(os.path.join(ROOT, "db", "migrations", "08[789][0-9]_*.sql"))) if 871 <= int(os.path.basename(f)[:4]) <= 894]
+SWITCHES = """waits_timed_from_the_gate no_car_works_with_an_open_fault collision_gets_its_repair scheduled_wash_waits_for_a_visit twin_no_random_urgency
+ dispatch_counts_only_cars_out service_bay_stay_by_work rider_flag_own_work arch_sensor_clean_is_certain parking_matches_the_yard lost_message_is_no_call
+ yard_holds_only_its_places sensor_clean_every_visit recall_sensor_due_at_once wash_by_car_clock triage_no_calibration_by_draw upkeep_by_timetable
+ work_goes_on_before_the_sign_off service_bay_before_charge wheel_racks_hold_present_cars charge_line_first_come""".split()
+NUMBERS = {"camera_flag_daily_pct": 0, "service_bay_changeover_min": 3, "yard_swap_stalls": 6, "call_plan_soc_pct": 8.5, "call_plan_floor_pct": 5, "call_plan_delay_min": 90, "call_plan_early_min": 15,
+           "call_plan_change_before_min": 2, "call_plan_change_after_min": 3, "call_plan_burn_kw": 6.5, "call_plan_speed_kmh": 16.8, "call_plan_standby_kw": 0.5, "call_plan_ahead_h": 0,
+           "call_plan_ahead_spare_posts": 3, "call_plan_ahead_slack_min": 60, "call_plan_ahead_max_pct": 20, "call_plan_sensor_from": 0, "wash_by_car_clock_ratio": 0.83, "wash_by_car_clock_line_max": 9,
+           "service_step_batch": 40, "wheel_set_roll_min": 10}
+DEPOT, RUN, CAR, CAR2 = (str(uuid.uuid5(uuid.NAMESPACE_DNS, f"0871-{n}")) for n in ("depot", "run", "car", "car 2"))
+T = "2027-01-16 04:00:00+00"
+
+pytestmark = pytest.mark.skipif(not base._server_up(), reason="no scratch PostgreSQL reachable (PGHOST or /var/tmp:55432)")
+
+
+def _admin(sql):
+    subprocess.run(["psql", *base._conn_args(), "-d", "postgres", "-q", "-v", "ON_ERROR_STOP=1", "-c", sql], check=True, capture_output=True)
+
+
+def _apply(d, path):
+    """The stand-in engine holds only a part of the tables, so the bodies of SQL functions are not checked when they are stored."""
+    p = subprocess.run(["psql", "-X", *base._conn_args(), "-d", d.name, "-q", "-v", "ON_ERROR_STOP=1", "-f", path], capture_output=True, text=True,
+                       env=dict(os.environ, PGOPTIONS="-c check_function_bodies=off"))
+    return p.returncode, p.stderr
+
+
+@pytest.fixture(scope="module")
+def built():
+    """The stand-in engine with the 24 files on it; what each apply and each second apply said; the bodies before."""
+    name = f"ottoq_s1t_{os.getpid()}_{uuid.uuid4().hex[:6]}"
+    _admin(f"CREATE DATABASE {name} TEMPLATE template0")
+    d = base.Db(name)
+    try:
+        rc, err = d.file(STUB)
+        assert rc == 0, f"step1_live_engine.sql did not load: {err}"
+        before = d.json("""SELECT jsonb_object_agg(p.oid::regprocedure::text, md5(p.prosrc)) FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname IN ('public', 'ottoq', 'twin')""")
+        said = {}
+        for f in FILES:
+            first = _apply(d, f)
+            said[os.path.basename(f)[:4]] = (first, _apply(d, f) if first[0] == 0 else None)
+            if first[0]:
+                break
+        yield d, before, said
+    finally:
+        _admin(f"DROP DATABASE IF EXISTS {name} WITH (FORCE)")
+
+
+@pytest.fixture()
+def db(built):
+    """A copy of it for a test that plants rows."""
+    name = f"{built[0].name}_{uuid.uuid4().hex[:6]}"
+    _admin(f"CREATE DATABASE {name} TEMPLATE {built[0].name}")
+    d = base.Db(name)
+    try:
+        d.val(f"""INSERT INTO public.depots (id) VALUES ('{DEPOT}');
+                  INSERT INTO public.ottoq_sim_runs (sim_run_id, depot_id, status, started_at, sim_clock_current) VALUES ('{RUN}', '{DEPOT}', 'running', '{T}', '{T}');
+                  INSERT INTO public.vehicles (id, home_depot_id, category, current_state) VALUES ('{CAR}', '{DEPOT}', 'autonomous', 'staged_awaiting_service'), ('{CAR2}', '{DEPOT}', 'autonomous', 'deployed');
+                  INSERT INTO public.vehicle_need_profile (vehicle_id, tire_tread_mm, brake_wear_pct) VALUES ('{CAR}', 8, 10), ('{CAR2}', 8, 10)""")
+        yield d
+    finally:
+        _admin(f"DROP DATABASE IF EXISTS {name} WITH (FORCE)")
+
+
+def _dial(d, key, value):
+    d.val(f"""INSERT INTO public.ottoq_policy_params (scope_type, scope_id, param_key, param_value, updated_by) VALUES ('run', '{RUN}', '{key}', {value}, 'test')
+              ON CONFLICT (scope_type, scope_id, param_key) DO UPDATE SET param_value = EXCLUDED.param_value""")
+
+
+def test_the_files_apply_in_order_and_a_second_apply_is_refused(built):
+    _, _, said = built
+    assert len(FILES) == 24
+    for f in FILES:
+        num = os.path.basename(f)[:4]
+        assert num in said, f"{num} was not reached"
+        first, second = said[num]
+        assert first[0] == 0, f"{num} does not apply on the files before it: {first[1]}"
+        assert second[0] != 0 and re.search(rf"{num} P[12]:", second[1]), f"a second apply of {num} was not refused by its own check: {second[1]}"
+
+
+def test_every_switch_is_off_and_no_row_sets_one(built):
+    d, _, _ = built
+    rows = d.json("SELECT jsonb_object_agg(param_key, jsonb_build_array(default_value, agent_writable, min_value, max_value)) FROM public.ottoq_policy_param_catalog WHERE param_key <> 'recall_implementation_id'")
+    assert set(rows) == set(SWITCHES) | set(NUMBERS)
+    for k in SWITCHES:
+        assert rows[k] == [0, False, 0, 1], f"{k}: {rows[k]}"
+    for k, v in NUMBERS.items():
+        assert rows[k][0] == v and rows[k][1] is False, f"{k}: {rows[k]}"
+    # the planner is a registered way to decide a call home, chosen by a number that stays 1, and a production run refuses it until a person activates it
+    assert d.json("SELECT jsonb_build_array(default_value, max_value) FROM public.ottoq_policy_param_catalog WHERE param_key = 'recall_implementation_id'") == [1, 4]
+    assert d.val("SELECT status FROM public.ottoq_recall_implementations WHERE evaluator_function = 'ottoq_recall_by_appointment_v1'") == "parked"
+    assert d.val("SELECT count(*) FROM public.ottoq_policy_params") == "0"
+
+
+def test_the_default_in_the_code_is_the_catalogues(built):
+    d, _, _ = built
+    cat = d.json("SELECT jsonb_object_agg(param_key, default_value) FROM public.ottoq_policy_param_catalog")
+    seen = {}
+    for name, src in d.json("""SELECT jsonb_agg(jsonb_build_array(p.proname, p.prosrc)) FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname IN ('public', 'ottoq', 'twin')"""):
+        for key, default in re.findall(r"ottoq_policy_get\([^,()]+, '([a-z0-9_]+)', (-?[\d.]+)\)", src):
+            if key in cat:
+                seen[key] = seen.get(key, 0) + 1
+                assert float(default) == float(cat[key]), f"{name} reads {key} with {default}, the catalogue says {cat[key]}"
+    # camera_flag_daily_pct is read by the start draw as a depot's row, all others through ottoq_policy_get
+    assert set(SWITCHES) | set(NUMBERS) <= set(seen) | {"camera_flag_daily_pct"}, sorted((set(SWITCHES) | set(NUMBERS)) - set(seen))
+
+
+def test_the_snapshots_give_the_live_bodies_back(built, db):
+    _, before, _ = built
+    now = db.json("""SELECT jsonb_object_agg(p.oid::regprocedure::text, md5(p.prosrc)) FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname IN ('public', 'ottoq', 'twin')""")
+    changed = [k for k in before if now[k] != before[k]]
+    assert len(changed) == 31, sorted(changed)
+    db.val("""SET check_function_bodies = off;
+              DO $x$ DECLARE r record; BEGIN
+                FOR r IN SELECT definition FROM public.ottoq_schema_snapshots WHERE label ~ '^08(7[1-9]|8[0-9]|9[0-4])_pre$' AND object_kind = 'function' ORDER BY label DESC LOOP EXECUTE r.definition; END LOOP;
+              END $x$""")
+    back = db.json("""SELECT jsonb_object_agg(p.oid::regprocedure::text, md5(p.prosrc)) FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname IN ('public', 'ottoq', 'twin')""")
+    assert {k: back[k] for k in before} == before
+
+
+def test_new_tables_and_functions_are_closed_to_an_anonymous_caller(built):
+    d, before, _ = built
+    new = [t for f in FILES for t in re.findall(r"^CREATE TABLE public\.(\w+)", open(f).read(), re.M)]
+    assert sorted(new) == sorted(["ottoq_dtc_response", "ottoq_open_codes", "ottoq_charge_curves", "ottoq_charge_air_slowdown", "ottoq_call_plans", "ottoq_call_plan_calls", "ottoq_call_line_waits",
+                                  "ottoq_upkeep_turns", "ottoq_wheel_set_moves"])
+    for t in new:
+        r = d.json(f"""SELECT jsonb_build_object('rls', c.relrowsecurity, 'anon', has_table_privilege('anon', c.oid, 'SELECT,INSERT,UPDATE,DELETE'), 'writes', has_table_privilege('authenticated', c.oid, 'INSERT,UPDATE,DELETE'),
+                         'runs', EXISTS (SELECT 1 FROM pg_attribute a WHERE a.attrelid = c.oid AND a.attname = 'sim_run_id' AND NOT a.attisdropped),
+                         'class', (SELECT g.class FROM public.ottoq_run_scope_registry g WHERE g.table_schema = 'public' AND g.table_name = c.relname),
+                         'fk', (SELECT x.confdeltype FROM pg_constraint x WHERE x.conrelid = c.oid AND x.contype = 'f' AND x.confrelid = 'public.ottoq_sim_runs'::regclass)) FROM pg_class c WHERE c.oid = 'public.{t}'::regclass""")
+        assert r["rls"] and not r["anon"] and not r["writes"], (t, r)
+        assert (r["class"], r["fk"]) == (("engine", "a") if r["runs"] else (None, None)), (t, r)
+    fresh = d.json("""SELECT jsonb_object_agg(p.oid::regprocedure::text, jsonb_build_array(has_function_privilege('anon', p.oid, 'EXECUTE'), has_function_privilege('service_role', p.oid, 'EXECUTE')))
+                        FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname IN ('public', 'ottoq', 'twin')""")
+    fresh = {k: v for k, v in fresh.items() if k not in before}
+    assert len(fresh) >= 35
+    assert not [k for k, v in fresh.items() if v[0]], "an anonymous caller may run these"
+
+
+def test_which_codes_are_faults_and_which_need_a_service_bay(db):
+    def faults():
+        return db.json(f"SELECT to_jsonb(f) FROM public.ottoq_open_faults('{RUN}', '{CAR}') f")
+    def code(c):
+        db.val(f"""INSERT INTO public.ottoq_open_codes (sim_run_id, vehicle_id, code, since, is_fault, severity_rank, service)
+                   SELECT '{RUN}', '{CAR}', r.dtc_code, '{T}', r.is_fault, 2, r.service FROM public.ottoq_dtc_response r WHERE r.dtc_code = '{c}'""")
+    assert faults() == {"faults": 0, "needs_a_bay": False, "codes": []}
+    code("AV-W0010")                              # the road is slick: a message
+    assert faults()["faults"] == 0
+    code("AV-PL010")                              # the route planner timed out: a restart at the post
+    assert faults() == {"faults": 1, "needs_a_bay": False, "codes": ["AV-PL010"]}
+    code("AV-H0010")                              # worn brake pads: a service bay
+    f = faults()
+    assert (f["faults"], f["needs_a_bay"]) == (2, True) and set(f["codes"]) == {"AV-PL010", "AV-H0010"}
+    assert db.val(f"SELECT public.ottoq_codes_need_a_bay('{RUN}', '{CAR}')") == "f", "with the switch at 0 no list of codes sends a car to a bay"
+    _dial(db, "no_car_works_with_an_open_fault", 1)
+    assert db.val(f"SELECT public.ottoq_codes_need_a_bay('{RUN}', '{CAR}')") == "t"
+    # every code of the catalogue has an answer, and a fault has work that ends it
+    assert db.val("SELECT count(*) FROM public.ottoq_dtc_catalog c WHERE NOT EXISTS (SELECT 1 FROM public.ottoq_dtc_response r WHERE r.dtc_code = c.dtc_code)") == "0"
+    assert db.val("SELECT count(*) FROM public.ottoq_dtc_response WHERE is_fault AND service IS NULL") == "0"
+
+
+def test_a_fault_the_car_had_before_the_run_counts(db):
+    db.val(f"UPDATE public.vehicle_need_profile SET open_fault_codes = ARRAY['AV-H0001', 'AV-W0010'] WHERE vehicle_id = '{CAR}'")
+    f = db.json(f"SELECT to_jsonb(f) FROM public.ottoq_open_faults('{RUN}', '{CAR}') f")
+    assert f == {"faults": 1, "needs_a_bay": True, "codes": ["AV-H0001"]}, "the fault counts, the message does not"
+
+
+def test_how_long_the_work_in_a_service_bay_takes(db):
+    def minutes(*atoms):
+        db.val(f"DELETE FROM public.ottoq_visit_needs; INSERT INTO public.ottoq_visit_needs (visit_id, visit_key, vehicle_id, sim_run_id, status, created_at, atoms) VALUES (gen_random_uuid(), 'k', '{CAR}', '{RUN}', 'open', '{T}', "
+               f"'{json.dumps([dict(svc=s, est_min=m, status=st) for s, m, st in atoms])}')")
+        v = db.val(f"SELECT COALESCE(public.ottoq_service_bay_work_min('{RUN}', '{CAR}', false), 0)")
+        return float(v)
+    assert minutes(("charge", 40, "pending"), ("exterior_wash", 10, "pending")) == 0, "no work for a service bay"
+    assert minutes(("fault_repair", 76, "pending")) == 79, "76 minutes and three to change cars"
+    assert minutes(("fault_repair", 76, "pending"), ("mechanical_pm", 40, "pending"), ("sensor_calibration", 60, "done")) == 119, "what is done does not count"
+    assert minutes(("tire_replacement", 12, "pending"), ("mechanical_pm", 40, "pending")) == 43, "the tire robot works beside the technician"
+    assert minutes(("tire_replacement", 12, "pending")) == 15
+    db.val(f"""INSERT INTO public.stalls (id, depot_id, stall_code, stall_type) VALUES (gen_random_uuid(), '{DEPOT}', 'S1', 'service_bay'), (gen_random_uuid(), '{DEPOT}', 'S2', 'service_bay');
+               INSERT INTO public.ottoq_wheel_sets (depot_id, vehicle_id, kind, state, wall_stall_id) SELECT '{DEPOT}', '{CAR}', 'new', 'in_wall', s.id FROM public.stalls s WHERE s.stall_code = 'S2';
+               INSERT INTO public.ottoq_wheel_set_moves (sim_run_id, depot_id, set_id, vehicle_id, from_stall_id, to_stall_id, moved_at)
+               SELECT '{RUN}', '{DEPOT}', w.set_id, '{CAR}', a.id, b.id, '{T}' FROM public.ottoq_wheel_sets w, public.stalls a, public.stalls b WHERE a.stall_code = 'S1' AND b.stall_code = 'S2'""")
+    assert minutes(("tire_replacement", 12, "pending")) == 25, "its wheels were rolled over from the other bay: ten minutes more"
+    assert minutes(("mechanical_pm", 40, "pending")) == 43, "the ten minutes belong to the tire job alone"
+
+
+def test_how_many_cars_the_yard_has_too_many(db):
+    # 4 parking stalls and 2 posts; two stalls are kept free to change places
+    db.val(f"""INSERT INTO public.stalls (id, depot_id, stall_code, stall_type, stall_kind, status)
+               SELECT gen_random_uuid(), '{DEPOT}'::uuid, 'P' || g, 'staging', 'staging', 'available' FROM generate_series(1, 4) g
+               UNION ALL SELECT gen_random_uuid(), '{DEPOT}'::uuid, 'C' || g, 'dcfc', 'charging', 'available' FROM generate_series(1, 2) g
+               UNION ALL SELECT gen_random_uuid(), '{DEPOT}'::uuid, 'X', 'staging', 'staging', 'closed'""")
+    assert db.val(f"SELECT public.ottoq_depot_places('{DEPOT}')") == "6", "a closed stall is no place"
+    db.val(f"INSERT INTO public.vehicles (id, home_depot_id, category, current_state) SELECT gen_random_uuid(), '{DEPOT}', 'autonomous', 'staged_awaiting_service' FROM generate_series(1, 4)")
+    _dial(db, "yard_swap_stalls", 2)
+    assert db.val(f"SELECT public.ottoq_yard_excess('{RUN}')") == "0", "off: nobody is sent"
+    _dial(db, "yard_holds_only_its_places", 1)
+    assert db.val(f"SELECT public.ottoq_yard_excess('{RUN}')") == "3", "five cars rest on four stalls, of which two stay free"
+    db.val("UPDATE public.vehicles SET current_state = 'en_route_to_depot' WHERE current_state = 'deployed'")
+    db.val(f"INSERT INTO public.vehicles (id, home_depot_id, category, current_state) SELECT gen_random_uuid(), '{DEPOT}', 'autonomous', 'en_route_to_depot' FROM generate_series(1, 4)")
+    assert db.val(f"SELECT public.ottoq_yard_excess('{RUN}')") == "4", "five more are on their way home: ten cars for six places"
+
+
+def test_only_the_signature_is_missing(db):
+    db.val(f"""INSERT INTO public.ottoq_ops_approvals (approval_id, approval_type, vehicle_id, sim_run_id, status) VALUES (gen_random_uuid(), 'tech_greenlight', '{CAR}', '{RUN}', 'pending');
+               INSERT INTO public.ottoq_approach_band (vehicle_id, sim_run_id, current_state, zone_c_hardware) VALUES ('{CAR}', '{RUN}', 'staged_awaiting_service', false)""")
+    q = f"SELECT public.ottoq_waits_only_for_the_sign_off('{RUN}', '{CAR}')"
+    assert db.val(q) == "f", "off"
+    _dial(db, "work_goes_on_before_the_sign_off", 1)
+    assert db.val(q) == "t"
+    db.val("UPDATE public.ottoq_approach_band SET zone_c_hardware = true")
+    assert db.val(q) == "f", "a fault is still open on the car: no other work"
+    db.val(f"UPDATE public.ottoq_approach_band SET zone_c_hardware = false; INSERT INTO public.ottoq_ops_approvals (approval_id, approval_type, vehicle_id, sim_run_id, status) VALUES (gen_random_uuid(), 'indepot_reassign', '{CAR}', '{RUN}', 'pending')")
+    assert db.val(q) == "f", "somebody also asked to move it"
+
+
+def test_minutes_on_a_post_between_two_battery_levels(db):
+    curve = "ARRAY(SELECT CASE WHEN g <= 50 THEN g * 0.5 ELSE 25 + (g - 50) * 1.0 END FROM generate_series(0, 100) g)::float8[]"      # half a minute a point, a whole one from half full
+    m = lambda a, b: float(db.val(f"SELECT public.ottoq_curve_minutes({curve}, {a}, {b})"))
+    assert m(10, 50) == 20 and m(50, 100) == 50 and m(10, 100) == 70
+    assert m(49.5, 50.5) == pytest.approx(0.75) and m(80, 20) == 0 and m(-5, 120) == 75
+
+
+def test_the_words_of_a_report_name_who_saw_it(db):
+    w = lambda who, kind: db.val(f"SELECT public.ottoq_flag_in_words({who}, '{kind}')")
+    assert w("NULL", "odor") == "Rider-reported odor cleanliness issue"
+    assert w("'camera'", "interior") == "The cabin camera showed a mess" and "technician" in w("'technician'", "interior")

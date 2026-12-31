@@ -194,6 +194,27 @@ SELECT lab.swap(lab.fn('public', 'ottoq_decide_tick'),
                                    AND COALESCE(a2->>''status'',''pending'') NOT IN (''done'',''cancelled'',''skipped'')))
      ORDER BY v.last_state_change ASC NULLS FIRST, v.id LIMIT 140');
 
+--    and a car that waits only for the technician's sign-off after its repair goes on with its other work. The twin's technician signs a repair off 15 to 60 minutes
+--    after it, and until then the step that gives out the bays passed the car over, a free wash bay or not: on the Wednesday of 2026-12-31 (run 076de5b0) one car
+--    stood 50 of its 53 minutes for that. A repair that is declined opens again, and the car goes back to the bay after its wash
+CREATE OR REPLACE FUNCTION lab.only_the_sign_off(p_run uuid, p_car uuid) RETURNS boolean LANGUAGE plpgsql STABLE
+SET search_path TO 'twin', 'ottoq', 'public', 'extensions' AS $f$
+BEGIN
+  RETURN EXISTS (SELECT 1 FROM ottoq_approach_band b WHERE b.vehicle_id = p_car AND b.sim_run_id = p_run AND b.current_state = 'staged_awaiting_service' AND NOT b.zone_c_hardware)
+     AND EXISTS (SELECT 1 FROM ottoq_ops_approvals a WHERE a.vehicle_id = p_car AND a.sim_run_id = p_run AND a.status = 'pending' AND a.approval_type = 'tech_greenlight')
+     AND NOT EXISTS (SELECT 1 FROM ottoq_ops_approvals a WHERE a.vehicle_id = p_car AND a.sim_run_id = p_run AND a.status = 'pending' AND a.approval_type = 'indepot_reassign');
+END $f$;
+SELECT lab.swap(lab.fn('public', 'ottoq_decide_tick'),
+  '             AND COALESCE(public.ottoq_approach_zone(pk.vehicle_id, p_sim_run_id),''B'') <> ''C''
+',
+  '             AND (COALESCE(public.ottoq_approach_zone(pk.vehicle_id, p_sim_run_id),''B'') <> ''C'' OR lab.only_the_sign_off(p_sim_run_id, pk.vehicle_id))
+');
+SELECT lab.swap(lab.fn('public', 'ottoq_cabin_post_stops'),
+  '         AND COALESCE(public.ottoq_approach_zone(v.id, p_sim_run_id), ''B'') <> ''C''
+',
+  '         AND (COALESCE(public.ottoq_approach_zone(v.id, p_sim_run_id), ''B'') <> ''C'' OR lab.only_the_sign_off(p_sim_run_id, v.id))
+');
+
 -- 4. the timetable. Would a job of p_work minutes that is ready in p_at minutes start at once, and make no car already known to need a bay start more
 -- than a minute later? The cars known are those driving home, at the gate, on a post, in a wash or waiting, each with the minute it will be ready
 -- and the length of its work. They take the bays in the order they will be ready, with this job and without it
