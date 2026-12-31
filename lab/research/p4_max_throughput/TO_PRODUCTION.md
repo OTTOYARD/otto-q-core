@@ -85,9 +85,24 @@ with one, how long it took from the gate to the bay, whether a battery fault wen
 
 **What this step does not cure.** A car that had a collision and can still drive goes on with riders, as today: the engine writes the collision down and nothing reads it. One more switch cures that, `collision_gets_its_repair` = 1 (0873, which needs the
 first row's). It is not in the list because that row of rule 9 is proposed and Chase has not confirmed it, and it was off on the days above. It was on, with all the others, on the day with planted collisions.
-Today's engine calls 37 to 51 cars home between 10 PM and a few minutes after midnight because riders need fewer of them (`surplus_to_demand`), and those wait 91 to 98 minutes for a charger on average, with or without the two rules. That takes the planner (0886). Calls for one lost message take 0882.
+Today's engine calls 37 to 51 cars home between 10 PM and a few minutes after midnight because riders need fewer of them (`surplus_to_demand`), and those wait 91 to 98 minutes for a charger on average, with or without the two rules of 2026-12-30. The return percentage ends that wave: `overnight_recall_enabled` is 0. Calls for one lost message take 0882.
 A car that is repaired first comes to the line for a charger after its repair. Two cars that came in shortly before the evening's wave stood in it for 51 and 144 minutes; charged first they would have had their repair one to two hours later.
-It is one day of one seed, with four faults on the road and two from before the day.
+The table is one day of one seed, with four faults on the road and two from before the day.
+
+**The waits that are left come from the twin's start.** It sends all 116 cars out full at 6 PM, so they run low together: each of the 42 cars that waited over 30 minutes came through the gate between 9:57 PM and 1:24 AM. None of the 170 that came for a charge after that waited over 13 minutes. So both engines played on for a second day, from Saturday 6 PM, when the batteries are spread as after a day of work:
+
+| 116 cars, Saturday 6 PM to Sunday 6 PM | today's engine | the whole list above |
+|---|---|---|
+| calls home | 536 | **302** |
+| calls for a low battery: how many, and the battery at the call on average | 260, 44% | 242, **19.7%** |
+| calls for a wash day alone | 58 | 0 |
+| calls by the engine's night waves | 122 | 0 |
+| calls within 5 minutes of the car's leaving | 108 | 7 |
+| washes; within 6 hours of the car's last | 138; 68 | 40; 1 |
+| car-hours at work, of 2,784 | 1,423 | **1,603** |
+| wait for a charger: average, longest | 12.0 min, 93 min | **0.0 min**, 7 min |
+| charges that waited over 30 minutes | 88 of 470 | **0 of 294** |
+| hours that all cars together waited for a charger | 94 | **0** |
 
 ## 2. What the twin's world needs
 

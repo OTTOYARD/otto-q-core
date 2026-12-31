@@ -400,7 +400,7 @@ When information is missing:
      | Any other fault | Home now, out again only when cleared | Chase | A major one at once, small ones at the third |
      | A fault in the battery or the power system, or a code that nobody has sorted | Home now, and on no charger before its repair | Proposed | A car that broke down in the depot is repaired first (`0557`). One with only a warning code, or with a fault from before the run, may charge first |
      | A message, not a fault | No trip. Its work on the next visit | Proposed. Whether "messages" in his words of 2026-12-31 means these too is open | Counted like a fault |
-     | It had a collision | Stops. Looked over and repaired before it works again. If its battery may be damaged, it stands 50 feet from buildings and other cars on all sides, or with a barrier of earth, steel, concrete or solid masonry around it, until it is checked | Proposed | No look, no repair |
+     | It had a collision | Stops. Looked over and repaired before it charges and before it works again. If its battery may be damaged, it stands 50 feet from buildings and other cars on all sides, or with a barrier of earth, steel, concrete or solid masonry around it, until it is checked | Proposed | No look, no repair |
      | A rider reports a dirty car | Home now | Chase | The same |
      | The cabin camera shows a mess | Home now. Light litter waits for the next visit | Chase; the line between the two is proposed | Counted, calls nobody |
      | Sensors too dirty to drive well | Home now | Chase; the mark (dirt 0.35) is proposed | Called, but not while the depot is busy |

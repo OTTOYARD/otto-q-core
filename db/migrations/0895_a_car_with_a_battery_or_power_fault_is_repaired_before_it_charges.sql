@@ -33,8 +33,10 @@
 -- §1 WHAT THIS DOES, with the switch repair_before_charge at 1. It acts only where no_car_works_with_an_open_fault (0872)
 --   is 1 too, because only then are the codes kept by name.
 --   (a) public.ottoq_dtc_response gets a column, no_charge_before_repair. It is true for the three codes. A code that
---       nobody has sorted counts as one of them until somebody has, P0AA6 among them. The car maker's own list replaces
---       both.
+--       nobody has sorted counts as one of them until somebody has, P0AA6 among them. The name that 0873 writes down for
+--       a collision is not on the list either, so a car that had one and can still drive is repaired before it charges
+--       too: nobody knows what the crash did to its battery before somebody has looked. The car maker's own list replaces
+--       all of this.
 --   (b) At the start of each decision tick public.ottoq_mark_repair_before_charge puts a mark,
 --       config.repair_before_charge, on every car with such a fault open, wherever the car is. One new function says
 --       which faults these are, public.ottoq_faults_before_charge. It reads the same three sources as

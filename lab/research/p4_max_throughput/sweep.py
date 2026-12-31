@@ -17,7 +17,7 @@ score_day.py judges a day of the full twin by the same lines, and by a few more 
 
 Usage: python3 sweep.py <name> [name ...]     THREADS=2 for two at a time. Writes sweeps/<name>.json
   weeks        a mild week (about 20 C), a week in July and one in January, by fleet size: runs of 12 weeks without a break
-  returns      what each owner's return percentage costs: the largest fleet with cars called home from 20 down to 10%, 20 to 15, 25 to 20 ... 45 to 40, in a mild week, in July and in January
+  returns      what each owner's return percentage costs: the largest fleet with cars called home from 20 down to 10%, 20 to 15, 25 to 20 ... 45 to 40, or at exactly 15, 20 or 30%, in a mild week, in July and in January
   year         18 Nashville years, day after day, by fleet size;   year_measured_heat: the same days with the cabin's heat as measured on two standing cars, for four sizes
   policy       what each habit of OTTO-Q's planner is worth over mild weeks
   target       the same weeks with cars charged to 90% and to 80%
@@ -25,6 +25,7 @@ Usage: python3 sweep.py <name> [name ...]     THREADS=2 for two at a time. Write
   surge        10 to 80 cars called home in the same minute, and an evening without a transformer, by fleet size
   simple       the engine's simple rule, without the planner: a car comes home from 20% down while a charger stands open for it, and at 15% at the latest. The largest fleet in each season, and the live twin's 116 cars.
                And the largest fleets, this rule's and the planner's, with the reserve that the live engine keeps (10% and 0.20 points a minute, not the lab's 5%)
+  unplanned    the rule's own size in mild weeks with the planner, with the simple rule and with neither, all on the same 144 weeks: the days of the week on which planning tells
   limit        the rule with one of its parts changed: no planner and no early call, early calls at any hour and not only before a rush, a car at 15% that works on until its charger is about to open, a daily check, no early sensor clean
   all_weeks    the sizes at the edge of each season on all 672 weeks that were drawn to judge them, 336 of them by two separate checks inside this project: each set by itself and all together, and every day that was missed
   kind         three things that the twin leaves out or takes the easy way, turned around: the drive back to the riders, due washes that call no car, dirt that dries off a parked car
@@ -256,7 +257,7 @@ def weeks(pool) -> dict:
     return out
 
 
-WINDOWS = [(10, 20, ""), (15, 20, ""), (20, 25, ""), (25, 30, ""), (30, 35, ""), (35, 40, ""), (40, 45, ""), (15, 25, ""), (15, 30, ""), (15, 20, "works on")]      # (the latest, the earliest battery). 40 to 45 is where the live twin calls today
+WINDOWS = [(10, 20, ""), (15, 20, ""), (20, 25, ""), (25, 30, ""), (30, 35, ""), (35, 40, ""), (40, 45, ""), (15, 25, ""), (15, 30, ""), (15, 20, "works on"), (15, 15, ""), (20, 20, ""), (30, 30, "")]      # (the latest, the earliest battery). 40 to 45 is where the live twin calls today. The same number twice: an owner names one number, which is kept exactly, so no car is called early for a charge
 START = {"mild": 375, "july": 375, "january": 125}
 
 
@@ -269,7 +270,28 @@ def returns(pool) -> dict:
             mine = climb(kw, start, pool, season)
             rows += [dict(x, season=season, latest=low, earliest=high, also=also, rules=kw) for x in mine]
             print(f"{season}, {low} to {high}%{', ' + also if also else ''}: {largest(mine)} cars; " + "; ".join(f"{x['fleet']} {said(x)}" for x in mine), flush=True)
-    return dict(windows=WINDOWS, rows=rows)
+    return dict(windows=WINDOWS, rows=on_all_weeks(rows, pool))
+
+
+def on_all_weeks(rows: list, pool) -> list:
+    """The owners' table on the weeks of the main table (`all_weeks`) wherever it is close. A size whose weakest day of the week holds 93 to 97.4 times in 100 on 336 weeks is played on all 672,
+    and where that moves the edge up the next size is judged too, until one fails."""
+    rows, runs, about = list(rows), [s for some in ALL_WEEKS.values() for s in some], ("season", "latest", "earliest", "also", "rules")
+    least = lambda x: min(v["days_hold"] for v in x["week"].values())
+    for key in dict.fromkeys(tuple(x[k] for k in about[:4]) for x in rows):
+        while True:
+            for i, x in enumerate(rows):
+                if tuple(x[k] for k in about[:4]) == key and x["weeks"] == 336 and 0.93 <= least(x) / 336 <= 0.974:
+                    y = together(list(pool.map(chain, [(x["rules"], x["fleet"], x["season"], s, 84) for s in runs])))
+                    rows[i] = dict(y, weeks=12 * len(runs), **{k: x[k] for k in about})
+                    print(f"{key}: {x['fleet']} cars, {least(x)} of 336 -> {said(rows[i])}", flush=True)
+            mine = [x for x in rows if tuple(x[k] for k in about[:4]) == key]
+            best = largest(mine)
+            if best == 0 or any(x["fleet"] == best + 25 for x in mine):
+                break
+            rows.append(dict(judged(mine[0]["rules"], best + 25, pool, key[0]), **{k: mine[0][k] for k in about}))
+            print(f"{key}: {best + 25} cars {said(rows[-1])}", flush=True)
+    return rows
 
 
 def year(pool, sizes=(150, 200, 225, 250, 275, 300, 325, 350, 375, 400, 450), years: int = 18, **more) -> dict:
@@ -460,6 +482,16 @@ def simple(pool) -> dict:
     return dict(rules=SIMPLE, planner=RULE, rows=rows)
 
 
+def unplanned(pool, fleet: int = 375) -> dict:
+    """The size that the rule holds in a mild week, with the planner, with the engine's simple rule and with neither (each car at 15%), each on the same 144 weeks whatever it shows: on which days of the
+    week planning tells. `climb` stops at 48 weeks where a size fails clearly, too few to compare a Friday with a Saturday."""
+    rows, runs = [], [s for some in STEPS[:2] for s in some]
+    for way, kw in (("planner", RULE), ("simple", SIMPLE), ("never early", NEVER)):
+        rows.append(dict(together(list(pool.map(chain, [(kw, fleet, "mild", s, 84) for s in runs]))), weeks=12 * len(runs), way=way, rules=kw))
+        print(f"{fleet} cars, {way}: {said(rows[-1])}", flush=True)
+    return dict(rows=rows)
+
+
 def surge(pool) -> dict:
     """At 5 PM on a mild weekday (a Wednesday after its Monday and Tuesday) the emptiest cars on the road are all called home in one minute, on top of the day's own calls. How many of them have a charger
     within 30 minutes of the gate, and the largest number at which 95 in 100 do. And a bad evening: one transformer, or the whole site, without power."""
@@ -514,7 +546,7 @@ def main() -> None:
         for name in sys.argv[1:]:
             print(f"\n=== {name}", flush=True)
             to = os.path.join(folder, name + ".json")
-            whole = {"weeks": weeks, "returns": returns, "year": year, "year_measured_heat": lambda p: year(p, (225, 275, 325, 375), cabin=0.65), "surge": surge, "range": together_off, "cases": cases, "simple": simple, "limit": limit, "kind": kind, "all_weeks": all_weeks, "edge": edge, "wear": wear, "crowds": crowds}
+            whole = {"weeks": weeks, "returns": returns, "year": year, "year_measured_heat": lambda p: year(p, (225, 275, 325, 375), cabin=0.65), "surge": surge, "range": together_off, "cases": cases, "simple": simple, "unplanned": unplanned, "limit": limit, "kind": kind, "all_weeks": all_weeks, "edge": edge, "wear": wear, "crowds": crowds}
             if name in whole:
                 done = whole[name](pool)
                 json.dump(done, open(to + ".part", "w"), indent=0, default=clean)
