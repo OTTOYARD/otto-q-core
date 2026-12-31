@@ -147,7 +147,7 @@ POST_KW = 350.0
 PLACES = {"out": 0, "home": 1, "waiting for a post": 2, "charging": 4, "waiting for a wash": 6, "washing": 7, "in service": 9, "ready": 10}
 STATES = ("out", "driving home", "waiting for a post", "plugging in", "charging", "unplugging", "waiting for a wash", "in the wash",
           "waiting for service", "in service", "ready")
-WHY = ("battery", "fewer riders at night", "fewer riders by day", "daily check-in", "fault", "sensor clean", "wash", "lost contact", "surge", "before", "rider's report", "ahead of a rush", "sensor clean, before a rush")
+WHY = ("battery", "fewer riders at night", "fewer riders by day", "daily check-in", "fault", "sensor clean", "wash", "lost contact", "surge", "before", "rider's report", "ahead of a rush", "sensor clean, before a rush", "a fault fixed at the charger")
 
 
 @dataclass
@@ -246,7 +246,8 @@ class Rules:
     # other work, per car
     wash_every_days: float = 3.0
     wash_spread: bool = True            # each car has its own interval, 48 to 96 hours when the mean is 72; False: all the same
-    flag_trips: float = 0.03            # riders' reports of a dirty car, a car a day: it comes home at once (an assumption)
+    flag_trips: float = 0.06            # a dirty car that a rider reports (3% of the cars a day) or a camera sees (3%): it comes home at once (both are assumptions). Until rules 10: riders alone
+    flag_inside: float = 0.85           # ... that share of them for the cabin, which the arm cleans while the car charges; the others for the outside, a wash. 7 of 10 of the riders' (the twin's draw), all of the camera's
     deep_clean_min: float = 10.8        # the arm's deep clean at the post, for those
     wash_calls: float = 0.0             # 0: a due wash waits for the car's next visit. 1: the car is called home at once when it is due. 2: and it may be called ahead, from 0.83 of its interval on, while chargers and wash bays have room
     wash_room: int = 24                 # ... that is, while fewer cars than this at the depot or on their way still have a wash before them (3 bays wash 27 cars an hour)
@@ -263,11 +264,13 @@ class Rules:
     sensor_wait_min: float = 0.0        # ... or, above 0, for the next charger that opens within this many minutes
     count_due: bool = True              # a wait for a charger begins when the sensors are due, if the car was called later. False: the days before rules 10, whose scores left it out
     soil_here: float = 0.0              # a car that is here has its sensors cleaned from this dirt up (p4_fair.sql): 0, on every visit, while it charges. Until rules 9: 0.20
-    fault_trips: float = 0.0100         # called home at once for a repair, for each day on the road: 0.0066 serious trouble codes and 0.0015 collisions a day of 24 hours (bays_alone.c), a car being out 81% of it
-    code_trips: float = 0.0109          # a third small trouble code, the same way: 0.0088. The car works on until a service bay is open for it ...
+    fault_trips: float = 0.0220         # called home at once for a repair in a service bay, for each day on the road: 0.0066 serious error codes, 0.0097 small ones that a person must put hands on and 0.0015 collisions a day of 24 hours (bays_alone.c), a car being out 81% of it
+    code_trips: float = 0.0             # the engine's rule and that of rules 1 to 10: one or two small codes call nobody, a third calls the car, 0.0109 a day on the road. Such a car works on until a service bay is open for it ...
     code_wait_min: float = 0.0          # ... for this long at most (p4_bays.sql). 0: called at once, as the engine does today. Rules 6 to 9: 240
+    post_fault_trips: float = 0.0227    # called home at once for a fault that is put right at a fast-charger post while the car charges (rules 11, p4_codes.sql): a covered camera, a restart with its self-check, a door. 0.0184 a day of 24 hours
+    post_fix_min: float = 15.0          # ... and at least so long there (an assumption)
     stale_trips: float = 0.0            # the engine's lost-contact trips, minutes after leaving
-    bay_a_day: float = 0.0314           # cars that need a service bay by themselves, for each day on the road: 0.026 a day of 24 hours (those two, repairs found at the depot 0.003, tires 0.0051, body work 0.0005)
+    bay_a_day: float = 0.0326           # cars that need a service bay by themselves, for each day on the road: 0.026 a day of 24 hours (fault_trips, repairs found at the depot 0.003, tires 0.0051, body work 0.0005)
     upkeep_a_day: float = 0.0222        # upkeep jobs a car a day done ahead, on a finished car in an empty bay: maintenance and calibration, each once in 90 days
     release_per_5min: float = 20.0
     count_homebound: bool = False       # True: the dispatcher counts a car driving home as still out (the engine; p4_fair.sql)
@@ -284,11 +287,11 @@ class Rules:
     @staticmethod
     def engine(**kw) -> "Rules":
         """The engine as it stands: rh6 and rh7 lab days, on the five-minute tick."""
-        base = dict(tick=5, before_charge=5.0, after_charge=5.0, plan_before=5.0, plan_after=5.0, repair_h=0.0, wait_floor_min=0.0, line_order=0, service_min=55.0, repair_min=55.0, repair_twice=0.0, late_trips=0.0, delay_reserve_min=0.0, fault_trips=0.012, code_trips=0.0, bay_a_day=0.030, upkeep_a_day=0.0, bay_first=False, wash_min=10.0, target=80.0, accessory_kw=0.3, road_flat=True,
+        base = dict(tick=5, before_charge=5.0, after_charge=5.0, plan_before=5.0, plan_after=5.0, repair_h=0.0, wait_floor_min=0.0, line_order=0, service_min=55.0, repair_min=55.0, repair_twice=0.0, late_trips=0.0, delay_reserve_min=0.0, fault_trips=0.012, code_trips=0.0, post_fault_trips=0.0, bay_a_day=0.030, upkeep_a_day=0.0, bay_first=False, wash_min=10.0, target=80.0, accessory_kw=0.3, road_flat=True,
                     timing_appointment=False, yard_legal=False, wash_trip=True, repeat_washes=True, stale_trips=0.03, posts_down=1.5,
                     timer_h=25.0, finish_ride_share=0.0, wash_while_waiting=False, session_fault=0.0, own_drive=False, rider_aboard=0.0,
                     call_at=10.0, home_kmh=13.75,
-                    wash_spread=False, flag_trips=0.0, stalls=101, count_homebound=True, cooled_pack=False)
+                    wash_spread=False, flag_trips=0.0, flag_inside=0.7, stalls=101, count_homebound=True, cooled_pack=False)
         base.update(kw)
         return Rules(**base)
 

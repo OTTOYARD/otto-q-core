@@ -343,7 +343,7 @@ SELECT lab.swap(lab.fn('twin', 'ottoq_sim_advance_deployed_telemetry'),
   '    v_should_return := COALESCE(v_ret_should, false);
     IF v_dispatch.status = ''active'' THEN
       IF v_lab_calls ? v_dispatch.vehicle_id::text
-         AND NOT (v_should_return AND v_ret_trigger IN (''critical_reserve'', ''fault_safety_critical'', ''fault_major'', ''rider_flag_cleaning'', ''comms_stale''))
+         AND NOT (v_should_return AND v_ret_trigger IN (''critical_reserve'', ''fault_safety_critical'', ''fault_major'', ''fault_at_post'', ''rider_flag_cleaning'', ''comms_stale''))
          AND NOT (v_should_return AND v_ret_trigger = ''sensor_soil'' AND v_lab_calls->v_dispatch.vehicle_id::text->>''trigger'' <> ''low_soc_reserve'') THEN
         v_should_return := true;
         v_ret_trigger := v_lab_calls->v_dispatch.vehicle_id::text->>''trigger'';

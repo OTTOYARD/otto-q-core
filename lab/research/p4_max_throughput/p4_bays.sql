@@ -30,9 +30,7 @@
 --      depot is never passed over because a deep clean is still open on its visit. (Four of five broken cars had been washed before their
 --      repair, and one kind of car could never have been let in at all: see the notes at the swaps below.)
 --
---   6. A third small trouble code sends a car to a service bay (dtc_debt_threshold), and it calls the car at once, as in the twin: a need is a need once it is due
---      (CLAUDE.md, rule 9). Rules 6 to 9 let such a car work on until a bay would be open for it, for 240 minutes at most (lab_code_wait_min; 0 from rules 10).
---   7. A bay needs 3 minutes to change cars: one out, the next one in and lifted. The twin gave it none (69 of 73 changes on three days took 0 or 1 minute). Assumed.
+--   6. A bay needs 3 minutes to change cars: one out, the next one in and lifted. The twin gave it none (69 of 73 changes on three days took 0 or 1 minute). Assumed.
 --
 -- What they are worth: bays_alone.c plays the two bays alone over 2,000 days, with the engine's own rates of repairs and small trouble codes, repairs of 30 to 119
 -- minutes of which 8 in 100 are done twice, the worn tires of p4_upkeep.sql, a collision for one car in 700 a day, 3 minutes to change cars in a bay, and the riders
@@ -46,9 +44,9 @@
 -- length of a repair, and technicians day and night. At 450 cars 4.0 in 100 wait. It is 7.8 if a repair takes 90 minutes on average and not 75, 6.2 if every job
 -- takes a tenth longer, 13.9 if one repair in ten takes 6 hours more, and 9.1 if repairs come twice as often. With technicians from 6 AM to 10 PM only 20.8 in 100
 -- wait at 150 cars already. A third bay leaves much more room: 0.8 in 100 at 600 cars.
--- The largest single load that the owner can choose about is the small trouble codes. A third one sends a car to a bay, by the engine's rule; if it did not, 1.1 in
--- 100 would wait at 450 cars. And a car works on with one or two of them, also by the engine's rule. If no car may leave with one open, two bays hold to about 220
--- cars, and to about 350 if only the moderate ones count. That is the owner's to say (TO_PRODUCTION.md, row 12).
+-- THE FIGURES ABOVE ARE THOSE OF RULES 10, under which one or two small codes stayed open and a third called the car. Since rules 11 (p4_codes.sql) every fault
+-- calls its car at once, and only those that need hands on the car take a bay: then 4.6 in 100 wait at 450 cars, and two bays hold to about 470. If every fault took
+-- a bay they would hold to about 260, and if every code did, the messages too, to under 200. bays_alone.txt is being played again under rules 11.
 
 -- the cars whose set of wheels a technician rolled over to the other bay (p4_racks.sql)
 DO $lab_only$ BEGIN IF current_database() !~ '^ottoq_cap_' THEN RAISE EXCEPTION 'LAB ONLY: this file runs on a lab copy (ottoq_cap_...), not on %', current_database(); END IF; END $lab_only$;
@@ -284,47 +282,11 @@ BEGIN
   RETURN 1;
 END $f$;
 
--- 6. a third small trouble code. The engine calls the car home at once, whatever the bays are doing, and so do these files (lab_code_wait_min 0). Above 0 the
--- car goes on working until a bay will stand empty when it gets there and no car known to need one would wait for it, by the same timetable; after
--- lab_code_wait_min minutes it is called in any case. The car with the code that is oldest goes first, one call a tick. Serious codes (rank 0 and 1) call at
--- once either way. A car that comes home for another reason in the meantime has its repair on that visit (p4_traps.sql)
-INSERT INTO public.ottoq_policy_param_catalog (param_key, description, default_value, min_value, max_value, affects) VALUES
-  ('lab_code_wait_min', 'LAB: the longest a car with a third small trouble code works on until a service bay is open for it; 0 = called at once, as in the twin.', 0, 0, 2880, 'lab.codes_next, lab.code_called')
-ON CONFLICT (param_key) DO NOTHING;
-CREATE TABLE IF NOT EXISTS lab.code_call (sim_run_id uuid NOT NULL, vehicle_id uuid NOT NULL, since timestamptz NOT NULL, called_at timestamptz, waited_out boolean, PRIMARY KEY (sim_run_id, vehicle_id));
-CREATE OR REPLACE FUNCTION lab.codes_next(p_run uuid, p_depot uuid, p_clock timestamptz) RETURNS integer LANGUAGE plpgsql
-SET search_path TO 'twin', 'ottoq', 'public', 'extensions' AS $f$
-DECLARE v_debt int := ottoq_policy_get(p_run, 'dtc_debt_threshold', 3)::int; v_most float8 := ottoq_policy_get(p_run, 'lab_code_wait_min', 0); r record; v_out boolean; v_drive float8;
-BEGIN
-  IF v_most <= 0 THEN RETURN 0; END IF;
-  DELETE FROM lab.code_call c USING ottoq_vehicle_wear w WHERE c.sim_run_id = p_run AND w.sim_run_id = p_run AND w.vehicle_id = c.vehicle_id AND COALESCE(w.open_dtc_count, 0) < v_debt;      -- repaired
-  INSERT INTO lab.code_call (sim_run_id, vehicle_id, since)
-  SELECT p_run, w.vehicle_id, p_clock FROM ottoq_vehicle_wear w JOIN vehicles v ON v.id = w.vehicle_id
-   WHERE w.sim_run_id = p_run AND w.open_dtc_count >= v_debt AND COALESCE(w.worst_open_dtc_rank, 99) > 1 AND v.current_state = 'deployed'
-  ON CONFLICT DO NOTHING;
-  SELECT c.vehicle_id, c.since INTO r FROM lab.code_call c JOIN vehicles v ON v.id = c.vehicle_id
-   WHERE c.sim_run_id = p_run AND c.called_at IS NULL AND v.current_state = 'deployed' ORDER BY c.since, c.vehicle_id LIMIT 1;
-  IF NOT FOUND THEN RETURN 0; END IF;
-  v_out := r.since <= p_clock - make_interval(secs => v_most * 60);
-  v_drive := COALESCE(ottoq_computed_eta_minutes(r.vehicle_id, p_depot, p_run, p_clock), 20)
-             + lab.finish_ride_min(p_run, r.vehicle_id, p_clock, lab.working(p_run, r.vehicle_id, p_clock, lab.work_share(p_run, p_clock)));
-  IF NOT v_out AND NOT lab.bay_timetable(p_run, p_depot, p_clock, v_drive, 75) THEN RETURN 0; END IF;                  -- a called repair takes 74.5 minutes on average
-  UPDATE lab.code_call SET called_at = p_clock, waited_out = v_out WHERE sim_run_id = p_run AND vehicle_id = r.vehicle_id;
-  RETURN 1;
-END $f$;
-CREATE OR REPLACE FUNCTION lab.code_called(p_run uuid, p_car uuid) RETURNS boolean LANGUAGE sql STABLE AS $f$
-  SELECT public.ottoq_policy_get(p_run, 'lab_code_wait_min', 0) <= 0 OR EXISTS (SELECT 1 FROM lab.code_call c WHERE c.sim_run_id = p_run AND c.vehicle_id = p_car AND c.called_at IS NOT NULL)
-$f$;
-SELECT lab.swap(lab.fn('public', 'ottoq_recall_naive_threshold_v1'),
-  'IF COALESCE(v_w.worst_open_dtc_rank,99) = 1 OR COALESCE(v_w.open_dtc_count,0) >= v_dtc_debt THEN',
-  'IF COALESCE(v_w.worst_open_dtc_rank,99) = 1 OR (COALESCE(v_w.open_dtc_count,0) >= v_dtc_debt AND lab.code_called(p_sim_run_id, p_vehicle_id)) THEN');
-
 SELECT lab.swap(lab.fn('twin', 'ottoq_sim_advance_service_flow'),
   '  IF v_feed_sim THEN PERFORM twin.ottoq_sim_time_bay_work(p_sim_run_id, p_depot_id, p_sim_clock_now); END IF;',
   '  IF v_feed_sim THEN PERFORM twin.ottoq_sim_time_bay_work(p_sim_run_id, p_depot_id, p_sim_clock_now); END IF;
   PERFORM lab.time_service_bays(p_sim_run_id, p_depot_id, p_sim_clock_now);
-  PERFORM lab.upkeep_next(p_sim_run_id, p_depot_id, p_sim_clock_now);
-  PERFORM lab.codes_next(p_sim_run_id, p_depot_id, p_sim_clock_now);');
+  PERFORM lab.upkeep_next(p_sim_run_id, p_depot_id, p_sim_clock_now);');
 
 -- 2. no service bay is held ahead: a car is seated when it is ready, by the twin's needs card or its service step
 SELECT lab.swap(lab.fn('ottoq', 'ottoq_book_workflow_legs'),

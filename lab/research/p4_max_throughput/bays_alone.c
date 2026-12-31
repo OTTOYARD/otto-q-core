@@ -4,11 +4,10 @@
 //
 // gcc -O2 -o bays_alone bays_alone.c -lm && ./bays_alone cars=600 [days=2000 seed=1 miles=143 codes=1 ...]        all of them: bays_alone.sh, sweeps/bays_alone.txt
 //
-//   codes=0  a third small trouble code calls the car at once, as the engine does today (the rules here, from rules 10). codes=1  it goes on driving until a bay
-//            will be empty when it arrives, at most `limit` (240) minutes (rules 6 to 9). codes=2  it sends no car to a bay
-//   fix=0    one or two small codes stay open until a repair or the maintenance, as in the engine. fix=1  every small code is repaired in a bay on the car's next
-//            visit. fix=0.43  only the moderate ones (43 in 100 by the twin's own draw, ottoq_sim_maybe_spawn_dtc; 26 are minor, 31 are notices such as
-//            "software update available" or "heavy rain detected"). fix=0.22  only those a person must put hands on: steering motor, brake pads, lidar
+//   debt=1   one open fault calls its car home (the rules here, rules 11: Chase, 2026-12-30). debt=3  the third small code does, as in the engine today (rules 10)
+//   small=0.0097  the small faults a car a day that need a service bay, by the sorting of p4_codes.sql: lidar, steering motor, brake pads. small=0.0281  every small fault is put
+//            right in a bay: also a covered camera, a restart, a blocked door. small=0.0444  every small code is, the messages too ("a software update is waiting", "heavy rain")
+//   codes=0  the call comes at once. codes=1  the car goes on driving until a bay will be empty when it arrives, at most `limit` (240) minutes (rules 6 to 9)
 //   tires=1  a worn set is renewed ahead, by the timetable, in the last tenth of its life. tires=0 (the rules here)  when it is worn
 //   rule=2   the timetable: a job goes ahead in an empty bay when no car already known to need a bay would start later because of it. rule=0  upkeep only
 //            when it is due. rule=1  only while no car anywhere has service-bay work open (rules 4)
@@ -22,13 +21,13 @@
 // The rules of p4_bays.sql are the defaults.
 //
 // Where the figures come from (independent checkers rebuilt this program twice on 2026-12-30: the first corrected four figures, marked *; the second added the collisions, the
-// minutes between two cars and the days of the week, which together take the size at which 5 jobs in 100 start late from 680 cars to about 600 with codes=1, the rules 6 to 9. By the rules here it is about 480):
+// minutes between two cars and the days of the week, which together take the size at which 5 jobs in 100 start late from 680 cars to about 600 by rules 6 to 9. By rules 10 it is about 480, by the rules here about 470):
 //   visits     1.02 trips home a car a day at 143 miles, half of them for the battery (more miles, more trips): the quick model's week with 450 cars. A finished car then stands
 //              2 hours on average (`stand`; the 475-car Friday and Saturday, runs c9a67dcb and 8b5e7104, 1.7 to 2.2)
 //   lead       minutes from the call home to being ready for a bay after a charge: 24 tire jobs and 35 repairs of the four one-minute days that began at
 //              00:36 UTC on 2026-12-30. The timetable knows them with an error of lead_error minutes (one standard deviation). The gate comes 20 minutes
 //              after the call (7 to 32), and `late` of the cars come 5 to 90 minutes later than that (p4_late.sql)
-//   repair   * 0.0066 serious trouble codes and 0.0444 small ones a car a day, by the engine's own formula: 0.0001 for each minute a car DRIVES. So they
+//   repair   * 0.0066 serious trouble codes a car a day and 0.0444 small ones, of which 0.0097 need a bay (p4_codes.sql), by the engine's own formula: 0.0001 for each minute a car DRIVES. So they
 //              come when the cars drive, few at night (`DRIVE`, cars driving by the hour, 650-car day), and more miles in the same hours bring no
 //              more of them. 0.0030 more repairs a car a day come with the trips home: 0.2% of arrivals, and breakdowns inside the depot. Four days
 //              counted 16 repairs in 2,150 car-days
@@ -37,7 +36,7 @@
 //              (ottoq_ask_repair_green_light, ottoq_reopen_declined_repair)
 //   coll       0.00147 collisions a car a day: 10.3 in a million miles, the twin's own rate, from what Waymo filed. Each needs a repair like any other (rules 8). Nobody has
 //              measured for us how long a car stands after one
-//   codes      they stay open until a repair or the maintenance, and the engine calls a car in for a repair at the third (dtc_debt_threshold)
+//   codes      with debt=3 they stay open until a repair or the maintenance, and the third calls the car (dtc_debt_threshold)
 //   tire       28,000 miles a set, AN ASSUMPTION between two published figures (p4_upkeep.sql), 12 minutes. A set stands in the rack of one bay and that
 //              bay's arm alone reaches it, so its car can take only that bay (0862). carry=10: when that bay is taken and the other is empty, a
 //              technician rolls the set over and the stay is 10 minutes longer (p4_racks.sql; the 10 minutes are an assumption). carry=-1: never
@@ -107,12 +106,12 @@ static int fits(double at, double work) {
 
 int main(int c, char **v) {
 #define A(k, d) arg(c, v, k, d)
-  int N = A("cars", 600), days = A("days", 2000), rule = A("rule", 2), codes = A("codes", 0), tires = A("tires", 0), keep = A("keep", 0);
+  int N = A("cars", 600), days = A("days", 2000), rule = A("rule", 2), codes = A("codes", 0), tires = A("tires", 0), keep = A("keep", 0), debt = A("debt", 1);
   B = A("bays", 2); carry = A("carry", 10); slack = A("slack", 1); first = A("first", 1);
   double more = A("miles", 143) / 143, visits = A("visits", 1.02) * (0.5 + 0.5 * more), Q = A("quarter", 90) * 1440, Qc = A("calib_days", Q / 1440) * 1440, L = 28000 / A("miles", 143) * A("tire_life", 1) * 1440;
-  double serious = A("serious", 0.0066), small = A("small", 0.0444), others = A("repair", 0.0030), body = A("body", 0.0005), brakes = A("brakes", 0.2), longer = A("longer", 1), slow = A("slow_repair", 0), rep = A("repair_longer", 1);
+  double serious = A("serious", 0.0066), small = A("small", 0.0097), others = A("repair", 0.0030), body = A("body", 0.0005), brakes = A("brakes", 0.2), longer = A("longer", 1), slow = A("slow_repair", 0), rep = A("repair_longer", 1);
   double redo = A("redo", 0.08), window = A("window", 0.10), err = A("lead_error", 20), late = A("late", 0.18), limit = A("limit", 240), flat = A("flat", 0), coll = A("coll", 0.00147) * more, hours = A("hours", 24), ds = 0;
-  int week = A("week", 1), only = A("only", -1); long counted = 0; double fix = A("fix", 0), rest = A("stand", 2);
+  int week = A("week", 1), only = A("only", -1); long counted = 0; double rest = A("stand", 2);
   blind = A("blind", 0); change = A("change", 3); for (int h = 0; h < 24; h++) ds += SAT[h] / 24;
   long over_of[6] = {0}, late_days[40] = {0}, jobs_days = 0, road30 = 0, gate30 = 0, gate60 = 0; double work_of[6] = {0}; int today = 0, came_today = 0, okday = 0; double longest_sum = 0, longest = 0;
   s0 = (u64)(A("seed", 1) * 7919) + 12345; s1 = 88172645463325252ULL; for (int i = 0; i < 20; i++) nx();
@@ -124,7 +123,7 @@ int main(int c, char **v) {
   for (int i = 0; i < N; i++) {                                              // every car at its own point of the quarter, with the codes it has gathered since
     double p = U(), lam = small * p * Q / 1440, k = exp(-lam), q1 = k, r = U(); int n = 0;
     while (r > k && n < 30) { n++; q1 *= lam / n; k += q1; }
-    cal[i] = -p * Qc; pm[i] = -p * Q; tw[i] = -U() * L; open[i] = n % 3; next[i] = (U() * 2 - 1) * 1440; till[i] = pend[i] = -1; from[i] = 1e18;
+    cal[i] = -p * Qc; pm[i] = -p * Q; tw[i] = -U() * L; open[i] = n % debt; next[i] = (U() * 2 - 1) * 1440; till[i] = pend[i] = -1; from[i] = 1e18;
   }
   int T = days * 1440, warm = 120 * 1440; if (warm > T / 2) warm = T / 2;
   long came = 0, over = 0, over60 = 0, ahead = 0, due = 0, n_of[6] = {0}, called = 0, forced = 0; double wait = 0, busy = 0, held = 0;
@@ -139,11 +138,10 @@ int main(int c, char **v) {
       int i = U() * N; HERE(i, here)
       if (here) continue;
       if (kind == 1) { why[i] = 1; next[i] = m; }
-      else if (fix > 0 && (fix >= 1 || U() < fix)) todo[i] = 1;
-      else if (++open[i] >= 3 && codes < 2) { if (codes == 0) { why[i] = 2; next[i] = m; } else if (pend[i] < 0) pend[i] = m; }
+      else if (++open[i] >= debt && codes < 2) { if (codes == 0) { why[i] = 2; next[i] = m; } else if (pend[i] < 0) pend[i] = m; }
     }
     if (coll > 0) for (int k = pois(N * coll * now_rate / 1440); k > 0; k--) { int i = U() * N; HERE(i, here) if (!here) { why[i] = 1; next[i] = m; } }
-    // the cars with a third small code, the one that has waited longest first: one call a minute, when a bay will be empty at its gate
+    // the cars with a small code that calls, the one that has waited longest first: one call a minute, when a bay will be empty at its gate
     if (codes == 1) {
       int k = -1; for (int i = 0; i < N; i++) if (pend[i] >= 0 && next[i] > m && (k < 0 || pend[i] < pend[k])) k = i;
       if (k >= 0) { int must = m - pend[k] >= limit; int hh = (m + 20) / 60 % 24, on2 = hours >= 24 || (hh >= 6 && hh < 6 + hours); if (must || (on2 && fits(m + 20, 75 * longer * rep))) { why[k] = 2; next[k] = m; if (count) { called++; forced += must; held += m - pend[k]; road30 += m - pend[k] > 30; } } }
@@ -212,11 +210,11 @@ int main(int c, char **v) {
     if (count && m % 720 == 0) for (int i = 0; i < N; i++) { double z[2] = {(m - cal[i]) / Qc, (m - pm[i]) / Q}; for (int k = 0; k < 2; k++) if (z[k] >= .9) { int p = (z[k] - .9) * 100; still[p > 19 ? 19 : p]++; } }
   }
   double D = counted / 1440.0, full = 2.0 * N * .01 * ((T - warm) / 720);
-  printf("%4d cars  came by themselves %5.1f a day, %4.1f%% over 30 min (%4.1f%% over 60), %4.1f min on average, %.2f a day late | upkeep a day: ahead %4.1f, fell due %4.1f | bays busy %2.0f%% | repairs %.1f, third codes %.1f, tires %.1f, body %.1f, due %.1f a day",
+  printf("%4d cars  came by themselves %5.1f a day, %4.1f%% over 30 min (%4.1f%% over 60), %4.1f min on average, %.2f a day late | upkeep a day: ahead %4.1f, fell due %4.1f | bays busy %2.0f%% | repairs %.1f, small codes %.1f, tires %.1f, body %.1f, due %.1f a day",
          N, came / D, 100.0 * over / came, 100.0 * over60 / came, wait / came, over / D, ahead / D, due / D, 100 * busy / (B * (double)counted), n_of[REPAIR] / D, n_of[THIRD_CODE] / D, n_of[TIRE] / D, n_of[BODY] / D, n_of[DUE] / D);
   if (called) printf(" | a third code waits %.0f min on the road for its call, %.1f%% of them the full %.0f", held / called, 100.0 * forced / called, limit);
   if (!A("long", 0)) { printf("\n"); return 0; }
-  printf("\n      late by kind: repair %.1f%%, third code %.1f%%, tires %.1f%%, body %.1f%%, due %.1f%% ; all but third codes %.1f%% | minutes a job: repair %.0f, third %.0f, tires %.0f, body %.0f, ahead %.0f | third codes over 30 min on the road for the call: %.0f%%",
+  printf("\n      late by kind: repair %.1f%%, small code %.1f%%, tires %.1f%%, body %.1f%%, due %.1f%% ; all but small codes %.1f%% | minutes a job: repair %.0f, small code %.0f, tires %.0f, body %.0f, ahead %.0f | small codes over 30 min on the road for the call: %.0f%%",
          100. * over_of[0] / (n_of[0] + 1e-9), 100. * over_of[1] / (n_of[1] + 1e-9), 100. * over_of[2] / (n_of[2] + 1e-9), 100. * over_of[3] / (n_of[3] + 1e-9), 100. * over_of[4] / (n_of[4] + 1e-9), 100. * (over - over_of[1]) / (came - n_of[1] + 1e-9),
          work_of[0] / (n_of[0] + 1e-9), work_of[1] / (n_of[1] + 1e-9), work_of[2] / (n_of[2] + 1e-9), work_of[3] / (n_of[3] + 1e-9), work_of[5] / (n_of[5] + 1e-9), 100. * road30 / (called + 1e-9));
   printf("\n      days with no late job %.1f%%, one %.1f%%, two %.1f%%, three or more %.1f%% ; days with 95 in 100 within 30: %.1f%% ; the longest wait of the average day %.0f min ; from the gate: %.1f%% over 30, %.1f%% over 60\n",

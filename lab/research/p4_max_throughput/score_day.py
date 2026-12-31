@@ -274,9 +274,15 @@ def read(db: str, hours: float, until: datetime | None = None, clock: bool = Fal
         # every five minutes: 256 on run c9a67dcb, where 270 stood.)
         standing = [(at, float(x)) for at, x in c.execute("""SELECT date_trunc('minute', sim_clock_at), count(*) FILTER (WHERE speed_kmh < 1) * count(*) / GREATEST(count(speed_kmh), 1)::numeric FROM ottoq_telemetry_packets
                                                              WHERE sim_run_id = %s AND sim_clock_at > %s AND sim_clock_at <= %s AND vehicle_state = 'deployed' GROUP BY 1""", (run, lo, t1))]
-        # the cars that left with an open trouble code of their own: a serious one, or a third small one, is a repair still needed (rules 8 write them down)
-        faulty, small_codes, moderate_codes = c.execute("""SELECT count(*) FILTER (WHERE worst <= 1 OR codes >= 3), count(*) FILTER (WHERE worst > 1 AND codes BETWEEN 1 AND 2), count(*) FILTER (WHERE worst = 2 AND codes BETWEEN 1 AND 2)
-                                                             FROM lab.left_with WHERE sim_run_id = %s AND at >= %s AND at < %s""", (run, lo, t1)).fetchone() if c.execute("SELECT to_regclass('lab.left_with')").fetchone()[0] else (None, None, None)
+        # the cars that left with an open trouble code of their own. Rules 11: with any open fault, the number counts faults only. Before: a serious one, or a third small one, is a repair still needed (rules 8 write them down)
+        each = c.execute("SELECT to_regclass('lab.open_codes')").fetchone()[0] is not None
+        faulty, small_codes, moderate_codes = c.execute("""SELECT count(*) FILTER (WHERE codes >= 1 AND (%s OR worst <= 1 OR codes >= 3)), count(*) FILTER (WHERE NOT %s AND worst > 1 AND codes BETWEEN 1 AND 2), count(*) FILTER (WHERE NOT %s AND worst = 2 AND codes BETWEEN 1 AND 2)
+                                                             FROM lab.left_with WHERE sim_run_id = %s AND at >= %s AND at < %s""", (each, each, each, run, lo, t1)).fetchone() if c.execute("SELECT to_regclass('lab.left_with')").fetchone()[0] else (None, None, None)
+        # every fault that came up in the day (rules 11): the work that closes it, when it came, when its car turned for home and was at the gate, and when it was put right
+        codes = c.execute("""SELECT o.fault, o.service, o.since, d.returning_started_at, d.actual_return_at, o.closed_at
+                                 FROM lab.open_codes o LEFT JOIN LATERAL (SELECT x.returning_started_at, x.actual_return_at FROM ottoq_vehicle_dispatches x WHERE x.sim_run_id = o.sim_run_id AND x.vehicle_id = o.vehicle_id
+                                                                             AND x.dispatched_at <= o.since AND (x.actual_return_at IS NULL OR x.actual_return_at >= o.since) ORDER BY x.dispatched_at DESC LIMIT 1) d ON true
+                                WHERE o.sim_run_id = %s AND o.since >= %s AND o.since < %s ORDER BY o.since, o.vehicle_id, o.code""", (run, lo, t1)).fetchall() if each else None
         # what riders would ask for if the fleet had no end: the lab never asks for more than 90 in 100 of the cars (p4_week.sql)
         shares = {(int(a), int(b)): float(x) for a, b, x in c.execute("SELECT dow, hour, share FROM lab.riders_week")} if rules.get("real_week") and c.execute("SELECT to_regclass('lab.riders_week')").fetchone()[0] else {}
         peak = float(c.execute("SELECT public.ottoq_deploy_peak_fraction(%s)", (run,)).fetchone()[0])
@@ -590,13 +596,24 @@ def read(db: str, hours: float, until: datetime | None = None, clock: bool = Fal
         "drives_home": drives_home,
         "posts_down": round(30 - sum(p[1] for p in plan) / len(plan), 2) if plan else None, "emptiest_at_gate_pct": round(min(low), 1) if low else None, "at_gate_under_5_pct": sum(x < 5 for x in low),
         "towed_or_stranded": faults, "collisions": crashes, "towed_after_a_collision": towed_in, "cars_out_of_work_after_a_collision": len(crashed), "left_short": short, "left_with_work_open": opened, "left_with_a_fault_open": faulty,
-        "left_with_one_or_two_small_codes_open": small_codes, "left_with_a_moderate_code_open": moderate_codes,
+        "left_with_one_or_two_small_codes_open": small_codes, "left_with_a_moderate_code_open": moderate_codes, "faults": faults_of(codes, t1),
         "planner_ticks": len(plan), "most_waiting": max((p[3] for p in plan), default=None),
         "long_waits": sorted([{"car": r["car"][:8], "gate": r["gate"].astimezone(CT).strftime("%d %H:%M"), "why": r["why"], "min": round(max(r["charge_wait"], *r["again"]) if r["plug"] and r["again"] else r["charge_wait"] if r["plug"] else dry(r, r["gate"]))}
                               for r in day if (r["plug"] and max([r["charge_wait"], *r["again"]]) > LIMIT) or (not r["plug"] and r["left"] is None and r["charge_open"] and dry(r, r["gate"]) > LIMIT)], key=lambda x: -x["min"])[:40],
         "long_washes": sorted([{"car": r["car"][:8], "at": r["wash"].astimezone(CT).strftime("%d %H:%M"), "why": r["why"], "min": round(r["wash_wait"])} for r in rec if r["wash"] and r["wash"] >= lo and r["wash_wait"] > LIMIT], key=lambda x: -x["min"])[:40],
         "long_bays": sorted([{"car": v[:8], "at": at.astimezone(CT).strftime("%d %H:%M"), "min": round(w), "still_waiting": at == t1, "a_bay_did_upkeep_ahead": any(a < at and b > at - timedelta(minutes=w) for a, b in early)} for v, at, w in seats if w > LIMIT], key=lambda x: -x["min"]),
     }
+
+
+def faults_of(codes: list | None, end) -> dict | None:
+    """The faults of the day, by the work that closes them. `called` is the minutes from the code to the turn for home, for the cars that were not on their way already; `right` the minutes from the gate (or from the code, when it came later) to the end of the work."""
+    if codes is None:
+        return None
+    mine = [x for x in codes if x[0]]
+    minutes = lambda a, b: (b - a).total_seconds() / 60
+    return {"came_up": len(mine), "by_work": dict(Counter(x[1] for x in mine).most_common()), "messages": len(codes) - len(mine), "on_the_way_home_already": sum(1 for x in mine if x[3] and x[3] <= x[2]),
+            "called": shape([minutes(x[2], x[3]) for x in mine if x[3] and x[3] > x[2]]), "not_called": sum(1 for x in mine if not x[3] and minutes(x[2], end) > 2),
+            "right": {k: shape([minutes(max(x[2], x[4]), x[5]) for x in mine if x[1] == k and x[4] and x[5]]) for k in sorted({x[1] for x in mine})}, "open_at_the_end": sum(1 for x in mine if x[4] and not x[5])}
 
 
 def line(d: dict) -> str:
@@ -615,7 +632,9 @@ def line(d: dict) -> str:
             f"  most inside {d['most_inside']} (over {PLACES} on {d['over_places_ticks']} ticks), most without a stall {d['most_without_a_stall']} ({d['car_hours_without_a_stall']} car-hours), most parked in the city: day {d['most_parked_in_the_city_day']}, night {d['most_parked_in_the_city_night']}\n"
             f"  gate, busiest hour: {g['in']} in, {g['out']} out, {g['both']} both ways; longest off site {d['longest_out_h']} h, {d['cars_out_over_25_h']} cars over 25 h, {d['cars_not_seen']} not at the depot all day\n"
             f"  why home: " + ", ".join(f"{k} {x['visits']} @{x['battery_at_call']}%" for k, x in d["why"].items()) + "\n"
-            f"  emptiest at the gate {d['emptiest_at_gate_pct']}%, under 5%: {d['at_gate_under_5_pct']}, flat or stranded {d['towed_or_stranded']}, collisions {d['collisions']} (towed, out of work from then on: {d['towed_after_a_collision']}), left short {d['left_short']}, left with work open {d['left_with_work_open']}, with a fault open {d['left_with_a_fault_open']}, with one or two small codes open {d['left_with_one_or_two_small_codes_open']} (moderate: {d['left_with_a_moderate_code_open']})")
+            f"  emptiest at the gate {d['emptiest_at_gate_pct']}%, under 5%: {d['at_gate_under_5_pct']}, flat or stranded {d['towed_or_stranded']}, collisions {d['collisions']} (towed, out of work from then on: {d['towed_after_a_collision']}), left short {d['left_short']}, left with work open {d['left_with_work_open']}, with a fault open {d['left_with_a_fault_open']}, with one or two small codes open {d['left_with_one_or_two_small_codes_open']} (moderate: {d['left_with_a_moderate_code_open']})"
+            + (f"\n  faults that came up {f['came_up']} (" + ", ".join(f"{k} {n}" for k, n in f["by_work"].items()) + f"; messages {f['messages']}): called home after {f['called']['mean']} minutes, longest {f['called']['max']} ({f['on_the_way_home_already']} on their way already, {f['not_called']} not called); from the gate to put right: "
+               + ", ".join(f"{k} avg {x['mean']} longest {x['max']}" for k, x in f["right"].items() if x["n"]) + f"; open at the end {f['open_at_the_end']}" if (f := d.get("faults")) else ""))
 
 
 def follow(db: str, days: int, out: str, first: int = 1) -> None:

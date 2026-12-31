@@ -21,11 +21,7 @@
 --   77% at 650 and 85% at 750, of those in the third hundredth 4, 10 and 19%, and nearly none past the fifth (bays_alone.c; the table below).
 --   (Counted before a bay needed 3 minutes to change cars and before each weekday had its own hours. Counted again with both: 69, 20 and 5% in the first three
 --   hundredths at 425 cars and 71, 23 and 6% at 475, where the table gives 67, 18 and 4 and 69, 20 and 4. So the table stays.)
---   Cars carry small trouble codes. The engine calls a car in for a repair at its third (dtc_debt_threshold), and only a repair or the maintenance
---   clears them. Every lab car used to start with none, so no day ever showed such a repair. A car now starts with the codes it would have
---   gathered since its last maintenance or repair at the engine's own rate, 0.0444 a car a day (141 counted in 3,225 car-days: 0.0437), less
---   every third: 52% of the cars have none, 30% one and 18% two.
---   No car starts with an open fault. The twin's start gives 1 car in 200 one, 3 or 4 cars on every day tested, on top of the 3 to 6 that
+--   No car starts with an open fault or error code. The twin's start gives 1 car in 200 a fault, 3 or 4 cars on every day tested, on top of the 3 to 6 that
 --   break down during the 24 hours counted. In a depot that has been at work a broken car is repaired the same day, so the 12 hours before
 --   the count begins make their own.
 --   And 3 in 5 of the cars that start with worn tires keep them. The twin starts about 1 car in 100 worn and wears no tire during a run, so
@@ -58,15 +54,9 @@ c AS (UPDATE public.vehicles v SET config = COALESCE(v.config, '{}'::jsonb) || '
 p AS (UPDATE public.vehicle_need_profile n
          SET last_tire_rotation_at = u.sim_clock_start - make_interval(hours => (u.at * public.ottoq_tire_rotation_interval_h())::int),
              pm_interval_km = 21750, calib_interval_h = 1280, last_calibration_at = u.sim_clock_start - make_interval(hours => (u.at * 1280)::int)
-        FROM u WHERE n.vehicle_id = u.id RETURNING 1),
-codes AS (      -- as many as a Poisson draw gives for the days since the maintenance, or since a repair (0.0096 a car a day) if that was later, less every third
-  SELECT u.id, (SELECT count(*) FROM (SELECT sum(exp(-l.l) * l.l ^ k / factorial(k)) OVER (ORDER BY k) AS upto FROM generate_series(0, 20) k) z
-                 WHERE z.upto <= twin.ottoq_sim_seeded_random(u.seed, 'codes:' || u.id::text)) % 3 AS n, twin.ottoq_sim_seeded_random(u.seed, 'codegrade:' || u.id::text) AS g
-    FROM u CROSS JOIN LATERAL (SELECT 0.0444 * LEAST(90 * u.at, -ln(GREATEST(0.000001, twin.ottoq_sim_seeded_random(u.seed, 'repaired:' || u.id::text))) / 0.0096)::numeric AS l) l)
+        FROM u WHERE n.vehicle_id = u.id RETURNING 1)
 INSERT INTO public.ottoq_vehicle_wear (vehicle_id, sim_run_id, drive_km_total, drive_hours_total, km_at_last_pm, hours_at_last_calibration, soil_index, open_dtc_count, worst_open_dtc_rank, last_advanced_tick, last_advanced_sim_clock)
-SELECT u.id, u.sim_run_id, 0, 0, -round(u.at * 21750, 3), -round(u.at * 1280, 4), 0, c.n,
-       CASE WHEN c.n = 0 THEN 99 WHEN c.g < 1 - 0.52 ^ c.n THEN 2 WHEN c.g < 1 - 0.22 ^ c.n THEN 3 ELSE 4 END,       -- of the small codes counted 48% were rank 2, 30% rank 3 and 22% rank 4
-       -1, u.sim_clock_start FROM u JOIN codes c ON c.id = u.id
+SELECT u.id, u.sim_run_id, 0, 0, -round(u.at * 21750, 3), -round(u.at * 1280, 4), 0, 0, 99, -1, u.sim_clock_start FROM u
 ON CONFLICT (vehicle_id, sim_run_id) DO UPDATE SET km_at_last_pm = EXCLUDED.km_at_last_pm, hours_at_last_calibration = EXCLUDED.hours_at_last_calibration,
   open_dtc_count = EXCLUDED.open_dtc_count, worst_open_dtc_rank = EXCLUDED.worst_open_dtc_rank;
 

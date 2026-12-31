@@ -15,7 +15,8 @@
 --      empty bays, and two more waited 67 and 50 behind it.
 --   6. A trouble code that comes after the car was called is repaired before the car leaves. A visit's work is written at the call, and the checks
 --      inside the depot read the car's need profile, where a code from the road is never written: 1 of 2,423 departures (550 cars, a Saturday,
---      run cc74a87e) left with a safety-critical code open, beside an empty bay (rule 9).
+--      run cc74a87e) left with a safety-critical code open, beside an empty bay (rule 9). From rules 11 on any open fault counts, not only a serious one or
+--      a third small one: p4_codes.sql has the last word on that line, and on 7.
 --   7. A car that had a collision and can still drive is looked at in a service bay. The twin wrote each collision down and did nothing else: the car
 --      worked on. (A car that has to be towed is put in the yard with no visit and stays there: the engine's own path, left as it is.)
 --   8. What each car leaves with is written down, so that a day can be checked for 6 without asking the engine's own checks.

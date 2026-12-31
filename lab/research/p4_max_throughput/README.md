@@ -6,6 +6,12 @@ occur", while cars stay out earning until they really need to come home?
 
 ## Status
 
+> **2026-12-30, 9:50 PM CT: the rules have changed, and the tables here are not played again yet.** Chase settled that evening that no car works, or leaves the depot, with an
+> open fault, that a scheduled wash waits for the next visit, and that a car known to be dirty comes home (`CLAUDE.md`, rule 9). The lab files play that as **rules 11** (`p4_codes.sql`, `p4_flags.sql`, and
+> `fault_trips`, `post_fault_trips` and `flag_trips` in the fast model). The edge of the headline is played under them already: 450 cars hold on 642 of 672 Saturdays, where 639 pass, 425 on 664, and 475 on 573
+> (`sweeps/all_weeks.json`). So the largest size stands. `capacity.md`, `inputs.md`, every other sweep and every figure below are still those of rules 10, until the full days and the other sweeps are in.
+> The full twin's days of rules 10 had one flaw that rules 11 mend: a run longer than a day had too few riders' reports, 0.5 to 3.9% of the cars a day and not 3%.
+
 **The answer is `capacity.md`, made by `capacity_table.py` under rules 10. Only its rows may be quoted, each with its run or with the words "in the fast model".**
 What the days stand on is `inputs.md`.
 

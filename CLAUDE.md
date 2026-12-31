@@ -274,6 +274,75 @@ When information is missing:
      twin depot, 12:46 PM CT, under his name. On demo run `6d12fa35` (`db/checks/0510`) the longest seated wash wait was
      31 minutes against 73, on the same full bays and the same 31 washes; no car reached the floor. The bays are full,
      and the order shares the wait out. It adds no washes.
+   - **NO CAR WORKS WITH AN OPEN FAULT, AND NONE LEAVES THE DEPOT WITH ONE — Chase, 2026-12-30, about 8:30 PM CT.** Asked
+     whether a car may keep working with one or two small trouble codes: *"this needs to be clarified because from my
+     perspective, a vehicle with an [error code] should never stay out on the road and due to regulation and safety
+     concerns would need to be recalled and addressed immediately at the depot."*
+     So one fault, however small, calls its car home at once. Nobody counts small ones, no busy depot, planner or work
+     side puts the call off, and the car works again only when the fault is repaired, or checked and cleared, with a
+     record of it. It is the rule for the simulation and for the live twin.
+     **The build track's view, which Chase asked for (the steps are proposed, not yet confirmed):**
+       1. **Stop safely now:** the main computer, brakes, steering or the high-voltage battery. The car makes its own safe
+          stop and its riders get another car. It comes in by tow, or empty by itself if its own system clears that. It is
+          first in line for a service bay.
+       2. **Home now:** every other fault. The ride it is on may end if the car's own system says that it drives safely.
+          Then no new rider, and straight home.
+       3. **A message is not a fault:** an update waits, it rains, the planner took another road, a person took over. No trip
+          for it alone. Its work is done on the next visit, before the car leaves. Weather outside what the maker approves
+          stops the car by the car's own system.
+     **Which code is which, and where each is put right, belongs to the car maker's list.** We have none yet. Until then the
+     lab's sorting of the twin's 22 codes stands in: 17 faults and 5 messages (`lab.code_says` in
+     `lab/research/p4_max_throughput/p4_codes.sql`). A code that a restart clears is cleared at the depot, not on the road,
+     unless the maker's list says otherwise.
+     **What the rules of others say** was read in their own words: `docs/research/direct/2026-12-30-error-codes-and-dirty-cars.md`.
+     Where they are strict, "repaired, or checked and cleared" comes before the next trip. None says in so many words that a
+     robotaxi with a small fault must come home. This rule is stricter than the letter of the law, on purpose.
+     **What it costs:** hardly any cars. In the fast model, with every fault and every confirmed mess calling its car, 450 cars
+     meet the pass mark on 642 of 672 Saturdays of a mild week, where 639 pass, and 425 cars on 664
+     (`sweeps/all_weeks.json`). July holds 400 and January 125 (`sweeps/seasons.json`). In the full twin a test day of 7 hours
+     with 116 cars and 40 times the usual codes (run `ef230d94`) had 55 faults come up on the road: each called its car within
+     a minute, and no car left with one. The full days under this rule stand in `scores.jsonl` as rules 11.
+     **Where a fault is put right decides more than the call does.** With the lab's sorting (lens cleaned, restart, or a
+     technician at the charging post; a service bay only for hands-on work) two service bays hold about 470 cars. If every
+     fault took a bay, about 260. If every code did, messages too, under 200 (`bays_alone.c`, 2,000 days a size). It also
+     keeps rule 15: about 1.9 bay visits a day for faults on 116 cars, against 4.0 if every fault took a bay.
+     **Built in the lab only. The live engine does not do it yet (read 2026-12-30):** it lets a car work, and leave the
+     depot, with one or two small codes (`dtc_debt_threshold` = 3), and it counts a message like a fault.
+   - **A SCHEDULED WASH WAITS FOR THE NEXT VISIT. A CAR THAT IS KNOWN TO BE DIRTY COMES HOME — Chase, 2026-12-30, about
+     8:30 PM CT:** *"there are scheduled washes that occur based on timing and a next normal depot arrival, and then flagged
+     cleanings that need to occur based on a rider or camera confirmation, or otherwise confirming that the vehicle is
+     dirty and needs to return due to up time being affected."*
+     So a wash that only the calendar asks for never brings a car home, day or night. It is done on the next visit the car
+     makes for another reason, and before it leaves (0869). Three findings bring the car home at once: a rider's report, a
+     mess that the cabin camera shows, and sensors too dirty to drive well.
+     **The live engine differs in three places (read 2026-12-30):** it calls a car between 9 PM and 7 AM because its wash
+     day has come (`wash_cadence`), and that day also counts as a need in the night waves (`overnight_prestage`); it counts
+     the litter that the camera sees (`cabin_litter_events`) and calls nobody for it; and it calls a car with dirty sensors
+     only while the depot is not busy (`sensor_soil`, behind the contention gate, and it may be put off).
+   - **EVERY SIMILAR NEED, READ AGAINST THE SAME TWO RULES — 2026-12-30,** because Chase added: *"anything similar needs to be
+     re-analyzed and confirmed as well. This goes for simulation and actual otto-twin testing."* "Chase" marks his own
+     words. **"Proposed" marks a line that he has not confirmed: say so whenever you build on it.** The last column is the
+     live engine as read on 2026-12-30.
+
+     | What OTTO-Q knows | What the car does | Whose word | The live engine today |
+     |---|---|---|---|
+     | A fault that stops the car (step 1 above) | Safe stop, towed or sent home empty, first for a service bay | Proposed | Called at once, drives home by itself |
+     | Any other fault | Home now, out again only when cleared | Chase | A major one at once, small ones at the third |
+     | A message, not a fault | No trip. Its work on the next visit | Proposed | Counted like a fault |
+     | It had a collision | Stops. Looked over and repaired before it works again | Proposed | No look, no repair |
+     | A rider reports a dirty car | Home now | Chase | The same |
+     | The cabin camera shows a mess | Home now. Light litter waits for the next visit | Chase; the line between the two is proposed | Counted, calls nobody |
+     | Sensors too dirty to drive well | Home now | Chase; the mark (dirt 0.35) is proposed | Called, but not while the depot is busy |
+     | A wash or a deep clean that is due by time | Next visit, before it leaves | Chase | A due wash calls the car at night |
+     | Maintenance, calibration, tire rotation | Planned on a normal visit before it is due. A trip of its own only when the maker's limit would pass | Proposed | Due maintenance and calibration call the car, but not while the depot is busy |
+     | Worn tires or brakes | Done on the visit that finds them. No car leaves with them | Proposed | The same for tires. Brake wear under critical is not held (G556) |
+     | A software update | Next visit, before it leaves. A safety recall when the maker says | Proposed | Next visit, before it leaves (0869) |
+     | Low battery | Works until it is near 10%. Earlier, at 20% at most, only before the chargers fill up | Near 10%: Chase. Earlier: **asked, not answered** | Called at 40 to 45% |
+     | No contact with the car | No new rider. Home if the contact stays away | Proposed | Called after 3 silent ticks (1.5 minutes at a 30-second tick) |
+     | A lost item, data to unload, a light tidy, an inspection | Next visit | Proposed | The same |
+
+     When the engine changes, these follow it: `recall/RECALL.md` with `recall/recall_decision.py` and its parity test,
+     `docs/DECISION_INVENTORY.md` §5, and `db/fn_current/`.
 
 **10. OTTO-Q DOES NOT EXPERIMENT IN PRODUCTION. HYPOTHESES AND TESTS BELONG TO THE RESEARCH WING, IN THE TWIN — added 2026-09-27 in Chase's words.**
 

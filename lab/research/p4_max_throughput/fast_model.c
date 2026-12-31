@@ -9,7 +9,7 @@
 #endif
 
 enum { OUT, HOME, WAIT_POST, PLUG, CHARGE, UNPLUG, WAIT_WASH, WASH, WAIT_BAY, BAY, READY, NSTATE };
-enum { W_BATTERY, W_NIGHT, W_LULL, W_TIMER, W_FAULT, W_SENSOR, W_WASH, W_STALE, W_SURGE, W_BEFORE, W_FLAG, W_AHEAD, W_CLEAN };
+enum { W_BATTERY, W_NIGHT, W_LULL, W_TIMER, W_FAULT, W_SENSOR, W_WASH, W_STALE, W_SURGE, W_BEFORE, W_FLAG, W_AHEAD, W_CLEAN, W_CODE };
 enum { V_WHY, V_SOC_CALLED, V_CALLED, V_GATE, V_SOC_IN, V_ASKED_POST, V_PLUG, V_WASH_WAIT, V_BAY_WAIT, V_DONE, V_LEFT, V_SOC_OUT, V_CAR, V_AGAIN, V_STREET, V_DUE, V_DUE_IDLE, V_WASH_DUE, NV };
 enum { H_OUT, H_ASKED, H_MET, H_INSIDE, H_PARKED_OUT, H_WAITING, H_CHARGING, H_HELD, NH };
 #define DAY 1440
@@ -399,7 +399,7 @@ int fast_run(const double *p, int n, int nmodels, const double *table, const dou
         case PLUG: {
           st[i] = CHARGE; began[i] = t; rate[i] = S->slow[hour] / (1 - P(charge_loss)) / quick[i]; double m = post_minutes(S, i, soc[i], P(target)) / quick[i] * (0.97 + 0.06 * U(&S->rng)); if (m < P(post_min)) m = P(post_min);
           if (U(&S->rng) < P(session_fault)) { early[i] = 2; m *= U(&S->rng); }
-          if (flag[i]) { if (m < P(deep_clean_min)) m = P(deep_clean_min); flag[i] = 0; }   /* the post's arm cleans the cabin while the car charges */
+          if (flag[i]) { double least = flag[i] == 3 ? P(post_fix_min) : P(deep_clean_min); if (m < least) m = least; flag[i] = 0; }   /* the post's arm cleans the cabin while the car charges, or the fault is fixed there: a covered camera, a restart with its self-check, a door */
           ends[i] = t + ceil(m / tick) * tick; break; }
         case CHARGE:
           if (early[i] == 2) {                                               /* the session failed: the car goes back to the line, first */
@@ -507,7 +507,8 @@ int fast_run(const double *p, int n, int nmodels, const double *table, const dou
         if (P(timer_h) > 0 && t - left[i] >= (P(timer_h) + (P(timing_appointment) > 0 ? P(timer_slack_h) : 0)) * 60) turn_home(S, i, W_TIMER);
         else if (U(&S->rng) < P(fault_trips) * share) turn_home(S, i, W_FAULT);
         else if (P(code_trips) > 0 && code_at[i] < 0 && U(&S->rng) < P(code_trips) * share) code_at[i] = t;
-        else if (P(flag_trips) > 0 && U(&S->rng) < P(flag_trips) * share) { flag[i] = U(&S->rng) < 0.7 ? 1 : 2; turn_home(S, i, W_FLAG); }
+        else if (P(post_fault_trips) > 0 && U(&S->rng) < P(post_fault_trips) * share) { flag[i] = 3; turn_home(S, i, W_CODE); }
+        else if (P(flag_trips) > 0 && U(&S->rng) < P(flag_trips) * share) { flag[i] = U(&S->rng) < P(flag_inside) ? 1 : 2; turn_home(S, i, W_FLAG); }
         else if (P(stale_trips) > 0 && t - left[i] >= 75 && t - left[i] < 75 + tick && U(&S->rng) < P(stale_trips)) turn_home(S, i, W_STALE);
         else if (P(sensor_book) <= 0 && inbound + 1 <= 2 * free && (soil[i] >= P(soil_home) || (P(sensor_trips) > 0 && U(&S->rng) < P(sensor_trips) * share))) { turn_home(S, i, W_SENSOR); inbound++; }
         else if (P(wash_calls) > 0 && t - washed[i] >= wash_at[i]) turn_home(S, i, W_WASH);

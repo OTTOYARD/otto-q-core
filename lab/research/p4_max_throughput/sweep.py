@@ -178,7 +178,10 @@ INPUTS = {
     "one tenth of the energy lost in charging, not 0": dict(charge_loss=0.10),
     "0.31 kWh a mile to move, not 0.28": dict(kwh_mile=0.31), "0.35 kWh a mile": dict(kwh_mile=0.35), "riders counted by their hours, not their trips": dict(riders_by="hours"),
     "riders ask for 80% of the fleet at the peak, not 90%": dict(peak=0.80), "home within 10 km, not 5": dict(home_radius_km=10.0), "wash every day, not every third": dict(wash_every_days=1.0),
-    "10 min a wash, not 6.5": dict(wash_min=10.0), "no other parking needed": dict(yard_legal=False), "rider reports 10% a day, not 3": dict(flag_trips=0.10), "twice the repairs": dict(fault_trips=0.0200, code_trips=0.0218, bay_a_day=0.0523),
+    "10 min a wash, not 6.5": dict(wash_min=10.0), "no other parking needed": dict(yard_legal=False), "riders report 10% of the cars a day as dirty, not 3": dict(flag_trips=0.13, flag_inside=0.77), "no camera looks for dirt, only riders report it": dict(flag_trips=0.03, flag_inside=0.7),
+    "twice the repairs": dict(fault_trips=0.0440, post_fault_trips=0.0454, bay_a_day=0.0546), "every fault needs a service bay": dict(fault_trips=0.0447, post_fault_trips=0.0, bay_a_day=0.0553),
+    "every message calls the car home too (rain, a software update that waits)": dict(post_fault_trips=0.0428),
+    "a car works on with 1 or 2 small error codes, as in the live twin": dict(fault_trips=0.0100, code_trips=0.0109, post_fault_trips=0.0, bay_a_day=0.0314),
     "the engine's order at the chargers, not first come first served": dict(wait_floor_min=90.0, line_order=0),
     "no car home for dirty sensors alone": dict(soil_per_km=0.0), "sensors dirty twice as fast": dict(soil_per_km=0.0032), "a sensor clean due at 0.50 of dirt, not 0.35": dict(soil_home=0.50, soil_early=0.40),
     "sensors cleaned only when due, never early": dict(soil_early=0.0), "cars with dirty sensors held until the chargers have room, as OTTO-Q does today": dict(sensor_book=False, soil_early=0.0),
@@ -208,7 +211,7 @@ ARMS = {       # name: season, where to start, rules
 # These inputs off at the same time (the mix of cars, the charge target, the cold and the early calls stay as they are): the low end, the value used, the high end. A draw is a triangle between them, spread evenly over each input (a Latin hypercube)
 TOGETHER = {
     "miles_a_day": (125, 143, 170), "kwh_mile": (0.25, 0.28, 0.33), "accessory_kw": (0.6, 1.0, 1.6), "standby_kw": (0.3, 0.5, 1.0), "charge_minutes": (0.90, 1.0, 1.20), "changeover_minutes": (0.8, 1.0, 1.6), "posts_down": (0.5, 1.4, 3.0),
-    "late_trips": (0.10, 0.18, 0.30), "home_radius_km": (3.0, 5.0, 10.0), "wash_every_days": (1.5, 3.0, 5.0), "wash_min": (5.0, 6.5, 10.0), "repairs": (0.5, 1.0, 2.0), "flag_trips": (0.01, 0.03, 0.10),
+    "late_trips": (0.10, 0.18, 0.30), "home_radius_km": (3.0, 5.0, 10.0), "wash_every_days": (1.5, 3.0, 5.0), "wash_min": (5.0, 6.5, 10.0), "repairs": (0.5, 1.0, 2.0), "flag_trips": (0.02, 0.06, 0.13),
     "soil_per_km": (0.0008, 0.0016, 0.0032), "battery_holds": (0.90, 1.0, 1.0),
 }
 SIZES = {"mild": (200, 300, 350, 400, 425, 450, 475, 500, 525, 550, 600), "july": (300, 350, 375, 400, 425, 450, 475, 500), "january": (75, 100, 116, 125, 150, 200, 250, 300, 350, 400)}      # 116: the fleet of the live twin
@@ -242,7 +245,7 @@ def drawn(x: dict) -> dict:
     """The rules of the fast model for one set of inputs. charge_minutes, changeover_minutes and repairs are factors on the values used."""
     c, r = x["changeover_minutes"], x["repairs"]
     return dict(RULE, **{k: v for k, v in x.items() if k not in ("charge_minutes", "changeover_minutes", "repairs")}, charge_loss=1 - 1 / x["charge_minutes"], before_charge=2.0 * c, after_charge=3.7 * c, plan_before=2.0 * c, plan_after=3.0 * c,
-                fault_trips=0.0100 * r, code_trips=0.0109 * r, bay_a_day=0.0314 * r, plan_burn_kw=6.5 + max(0.0, x["accessory_kw"] - 1.0))
+                fault_trips=0.0220 * r, post_fault_trips=0.0227 * r, bay_a_day=0.0326 * r, plan_burn_kw=6.5 + max(0.0, x["accessory_kw"] - 1.0))
 
 
 def spread(out: list) -> dict:
