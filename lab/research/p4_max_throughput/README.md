@@ -83,7 +83,7 @@ A fleet size holds when three tests say so:
 
 1. **the fast model**, over 48 weeks or more (stretches of 12 without a break): each day of the week, Monday to Sunday, holds at least 95 times in 100. One good day can be luck;
 2. **the full twin**, on all its days of that season and size together, and on each of them no car is left at the gate, leaves short of its charge or with work open;
-3. **the two service bays**, by a calculation of 20,000 days: at most 5 in 100 of the jobs that come by themselves start later than 30 minutes.
+3. **the two service bays**, by a calculation of 20,000 days: at most 5 in 100 of the jobs that come by themselves start later than 30 minutes, on the average day of the week.
 
 A day holds when:
 

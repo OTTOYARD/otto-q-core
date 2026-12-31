@@ -13,7 +13,7 @@ One fleet works every day of the week, so a size holds in a season when it passe
    up to 90% of the fleet at one time. Where the same cars would give them less even in a depot with a charger for every car (a cold day, thirsty cars), it is 97% of that.
 2. The full twin, minute by minute, every row with its run: the same, over all its days together, and on every one of them no car is left at the gate, leaves short or with
    work open.
-3. The two service bays, by a calculation of 20,000 days: at most 5 in 100 of the jobs that come by themselves wait over 30 minutes.
+3. The two service bays, by a calculation of 20,000 days: at most 5 in 100 of the jobs that come by themselves wait over 30 minutes, on the average day of the week.
 
 ## The largest fleet, by season
 

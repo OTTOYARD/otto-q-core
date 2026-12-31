@@ -741,7 +741,7 @@ def main() -> None:
                 "   up to 90% of the fleet at one time. Where the same cars would give them less even in a depot with a charger for every car (a cold day, thirsty cars), it is 97% of that.\n"
                 "2. The full twin, minute by minute, every row with its run: the same, over all its days together, and on every one of them no car is left at the gate, leaves short or with\n"
                 "   work open.\n"
-                f"3. The two service bays, by a calculation of {two_bays['days']:,} days: at most 5 in 100 of the jobs that come by themselves wait over 30 minutes.\n")
+                f"3. The two service bays, by a calculation of {two_bays['days']:,} days: at most 5 in 100 of the jobs that come by themselves wait over 30 minutes, on the average day of the week.\n")
         f.write("\n## The largest fleet, by season\n\n| season | average air | largest fleet that holds | days it holds in the fast model | charges within 30 min in the fast model | charge wait in the fast model: average / 95 of 100 / longest, each on an average day; the longest on any day | days in the full twin (listed below) | fewer than one car a day over 30 min up to (fast model and bay calculation) | the next size |\n|---|---|---|---|---|---|---|---|---|\n")
         for d in out:
             size = d["largest"] or d["holds_in_the_fast_model"]
