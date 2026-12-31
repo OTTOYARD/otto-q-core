@@ -36,7 +36,7 @@ Changes 8, 9 and 17 make most of the number, and the last column of 9 is the ans
 
 ### The first step that is ready: Chase's rules of 2026-12-30 and 2026-12-31
 
-All 27 files go in together and in order, because each one checks the text that the one before it left. With every switch off they play today's day (the pull request has the count of rows). Then these go on at the twin depot, each in the name of the person
+All 28 files go in together and in order, because each one checks the text that the one before it left. With every switch off they play today's day (the pull request has the count of rows). Then these go on at the twin depot, each in the name of the person
 who decides it, and a demo run is looked at:
 
 | switch | file | what it does | whose word |
@@ -48,40 +48,61 @@ who decides it, and a demo run is looked at:
 | `return_latest_pct` = 15, `return_earliest_pct` = 20, `overnight_recall_enabled` = 0, and each car's own reserve at 10% | 0897 | a car comes home for a charge between 15 and 20% battery, by night too. The simple rule decides, not the planner: for 116 cars that is enough in every season (`sweeps/simple.json`) | Chase. The reserve of 10% is proposed: with today's 15 and 20% the reserve would call the car, and not the rule |
 | `service_bay_stay_by_work` = 1, `service_bay_before_charge` = 1 | 0878, 0891 | the repair comes at once at the depot: an empty bay first, the charge after it | follows from Chase's "addressed immediately at the depot". To confirm |
 | `repair_before_charge` = 1, and the line `HW.007.repair_before_charge` = active | 0895 | a battery or power fault is repaired before any charge, also when both bays are taken | proposed |
+| `boot_working_fleet` = 1 | 0898 | about the demo and no car: a simulated day opens on batteries from full down to 20%, as after days of work, and no car starts already driving home | proposed |
 
 The statements, word for word as the lab played them but for the name. Turn them on between two runs, not in the middle of one:
 
 ```sql
 SELECT public.ottoq_policy_set('depot', '11111111-1111-1111-1111-111111111111', key, value, 'the name of the person who decides')
   FROM (VALUES ('no_car_works_with_an_open_fault', 1), ('scheduled_wash_waits_for_a_visit', 1), ('camera_flag_daily_pct', 3), ('sensor_clean_every_visit', 1), ('recall_sensor_due_at_once', 1),
-               ('return_latest_pct', 15), ('return_earliest_pct', 20), ('overnight_recall_enabled', 0), ('service_bay_stay_by_work', 1), ('service_bay_before_charge', 1), ('repair_before_charge', 1)) AS switches(key, value);
+               ('return_latest_pct', 15), ('return_earliest_pct', 20), ('overnight_recall_enabled', 0), ('service_bay_stay_by_work', 1), ('service_bay_before_charge', 1), ('repair_before_charge', 1), ('boot_working_fleet', 1)) AS switches(key, value);
 UPDATE public.ottoq_rules SET status = 'active' WHERE rule_code IN ('HW.008.no_open_fault_on_the_road', 'HW.007.repair_before_charge');
 -- the way back for the next line: keep the answer of  SELECT id, min_soc_threshold FROM public.vehicles WHERE home_depot_id = '11111111-1111-1111-1111-111111111111' AND category::text = 'autonomous';
 SELECT public.ottoq_hw_set_return_threshold(v.id, 10, 'the name of the person who decides') FROM public.vehicles v WHERE v.home_depot_id = '11111111-1111-1111-1111-111111111111' AND v.category::text = 'autonomous';
 ```
 
-**Three things to know before the return percentage goes live.** File 0897 locks the owners' contracts for readers too while it is applied, about 20 seconds: apply it in a quiet minute and start no run meanwhile. A demo starts at 8 AM, and the twin sends out only cars with 80% battery or more, so for its first hours hardly any car is near 20%, and the chargers fill only slowly: to show the rule at work, start from cars whose batteries are spread as after a week of work (`settle.py` does it in the lab).
-And the drive home takes about 2 minutes on average in the live twin (1.3 to 2.3 in the demos of December 2026) and about 24 in the lab, so there a car reaches the gate with 2 or 3 points more than here.
+**Four things to know before the return percentage goes live.** (1) File 0897 locks the owners' contracts for readers too while it is applied, up to 20 seconds: apply it in a quiet minute and start no run meanwhile. (2) A demo sends out only cars with 80% battery or more, and starts 30 in 100 of
+them as already driving home with a full battery and no reason. So for its first hours hardly any car is near 20%, and then many are at once. `boot_working_fleet` = 1 (0898) cures that. (3) Play the **Normal Day**, not the Busy Day that the start dialog offers first. The Busy Day is a stress setting: each car loses 30
+points of battery an hour on top of its driving, throws 7 times as many codes and hardly ever stands idle, so 116 cars need more than 30 chargers under any rule, and the waits say nothing about a rule. (4) The drive home takes 2 to 10 minutes on average in the live demos and about 21 in the lab, so there a car reaches the gate with 2 or 3 points more than here.
 
 No certification runs while we build (rule 12). Whoever certifies later does it with them on. After the demo run, `first_step_check.sql` asks it ten questions and says beside each what the answer should be: how long a fault waited for its call, whether a car left
 with one, how long it took from the gate to the bay, whether a battery fault went on a charger, how many calls were for a wash day alone, at what battery the cars came home for a charge. Each switch back at 0 (`overnight_recall_enabled` at 1), both lines back at draft and each car's own reserve as it was is today's engine again.
 
-**Tried on lab copies of today's engine (2026-12-31).** The same 116 cars from the same Friday evening, played three times: as the engine is today (run `5d7ae604-358b-4531-804d-4a005b0c324c`), with the first four rows on, and with all six (run `2fd0b888-5bba-4bef-8847-2e9d09f3f67d`, played twice from one start):
+**Rehearsed the way the live twin plays it (2026-12-31).** The lab decides once a minute and plays without the solver. A live demo decides on every second tick, and lets the solver look first at each car that arrives. So the list was also played with a demo's own start, seed (4717077621162275821) and rhythm, on copies of the engine that hold the live database's scenarios. Today's engine on such a copy plays the Busy Day as the live twin did on December 22 (300 calls home against 328, 85 minutes from the gate to the plug on average against 74), so the copies are faithful. 116 cars, 8 AM to 5 PM, without the list's last row:
 
-| 116 cars, Friday 6 PM to Saturday 6 PM | today's engine | the two rules | and the repair at once |
-|---|---|---|---|
-| from a fault to the call home | 190 and 193 min, for a low battery; two cars not by the end of the day | 1 min each | 1 min each |
-| departures with a fault open | 4, of 2 cars | none | none |
-| from the gate to the service bay, for a fault that needs one | 32 and 73 min; one car went out unrepaired, one was not called | 32, 36 and 67 min, and one booked for 126 minutes after the gate | 0, 1, 1 and 1 min |
-| a car with a battery fault charged before its repair | yes | yes | no |
-| calls home | 512 | 389 | 390 |
-| of these for a wash day alone | 116 | 0 | 0 |
-| of these within 5 minutes of the car's leaving | 127, 15 for a lost message | 13, all for a lost message | 11, 10 for a lost message |
-| washes; within 6 hours of the car's last | 134; 32 | 105; 8 | 105; 10 |
-| car-hours at work, of 2,784 | 1,383 | 1,420 | 1,424 |
-| wait for a charger: average, longest (minutes in a wash or service bay are not waiting) | 16.4 min, 116 min | 18.0 min, 126 min | 19.4 min, 144 min |
-| charges that waited over 30 minutes | 84 of 472 | 81 of 408 | 86 of 411 |
-| hours that all cars together waited for a charger | 129 | 122 | 133 |
+| | Normal Day, today's engine | Normal Day, the list | Busy Day, today's engine | Busy Day, the list |
+|---|---|---|---|---|
+| run | `128275d1-8f67-4f79-a14e-5fd7415ecbef` | `907d24ab-2f6a-4d75-bee2-d925abe7e396` | `4c81deea-06e1-4152-9dac-4720c4d9a824` | `0943272f-9d04-43b3-87f1-55de940072b1` |
+| calls home | 184 | **122** | 300 | **270** |
+| calls for a low battery, and the battery at the call on average | 91, 44% | 49, **20%** | 252, 49% | 105, **15%** |
+| car-hours out, of 1,044 | 827 | 838 | 300 | **380** |
+| charges, and how much each took | 185, 37 kWh | 149, 41 kWh | 328, 37 kWh | 298, 46 kWh |
+| charges that began more than 30 minutes after the gate | 0 of 151 | 2 of 115, and both cars were in a service bay first | 143 of 242 | 119 of 213 |
+
+`first_step_check.sql` has the right answer to all its questions on both days with the list. Every fault on the road called its car after 1 minute, no car left with one, and a car that needed a service bay was in it 2 minutes after the gate on the Normal Day and 3 on average, 11 at most, on the Busy Day (one more waited for a bay when the day ended).
+
+**What the rehearsal found, and what it changed.** (1) Files 0891 and 0895 did nothing at the live rhythm. While the solver has its first look, a car is parked but still reads as standing at the gate, and the step that fills the service bays skips it: the two cars with a fault for the bay were in it 45 and 107 minutes after the gate. Both files now say that a parked car is parked. The lab could not show it, because its days play without that first look. (2) A demo that was ended leaves every car offline, its trips aborted and every stall empty, and that is how the live database stands. There the self-tests of 0889 and 0892 would have refused their own files, so the loading would have stopped, and those of eight other files would have skipped themselves. Now each sets up the cars that it needs, in the part that is rolled back. On a copy in that very state all 28 files load and all 28 self-tests run. (3) What is left: 3 to 6 cars a demo are called home as lost within minutes of leaving, because one message was lost. `lost_message_is_no_call` = 1 (0882) cures that. It is proposed and not in the list.
+
+**How the 28 files go in unedited.** Together they are about 700 kilobytes, too much to paste by hand without a slip. `scripts/load_committed.py` writes what the live database needs to fetch each committed file itself, pinned to one commit, and to run it only when its size and its sha256 are those of the committed file (`tests/test_load_committed.py`: a text that was cut or changed runs nothing, and the engine after 28 loads is the engine that `psql` makes). Whether the live database reaches GitHub is not tried: the first request is a write, and it waits for the go-ahead. The way without it is `scripts/editor_paste.py`.
+
+**Tried on lab copies of today's engine (2026-12-31).** The same 116 cars from the same Friday evening, played four times: as the engine is today (run `5d7ae604-358b-4531-804d-4a005b0c324c`), then with the two rules of 2026-12-30, with the repair at once on top, and with the return percentage on top of that, which is the whole list above (run `2fd0b888-5bba-4bef-8847-2e9d09f3f67d`, played three times from one start):
+
+| 116 cars, Friday 6 PM to Saturday 6 PM | today's engine | the two rules | and the repair at once | and the return percentage |
+|---|---|---|---|---|
+| from a fault to the call home | 190 and 193 min, for a low battery; two cars not by the end of the day | 1 min each | 1 min each | 1 min each |
+| departures with a fault open | 4, of 2 cars | none | none | none |
+| from the gate to the service bay, for a fault that needs one | 32 and 73 min; one car went out unrepaired, one was not called | 32, 36 and 67 min, and one booked for 126 minutes after the gate | 0, 1, 1 and 1 min | 1 and 1 min |
+| a car with a battery fault charged before its repair | yes | yes | no | no |
+| calls home | 512 | 389 | 390 | **277** |
+| calls for a low battery: how many, and the battery at the call on average | 253, 44% | 283, 44% | 290, 44% | 222, **18.6%** |
+| of these for a wash day alone | 116 | 0 | 0 | 0 |
+| of these within 5 minutes of the car's leaving | 127, 15 for a lost message | 13, all for a lost message | 11, 10 for a lost message | 11, all for a lost message |
+| calls home by the dispatcher's own night wave | 78, at 71% | 76, at 61% | 73, at 62% | 0 |
+| washes; within 6 hours of the car's last | 134; 32 | 105; 8 | 105; 10 | 91; 2 |
+| car-hours at work, of 2,784 | 1,383 | 1,420 | 1,424 | **1,560** |
+| wait for a charger: average, longest (minutes in a wash or service bay are not waiting) | 16.4 min, 116 min | 18.0 min, 126 min | 19.4 min, 144 min | **9.5 min**, 96 min |
+| charges that waited over 30 minutes | 84 of 472 | 81 of 408 | 86 of 411 | **42 of 299** |
+| hours that all cars together waited for a charger | 129 | 122 | 133 | **48** |
 
 **What this step does not cure.** A car that had a collision and can still drive goes on with riders, as today: the engine writes the collision down and nothing reads it. One more switch cures that, `collision_gets_its_repair` = 1 (0873, which needs the
 first row's). It is not in the list because that row of rule 9 is proposed and Chase has not confirmed it, and it was off on the days above. It was on, with all the others, on the day with planted collisions.

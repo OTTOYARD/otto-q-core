@@ -1,5 +1,5 @@
--- What 0871-0897 are applied to in tests/test_step1_drafts_sql.py. Written by a program from the engine's catalog, 2026-12-31.
---   1. stand-ins of the tables that the 27 files write to or refer to: the real columns, no triggers, no rules, enums and map types as text
+-- What 0871-0898 are applied to in tests/test_step1_drafts_sql.py. Written by a program from the engine's catalog, 2026-12-31.
+--   1. stand-ins of the tables that the 28 files write to or refer to: the real columns, no triggers, no rules, enums and map types as text
 --   2. the rows of four small tables that the files read when they are applied
 --   3. the live texts of the functions that the files change, and of the few that their new functions call
 -- The texts are proved by the files themselves: each checks the md5 of every body before it changes it.
@@ -9258,6 +9258,175 @@ BEGIN
     'reserve_margin_pct', v_margin,
     'effective_recall_pct', ottoq_effective_reserve_soc(p_vehicle_id, now()) + v_margin,
     'fleet_sla_reserve_pct', v_sla);
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION twin.ottoq_sim_prime_deployment(p_sim_run_id uuid, p_sim_clock_now timestamp with time zone, p_fraction numeric DEFAULT 0.92)
+ RETURNS integer
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'twin', 'ottoq', 'public', 'extensions'
+AS $function$
+DECLARE
+  v_run ottoq_sim_runs%ROWTYPE; v_total INTEGER; v_count INTEGER := 0; v_vehicle RECORD;
+  v_seed BIGINT; v_planned NUMERIC; v_elapsed NUMERIC; v_remaining NUMERIC;
+  v_dispatched TIMESTAMPTZ; v_return TIMESTAMPTZ; v_did UUID;
+  v_limit INTEGER; v_pool INTEGER;
+  -- STAGGER (2026-08-02)
+  v_frac NUMERIC; v_inbound_frac NUMERIC; v_k INTEGER := 0; v_eta NUMERIC;
+  v_lead NUMERIC; v_inbound INTEGER := 0; v_j INTEGER := 0; v_is_inbound BOOLEAN;
+  v_fp_src TEXT := ''; v_fp TEXT; v_off NUMERIC;
+BEGIN
+  SELECT * INTO v_run FROM ottoq_sim_runs WHERE sim_run_id = p_sim_run_id;
+  IF NOT FOUND THEN RETURN 0; END IF;
+  v_seed := abs(hashtextextended(COALESCE(v_run.random_seed, 42)::text || 'prime', 11));
+  PERFORM set_config('ottoq.skip_wash_bump', '1', true); -- boot prime <> a deploy cycle
+  SELECT COUNT(*) INTO v_total FROM vehicles WHERE home_depot_id = v_run.depot_id AND category = 'autonomous';
+
+  -- the target IS the cap now, not just a sizing hint for the seed
+  v_limit := GREATEST(0, LEAST(v_total, CEIL(v_total * COALESCE(p_fraction, 0.92))::int));
+
+  -- ─────────────────────────────────────────────────────────────────────────────
+  -- BOOT-PRIME STAGGER (2026-08-02). WHY, precisely:
+  --
+  --  (1) Returns in this world are NEED-driven, not timer-driven -- the trigger that
+  --      actually fires is 'service_interval_due' in ottoq_evaluate_return_need
+  --      (measured: 22 of 23 real returns on run 55206b42, 50 of 51 on b3755871).
+  --      So spreading scheduled_return_at alone does nothing for arrivals.
+  --  (2) THE DEAD FRONT IS STRUCTURAL, NOT STOCHASTIC. Every primed vehicle booted
+  --      'active'. A vehicle can only arrive return_eta_minutes (policy, 30) AFTER it
+  --      decides to return, and nothing boots already inbound -- so the first ~30
+  --      sim-min of every run were arrival-free BY CONSTRUCTION, which is exactly the
+  --      2 of 10 empty buckets on the cert run.
+  --
+  -- THE FIX, in two deterministic parts:
+  --  A. STRATIFIED TRIP MATURITY. Each primed vehicle gets a low-discrepancy position
+  --     frac = ((rank-1) + jitter)/n through its own trip, instead of two unrelated
+  --     i.i.d. draws. elapsed = planned*frac and remaining = planned*(1-frac), so the
+  --     dispatch record is internally COHERENT for the first time (elapsed + remaining
+  --     = planned; previously remaining was an independent 0.3x-3.0x draw off planned).
+  --  B. INBOUND SLICE. The most-mature tail of the cohort (prime_inbound_fraction,
+  --     default 0.30) boots as status='returning' / en_route_to_depot with its
+  --     returning_started_at back-dated by a STRATIFIED lead across [0, eta), so their
+  --     arrivals land uniformly across the first eta sim-minutes. This is what fills
+  --     the structural dead front: at 08:00 a real depot has cars already driving home.
+  --
+  -- DETERMINISM: every draw is ottoq_sim_seeded_random(v_seed, <stable key>); rank is
+  -- row_number() over that same seeded order with vehicle id as an absolute tiebreak;
+  -- the fingerprint below is built from RELATIVE minute offsets (never wall-clock), so
+  -- two runs of the same seed must produce byte-identical fingerprints.
+  -- ─────────────────────────────────────────────────────────────────────────────
+  SELECT COUNT(*) INTO v_pool
+    FROM vehicles v
+   WHERE v.home_depot_id = v_run.depot_id AND v.category = 'autonomous'
+     AND v.current_soc >= 80
+     AND v.current_state IN ('staged_for_departure','en_route_to_deployment','offline')
+     AND NOT EXISTS (SELECT 1 FROM ottoq_vehicle_dispatches d
+                      WHERE d.vehicle_id = v.id AND d.sim_run_id = p_sim_run_id AND d.status IN ('active','returning'));
+  v_limit := LEAST(v_limit, COALESCE(v_pool,0));
+  IF v_limit = 0 THEN RETURN 0; END IF;
+
+  v_inbound_frac := LEAST(0.60, GREATEST(0, COALESCE(ottoq_policy_get(p_sim_run_id,'prime_inbound_fraction',0.30), 0.30)));
+  v_eta          := GREATEST(1, COALESCE(ottoq_policy_get(p_sim_run_id,'return_eta_minutes',30), 30));
+  v_k            := LEAST(v_limit, FLOOR(v_limit * v_inbound_frac)::int);
+
+  FOR v_vehicle IN
+    SELECT q.id, q.current_soc, q.fleet_operator_id, q.rn,
+           ((q.rn - 1)::numeric + q.jit) / v_limit AS frac
+      FROM (
+        SELECT v.id, v.current_soc, v.fleet_operator_id,
+               row_number() OVER (ORDER BY ottoq_sim_seeded_random(v_seed, 'prime:' || v.id::text), v.id) AS rn,
+               ottoq_sim_seeded_random(v_seed, 'pf:' || v.id::text) AS jit
+          FROM vehicles v
+         WHERE v.home_depot_id = v_run.depot_id AND v.category = 'autonomous'
+           AND v.current_soc >= 80
+           AND v.current_state IN ('staged_for_departure','en_route_to_deployment','offline')
+           AND NOT EXISTS (SELECT 1 FROM ottoq_vehicle_dispatches d
+                            WHERE d.vehicle_id = v.id AND d.sim_run_id = p_sim_run_id AND d.status IN ('active','returning'))
+      ) q
+     WHERE q.rn <= v_limit
+     ORDER BY q.rn
+  LOOP
+    v_planned := GREATEST(1,
+        COALESCE(ottoq_sample_calibrated('trip_duration_minutes','global', v_seed, 'pt:'||v_vehicle.id::text), 30)
+      * (2 + ottoq_sim_seeded_random(v_seed, 'pm:'||v_vehicle.id::text) * 6)
+      * ottoq_profile_rate_mult(p_sim_run_id, 'trip_duration'));
+
+    v_frac      := LEAST(0.999, GREATEST(0, v_vehicle.frac));
+    v_elapsed   := v_planned * v_frac;
+    v_remaining := v_planned * (1 - v_frac);
+    v_is_inbound := (v_vehicle.rn > v_limit - v_k);
+    v_did := gen_random_uuid();
+
+    IF v_is_inbound THEN
+      v_j    := v_j + 1;
+      -- stratified lead so the slice's arrivals tile [now, now + eta) evenly
+      v_lead := v_eta * ((v_j - 1)::numeric + ottoq_sim_seeded_random(v_seed, 'pl:'||v_vehicle.id::text)) / GREATEST(v_k,1);
+      -- a car cannot have started driving home before it was dispatched
+      v_elapsed    := GREATEST(v_elapsed, v_lead + 1);
+      v_dispatched := p_sim_clock_now - (v_elapsed || ' minutes')::interval;
+      v_return     := p_sim_clock_now + ((v_eta - v_lead) || ' minutes')::interval;
+
+      INSERT INTO ottoq_vehicle_dispatches (dispatch_id, vehicle_id, sim_run_id, fleet_operator_id,
+        dispatched_at, scheduled_return_at, planned_duration_min, soc_at_dispatch_pct, status,
+        returning_started_at, return_eta_minutes, eta_refreshed_at, eta_source,
+        return_trigger, return_evidence)
+      VALUES (v_did, v_vehicle.id, p_sim_run_id, v_vehicle.fleet_operator_id,
+        v_dispatched, v_return, v_planned, v_vehicle.current_soc, 'returning',
+        p_sim_clock_now - (v_lead || ' minutes')::interval, v_eta,
+        -- 0321: the t=0 fixture, which was never a forecast. Labelled so a
+        -- reader can tell "the fixture put 30 here" from "the computation
+        -- returned 30" -- db/checks/0240 found 38 rows where they could not.
+        p_sim_clock_now, 'fixture:prime_deployment', 'prime_inbound',
+        jsonb_build_object('boot_prime', true, 'stratum', v_j, 'strata', v_k,
+                           'lead_min', round(v_lead,3), 'eta_min', v_eta,
+                           'arrives_in_min', round(v_eta - v_lead, 3)));
+
+      UPDATE vehicles SET current_state = 'en_route_to_depot'::vehicle_state,
+             config = (COALESCE(config, '{}'::jsonb) - 'service_manifest' - 'service_manifest_meta'),
+             last_state_change = p_sim_clock_now, current_stall_id = NULL
+       WHERE id = v_vehicle.id;
+      v_inbound := v_inbound + 1;
+    ELSE
+      v_dispatched := p_sim_clock_now - (v_elapsed   || ' minutes')::interval;
+      v_return     := p_sim_clock_now + (v_remaining || ' minutes')::interval;
+
+      INSERT INTO ottoq_vehicle_dispatches (dispatch_id, vehicle_id, sim_run_id, fleet_operator_id,
+        dispatched_at, scheduled_return_at, planned_duration_min, soc_at_dispatch_pct, status)
+      VALUES (v_did, v_vehicle.id, p_sim_run_id, v_vehicle.fleet_operator_id,
+        v_dispatched, v_return, v_planned, v_vehicle.current_soc, 'active');
+
+      UPDATE vehicles SET current_state = 'deployed'::vehicle_state,
+             config = (COALESCE(config, '{}'::jsonb) - 'service_manifest' - 'service_manifest_meta'),
+             last_state_change = p_sim_clock_now, current_stall_id = NULL
+       WHERE id = v_vehicle.id;
+    END IF;
+
+    -- SEED-DETERMINISM FINGERPRINT: relative minute offsets only, never wall clock.
+    v_off   := round(EXTRACT(EPOCH FROM (v_return - p_sim_clock_now))/60.0, 3);
+    v_fp_src := v_fp_src || v_vehicle.id::text || ':'
+                || CASE WHEN v_is_inbound THEN 'R' ELSE 'A' END || ':' || v_off::text || '|';
+    v_count := v_count + 1;
+  END LOOP;
+
+  v_fp := md5(v_fp_src);
+
+  IF v_count > 0 THEN
+    UPDATE ottoq_sim_runs
+       SET payload = COALESCE(payload,'{}'::jsonb) || jsonb_build_object('boot_prime_stagger',
+             jsonb_build_object('ok', true, 'primed', v_count, 'inbound', v_inbound,
+               'inbound_fraction', v_inbound_frac, 'eta_min', v_eta, 'pool', v_pool,
+               'cap', v_limit, 'seed', v_run.random_seed, 'prime_fingerprint', v_fp))
+     WHERE sim_run_id = p_sim_run_id;
+
+    PERFORM ottoq_record_event(p_actor_type := 'ottoq_engine', p_actor_id := 'twin_prime_deployment',
+      p_event_type := 'twin.deployment_primed', p_entity_type := 'system',
+      p_payload := jsonb_build_object('count', v_count, 'fleet', v_total, 'fraction', p_fraction,
+        'cap', v_limit, 'inbound', v_inbound, 'inbound_fraction', v_inbound_frac,
+        'eta_min', v_eta, 'prime_fingerprint', v_fp, 'stagger', 'stratified_v1'),
+      p_severity := 'info', p_ingest_source := 'twin', p_data_source := 'twin', p_sim_run_id := p_sim_run_id);
+  END IF;
+  RETURN v_count;
 END;
 $function$;
 

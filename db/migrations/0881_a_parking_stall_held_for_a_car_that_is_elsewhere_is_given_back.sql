@@ -35,12 +35,14 @@
 --   written against. P2 once. V2 the old text stands once, and the function is stored as edited. V1 the function without
 --   its edit is the one from before. V3 on a finished run, rolled back: a hold for a car that is elsewhere, a hold in use
 --   whose car has left, a hold whose car stands on it, and two cars at the gate. With the switch at 0 all three holds
---   stay. With it at 1 the first two end and the third stays, and the car that came first is staged first.
+--   stay. With it at 1 the first two end and the third stays, and the car that came first is staged first. It stages the
+--   cars it needs itself, so it also runs after a demo that was ended, which leaves every car offline, every open trip
+--   aborted and every stall empty.
 --
 -- §5 CLASSIFICATION. forces_recert FALSE and forces_dial_restart FALSE: at 0 every new branch is the old one. Who sets
 --   the switch certifies with it.
 --
--- ROLLBACK (none of the files 0871 to 0897 has to be undone before it; a newer one may, see db/migrations/README.md):
+-- ROLLBACK (none of the files 0871 to 0898 has to be undone before it; a newer one may, see db/migrations/README.md):
 --   EXECUTE each `definition` in ottoq_schema_snapshots WHERE label = '0881_pre'; DELETE FROM public.ottoq_policy_params
 --   WHERE param_key IN ('parking_matches_the_yard'); DELETE FROM public.ottoq_policy_param_catalog WHERE param_key IN
 --   ('parking_matches_the_yard'); DELETE FROM public.ottoq_cert_lineage WHERE name LIKE '0881_%'.
@@ -162,18 +164,18 @@ BEGIN
   SELECT r.sim_run_id, r.depot_id, r.sim_clock_current INTO v_run, v_depot, v_clock FROM public.ottoq_sim_runs r
    WHERE r.status <> 'running' AND EXISTS (SELECT 1 FROM public.ottoq_visit_needs n WHERE n.sim_run_id = r.sim_run_id) ORDER BY r.started_at DESC LIMIT 1;
   IF NOT FOUND THEN INSERT INTO _0881_selftest VALUES ('{"ran": false, "why": "no finished run with a visit in it"}'); RETURN; END IF;
-  -- four cars that stand on no stall, one that is parked, and two parking stalls that are free
-  SELECT array_agg(x.id ORDER BY x.id) INTO v_cars FROM (SELECT y.id FROM public.vehicles y WHERE y.home_depot_id = v_depot AND y.category = 'autonomous' AND y.is_active AND y.current_stall_id IS NULL ORDER BY y.id LIMIT 4) x;
-  SELECT y.id, s.id INTO v_parked, v_its_stall FROM public.vehicles y JOIN public.stalls s ON s.id = y.current_stall_id AND s.current_vehicle_id = y.id
-   WHERE y.home_depot_id = v_depot AND y.category = 'autonomous' AND s.stall_kind::text = 'staging' ORDER BY y.id LIMIT 1;
-  SELECT array_agg(x.id ORDER BY x.id) INTO v_stalls FROM (SELECT y.id FROM public.stalls y WHERE y.depot_id = v_depot AND y.stall_kind::text = 'staging' AND y.current_vehicle_id IS NULL AND y.status::text = 'available' ORDER BY y.id LIMIT 2) x;
-  IF COALESCE(cardinality(v_cars), 0) < 4 OR v_parked IS NULL OR COALESCE(cardinality(v_stalls), 0) < 2 THEN INSERT INTO _0881_selftest VALUES ('{"ran": false, "why": "the newest finished run has not four cars out, one parked and two free stalls"}'); RETURN; END IF;
+  -- five cars that stand on no stall, and three parking stalls that are free: the fifth car is parked on the third
+  SELECT array_agg(x.id ORDER BY x.id) INTO v_cars FROM (SELECT y.id FROM public.vehicles y WHERE y.home_depot_id = v_depot AND y.category = 'autonomous' AND y.is_active AND y.current_stall_id IS NULL ORDER BY y.id LIMIT 5) x;
+  SELECT array_agg(x.id ORDER BY x.id) INTO v_stalls FROM (SELECT y.id FROM public.stalls y WHERE y.depot_id = v_depot AND y.stall_kind::text = 'staging' AND y.current_vehicle_id IS NULL AND y.status::text = 'available' ORDER BY y.id LIMIT 3) x;
+  IF COALESCE(cardinality(v_cars), 0) < 5 OR COALESCE(cardinality(v_stalls), 0) < 3 THEN INSERT INTO _0881_selftest VALUES ('{"ran": false, "why": "the newest finished run has not five cars out and three free parking stalls"}'); RETURN; END IF;
+  v_parked := v_cars[5]; v_its_stall := v_stalls[3];
   FOR v_on IN 0..1 LOOP
     BEGIN
       DELETE FROM public.ottoq_policy_params WHERE scope_type = 'run' AND scope_id = v_run AND param_key = k;
       INSERT INTO public.ottoq_policy_params (scope_type, scope_id, param_key, param_value, updated_by) VALUES ('run', v_run, k, v_on, '0881 self-test');
       -- nobody else asks for a stall
       UPDATE public.vehicles SET current_state = 'deployed' WHERE home_depot_id = v_depot AND category = 'autonomous' AND current_stall_id IS NULL;
+      UPDATE public.vehicles SET current_state = 'staged_for_departure', current_stall_id = v_its_stall WHERE id = v_parked;
       UPDATE public.ottoq_stall_bookings SET state = 'released', released_at = v_clock WHERE sim_run_id = v_run AND state IN ('held', 'active') AND (stall_id = ANY (v_stalls || v_its_stall) OR vehicle_id = ANY (v_cars || v_parked));
       INSERT INTO public.ottoq_stall_bookings (sim_run_id, stall_id, vehicle_id, during, state, purpose, booked_at_sim, why)
       VALUES (v_run, v_stalls[1], v_cars[1], tstzrange(v_clock - interval '10 minutes', v_clock + interval '50 minutes', '[)'), 'held', 'temp_hold', v_clock - interval '20 minutes', '0881 self-test 1'),

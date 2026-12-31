@@ -103,10 +103,10 @@
 -- §6 CLASSIFICATION. forces_recert FALSE and forces_dial_restart FALSE: at 0 nothing changes. Who turns the switch on
 --   certifies with it on.
 --
--- ROLLBACK, the newest file first: 0897, 0896, 0895, 0894, 0889, 0887, 0886, 0885, 0882, 0879, 0876, 0875, 0874, 0873
---   must be undone before this one, in that order (those of them that are applied). They change the same functions or use
---   what this file makes, and a snapshot holds a whole function: put back too early it takes their changes out without a
---   word, and their own rollback then brings this file's half back. Then EXECUTE each `definition` in
+-- ROLLBACK, the newest file first: 0898, 0897, 0896, 0895, 0894, 0889, 0887, 0886, 0885, 0882, 0879, 0876, 0875, 0874,
+--   0873 must be undone before this one, in that order (those of them that are applied). They change the same functions
+--   or use what this file makes, and a snapshot holds a whole function: put back too early it takes their changes out
+--   without a word, and their own rollback then brings this file's half back. Then EXECUTE each `definition` in
 --   ottoq_schema_snapshots WHERE label = '0872_pre'; DROP FUNCTION
 --   twin.ottoq_sim_codes_read(uuid,timestamptz,numeric,uuid[]), public.ottoq_codes_done(uuid,uuid,text,timestamptz),
 --   public.ottoq_codes_recount(uuid,uuid), public.ottoq_codes_need_a_bay(uuid,uuid),

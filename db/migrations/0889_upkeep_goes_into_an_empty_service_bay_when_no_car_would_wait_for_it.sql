@@ -46,12 +46,13 @@
 --   the switch at 0; one with it at 1, and the card then asks for the maintenance and the tire rotation; the turn is
 --   closed when the job is done. With one bay taken for three hours there is still a turn; with a broken car ten minutes
 --   from the gate as well there is none. A visit of a car with its maintenance due and its calibration at 0.95 gets one
---   job with the switch at 0 and both with it at 1.
+--   job with the switch at 0 and both with it at 1. It stages the cars it needs itself, so it also runs after a demo that
+--   was ended, which leaves every car offline, every open trip aborted and every stall empty.
 --
 -- §5 CLASSIFICATION. forces_recert FALSE and forces_dial_restart FALSE: at 0 every new branch is the old one. Who sets
 --   the switch certifies with it.
 --
--- ROLLBACK (none of the files 0871 to 0897 has to be undone before it; a newer one may, see db/migrations/README.md):
+-- ROLLBACK (none of the files 0871 to 0898 has to be undone before it; a newer one may, see db/migrations/README.md):
 --   EXECUTE each `definition` in ottoq_schema_snapshots WHERE label = '0889_pre'; DROP FUNCTION
 --   public.ottoq_service_bay_timetable_admits(uuid,uuid,timestamptz,float8,float8),
 --   public.ottoq_upkeep_next(uuid,uuid,timestamptz),
@@ -367,7 +368,8 @@ BEGIN
       PERFORM set_config('search_path', 'twin, ottoq, public, extensions', true);   -- the tick's own path
       DELETE FROM public.ottoq_policy_params WHERE scope_type = 'run' AND scope_id = v_run AND param_key IN (k, 'service_bay_stay_by_work', 'service_bay_changeover_min');
       INSERT INTO public.ottoq_policy_params (scope_type, scope_id, param_key, param_value, updated_by) VALUES ('run', v_run, k, c.v_on, '0889 self-test'), ('run', v_run, 'service_bay_stay_by_work', 1, '0889 self-test');
-      -- nobody else needs a service bay, no car is near its upkeep, and the riders' wish is met by the cars that are out
+      -- nobody else needs a service bay, no car is near its upkeep, and the riders' wish is met by the cars that are out (a demo that was ended left every car offline: all but the three of the test are out here)
+      UPDATE public.vehicles SET current_state = 'deployed' WHERE home_depot_id = v_depot AND category = 'autonomous' AND current_state::text = 'offline' AND id <> ALL (v_cars);
       UPDATE public.ottoq_visit_needs SET status = 'superseded' WHERE sim_run_id = v_run AND status IN ('open', 'in_progress');
       UPDATE public.ottoq_vehicle_wear SET km_at_last_pm = drive_km_total, hours_at_last_calibration = drive_hours_total WHERE sim_run_id = v_run;
       UPDATE public.vehicle_need_profile SET brake_wear_pct = 0, last_tire_rotation_at = v_clock WHERE vehicle_id IN (SELECT x.id FROM public.vehicles x WHERE x.home_depot_id = v_depot);

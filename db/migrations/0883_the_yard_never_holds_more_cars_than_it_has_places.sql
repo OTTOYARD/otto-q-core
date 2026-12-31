@@ -45,15 +45,16 @@
 --   its edit is the one from before. V3 on a finished run, rolled back, at 2 AM with ready cars in the depot and no rider
 --   asking: with the switch at 0 none leaves. With it at 1 and a yard made three stalls too small for the cars that rest,
 --   three leave. With the night call on as well, one car is called home at 0, none at 1 while the yard is too full, and
---   one at 1 when two more cars fit.
+--   one at 1 when two more cars fit. It stages the cars it needs itself, so it also runs after a demo that was ended,
+--   which leaves every car offline, every open trip aborted and every stall empty.
 --
 -- §5 CLASSIFICATION. forces_recert FALSE and forces_dial_restart FALSE: at 0 every new branch is the old one. Who sets
 --   the switch certifies with it.
 --
--- ROLLBACK, the newest file first: 0897, 0894, 0889, 0886 must be undone before this one, in that order (those of them
---   that are applied). They change the same functions or use what this file makes, and a snapshot holds a whole function:
---   put back too early it takes their changes out without a word, and their own rollback then brings this file's half
---   back. Then EXECUTE each `definition` in ottoq_schema_snapshots WHERE label = '0883_pre'; DROP FUNCTION
+-- ROLLBACK, the newest file first: 0898, 0897, 0894, 0889, 0886 must be undone before this one, in that order (those of
+--   them that are applied). They change the same functions or use what this file makes, and a snapshot holds a whole
+--   function: put back too early it takes their changes out without a word, and their own rollback then brings this
+--   file's half back. Then EXECUTE each `definition` in ottoq_schema_snapshots WHERE label = '0883_pre'; DROP FUNCTION
 --   public.ottoq_depot_places(uuid), public.ottoq_yard_counts(uuid), public.ottoq_yard_excess(uuid),
 --   public.ottoq_yard_room(uuid); DELETE FROM public.ottoq_policy_params WHERE param_key IN
 --   ('yard_holds_only_its_places', 'yard_swap_stalls'); DELETE FROM public.ottoq_policy_param_catalog WHERE param_key IN
@@ -184,15 +185,26 @@ BEGIN
    WHERE r.status <> 'running' AND EXISTS (SELECT 1 FROM public.ottoq_visit_needs n WHERE n.sim_run_id = r.sim_run_id) ORDER BY r.started_at DESC LIMIT 1;
   IF NOT FOUND THEN INSERT INTO _0883_selftest VALUES ('{"ran": false, "why": "no finished run with a visit in it"}'); RETURN; END IF;
   v_night := (date_trunc('day', v_clock AT TIME ZONE 'America/Chicago') + interval '1 day 2 hours') AT TIME ZONE 'America/Chicago';
-  SELECT array_agg(x.id) INTO v_cars FROM public.vehicles x JOIN public.stalls s ON s.id = x.current_stall_id AND s.stall_kind::text = 'staging'
-   WHERE x.home_depot_id = v_depot AND x.category = 'autonomous' AND NOT EXISTS (SELECT 1 FROM public.ottoq_vehicle_dispatches d WHERE d.vehicle_id = x.id AND d.sim_run_id = v_run AND d.status IN ('active', 'returning'));
-  IF COALESCE(cardinality(v_cars), 0) < 5 THEN INSERT INTO _0883_selftest VALUES ('{"ran": false, "why": "the newest finished run has fewer than five parked cars"}'); RETURN; END IF;
+  -- the parked cars. A demo that was ended has none: there the cars that were not out (offline now) are parked again below
+  SELECT array_agg(x.id) INTO v_cars FROM public.vehicles x LEFT JOIN public.stalls s ON s.id = x.current_stall_id
+   WHERE x.home_depot_id = v_depot AND x.category = 'autonomous' AND (s.stall_kind::text = 'staging' OR x.current_state::text = 'offline')
+     AND NOT EXISTS (SELECT 1 FROM public.ottoq_vehicle_dispatches d WHERE d.vehicle_id = x.id AND d.sim_run_id = v_run AND d.status IN ('active', 'returning', 'aborted'));
+  IF COALESCE(cardinality(v_cars), 0) < 5 OR NOT EXISTS (SELECT 1 FROM public.ottoq_vehicle_dispatches d WHERE d.sim_run_id = v_run AND d.status IN ('active', 'aborted')) THEN
+    INSERT INTO _0883_selftest VALUES ('{"ran": false, "why": "the newest finished run has fewer than five parked cars, or no car that was out at its end"}'); RETURN;
+  END IF;
   -- night_call: the dispatcher's own call for cars that no rider needs is on. spare: how many more cars than now may rest here
   FOR c IN SELECT * FROM (VALUES (1, 'off', 0, 0, -3), (2, 'on', 1, 0, -3), (3, 'off_night_call', 0, 1, -3), (4, 'on_night_call_full', 1, 1, -3), (5, 'on_night_call_room_for_two', 1, 1, 2)) AS t(n, name, switch_on, night_call, spare) ORDER BY n LOOP
     BEGIN
       DELETE FROM public.ottoq_policy_params WHERE scope_type = 'run' AND scope_id = v_run AND param_key IN (k, 'yard_swap_stalls', 'overnight_recall_enabled', 'deploy_release_per_tick_cap', 'deploy_peak_fraction');
       INSERT INTO public.ottoq_policy_params (scope_type, scope_id, param_key, param_value, updated_by) VALUES ('run', v_run, k, c.switch_on, '0883 self-test'), ('run', v_run, 'overnight_recall_enabled', c.night_call, '0883 self-test'),
         ('run', v_run, 'deploy_release_per_tick_cap', 20, '0883 self-test'), ('run', v_run, 'deploy_peak_fraction', 0, '0883 self-test');
+      -- a demo that was ended left every car offline and its open trips aborted: the cars of those trips are out again here
+      UPDATE public.ottoq_vehicle_dispatches SET status = 'active' WHERE sim_run_id = v_run AND status = 'aborted' AND NOT EXISTS (SELECT 1 FROM public.ottoq_vehicle_dispatches d WHERE d.sim_run_id = v_run AND d.status IN ('active', 'returning'));
+      UPDATE public.vehicles x SET current_state = 'deployed' WHERE x.home_depot_id = v_depot AND x.category = 'autonomous' AND x.current_state::text = 'offline'
+         AND EXISTS (SELECT 1 FROM public.ottoq_vehicle_dispatches d WHERE d.vehicle_id = x.id AND d.sim_run_id = v_run AND d.status = 'active');
+      WITH car AS (SELECT x.id, row_number() OVER (ORDER BY x.id) AS n FROM public.vehicles x WHERE x.id = ANY (v_cars) AND x.current_stall_id IS NULL),
+           place AS (SELECT s.id, row_number() OVER (ORDER BY s.stall_code) AS n FROM public.stalls s WHERE s.depot_id = v_depot AND s.stall_kind::text = 'staging' AND s.status::text = 'available' AND s.current_vehicle_id IS NULL)
+      UPDATE public.vehicles x SET current_state = 'staged_for_departure', current_stall_id = place.id FROM car JOIN place USING (n) WHERE x.id = car.id;
       -- no rider asks for a car (deploy_peak_fraction 0); the cars that are parked in the depot are full, clean, sound and ready to leave
       UPDATE public.vehicles x SET current_state = 'staged_for_departure', current_soc = 100 WHERE x.home_depot_id = v_depot AND x.category = 'autonomous' AND x.id = ANY (v_cars);
       UPDATE public.vehicle_need_profile p SET open_fault_codes = '{}', worst_fault_severity = 99, last_wash_at = v_night, last_deep_clean_at = v_night WHERE p.vehicle_id = ANY (v_cars);

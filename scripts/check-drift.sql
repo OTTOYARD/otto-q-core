@@ -936,7 +936,8 @@ repo_manifest(version, name, file) AS (
     ('PENDING'::text, '0894_the_charge_line_is_first_come_first_served'::text, '0894_the_charge_line_is_first_come_first_served.sql'::text),
     ('PENDING'::text, '0895_a_car_with_a_battery_or_power_fault_is_repaired_before_it_charges'::text, '0895_a_car_with_a_battery_or_power_fault_is_repaired_before_it_charges.sql'::text),
     ('PENDING'::text, '0896_the_rule_that_no_car_goes_out_with_an_open_fault_stands_in_the_register'::text, '0896_the_rule_that_no_car_goes_out_with_an_open_fault_stands_in_the_register.sql'::text),
-    ('PENDING'::text, '0897_a_car_comes_home_to_charge_between_15_and_20_percent'::text, '0897_a_car_comes_home_to_charge_between_15_and_20_percent.sql'::text)
+    ('PENDING'::text, '0897_a_car_comes_home_to_charge_between_15_and_20_percent'::text, '0897_a_car_comes_home_to_charge_between_15_and_20_percent.sql'::text),
+    ('PENDING'::text, '0898_a_run_opens_on_a_fleet_that_has_been_at_work'::text, '0898_a_run_opens_on_a_fleet_that_has_been_at_work.sql'::text)
 -- <<< END GENERATED MANIFEST
 ),
 

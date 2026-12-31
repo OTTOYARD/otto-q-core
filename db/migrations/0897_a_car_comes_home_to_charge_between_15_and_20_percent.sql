@@ -111,10 +111,12 @@
 -- §7 CLASSIFICATION. forces_recert FALSE and forces_dial_restart FALSE: with return_latest_pct at 0 every new branch is
 --   the old one. Who sets the switch certifies with it.
 --
--- ROLLBACK (none of the files 0871 to 0897 has to be undone before it; a newer one may, see db/migrations/README.md):
---   EXECUTE each `definition` in ottoq_schema_snapshots WHERE label = '0897_pre'; ALTER TABLE
---   public.ottoq_fleet_operator_slas DROP COLUMN return_battery_pct, DROP COLUMN return_early_battery_pct (after the
---   definitions and before the two functions); DROP FUNCTION public.ottoq_return_windows(uuid,uuid,timestamptz,uuid),
+-- ROLLBACK, the newest file first: 0898 must be undone before this one, in that order (those of them that are applied).
+--   They change the same functions or use what this file makes, and a snapshot holds a whole function: put back too early
+--   it takes their changes out without a word, and their own rollback then brings this file's half back. Then EXECUTE
+--   each `definition` in ottoq_schema_snapshots WHERE label = '0897_pre'; ALTER TABLE public.ottoq_fleet_operator_slas
+--   DROP COLUMN return_battery_pct, DROP COLUMN return_early_battery_pct (after the definitions and before the two
+--   functions); DROP FUNCTION public.ottoq_return_windows(uuid,uuid,timestamptz,uuid),
 --   public.ottoq_chargers_to_spare(uuid,uuid); DELETE FROM public.ottoq_policy_params WHERE param_key IN
 --   ('return_latest_pct', 'return_earliest_pct'); DELETE FROM public.ottoq_policy_param_catalog WHERE param_key IN
 --   ('return_latest_pct', 'return_earliest_pct'); DELETE FROM public.ottoq_cert_lineage WHERE name LIKE '0897_%'.

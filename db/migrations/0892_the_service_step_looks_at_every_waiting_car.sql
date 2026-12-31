@@ -26,7 +26,8 @@
 --   before left. P2 once. V2 each old text stands once, and each function is stored as edited. V1 each function without
 --   its edits is the one from before. V3 on a finished run, rolled back: a car that broke down in the depot, with 40 cars
 --   or more that have waited longer, is passed over at 40 and seated in an empty service bay at 140; and with 0878 and
---   0891 on it keeps its post at 40 and takes the bay first at 140.
+--   0891 on it keeps its post at 40 and takes the bay first at 140. It stages the cars it needs itself, so it also runs
+--   after a demo that was ended, which leaves every car offline, every open trip aborted and every stall empty.
 --
 -- §5 CLASSIFICATION. forces_recert FALSE and forces_dial_restart FALSE: at 0 every new branch is the old one. Who sets
 --   the switch certifies with it.
@@ -53,7 +54,7 @@ BEGIN
     RAISE EXCEPTION '0892 P1: public.ottoq_decide_tick(uuid) is not the body this file was written against';
   END IF;
   IF (SELECT md5(p.prosrc) FROM pg_proc p WHERE p.oid = to_regprocedure('public.ottoq_takes_empty_service_bay_first(uuid,uuid,uuid,timestamptz)'))
-     IS DISTINCT FROM 'ac580c04644983d0f82d3d8a74fae9ad' THEN
+     IS DISTINCT FROM 'a3063ed0df7a443845cc3070bf4e16bd' THEN
     RAISE EXCEPTION '0892 P1: public.ottoq_takes_empty_service_bay_first(uuid,uuid,uuid,timestamptz) is not the body this file was written against';
   END IF;
   IF EXISTS (SELECT 1 FROM public.ottoq_cert_lineage WHERE name LIKE '0892_%')
@@ -135,8 +136,9 @@ BEGIN
   SELECT y.id INTO v_car FROM public.vehicles y WHERE y.home_depot_id = v_depot AND y.category = 'autonomous' AND y.is_active AND y.current_stall_id IS NULL
      AND EXISTS (SELECT 1 FROM public.ottoq_visit_needs n WHERE n.vehicle_id = y.id AND n.sim_run_id = v_run) AND NOT public.ottoq_wheel_set_waits(y.id) AND NOT public.ottoq_tire_job_owed(y.id, v_clock) ORDER BY y.id LIMIT 1;
   SELECT s.id INTO v_bay FROM public.stalls s WHERE s.depot_id = v_depot AND s.stall_type::text = 'service_bay' AND s.status::text = 'available' AND s.current_vehicle_id IS NULL ORDER BY s.stall_code LIMIT 1;
-  SELECT count(*) INTO v_before FROM public.vehicles y LEFT JOIN public.stalls s ON s.id = y.current_stall_id WHERE y.home_depot_id = v_depot AND y.category = 'autonomous' AND y.id <> v_car AND (s.id IS NULL OR s.stall_kind::text = 'staging');
-  IF v_car IS NULL OR v_bay IS NULL OR v_before < 45 THEN INSERT INTO _0892_selftest VALUES ('{"ran": false, "why": "the newest finished run has not a car out, a free service bay and 45 more cars that are out or parked"}'); RETURN; END IF;
+  SELECT count(*) INTO v_before FROM public.vehicles y LEFT JOIN public.stalls s ON s.id = y.current_stall_id WHERE y.home_depot_id = v_depot AND y.category = 'autonomous' AND y.id <> v_car AND (s.id IS NULL OR s.stall_kind::text = 'staging')
+     AND NOT public.ottoq_wheel_set_waits(y.id) AND NOT public.ottoq_tire_job_owed(y.id, v_clock);
+  IF v_car IS NULL OR v_bay IS NULL OR v_before < 60 THEN INSERT INTO _0892_selftest VALUES ('{"ran": false, "why": "the newest finished run has not a car out, a free service bay and 60 more cars that are out or parked"}'); RETURN; END IF;
   FOR v_on IN 0..1 LOOP
     BEGIN
       DELETE FROM public.ottoq_policy_params WHERE scope_type = 'run' AND scope_id = v_run AND param_key = k;
@@ -145,11 +147,17 @@ BEGIN
       UPDATE public.ottoq_stall_bookings b SET state = 'released', released_at = GREATEST(v_clock, b.booked_at_sim) FROM public.stalls s WHERE s.id = b.stall_id AND s.stall_type::text = 'service_bay' AND b.sim_run_id = v_run AND b.state IN ('held', 'active');
       UPDATE public.ottoq_itinerary_legs SET status = 'skipped' WHERE sim_run_id = v_run AND leg_type IN ('service', 'mechanical_pm', 'fault_repair', 'sensor_calibration', 'cosmetic_repair') AND status IN ('planned', 'active');   -- no bay is held ahead
       UPDATE public.ottoq_visit_needs SET status = 'superseded' WHERE sim_run_id = v_run AND status IN ('open', 'in_progress');
-      -- 45 full cars with nothing to do have waited for an hour or longer
+      -- up to 80 full cars with nothing to do have waited for an hour or longer, each parked in a place of its own (a demo that was ended left every car without one, and the tick would send some of them to a place first)
       UPDATE public.vehicles SET current_state = 'staged_awaiting_service', current_soc = 100, config = config - 'exception' - 'bay_need' - 'service_done' WHERE id IN (SELECT y.id FROM public.vehicles y LEFT JOIN public.stalls s ON s.id = y.current_stall_id
-         WHERE y.home_depot_id = v_depot AND y.category = 'autonomous' AND y.id <> v_car AND (s.id IS NULL OR s.stall_kind::text = 'staging') ORDER BY y.id LIMIT 45);
+         WHERE y.home_depot_id = v_depot AND y.category = 'autonomous' AND y.id <> v_car AND (s.id IS NULL OR s.stall_kind::text = 'staging') AND NOT public.ottoq_wheel_set_waits(y.id) AND NOT public.ottoq_tire_job_owed(y.id, v_clock) ORDER BY y.id LIMIT 80);
+      WITH car AS (SELECT x.id, row_number() OVER (ORDER BY x.id) AS n FROM public.vehicles x WHERE x.home_depot_id = v_depot AND x.category = 'autonomous' AND x.current_state::text = 'staged_awaiting_service' AND x.current_stall_id IS NULL AND x.id <> v_car),
+           place AS (SELECT s.id, row_number() OVER (ORDER BY s.stall_code) AS n FROM public.stalls s WHERE s.depot_id = v_depot AND s.stall_kind::text = 'staging' AND s.status::text = 'available' AND s.current_vehicle_id IS NULL)
+      UPDATE public.vehicles x SET current_stall_id = place.id FROM car JOIN place USING (n) WHERE x.id = car.id;
       UPDATE public.vehicles SET last_state_change = v_clock - interval '1 hour', current_soc = 100, config = (config - 'exception' - 'flagged_issue' - 'flagged_issue_type') || '{"svc_step": "ready"}'
        WHERE home_depot_id = v_depot AND category = 'autonomous' AND current_state::text = 'staged_awaiting_service' AND id <> v_car;
+      UPDATE public.vehicle_need_profile p SET open_fault_codes = '{}', worst_fault_severity = 99, last_wash_at = v_clock, last_deep_clean_at = v_clock FROM public.vehicles x WHERE x.id = p.vehicle_id AND x.home_depot_id = v_depot AND x.id <> v_car;
+      UPDATE public.ottoq_vehicle_wear SET soil_index = 0, km_at_last_pm = drive_km_total, hours_at_last_calibration = drive_hours_total, open_dtc_count = 0, worst_open_dtc_rank = 99 WHERE sim_run_id = v_run AND vehicle_id <> v_car;
+      DELETE FROM public.ottoq_rider_cleaning_flags WHERE sim_run_id = v_run;
       -- the car of the test broke down in the depot five minutes ago
       UPDATE public.ottoq_visit_needs n SET status = 'in_progress', atoms = c_broken
        WHERE n.visit_id = (SELECT m.visit_id FROM public.ottoq_visit_needs m WHERE m.vehicle_id = v_car AND m.sim_run_id = v_run ORDER BY m.created_at DESC, m.visit_key DESC LIMIT 1);
@@ -163,11 +171,13 @@ BEGIN
       DELETE FROM public.ottoq_policy_params WHERE scope_type = 'run' AND scope_id = v_run AND param_key IN ('service_bay_stay_by_work', 'service_bay_before_charge');
       PERFORM public.ottoq_decide_tick(v_run);
       SELECT jsonb_build_object('bay_before_charge', v_first, 'waiting_longer', (SELECT count(*) FROM public.vehicles x WHERE x.home_depot_id = v_depot AND x.category = 'autonomous' AND x.last_state_change = v_clock - interval '1 hour'),
+               'read_before_it', (SELECT count(*) FROM public.ottoq_decisions d JOIN public.vehicles x ON x.id = d.entity_id AND x.last_state_change = v_clock - interval '1 hour' WHERE d.sim_run_id = v_run AND d.sim_clock = v_clock AND d.created_at >= now() AND d.enacted_action->>'verb' = 'promote_ready'),
                'goes_to', (SELECT s.stall_type FROM public.ottoq_vehicle_commands c JOIN public.stalls s ON s.id = (c.payload->>'stall_id')::uuid WHERE c.vehicle_id = v_car AND c.sim_run_id = v_run AND c.issued_at = v_clock ORDER BY c.command_id DESC LIMIT 1)) INTO v;
       RAISE EXCEPTION USING ERRCODE = 'P0892', MESSAGE = v::text;
     EXCEPTION WHEN SQLSTATE 'P0892' THEN v_res := v_res || jsonb_build_object(CASE v_on WHEN 1 THEN 'at_140' ELSE 'at_40' END, SQLERRM::jsonb);
     END;
   END LOOP;
+  IF COALESCE((v_res#>>'{at_40,read_before_it}')::integer, 0) < 40 THEN INSERT INTO _0892_selftest VALUES (v_res || '{"ran": false, "why": "fewer than 40 of the waiting cars had nothing to do, so the car of the test was among the first 40"}'); RETURN; END IF;
   IF (v_res#>>'{at_40,waiting_longer}')::integer < 40 OR v_res#>>'{at_40,goes_to}' IS NOT NULL OR v_res#>>'{at_140,goes_to}' IS DISTINCT FROM 'service_bay'
      OR v_res#>>'{at_40,bay_before_charge}' IS DISTINCT FROM 'false' OR v_res#>>'{at_140,bay_before_charge}' IS DISTINCT FROM 'true' THEN RAISE EXCEPTION '0892 V3: %', v_res; END IF;
   IF EXISTS (SELECT 1 FROM public.ottoq_policy_params WHERE param_key = k) THEN RAISE EXCEPTION '0892 V3: the self-test left something behind'; END IF;

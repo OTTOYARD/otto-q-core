@@ -23,8 +23,22 @@
 --       service step seats it. That step reads the 40 cars that have stood parked longest (0892 makes the number a
 --       setting), so a car with 40 or more ahead of it keeps its post and charges first.
 --   (b) At the gate it is given a parking stall and not told to go on to a charger.
---   (c) A car that needs a service bay is not sent to a wash or a clean while a bay that it can use stands empty and a
+--   (c) A car with work for a service bay that stands in a parking stall and still reads "at the gate" counts as parked
+--       from then on. It keeps the minute it was parked, and with it its place in both lines. The service step fills the
+--       bays from the parked cars, so a bay that opens later takes this car too, whether or not a bay was empty when it
+--       came.
+--   (d) A car that needs a service bay is not sent to a wash or a clean while a bay that it can use stands empty and a
 --       technician is free (public.ottoq_service_bay_open_for).
+--
+-- WHERE (c) COMES FROM. In a demo of the live twin a solver may look first at every car that arrives
+--   (public.ottoq_cuopt_defer_hold, run dial cuopt_first_refusal_max_defers 6, set by public.ottoq_agentic_arm). The
+--   decision passes over the car meanwhile, and ottoq.ottoq_place_unplaced_vehicles gives it a parking stall without a
+--   new state. In the rehearsal of the first live step (lab copy, the seed and clock of the live twin's demo 50ff39ea,
+--   116 cars, a normal day, 9 hours) this file without (c) said each minute that such a car takes the empty bay, and
+--   nothing moved it: the two cars with a fault for the bay were in it 45 and 107 minutes after the gate (run
+--   70fbecba-1db0-4f40-8b24-6abf28be438c). With (c) the two cars that needed it were in it 2 minutes and 1 minute after
+--   the gate (run 907d24ab-2f6a-4d75-bee2-d925abe7e396). The lab's own days could not show it: there every parked car
+--   reads as parked (parking_matches_the_yard, 0881).
 --
 -- RULE 9: the car gets all of its work and its full charge, in another order. RULE 14: the car goes before no other car
 --   that needs a bay, whoever owns it. After the bay it goes back into the charging line with the minutes that it has
@@ -42,8 +56,10 @@
 --   the one 0878 left, and the two helpers do not exist. P2 once. V2 each old text stands once, and the function is
 --   stored as edited. V1 the function without its edits is the one from before. V3 on a finished run, rolled back: a
 --   parked car with 30% battery, maintenance to do and a post promised to it goes to the post with the switch at 0 and to
---   the bay with it at 1, and gives the post back; a charged car that owes maintenance and a wash goes to the wash with
---   it at 0 and to the bay with it at 1.
+--   the bay with it at 1, and gives the post back; the same holds when the car stands in its parking stall and still
+--   reads "at the gate"; such a car that finds no post free and both bays closed is parked with the switch at 1, keeps
+--   its minute, and takes the bay that opens 20 minutes after it was parked, and with the switch at 0 it still stands
+--   there; a charged car that owes maintenance and a wash goes to the wash with it at 0 and to the bay with it at 1.
 --
 -- §5 CLASSIFICATION. forces_recert FALSE and forces_dial_restart FALSE: at 0 every new branch is the old one. Who sets
 --   the switch certifies with it.
@@ -122,6 +138,10 @@ BEGIN
   IF COALESCE(public.ottoq_policy_get(p_sim_run_id, 'service_bay_before_charge', 0), 0) < 1
      OR COALESCE(public.ottoq_policy_get(p_sim_run_id, 'service_bay_stay_by_work', 0), 0) < 1 THEN RETURN false; END IF;
   IF COALESCE(public.ottoq_service_bay_work_min(p_sim_run_id, p_vehicle_id, false), 0) <= 0 OR public.ottoq_wheel_set_waits(p_vehicle_id) THEN RETURN false; END IF;
+  -- parked, but nobody said so: a solver had the first look at the car, and ottoq_place_unplaced_vehicles gave it a stall and left it "at the gate". The service step fills the bays from the parked cars, so from
+  -- here on it is one of them, and a bay that opens later takes it too. It keeps the minute it was parked: the microsecond stops trg_vehicle_state_change from stamping the run's clock on it
+  UPDATE public.vehicles v SET current_state = 'staged_awaiting_service', last_state_change = v.last_state_change + interval '1 microsecond'
+   WHERE v.id = p_vehicle_id AND v.current_state = 'arrived_at_gate' AND EXISTS (SELECT 1 FROM public.stalls s WHERE s.id = v.current_stall_id AND s.stall_type::text = 'staging');
   SELECT v.current_state::text, v.last_state_change INTO v_state, v_since FROM public.vehicles v WHERE v.id = p_vehicle_id;
   IF v_state NOT IN ('arrived_at_gate', 'staged_awaiting_service') OR v_since < p_clock - interval '12 minutes' THEN RETURN false; END IF;
   -- the service step, which would seat it, reads the 40 cars that have stood parked longest: a car behind them keeps its post
@@ -152,7 +172,7 @@ BEGIN
 END
 $function$;
 COMMENT ON FUNCTION public.ottoq_takes_empty_service_bay_first(uuid, uuid, uuid, timestamptz) IS
-  '0891: true when a car whose turn for a charger has come should take an empty service bay first; the charger promised to it is then given back. False, and without any write, while service_bay_before_charge or service_bay_stay_by_work is 0.';
+  '0891: true when a car whose turn for a charger has come should take an empty service bay first; the charger promised to it is then given back. A car with bay work that stands in a parking stall and still reads "at the gate" is marked as parked here. False, and without any write, while service_bay_before_charge or service_bay_stay_by_work is 0.';
 REVOKE ALL ON FUNCTION public.ottoq_service_bay_open_for(uuid, uuid, uuid), public.ottoq_takes_empty_service_bay_first(uuid, uuid, uuid, timestamptz) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.ottoq_service_bay_open_for(uuid, uuid, uuid), public.ottoq_takes_empty_service_bay_first(uuid, uuid, uuid, timestamptz) TO service_role;
 
@@ -219,7 +239,7 @@ END $patch$;
 CREATE TEMP TABLE _0891_selftest (result jsonb) ON COMMIT DROP;
 DO $v3$
 DECLARE
-  v_run uuid; v_depot uuid; v_clock timestamptz; v_car uuid; v_bay uuid; v_post uuid; v_place uuid; v_on integer; v_charged integer; v jsonb; v_res jsonb := '{}'::jsonb;
+  v_run uuid; v_depot uuid; v_clock timestamptz; v_car uuid; v_bay uuid; v_post uuid; v_place uuid; v_on integer; v_kind text; v jsonb; v_res jsonb := '{}'::jsonb;
   c_low constant jsonb := '[{"svc": "charge", "est_min": 40, "must_do": true, "status": "pending", "target_soc": 100}, {"svc": "mechanical_pm", "est_min": 40, "must_do": true, "status": "pending"}]';
   c_full constant jsonb := '[{"svc": "exterior_wash", "est_min": 10, "must_do": true, "status": "pending"}, {"svc": "mechanical_pm", "est_min": 40, "must_do": true, "status": "pending"}]';
 BEGIN
@@ -233,8 +253,10 @@ BEGIN
    WHERE s.depot_id = v_depot AND s.stall_type::text = 'dcfc' AND s.status::text IN ('available', 'reserved') AND s.current_vehicle_id IS NULL AND public.ottoq_port_side_fits_stall(v_run, v_car, s.id) ORDER BY (c.station_state = 'Available') DESC, s.stall_code LIMIT 1;
   SELECT s.id INTO v_place FROM public.stalls s WHERE s.depot_id = v_depot AND s.stall_kind::text = 'staging' AND s.status::text = 'available' AND s.current_vehicle_id IS NULL AND s.reserved_by IS NULL ORDER BY s.stall_code LIMIT 1;
   IF v_car IS NULL OR v_bay IS NULL OR v_post IS NULL OR v_place IS NULL THEN INSERT INTO _0891_selftest VALUES ('{"ran": false, "why": "the newest finished run has not a car out, and a service bay, a charging post and a parking stall without a car"}'); RETURN; END IF;
+  -- low_battery: parked, a post promised to it. parked_from_the_gate: the same car, which stands in its stall and still reads "at the gate". both_bays_full_when_it_came: so does this one, but no post is free and both bays are closed
+  -- when its turn comes; 20 minutes after it was parked a bay opens
   FOR v_on IN 0..1 LOOP
-    FOR v_charged IN 0..1 LOOP
+    FOREACH v_kind IN ARRAY ARRAY['low_battery', 'charged_owes_a_wash', 'parked_from_the_gate', 'both_bays_full_when_it_came'] LOOP
       BEGIN
         DELETE FROM public.ottoq_policy_params WHERE scope_type = 'run' AND scope_id = v_run AND param_key IN ('service_bay_before_charge', 'service_bay_stay_by_work', 'proposer_seat');
         INSERT INTO public.ottoq_policy_params (scope_type, scope_id, param_key, param_value, updated_by) VALUES ('run', v_run, 'service_bay_before_charge', v_on, '0891 self-test'), ('run', v_run, 'service_bay_stay_by_work', 1, '0891 self-test');
@@ -248,30 +270,45 @@ BEGIN
         UPDATE public.vehicles SET current_state = 'staged_for_departure' WHERE home_depot_id = v_depot AND category = 'autonomous' AND current_state::text IN ('staged_awaiting_service', 'arrived_at_gate');
         UPDATE public.vehicle_need_profile SET brake_wear_pct = 0, last_wash_at = v_clock WHERE vehicle_id = v_car;
         UPDATE public.ottoq_itinerary_legs SET status = 'skipped' WHERE sim_run_id = v_run AND vehicle_id = v_car AND status IN ('planned', 'active');
-        UPDATE public.ottoq_visit_needs n SET status = 'in_progress', atoms = CASE v_charged WHEN 1 THEN c_full ELSE c_low END
+        UPDATE public.ottoq_visit_needs n SET status = 'in_progress', atoms = CASE v_kind WHEN 'charged_owes_a_wash' THEN c_full ELSE c_low END
          WHERE n.visit_id = (SELECT m.visit_id FROM public.ottoq_visit_needs m WHERE m.vehicle_id = v_car AND m.sim_run_id = v_run ORDER BY m.created_at DESC, m.visit_key DESC LIMIT 1);
-        UPDATE public.vehicles SET current_state = 'staged_awaiting_service', current_stall_id = v_place, current_soc = CASE v_charged WHEN 1 THEN 100 ELSE 30 END, last_state_change = v_clock - interval '2 minutes',
+        UPDATE public.vehicles SET current_state = CASE WHEN v_kind IN ('parked_from_the_gate', 'both_bays_full_when_it_came') THEN 'arrived_at_gate' ELSE 'staged_awaiting_service' END::vehicle_state, current_stall_id = v_place,
+               current_soc = CASE v_kind WHEN 'charged_owes_a_wash' THEN 100 ELSE 30 END, last_state_change = v_clock - interval '2 minutes',
                config = config - 'exception' - 'bay_need' - 'service_done' WHERE id = v_car;
-        UPDATE public.vehicles SET last_state_change = v_clock - interval '2 minutes' WHERE id = v_car;   -- a trigger stamps the real time when the state changes
+        UPDATE public.vehicles SET last_state_change = v_clock - CASE v_kind WHEN 'both_bays_full_when_it_came' THEN interval '20 minutes' ELSE interval '2 minutes' END WHERE id = v_car;   -- a trigger stamps the real time when the state changes
         UPDATE public.stalls SET current_vehicle_id = v_car, status = 'occupied' WHERE id = v_place;
-        IF v_charged = 0 THEN   -- a post is promised to it
+        IF v_kind IN ('low_battery', 'parked_from_the_gate') THEN   -- a post is promised to it
           UPDATE public.stalls SET reserved_by = v_car, reserved_at = v_clock, reservation_expires_at = v_clock + interval '20 minutes' WHERE id = v_post;
           INSERT INTO public.ottoq_stall_bookings (sim_run_id, stall_id, vehicle_id, during, state, purpose, booked_at_sim, why)
           VALUES (v_run, v_post, v_car, tstzrange(v_clock + interval '1 second', v_clock + interval '40 minutes', '[)'), 'held', 'charge_dcfc', v_clock, '0891 self-test');
         END IF;
+        IF v_kind = 'both_bays_full_when_it_came' THEN
+          UPDATE public.ottoq_ocpp_chargers c SET station_state = 'Unavailable' FROM public.stalls s WHERE s.depot_id = v_depot AND c.charger_id = s.ocpp_charger_id;
+          UPDATE public.stalls SET status = 'maintenance' WHERE depot_id = v_depot AND stall_type::text = 'service_bay';
+          PERFORM public.ottoq_decide_tick(v_run);
+          v := (SELECT jsonb_build_object('then_it_reads', y.current_state, 'its_minute_is_kept', abs(EXTRACT(EPOCH FROM (v_clock - interval '20 minutes' - y.last_state_change))) < 1, 'and_it_was_sent', EXISTS (SELECT 1 FROM
+                  public.ottoq_vehicle_commands c WHERE c.vehicle_id = v_car AND c.sim_run_id = v_run AND c.issued_at = v_clock AND c.payload ? 'stall_id')) FROM public.vehicles y WHERE y.id = v_car);
+          UPDATE public.stalls SET status = 'available' WHERE id = v_bay;
+        ELSE
+          v := '{}'::jsonb;
+        END IF;
         PERFORM public.ottoq_decide_tick(v_run);
-        SELECT jsonb_build_object('goes_to', (SELECT s.stall_type FROM public.ottoq_vehicle_commands c JOIN public.stalls s ON s.id = (c.payload->>'stall_id')::uuid
+        SELECT v || jsonb_build_object('goes_to', (SELECT s.stall_type FROM public.ottoq_vehicle_commands c JOIN public.stalls s ON s.id = (c.payload->>'stall_id')::uuid
                                                 WHERE c.vehicle_id = v_car AND c.sim_run_id = v_run AND c.issued_at = v_clock ORDER BY c.command_id DESC LIMIT 1)) INTO v;
-        IF v_charged = 0 THEN
+        IF v_kind IN ('low_battery', 'parked_from_the_gate') THEN
           v := v || jsonb_build_object('the_promised_post', (SELECT COALESCE(b.release_reason, b.state) FROM public.ottoq_stall_bookings b WHERE b.sim_run_id = v_run AND b.why = '0891 self-test'));
         END IF;
         RAISE EXCEPTION USING ERRCODE = 'P0891', MESSAGE = v::text;
-      EXCEPTION WHEN SQLSTATE 'P0891' THEN v_res := v_res || jsonb_build_object(CASE v_on WHEN 1 THEN 'on' ELSE 'off' END || CASE v_charged WHEN 1 THEN '_charged_owes_a_wash' ELSE '_low_battery' END, SQLERRM::jsonb);
+      EXCEPTION WHEN SQLSTATE 'P0891' THEN v_res := v_res || jsonb_build_object(CASE v_on WHEN 1 THEN 'on_' ELSE 'off_' END || v_kind, SQLERRM::jsonb);
       END;
     END LOOP;
   END LOOP;
   IF v_res#>>'{off_low_battery,goes_to}' IS DISTINCT FROM 'dcfc' OR v_res#>>'{on_low_battery,goes_to}' IS DISTINCT FROM 'service_bay' OR v_res#>>'{on_low_battery,the_promised_post}' IS DISTINCT FROM 'takes_an_empty_service_bay_first'
-     OR v_res#>>'{off_charged_owes_a_wash,goes_to}' IS DISTINCT FROM 'wash_bay' OR v_res#>>'{on_charged_owes_a_wash,goes_to}' IS DISTINCT FROM 'service_bay' THEN
+     OR v_res#>>'{off_charged_owes_a_wash,goes_to}' IS DISTINCT FROM 'wash_bay' OR v_res#>>'{on_charged_owes_a_wash,goes_to}' IS DISTINCT FROM 'service_bay'
+     OR v_res#>>'{off_parked_from_the_gate,goes_to}' IS DISTINCT FROM 'dcfc' OR v_res#>>'{on_parked_from_the_gate,goes_to}' IS DISTINCT FROM 'service_bay'
+     OR v_res#>>'{on_parked_from_the_gate,the_promised_post}' IS DISTINCT FROM 'takes_an_empty_service_bay_first'
+     OR v_res->'off_both_bays_full_when_it_came' IS DISTINCT FROM '{"then_it_reads": "arrived_at_gate", "its_minute_is_kept": true, "and_it_was_sent": false, "goes_to": null}'::jsonb
+     OR v_res->'on_both_bays_full_when_it_came' IS DISTINCT FROM '{"then_it_reads": "staged_awaiting_service", "its_minute_is_kept": true, "and_it_was_sent": false, "goes_to": "service_bay"}'::jsonb THEN
     RAISE EXCEPTION '0891 V3: %', v_res;
   END IF;
   IF EXISTS (SELECT 1 FROM public.ottoq_policy_params WHERE updated_by = '0891 self-test') OR EXISTS (SELECT 1 FROM public.ottoq_stall_bookings WHERE why = '0891 self-test') THEN RAISE EXCEPTION '0891 V3: the self-test left something behind'; END IF;

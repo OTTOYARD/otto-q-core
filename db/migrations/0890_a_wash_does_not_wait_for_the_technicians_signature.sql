@@ -36,7 +36,8 @@
 --   written against, and the helper does not exist. P2 once. V2 each old text stands once, and each function is stored as
 --   edited. V1 each function without its edit is the one from before. V3 on a finished run, rolled back: a parked car
 --   with an open signature is let through with the switch at 1 and not with it at 0; not with a request to move it open
---   too, and not without an open signature.
+--   too, and not without an open signature. It stages the cars it needs itself, so it also runs after a demo that was
+--   ended, which leaves every car offline, every open trip aborted and every stall empty.
 --
 -- §5 CLASSIFICATION. forces_recert FALSE and forces_dial_restart FALSE: at 0 every new branch is the old one. Who sets
 --   the switch certifies with it.
@@ -142,12 +143,14 @@ CREATE TEMP TABLE _0890_selftest (result jsonb) ON COMMIT DROP;
 DO $v3$
 DECLARE k constant text := 'work_goes_on_before_the_sign_off'; v_run uuid; v_depot uuid; v_car uuid; v_clock timestamptz; v jsonb := '{}'::jsonb; v_res jsonb;
 BEGIN
-  SELECT r.sim_run_id, r.depot_id, r.sim_clock_current, x.id INTO v_run, v_depot, v_clock, v_car
-    FROM public.ottoq_sim_runs r JOIN public.vehicles x ON x.home_depot_id = r.depot_id AND x.category = 'autonomous' AND x.current_state::text = 'staged_awaiting_service'
-   WHERE r.status <> 'running' AND EXISTS (SELECT 1 FROM public.ottoq_visit_needs n WHERE n.sim_run_id = r.sim_run_id)
-     AND EXISTS (SELECT 1 FROM public.ottoq_approach_band b WHERE b.vehicle_id = x.id AND b.sim_run_id = r.sim_run_id AND NOT b.zone_c_hardware) ORDER BY r.started_at DESC, x.id LIMIT 1;
-  IF NOT FOUND THEN INSERT INTO _0890_selftest VALUES ('{"ran": false, "why": "no finished run with a car that is parked and waiting"}'); RETURN; END IF;
+  SELECT r.sim_run_id, r.depot_id, r.sim_clock_current INTO v_run, v_depot, v_clock FROM public.ottoq_sim_runs r
+   WHERE r.status <> 'running' AND EXISTS (SELECT 1 FROM public.ottoq_visit_needs n WHERE n.sim_run_id = r.sim_run_id) ORDER BY r.started_at DESC LIMIT 1;
+  -- a car that is parked and waiting. A demo that was ended has none (every car is offline): there one is made so below
+  SELECT x.id INTO v_car FROM public.vehicles x JOIN public.ottoq_approach_band b ON b.vehicle_id = x.id AND b.sim_run_id = v_run AND NOT b.zone_c_hardware
+   WHERE x.home_depot_id = v_depot AND x.category = 'autonomous' AND x.current_state::text IN ('staged_awaiting_service', 'offline') ORDER BY (x.current_state::text = 'offline'), x.id LIMIT 1;
+  IF v_car IS NULL THEN INSERT INTO _0890_selftest VALUES ('{"ran": false, "why": "no finished run with a visit in it, or none of its cars is parked and waiting"}'); RETURN; END IF;
   BEGIN
+    UPDATE public.vehicles SET current_state = 'staged_awaiting_service' WHERE id = v_car AND current_state::text = 'offline';
     DELETE FROM public.ottoq_policy_params WHERE scope_type = 'run' AND scope_id = v_run AND param_key = k;
     DELETE FROM public.ottoq_ops_approvals WHERE vehicle_id = v_car AND sim_run_id = v_run AND status = 'pending';
     INSERT INTO public.ottoq_ops_approvals (approval_type, vehicle_id, sim_run_id, depot_id, payload, status, requested_at) VALUES ('tech_greenlight', v_car, v_run, v_depot, '{"by": "0890 self-test"}', 'pending', v_clock);

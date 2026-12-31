@@ -51,12 +51,14 @@
 --   cars alone in the line: one came 30 minutes ago with a long charge, one 20 minutes ago with a charge of less than
 --   half that. At 0 the short charge is first, in the line and in the check's plan. At 1 it is the car that came first.
 --   When the other car stood 15 minutes in the street before it came home, it is first at 1, and nothing changes at 0.
---   Not tested here: the cabin clean's turn (c), which the lab's days have played.
+--   Not tested here: the cabin clean's turn (c), which the lab's days have played. It stages the cars it needs itself, so
+--   it also runs after a demo that was ended, which leaves every car offline, every open trip aborted and every stall
+--   empty.
 --
 -- §5 CLASSIFICATION. forces_recert FALSE and forces_dial_restart FALSE: at 0 every new branch is the old one. Who sets
 --   the switch certifies with it.
 --
--- ROLLBACK (none of the files 0871 to 0897 has to be undone before it; a newer one may, see db/migrations/README.md):
+-- ROLLBACK (none of the files 0871 to 0898 has to be undone before it; a newer one may, see db/migrations/README.md):
 --   EXECUTE each `definition` in ottoq_schema_snapshots WHERE label = '0894_pre'; DROP FUNCTION
 --   public.ottoq_street_waits(uuid,uuid); DELETE FROM public.ottoq_policy_params WHERE param_key IN
 --   ('charge_line_first_come'); DELETE FROM public.ottoq_policy_param_catalog WHERE param_key IN
@@ -226,6 +228,11 @@ BEGIN
         INSERT INTO public.ottoq_policy_params (scope_type, scope_id, param_key, param_value, updated_by) VALUES ('run', v_run, k, v_on, '0894 self-test'), ('run', v_run, 'charge_order_minutes', 1, '0894 self-test'),
           ('run', v_run, 'charge_wait_floor_min', 90, '0894 self-test'), ('run', v_run, 'agent_charge_order_faults', 0, '0894 self-test');
         UPDATE public.ottoq_visit_needs SET urgency = 'standard' WHERE sim_run_id = v_run AND urgency = 'immediate_dispatch' AND status IN ('open', 'in_progress');
+        -- a demo that was ended has no parked car: twenty of its cars that made a trip and a visit are parked again
+        IF NOT EXISTS (SELECT 1 FROM public.vehicles y WHERE y.home_depot_id = v_depot AND y.category = 'autonomous' AND y.current_state::text = 'staged_awaiting_service') THEN
+          UPDATE public.vehicles SET current_state = 'staged_awaiting_service' WHERE id IN (SELECT y.id FROM public.vehicles y WHERE y.home_depot_id = v_depot AND y.category = 'autonomous' AND y.current_state::text = 'offline'
+             AND EXISTS (SELECT 1 FROM public.ottoq_vehicle_dispatches d WHERE d.vehicle_id = y.id AND d.sim_run_id = v_run) AND EXISTS (SELECT 1 FROM public.ottoq_visit_needs n WHERE n.vehicle_id = y.id AND n.sim_run_id = v_run) ORDER BY y.id LIMIT 20);
+        END IF;
         -- a car with an empty battery and one that needs little, alone in the line; both can use a fast charger and both charges can be timed
         IF v_long IS NULL THEN
           UPDATE public.vehicles SET current_soc = 10 WHERE id IN (SELECT y.id FROM public.vehicles y WHERE y.home_depot_id = v_depot AND y.category = 'autonomous' AND y.current_state::text = 'staged_awaiting_service');

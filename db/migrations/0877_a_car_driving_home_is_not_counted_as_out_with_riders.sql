@@ -24,14 +24,15 @@
 --   written against. P2 once. V2 the old text stands once, and the function is stored as edited. V1 the function without
 --   its edit is the one from before. V3 on a finished run, rolled back, at noon of the next day with half of its trips on
 --   the way home and ready cars in the depot: with the switch at 0 the dispatcher counts them, with it at 1 it does not,
---   and sends out at least as many cars.
+--   and sends out at least as many cars. It stages the cars it needs itself, so it also runs after a demo that was ended,
+--   which leaves every car offline, every open trip aborted and every stall empty.
 --
 -- §5 CLASSIFICATION. forces_recert FALSE and forces_dial_restart FALSE: at 0 every new branch is the old one. Who sets
 --   the switch certifies with it.
 --
--- ROLLBACK, the newest file first: 0897, 0894, 0889, 0886, 0883 must be undone before this one, in that order (those of
---   them that are applied). They change the same functions or use what this file makes, and a snapshot holds a whole
---   function: put back too early it takes their changes out without a word, and their own rollback then brings this
+-- ROLLBACK, the newest file first: 0898, 0897, 0894, 0889, 0886, 0883 must be undone before this one, in that order
+--   (those of them that are applied). They change the same functions or use what this file makes, and a snapshot holds a
+--   whole function: put back too early it takes their changes out without a word, and their own rollback then brings this
 --   file's half back. Then EXECUTE each `definition` in ottoq_schema_snapshots WHERE label = '0877_pre'; DELETE FROM
 --   public.ottoq_policy_params WHERE param_key IN ('dispatch_counts_only_cars_out'); DELETE FROM
 --   public.ottoq_policy_param_catalog WHERE param_key IN ('dispatch_counts_only_cars_out'); DELETE FROM
@@ -99,13 +100,17 @@ DECLARE
   k constant text := 'dispatch_counts_only_cars_out'; v_run uuid; v_depot uuid; v_clock timestamptz; v_noon timestamptz; v_home integer; v_out integer; v_on integer; v_sent integer; v_res jsonb; v jsonb := '{}'::jsonb;
 BEGIN
   SELECT r.sim_run_id, r.depot_id, r.sim_clock_current INTO v_run, v_depot, v_clock FROM public.ottoq_sim_runs r
-   WHERE r.status <> 'running' AND (SELECT count(*) FROM public.ottoq_vehicle_dispatches d WHERE d.sim_run_id = r.sim_run_id AND d.status IN ('active', 'returning')) >= 4 ORDER BY r.started_at DESC LIMIT 1;
+   WHERE r.status <> 'running' AND (SELECT count(*) FROM public.ottoq_vehicle_dispatches d WHERE d.sim_run_id = r.sim_run_id AND d.status IN ('active', 'returning', 'aborted')) >= 4 ORDER BY r.started_at DESC LIMIT 1;
   IF NOT FOUND THEN INSERT INTO _0877_selftest VALUES ('{"ran": false, "why": "no finished run with four cars out at its end"}'); RETURN; END IF;
   v_noon := (date_trunc('day', v_clock AT TIME ZONE 'America/Chicago') + interval '1 day 12 hours') AT TIME ZONE 'America/Chicago';
   FOR v_on IN 0..1 LOOP
     BEGIN
       DELETE FROM public.ottoq_policy_params WHERE scope_type = 'run' AND scope_id = v_run AND param_key = k;
       INSERT INTO public.ottoq_policy_params (scope_type, scope_id, param_key, param_value, updated_by) VALUES ('run', v_run, k, v_on, '0877 self-test');
+      -- a demo that was ended left every car offline and its open trips aborted: the cars of those trips are out again here
+      UPDATE public.ottoq_vehicle_dispatches SET status = 'active' WHERE sim_run_id = v_run AND status = 'aborted' AND NOT EXISTS (SELECT 1 FROM public.ottoq_vehicle_dispatches d WHERE d.sim_run_id = v_run AND d.status IN ('active', 'returning'));
+      UPDATE public.vehicles x SET current_state = 'deployed' WHERE x.home_depot_id = v_depot AND x.category = 'autonomous' AND x.current_state::text = 'offline'
+         AND EXISTS (SELECT 1 FROM public.ottoq_vehicle_dispatches d WHERE d.vehicle_id = x.id AND d.sim_run_id = v_run AND d.status = 'active');
       -- half of the cars that are out turn for home
       UPDATE public.ottoq_vehicle_dispatches d SET status = 'returning'
        WHERE d.dispatch_id IN (SELECT x.dispatch_id FROM public.ottoq_vehicle_dispatches x WHERE x.sim_run_id = v_run AND x.status = 'active' ORDER BY x.dispatch_id
@@ -119,7 +124,7 @@ BEGIN
       DELETE FROM public.ottoq_rider_cleaning_flags WHERE sim_run_id = v_run;
       v_sent := twin.ottoq_sim_auto_dispatch_tick(v_run, v_noon, 1);
       v := jsonb_build_object('out', v_out, 'on_the_way_home', v_home, 'sent', v_sent,
-             'counted', (SELECT (e.payload->>'deployed')::integer FROM public.ottoq_events e WHERE e.sim_run_id = v_run AND e.event_type = 'twin.auto_dispatch_emit' AND e.payload->>'hour_cst' = '12' ORDER BY e.event_seq DESC LIMIT 1));
+             'counted', (SELECT (e.payload->>'deployed')::integer FROM public.ottoq_events e WHERE e.sim_run_id = v_run AND e.event_type = 'twin.auto_dispatch_emit' AND e.recorded_at >= now() ORDER BY e.event_seq DESC LIMIT 1));   -- of this test, not of the run's own noon; none is written when no car is sent
       RAISE EXCEPTION USING ERRCODE = 'P0877', MESSAGE = v::text;
     EXCEPTION WHEN SQLSTATE 'P0877' THEN
       v_res := COALESCE(v_res, '{}'::jsonb) || jsonb_build_object(CASE v_on WHEN 1 THEN 'on' ELSE 'off' END, SQLERRM::jsonb);
