@@ -66,7 +66,7 @@
 -- §5 CLASSIFICATION. forces_recert FALSE and forces_dial_restart FALSE: with recall_implementation_id at 1 every new
 --   branch is the old one. Who chooses number 4 certifies with it.
 --
--- ROLLBACK, the newest file first: 0894, 0889 must be undone before this one, in that order (those of them that are
+-- ROLLBACK, the newest file first: 0897, 0894, 0889 must be undone before this one, in that order (those of them that are
 --   applied). They change the same functions or use what this file makes, and a snapshot holds a whole function: put back
 --   too early it takes their changes out without a word, and their own rollback then brings this file's half back. Then
 --   EXECUTE each `definition` in ottoq_schema_snapshots WHERE label = '0886_pre'; ALTER TABLE public.ottoq_policy_params

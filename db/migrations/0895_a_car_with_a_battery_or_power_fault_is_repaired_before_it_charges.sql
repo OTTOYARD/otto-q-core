@@ -110,7 +110,7 @@
 -- §6 CLASSIFICATION. forces_recert FALSE and forces_dial_restart FALSE: at 0 every new branch is the old one. Who sets
 --   the switch certifies with it.
 --
--- ROLLBACK (none of the files 0871 to 0896 has to be undone before it; a newer one may, see db/migrations/README.md):
+-- ROLLBACK (none of the files 0871 to 0897 has to be undone before it; a newer one may, see db/migrations/README.md):
 --   EXECUTE each `definition` in ottoq_schema_snapshots WHERE label = '0895_pre'; UPDATE public.vehicles SET config =
 --   config - 'repair_before_charge' WHERE config ? 'repair_before_charge'; DELETE FROM public.ottoq_rules WHERE rule_code
 --   = 'HW.007.repair_before_charge' (set it to archived instead when it has been asked, its evaluations name it); ALTER

@@ -308,9 +308,9 @@ When information is missing:
      **What the rules of others say** was read in their own words: `docs/research/direct/2026-12-30-error-codes-and-dirty-cars.md`.
      Where they are strict, "repaired, or checked and cleared" comes before the next trip. None says in so many words that a
      robotaxi with a small fault must come home. This rule is stricter than the letter of the law, on purpose.
-     **What it costs:** hardly any cars. In the fast model, with every fault and every confirmed mess calling its car, 450 cars
-     meet the pass mark on 642 of 672 Saturdays of a mild week, where 639 pass, and 425 cars on 664
-     (`sweeps/all_weeks.json`). July holds 400 and January 125 (`sweeps/seasons.json`). In the full twin a test day of 7 hours
+     **What it costs:** hardly any cars. In the fast model, with every fault and every confirmed mess calling its car, one
+     depot held the same number of cars as before: 450 in a mild week, 400 in July and 125 in January. (What it holds today is
+     in the bullet on the return percentage, which came a day later and costs more.) In the full twin a test day of 7 hours
      with 116 cars and 40 times the usual codes (run `ef230d94`) had 55 faults come up on the road: each called its car within
      a minute, and no car left with one. The full days under this rule are the last rows of `scores.jsonl`, from run
      `6bdcfd87` on.
@@ -318,10 +318,11 @@ When information is missing:
      technician at the charging post; a service bay only for hands-on work) two service bays hold about 470 cars. If every
      fault took a bay, about 260. If every code did, messages too, under 200 (`bays_alone.c`, 20,000 days a size). It also
      keeps rule 15: about 1.9 bay visits a day for faults on 116 cars, against 4.0 if every fault took a bay.
-     **Who waits for the bay and who charges first matters as much.** At 450 cars 4.5 in 100 waits for a bay pass 30 minutes
-     (the mark is 5). If one repair in ten is a battery or power fault, which is an assumption, and may not charge first
-     (step 4), it is 5.0: then 450 cars are as many as two bays carry. If every car whose fault needs a bay waited there for
-     its repair, it would be 10.8, and two bays would hold about 310 cars (`sweeps/bays_alone.txt`; the wait for the bay, not
+     **Who waits for the bay and who charges first matters as much.** At 400 cars 3.3 in 100 waits for a bay pass 30 minutes
+     and at 450 cars 4.5 (the mark is 5). If one repair in ten is a battery or power fault, which is an assumption, and may not
+     charge first (step 4), it is 5.0 at 450: then that is as many as two bays carry, more than the chargers do under the
+     return percentage. If every car whose fault needs a bay waited there for its repair, it would be 10.8 at 450 cars, and two
+     bays would hold about 310 (`sweeps/bays_alone.txt`; the wait for the bay, not
      the charge after it). On the eight usual full days in the full twin (runs `6bdcfd87`, `3700a6c6`, `231f2e0e`, `076de5b0`,
      and Friday and Saturday of `03fa9600` and `c4933f1b`) 50 of 65 such cars had a bay within 3 minutes of the gate. The
      other 15 charged first, because both bays were taken, and had their bay after 29 to 98 minutes.
@@ -354,17 +355,51 @@ When information is missing:
      88 of these came within 5 minutes of the car's leaving the depot, clean and with 99% battery: the rung asks for the date
      and never for the car's last wash. With the rule on (run `2fd0b888`) there was no such call, 389 calls in all, and the
      cars worked 1,420 hours and not 1,383.
+   - **A CAR COMES HOME FOR A CHARGE BETWEEN 15 AND 20% BATTERY, UNLESS ITS OWNER NAMES ANOTHER PERCENTAGE — Chase,
+     2026-12-31, about 7:50 AM CT.** Asked whether OTTO-Q may call cars home early, at 20% battery at most, before the
+     chargers fill up: *"Recalling between 15 to 20%. Battery is fine with me. Although, ultimately it will be up to the
+     vehicle owner when they want their vehicle to return and it can theoretically return anytime for error, messages, or
+     dirt or other fault associated with the vehicle itself. But for now we can have that as a standing rule for a return
+     percentage."* It takes the place of "near 10%", for the simulation and for the live twin.
+       1. **The owner's own percentage comes first,** over the standing rule or under it. The owner's cars then come home at
+          exactly that battery. An owner may name a second one, from which its cars may come early. No owner has named one yet.
+       2. **At 15% the car is called at once,** whatever the chargers do. The build track reads the rule strictly: no car works
+          on under 15%. Whether a car at 15% may work on until its charger is about to open is asked, not answered.
+       3. **From 20% down OTTO-Q may pick the minute,** to spare the car a wait: with the planner before a rush for the chargers,
+          and with the engine's simple rule while a charger stands open for it, the emptiest car first, whoever owns it. Over
+          20% a charge alone brings no car home, but for the next point.
+       4. **The way home comes before both** (proposed). A car that is far out, or a small battery in hard cold, is called
+          earlier, so that it reaches the gate with the reserve that it has to keep, 10%. In the lab that is 19 of 100 calls
+          for a charge alone in January, 1 of 1,000 in July and none in mild weather.
+       5. **A fault or dirt brings a car home at any battery,** and so does lost contact (proposed). Other work that is due waits
+          for a visit, as the table below says. "Error, messages" is read as error messages, which are faults. The car charges
+          on that visit too. That charge is a top-off, and every table counts it apart from a return for a charge (Chase,
+          2026-12-29).
+     **What it costs (fast model, `sweeps/all_weeks.json`):** one depot holds 375 cars in a mild week (664 of 672 Saturdays
+     pass, the weakest day), 375 in July (664 Saturdays) and 125 in January (643 Fridays, the weakest day there). 400 cars pass
+     on 626 of the 672 mild Saturdays, 93 in 100, and the mark is 95. "Near 10%, and early at 20% at most" held 450, 400 and
+     125. Five points of battery leave less room to pick the minute (40 minutes to 2 hours of a mild day in the lab, 14 to 27
+     minutes in the live twin's January), and a car that comes home fuller comes home more often.
+     **What the early calls are worth, in a mild week:** never early, 200 cars. The engine's simple rule, early while a charger
+     stands open, 250 (275 in July, 125 in January: `sweeps/simple.json`). The planner, which sees the rush before it comes,
+     375. The planner, with a car at 15% that may work on until its charger is about to open, 425 (`sweeps/limit.json`).
+     **The live engine does something else (read 2026-12-31):** it calls a car at its own reserve plus a margin, which is 45%
+     for 100 of the twin's cars and 40% for 16, and 50 and 45% in a demo. In the newest demo (run `50ff39ea`) that rung called
+     272 times, at 49.2% on average. In the night waves it calls any car with less battery than it needs to leave, 80%. Draft
+     `0897` writes this rule, its switch off: the owner's percentages in the owner's contract, the two numbers of the standing
+     rule as dials, one function that every reader asks. The twin's cars keep a reserve of their own of 15 or 20%, and the rule
+     governs only when that is 10: `TO_PRODUCTION.md` in the lab folder has the step.
    - **EVERY SIMILAR NEED, READ AGAINST THE SAME TWO RULES — 2026-12-30,** because Chase added: *"anything similar needs to be
      re-analyzed and confirmed as well. This goes for simulation and actual otto-twin testing."* "Chase" marks his own
      words. **"Proposed" marks a line that he has not confirmed: say so whenever you build on it.** The last column is the
-     live engine as read on 2026-12-30.
+     live engine as read on 2026-12-30, and for the low battery on 2026-12-31.
 
      | What OTTO-Q knows | What the car does | Whose word | The live engine today |
      |---|---|---|---|
      | A fault that stops the car (step 1 above) | Safe stop, towed or sent home empty, first for a service bay | Proposed | Called at once, drives home by itself |
      | Any other fault | Home now, out again only when cleared | Chase | A major one at once, small ones at the third |
      | A fault in the battery or the power system, or a code that nobody has sorted | Home now, and on no charger before its repair | Proposed | A car that broke down in the depot is repaired first (`0557`). One with only a warning code, or with a fault from before the run, may charge first |
-     | A message, not a fault | No trip. Its work on the next visit | Proposed | Counted like a fault |
+     | A message, not a fault | No trip. Its work on the next visit | Proposed. Whether "messages" in his words of 2026-12-31 means these too is open | Counted like a fault |
      | It had a collision | Stops. Looked over and repaired before it works again. If its battery may be damaged, it stands 50 feet from buildings and other cars on all sides, or with a barrier of earth, steel, concrete or solid masonry around it, until it is checked | Proposed | No look, no repair |
      | A rider reports a dirty car | Home now | Chase | The same |
      | The cabin camera shows a mess | Home now. Light litter waits for the next visit | Chase; the line between the two is proposed | Counted, calls nobody |
@@ -374,7 +409,7 @@ When information is missing:
      | Worn tires or brakes | Done on the visit that finds them. No car leaves with them | Proposed | The same for tires. Brake wear under critical is not held (G556) |
      | A software update | Next visit, before it leaves. A safety recall when the maker says | Proposed | Next visit, before it leaves (0869) |
      | A charge limit from the maker, after a recall | That limit is the car's full charge, and it leaves with it. The depot keeps the maker's other words too: where the car charges and stands | Proposed | Kept as the owner's limit, car by car (`0539`, `0605`). No limit goes by model |
-     | Low battery | Works until it is near 10%. Earlier, at 20% at most, only before the chargers fill up | Near 10%: Chase. Earlier: **asked, not answered** | Called at 40 to 45% |
+     | Low battery | Home between 15 and 20%: at 15% at once, from 20% down before a rush for the chargers (planner) or while a charger stands open (simple rule). The owner's own percentage comes first | Chase. That no car works on under 15%, and that the way home may call it earlier, are our reading | Called at 40 to 50% |
      | No contact with the car | No new rider. Home if the contact stays away | Proposed | Called after 3 silent ticks (1.5 minutes at a 30-second tick) |
      | A lost item, data to unload, a light tidy, an inspection | Next visit | Proposed | The same |
 

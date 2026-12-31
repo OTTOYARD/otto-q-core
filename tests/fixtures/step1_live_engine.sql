@@ -1,5 +1,5 @@
--- What 0871-0896 are applied to in tests/test_step1_drafts_sql.py. Written by a program from the engine's catalog, 2026-12-31.
---   1. stand-ins of the tables that the 26 files write to or refer to: the real columns, no triggers, no rules, enums and map types as text
+-- What 0871-0897 are applied to in tests/test_step1_drafts_sql.py. Written by a program from the engine's catalog, 2026-12-31.
+--   1. stand-ins of the tables that the 27 files write to or refer to: the real columns, no triggers, no rules, enums and map types as text
 --   2. the rows of four small tables that the files read when they are applied
 --   3. the live texts of the functions that the files change, and of the few that their new functions call
 -- The texts are proved by the files themselves: each checks the md5 of every body before it changes it.
@@ -658,6 +658,50 @@ CREATE TABLE public.ottoq_rules (
   external_references jsonb DEFAULT '{}'::jsonb,
   PRIMARY KEY (rule_id)
 );
+CREATE TABLE public.ottoq_fleet_operator_slas (
+  sla_id uuid DEFAULT gen_random_uuid(),
+  fleet_operator_id uuid,
+  contract_reference text,
+  effective_from timestamp with time zone DEFAULT now(),
+  effective_until timestamp with time zone,
+  status text DEFAULT 'active'::text,
+  version integer DEFAULT 1,
+  min_soc_at_deployment_pct numeric,
+  preferred_soc_at_deployment_pct numeric,
+  max_charge_target_pct numeric,
+  min_charge_target_pct numeric,
+  max_visit_duration_minutes integer,
+  max_queue_wait_minutes integer,
+  expected_visit_duration_minutes integer,
+  max_concurrent_vehicles_at_depot integer,
+  max_queue_depth integer,
+  max_overnight_stage_count integer,
+  required_services_before_deploy text[],
+  blocked_services text[],
+  oem_acceptance_required boolean DEFAULT true,
+  oem_acceptance_timeout_seconds integer DEFAULT 180,
+  oem_acceptance_on_timeout text DEFAULT 'auto_accept'::text,
+  oem_webhook_callback_url text,
+  oem_acceptance_mode text DEFAULT 'oem_webhook_final_only'::text,
+  maintenance_window_start time without time zone,
+  maintenance_window_end time without time zone,
+  allow_maintenance_during_peak boolean DEFAULT false,
+  reporting_email text,
+  reporting_webhook text,
+  reporting_frequency text DEFAULT 'per_visit'::text,
+  reports_must_be_signed boolean DEFAULT true,
+  audit_retention_days integer DEFAULT 2555,
+  pii_redaction_required boolean DEFAULT false,
+  penalty_schedule jsonb DEFAULT '{}'::jsonb,
+  notes text,
+  signed_by_oem text,
+  signed_by_depot text,
+  signed_at timestamp with time zone,
+  created_at timestamp with time zone DEFAULT now(),
+  updated_at timestamp with time zone DEFAULT now(),
+  return_reserve_soc_pct numeric,
+  PRIMARY KEY (sla_id)
+);
 -- the files' ON CONFLICT and the engine's one-active-row rules are not needed here
 
 INSERT INTO public.ottoq_dtc_catalog SELECT * FROM jsonb_populate_record(NULL::public.ottoq_dtc_catalog, $row${"category": "sensor", "description": "SOC reading variance above normal (sensor drift suspected)", "dtc_code": "AV-SN010", "introduced_in": "20260613_a4_3", "severity": "moderate", "title": "Battery sensor noisy"}$row$::jsonb);
@@ -809,6 +853,25 @@ AS $function$
      WHERE s.vehicle_id = p_vehicle_id AND s.kind = 'new' AND s.state = 'in_wall'
        AND s.wall_stall_id IS DISTINCT FROM p_stall_id
        AND public.ottoq_tire_replacement_due(p.tire_tread_mm))
+$function$;
+
+CREATE OR REPLACE FUNCTION public.ottoq_effective_reserve_soc(p_vehicle_id uuid, p_as_of timestamp with time zone)
+ RETURNS numeric
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'twin', 'ottoq', 'public', 'extensions'
+AS $function$
+  SELECT GREATEST(
+    COALESCE(
+      (SELECT s.return_reserve_soc_pct FROM ottoq_fleet_operator_slas s
+        WHERE s.fleet_operator_id = v.fleet_operator_id AND s.status='active'
+          AND s.effective_from <= p_as_of
+          AND (s.effective_until IS NULL OR s.effective_until > p_as_of)
+        ORDER BY s.version DESC LIMIT 1),
+      v.min_soc_threshold, 20),
+    COALESCE(v.min_soc_threshold, 20)
+  )
+  FROM vehicles v WHERE v.id = p_vehicle_id;
 $function$;
 
 CREATE OR REPLACE FUNCTION ottoq.ottoq_add_fault_repair(p_sim_run_id uuid, p_depot_id uuid, p_vehicle_id uuid, p_clock timestamp with time zone)
@@ -9046,6 +9109,155 @@ BEGIN
   UPDATE stalls SET status = 'available', current_vehicle_id = NULL, reserved_by = NULL, reserved_at = NULL, reservation_expires_at = NULL
    WHERE depot_id = p_depot_id;
   RETURN;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.ottoq_recall_threshold_soc(p_vehicle_id uuid, p_sim_run_id uuid, p_clock timestamp with time zone)
+ RETURNS numeric
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'extensions'
+AS $function$
+  /* 0627: the battery at which the kernel's own recall decision turns a working car home on its reserve rung, as the
+     run's recall implementation reads it (ottoq_evaluate_return_need): the car's reserve (ottoq_effective_reserve_soc,
+     its operator's contract or its own floor) plus the run's reserve_margin_pct. NULL when the run's implementation has
+     no such rung or decides no recall (retired), so a caller falls back to the reserve the depot's returns show.
+     Read-only. */
+  SELECT CASE WHEN i.status <> 'retired' AND i.implementation IN ('naive_threshold_v1', 'interval_scheduled_v1')
+              THEN public.ottoq_effective_reserve_soc(p_vehicle_id, p_clock)
+                   + COALESCE(public.ottoq_policy_get(p_sim_run_id, 'reserve_margin_pct', 15), 15) END
+    FROM public.ottoq_recall_implementations i
+   WHERE i.impl_id = COALESCE(public.ottoq_policy_get(p_sim_run_id, 'recall_implementation_id', 1), 1)::int
+$function$;
+
+CREATE OR REPLACE FUNCTION public.ottoq_hw_vehicle_status(p_vehicle_id uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'twin', 'ottoq', 'public', 'extensions'
+AS $function$
+DECLARE
+  v_veh     vehicles%ROWTYPE;
+  v_run     uuid;
+  v_pkt     RECORD;
+  v_pending int;
+  v_disp    RECORD;
+  v_margin  numeric;
+BEGIN
+  SELECT * INTO v_veh FROM vehicles WHERE id = p_vehicle_id;
+  IF NOT FOUND THEN RETURN jsonb_build_object('ok', false, 'error', 'vehicle_not_found'); END IF;
+
+  SELECT sim_run_id INTO v_run FROM ottoq_sim_runs
+   WHERE depot_id = v_veh.home_depot_id AND status = 'running' AND run_by = 'production_live'
+   ORDER BY started_at DESC LIMIT 1;
+
+  SELECT tp.packet_at, tp.soc_pct, tp.vehicle_state, tp.data_source
+    INTO v_pkt
+    FROM ottoq_telemetry_packets tp
+   WHERE tp.vehicle_id = p_vehicle_id
+   ORDER BY tp.packet_at DESC LIMIT 1;
+
+  SELECT count(*) INTO v_pending FROM ottoq_vehicle_commands
+   WHERE vehicle_id = p_vehicle_id AND status = 'issued';
+
+  SELECT d.dispatch_id, d.status, d.dispatched_at, d.return_trigger
+    INTO v_disp
+    FROM ottoq_vehicle_dispatches d
+   WHERE d.vehicle_id = p_vehicle_id AND d.status IN ('active','returning')
+   ORDER BY d.dispatched_at DESC LIMIT 1;
+
+  v_margin := ottoq_policy_get(NULL, 'reserve_margin_pct', 15);
+
+  RETURN jsonb_build_object(
+    'ok', true,
+    'vehicle_id', p_vehicle_id,
+    'display_name', v_veh.display_name,
+    'make', v_veh.make, 'model', v_veh.model,
+    'is_hardware', COALESCE((v_veh.config->>'hardware')::boolean, false),
+    'current_soc', v_veh.current_soc,
+    'current_state', v_veh.current_state::text,
+    'target_soc', v_veh.target_soc,
+    'threshold_pct', v_veh.min_soc_threshold,
+    'effective_reserve_pct', ottoq_effective_reserve_soc(p_vehicle_id, now()),
+    'reserve_margin_pct', v_margin,
+    'effective_recall_pct', ottoq_effective_reserve_soc(p_vehicle_id, now()) + v_margin,
+    'live_run_armed', v_run IS NOT NULL,
+    'live_run_id', v_run,
+    'pending_commands', v_pending,
+    'queue', public.ottoq_vehicle_queue_position(p_vehicle_id, v_run),
+    'dispatch_status', v_disp.status,
+    'dispatch_since', v_disp.dispatched_at,
+    'return_trigger', v_disp.return_trigger,
+    'last_packet_at', v_pkt.packet_at,
+    'last_packet_age_s', CASE WHEN v_pkt.packet_at IS NULL THEN NULL
+                              ELSE EXTRACT(EPOCH FROM (now() - v_pkt.packet_at))::int END,
+    'last_packet_source', v_pkt.data_source,
+    'bridge_live', v_pkt.packet_at IS NOT NULL
+                   AND v_pkt.packet_at > now() - interval '90 seconds'
+                   AND v_pkt.data_source = 'production');
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.ottoq_hw_set_return_threshold(p_vehicle_id uuid, p_threshold integer, p_actor text DEFAULT 'cockpit'::text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'twin', 'ottoq', 'public', 'extensions'
+AS $function$
+DECLARE
+  v_veh    vehicles%ROWTYPE;
+  v_margin numeric;
+  v_sla    numeric;
+  v_prev   int;
+BEGIN
+  SELECT * INTO v_veh FROM vehicles WHERE id = p_vehicle_id;
+  IF NOT FOUND THEN
+    RETURN jsonb_build_object('ok', false, 'error', 'vehicle_not_found');
+  END IF;
+
+  IF p_threshold IS NULL OR p_threshold < 5 OR p_threshold > 95 THEN
+    RETURN jsonb_build_object('ok', false, 'error', 'threshold must be between 5 and 95');
+  END IF;
+  IF p_threshold >= COALESCE(v_veh.target_soc, 100) THEN
+    RETURN jsonb_build_object('ok', false, 'error', 'threshold must be below target_soc',
+                              'target_soc', v_veh.target_soc);
+  END IF;
+
+  v_prev := v_veh.min_soc_threshold;
+  UPDATE vehicles SET min_soc_threshold = p_threshold, updated_at = now()
+   WHERE id = p_vehicle_id;
+
+  v_margin := ottoq_policy_get(NULL, 'reserve_margin_pct', 15);
+
+  -- Surface the SLA when one is in force, so the operator can see that the fleet
+  -- floor is what will actually bind rather than wondering why their number did
+  -- not take effect.
+  SELECT s.return_reserve_soc_pct INTO v_sla
+    FROM ottoq_fleet_operator_slas s
+   WHERE s.fleet_operator_id = v_veh.fleet_operator_id AND s.status = 'active'
+     AND s.effective_from <= now()
+     AND (s.effective_until IS NULL OR s.effective_until > now())
+   ORDER BY s.version DESC LIMIT 1;
+
+  BEGIN
+    PERFORM ottoq_record_event(
+      p_actor_type := 'operator', p_actor_id := p_actor,
+      p_event_type := 'vehicle.reserve_changed', p_entity_type := 'vehicle',
+      p_entity_id := p_vehicle_id, p_depot_id := v_veh.home_depot_id,
+      p_payload := jsonb_build_object('from', v_prev, 'to', p_threshold),
+      p_severity := 'info', p_ingest_source := 'production', p_data_source := 'production');
+  EXCEPTION WHEN OTHERS THEN NULL;
+  END;
+
+  RETURN jsonb_build_object(
+    'ok', true,
+    'vehicle', v_veh.display_name,
+    'threshold_pct', p_threshold,
+    'previous_pct', v_prev,
+    'effective_reserve_pct', ottoq_effective_reserve_soc(p_vehicle_id, now()),
+    'reserve_margin_pct', v_margin,
+    'effective_recall_pct', ottoq_effective_reserve_soc(p_vehicle_id, now()) + v_margin,
+    'fleet_sla_reserve_pct', v_sla);
 END;
 $function$;
 

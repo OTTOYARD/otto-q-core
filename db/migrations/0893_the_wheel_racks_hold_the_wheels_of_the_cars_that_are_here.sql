@@ -43,7 +43,7 @@
 -- §5 CLASSIFICATION. forces_recert FALSE and forces_dial_restart FALSE: at 0 every new branch is the old one. Who sets
 --   the switch certifies with it.
 --
--- ROLLBACK (none of the files 0871 to 0896 has to be undone before it; a newer one may, see db/migrations/README.md):
+-- ROLLBACK (none of the files 0871 to 0897 has to be undone before it; a newer one may, see db/migrations/README.md):
 --   EXECUTE each `definition` in ottoq_schema_snapshots WHERE label = '0893_pre'; DROP FUNCTION
 --   public.ottoq_wheel_racks_tick(uuid,timestamptz); DELETE FROM public.ottoq_run_scope_registry WHERE table_name IN
 --   ('ottoq_wheel_set_moves'); DROP TABLE public.ottoq_wheel_set_moves; DELETE FROM public.ottoq_policy_params WHERE

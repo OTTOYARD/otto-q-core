@@ -52,7 +52,7 @@
 -- §5 CLASSIFICATION. forces_recert FALSE and forces_dial_restart FALSE: no function changes, and the shield does not ask
 --   a draft. Who sets the line to active certifies with it.
 --
--- ROLLBACK (none of the files 0871 to 0896 has to be undone before it; a newer one may, see db/migrations/README.md):
+-- ROLLBACK (none of the files 0871 to 0897 has to be undone before it; a newer one may, see db/migrations/README.md):
 --   DELETE FROM public.ottoq_rules WHERE rule_code = 'HW.008.no_open_fault_on_the_road' (set it to archived instead when
 --   it has been asked, its evaluations name it); DROP FUNCTION
 --   public.ottoq_eval_hw_008_no_open_fault_on_the_road(text,uuid,jsonb,jsonb); DELETE FROM public.ottoq_cert_lineage

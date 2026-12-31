@@ -6,8 +6,11 @@ tests: `recall/test_recall.py` (all passing).
 > **2026-12-30: the ladder described here is behind the rule base.** CLAUDE.md rule 9 says since that evening that any
 > open fault calls its car home (the ladder waits for a third small code), that a scheduled wash calls no car (rung 7
 > does, and so does the wash day in the night waves), and that a confirmed mess or dirty sensors call it however busy the
-> depot is. The lab plays it that way (`lab/research/p4_max_throughput`, rules 11). The live ladder,
-> `recall_decision.py` and its parity test change together, when the engine does. Until then this page says what runs.
+> depot is. **Since 2026-12-31 it also says when a car comes home for a charge: between 15 and 20% battery, or at the
+> percentage that its owner names.** Rung 3 calls at the car's own reserve plus a margin, 40 to 50% in the live twin. The
+> lab plays the rule base (`lab/research/p4_max_throughput`, rules 12), and drafts `0871` to `0897` write it for the
+> engine, every switch off. The live ladder, `recall_decision.py` and its parity test change together, when the engine
+> does. Until then this page says what runs.
 
 ## The interface (CLAUDE.md 2.7, verbatim)
 

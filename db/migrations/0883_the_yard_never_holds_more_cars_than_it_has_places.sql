@@ -50,10 +50,10 @@
 -- §5 CLASSIFICATION. forces_recert FALSE and forces_dial_restart FALSE: at 0 every new branch is the old one. Who sets
 --   the switch certifies with it.
 --
--- ROLLBACK, the newest file first: 0894, 0889, 0886 must be undone before this one, in that order (those of them that are
---   applied). They change the same functions or use what this file makes, and a snapshot holds a whole function: put back
---   too early it takes their changes out without a word, and their own rollback then brings this file's half back. Then
---   EXECUTE each `definition` in ottoq_schema_snapshots WHERE label = '0883_pre'; DROP FUNCTION
+-- ROLLBACK, the newest file first: 0897, 0894, 0889, 0886 must be undone before this one, in that order (those of them
+--   that are applied). They change the same functions or use what this file makes, and a snapshot holds a whole function:
+--   put back too early it takes their changes out without a word, and their own rollback then brings this file's half
+--   back. Then EXECUTE each `definition` in ottoq_schema_snapshots WHERE label = '0883_pre'; DROP FUNCTION
 --   public.ottoq_depot_places(uuid), public.ottoq_yard_counts(uuid), public.ottoq_yard_excess(uuid),
 --   public.ottoq_yard_room(uuid); DELETE FROM public.ottoq_policy_params WHERE param_key IN
 --   ('yard_holds_only_its_places', 'yard_swap_stalls'); DELETE FROM public.ottoq_policy_param_catalog WHERE param_key IN

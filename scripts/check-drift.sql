@@ -935,7 +935,8 @@ repo_manifest(version, name, file) AS (
     ('PENDING'::text, '0893_the_wheel_racks_hold_the_wheels_of_the_cars_that_are_here'::text, '0893_the_wheel_racks_hold_the_wheels_of_the_cars_that_are_here.sql'::text),
     ('PENDING'::text, '0894_the_charge_line_is_first_come_first_served'::text, '0894_the_charge_line_is_first_come_first_served.sql'::text),
     ('PENDING'::text, '0895_a_car_with_a_battery_or_power_fault_is_repaired_before_it_charges'::text, '0895_a_car_with_a_battery_or_power_fault_is_repaired_before_it_charges.sql'::text),
-    ('PENDING'::text, '0896_the_rule_that_no_car_goes_out_with_an_open_fault_stands_in_the_register'::text, '0896_the_rule_that_no_car_goes_out_with_an_open_fault_stands_in_the_register.sql'::text)
+    ('PENDING'::text, '0896_the_rule_that_no_car_goes_out_with_an_open_fault_stands_in_the_register'::text, '0896_the_rule_that_no_car_goes_out_with_an_open_fault_stands_in_the_register.sql'::text),
+    ('PENDING'::text, '0897_a_car_comes_home_to_charge_between_15_and_20_percent'::text, '0897_a_car_comes_home_to_charge_between_15_and_20_percent.sql'::text)
 -- <<< END GENERATED MANIFEST
 ),
 

@@ -1,8 +1,8 @@
-"""db/migrations/0871-0896, EXECUTED in order on the live texts of the functions they change.
+"""db/migrations/0871-0897, EXECUTED in order on the live texts of the functions they change.
 
-WHY THIS EXISTS. The 26 files carry the rules that the capacity lab played (lab/research/p4_max_throughput) and the rules of
-2026-12-30 (CLAUDE.md, rule 9: no car works or leaves with an open fault, a scheduled wash waits, a car known to be dirty comes
-home) into the engine, each behind a switch that is off. They change 35 live functions, some of them in several files, so an edit in
+WHY THIS EXISTS. The 27 files carry the rules that the capacity lab played (lab/research/p4_max_throughput) and the rules of
+2026-12-30 and 2026-12-31 (CLAUDE.md, rule 9: no car works or leaves with an open fault, a scheduled wash waits, a car known to be
+dirty comes home, a car comes home for a charge between 15 and 20% battery) into the engine, each behind a switch that is off. They change 38 live functions, some of them in several files, so an edit in
 one file can break the file after it, and a switch that is not off would change the live twin at the apply. Their own self-tests
 need a played run and run at the apply. What can be checked without one is checked here, on a scratch PostgreSQL with
 tests/fixtures/step1_live_engine.sql (stand-in tables with the real columns, and the live bodies, whose md5 the files check):
@@ -10,7 +10,7 @@ tests/fixtures/step1_live_engine.sql (stand-in tables with the real columns, and
   - every switch is 0 and every number has the default that the code names, no agent may write one, and no file leaves a row in
     ottoq_policy_params (even a 0 there changes every run's configuration hash);
   - the snapshots of the files, put back from the last to the first, give the live bodies back; each file's ROLLBACK paragraph says which
-    files must be undone before it, and the paragraphs, carried out from the last file to the first, leave nothing behind. After that all 26 go in again;
+    files must be undone before it, and the paragraphs, carried out from the last file to the first, leave nothing behind. After that all 27 go in again;
   - a new table has row security, gives an anonymous caller nothing and is registered with the runs it belongs to; no new function can
     be called by an anonymous caller;
   - the small new functions do what their headers say: which codes are faults and which need a service bay, how long the work in a bay
@@ -22,7 +22,9 @@ tests/fixtures/step1_live_engine.sql (stand-in tables with the real columns, and
     with a code that nobody has sorted, carries a mark that the engine's test for a broken-down car knows. The mark goes in the step that ends the repair, whatever
     the switches say. The draft rule HW.007 reads the faults and not the mark, and refuses such a car a charging post and nothing else;
   - 0896, Chase's rule of 2026-12-30 in the register: the draft rule HW.008 refuses to send out a car with an open fault, lets a plain message pass, says
-    nothing while the switch of 0872 is off, and reads that switch from the depot's own row when no run is live.
+    nothing while the switch of 0872 is off, and reads that switch from the depot's own row when no run is live;
+  - 0897, Chase's return percentage of 2026-12-31: which battery calls a car home (its owner's exactly, else the standing rule, and never under the car's own reserve),
+    which percentages an owner may not name, that nothing answers while it is off, and how many chargers stand open for one more car.
 It SKIPS where no scratch PostgreSQL is reachable.
 """
 import glob
@@ -40,7 +42,7 @@ import test_agent_charge_order_sql as base  # noqa: E402  (the connection and th
 
 ROOT = base.ROOT
 STUB = os.path.join(ROOT, "tests", "fixtures", "step1_live_engine.sql")
-FILES = [f for f in sorted(glob.glob(os.path.join(ROOT, "db", "migrations", "08[789][0-9]_*.sql"))) if 871 <= int(os.path.basename(f)[:4]) <= 896]
+FILES = [f for f in sorted(glob.glob(os.path.join(ROOT, "db", "migrations", "08[789][0-9]_*.sql"))) if 871 <= int(os.path.basename(f)[:4]) <= 897]
 SWITCHES = """waits_timed_from_the_gate no_car_works_with_an_open_fault collision_gets_its_repair scheduled_wash_waits_for_a_visit twin_no_random_urgency
  dispatch_counts_only_cars_out service_bay_stay_by_work rider_flag_own_work arch_sensor_clean_is_certain parking_matches_the_yard lost_message_is_no_call
  yard_holds_only_its_places sensor_clean_every_visit recall_sensor_due_at_once wash_by_car_clock triage_no_calibration_by_draw upkeep_by_timetable
@@ -48,7 +50,7 @@ SWITCHES = """waits_timed_from_the_gate no_car_works_with_an_open_fault collisio
 NUMBERS = {"camera_flag_daily_pct": 0, "service_bay_changeover_min": 3, "yard_swap_stalls": 6, "call_plan_soc_pct": 8.5, "call_plan_floor_pct": 5, "call_plan_delay_min": 90, "call_plan_early_min": 15,
            "call_plan_change_before_min": 2, "call_plan_change_after_min": 3, "call_plan_burn_kw": 6.5, "call_plan_speed_kmh": 16.8, "call_plan_standby_kw": 0.5, "call_plan_ahead_h": 0,
            "call_plan_ahead_spare_posts": 3, "call_plan_ahead_slack_min": 60, "call_plan_ahead_max_pct": 20, "call_plan_sensor_from": 0, "wash_by_car_clock_ratio": 0.83, "wash_by_car_clock_line_max": 9,
-           "service_step_batch": 40, "wheel_set_roll_min": 10}
+           "service_step_batch": 40, "wheel_set_roll_min": 10, "return_latest_pct": 0, "return_earliest_pct": 0}
 DEPOT, RUN, CAR, CAR2, OLD_RUN = (str(uuid.uuid5(uuid.NAMESPACE_DNS, f"0871-{n}")) for n in ("depot", "run", "car", "car 2", "old run"))
 BODIES = """SELECT p.oid::regprocedure::text AS k, md5(p.prosrc) AS m FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname IN ('public', 'ottoq', 'twin')"""
 # all that a file can leave behind: functions with their rights, tables with their columns, constraints, triggers, and the rows of the four tables that describe the engine
@@ -82,7 +84,7 @@ def _apply(d, path):
 
 @pytest.fixture(scope="module")
 def built():
-    """The stand-in engine with the 26 files on it; what each apply and each second apply said; the bodies before."""
+    """The stand-in engine with the 27 files on it; what each apply and each second apply said; the bodies before."""
     name = f"ottoq_s1t_{os.getpid()}_{uuid.uuid4().hex[:6]}"
     _admin(f"CREATE DATABASE {name} TEMPLATE template0")
     d = base.Db(name)
@@ -126,7 +128,7 @@ def _dial(d, key, value):
 
 def test_the_files_apply_in_order_and_a_second_apply_is_refused(built):
     said = built[2]
-    assert len(FILES) == 26
+    assert len(FILES) == 27
     for f in FILES:
         num = os.path.basename(f)[:4]
         assert num in said, f"{num} was not reached"
@@ -179,10 +181,10 @@ def test_the_snapshots_give_the_live_bodies_back(built, db):
     before = built[1]
     now = db.json("SELECT jsonb_object_agg(k, m) FROM (" + BODIES + ") x")
     changed = [k for k in before if now[k] != before[k]]
-    assert len(changed) == 35, sorted(changed)
+    assert len(changed) == 38, sorted(changed)
     db.val("""SET check_function_bodies = off;
               DO $x$ DECLARE r record; BEGIN
-                FOR r IN SELECT definition FROM public.ottoq_schema_snapshots WHERE label ~ '^08(7[1-9]|8[0-9]|9[0-5])_pre$' AND object_kind = 'function' ORDER BY label DESC LOOP EXECUTE r.definition; END LOOP;
+                FOR r IN SELECT definition FROM public.ottoq_schema_snapshots WHERE label ~ '^08(7[1-9]|8[0-9]|9[0-57])_pre$' AND object_kind = 'function' ORDER BY label DESC LOOP EXECUTE r.definition; END LOOP;
               END $x$""")
     back = db.json("SELECT jsonb_object_agg(k, m) FROM (" + BODIES + ") x")
     assert {k: back[k] for k in before} == before
@@ -200,7 +202,7 @@ def _rollback(path):
     m = re.match(r"ROLLBACK, the newest file first: ([\d, ]+) must be undone before this one.*? half back\. Then (.*)\.$", text)
     if m:
         return m.group(1).split(", "), m.group(2).split("; ")
-    m = re.match(r"ROLLBACK \(none of the files 0871 to 0896 has to be undone before it.*?\): (.*)\.$", text)
+    m = re.match(r"ROLLBACK \(none of the files 0871 to 0897 has to be undone before it.*?\): (.*)\.$", text)
     assert m, f"{os.path.basename(path)}: no ROLLBACK paragraph that can be read: {text[:200]}"
     return [], m.group(1).split("; ")
 
@@ -531,3 +533,98 @@ def test_the_words_of_a_report_name_who_saw_it(db):
     w = lambda who, kind: db.val(f"SELECT public.ottoq_flag_in_words({who}, '{kind}')")
     assert w("NULL", "odor") == "Rider-reported odor cleanliness issue"
     assert w("'camera'", "interior") == "The cabin camera showed a mess" and "technician" in w("'technician'", "interior")
+
+
+def test_the_battery_that_calls_a_car_home_for_a_charge(db):
+    """0897, Chase's return percentage of 2026-12-31: the owner's own, else the standing rule, and never under the reserve that the car keeps."""
+    owner = str(uuid.uuid5(uuid.NAMESPACE_DNS, "0871-owner"))
+    db.val(f"UPDATE public.vehicles SET min_soc_threshold = 10, fleet_operator_id = CASE id WHEN '{CAR}' THEN '{owner}'::uuid END")
+    def window(car=CAR, run=f"'{RUN}'", depot=f"'{DEPOT}'"):
+        return db.json(f"SELECT COALESCE((SELECT jsonb_build_array(w.latest_pct, w.earliest_pct, w.set_by) FROM public.ottoq_return_windows({run}, {depot}, '{T}', '{car}') w), 'null')")
+    def contract(own, version=1, status="active", ends=None, starts="2026-01-01", early=None):
+        db.val(f"""INSERT INTO public.ottoq_fleet_operator_slas (fleet_operator_id, version, status, effective_from, effective_until, return_battery_pct, return_early_battery_pct)
+                   VALUES ('{owner}', {version}, '{status}', '{starts}', {f"'{ends}'" if ends else 'NULL'}, {'NULL' if own is None else own}, {'NULL' if early is None else early})""")
+    assert window() is None, "off"
+    _dial(db, "return_earliest_pct", 20)
+    assert window() is None, "the earliest battery alone switches nothing on"
+    _dial(db, "return_latest_pct", 15)
+    assert window() == window(CAR2) == [15, 20, "standing rule"]
+    # the owner names a percentage of its own, over or under the standing rule: that battery and no other, unless the owner also names one from which a car may come early
+    contract(None)
+    assert window() == [15, 20, "standing rule"], "a contract that says nothing"
+    contract(30, version=2)
+    assert window() == [30, 30, "owner"] and window(CAR2) == [15, 20, "standing rule"], "the newest version, for the cars of this owner alone"
+    contract(10, version=3, early=30)
+    assert window() == [10, 30, "owner"]
+    contract(30, version=4, early=30)
+    assert window() == [30, 30, "owner"]
+    contract(10, version=5)
+    assert window() == [10, 10, "owner"], "under the standing rule, and not early either"
+    contract(50, version=6, status="draft"), contract(60, version=7, ends="2027-01-01"), contract(70, version=8, starts="2028-01-01")
+    assert window() == [10, 10, "owner"], "a draft, a contract that ended and one that has not begun do not count"
+    for bad, early in ((4, None), (71, None), (30, 29), (30, 76), (None, 30)):
+        with pytest.raises(Exception, match="return_battery_pct_check"):
+            contract(bad, version=9, early=early)
+    # no car is called later than at the reserve that it keeps for the drive
+    db.val(f"UPDATE public.vehicles SET min_soc_threshold = 12 WHERE id = '{CAR}'")
+    assert window() == [12, 12, "car reserve"]
+    db.val(f"UPDATE public.vehicles SET min_soc_threshold = 20 WHERE id = '{CAR}'")
+    assert window() == [20, 20, "car reserve"]
+    _dial(db, "return_earliest_pct", 0)
+    assert window(CAR2) == [15, 15, "standing rule"], "never early"
+    # all cars of the depot at once, and no car with a driver
+    db.val(f"INSERT INTO public.vehicles (id, home_depot_id, category, current_state) VALUES (gen_random_uuid(), '{DEPOT}', 'human_driven', 'deployed')")
+    assert db.val(f"SELECT count(*) FROM public.ottoq_return_windows('{RUN}', '{DEPOT}', '{T}')") == "2"
+    # outside a run the depot's own row counts, and the car's home depot is the depot
+    assert window(CAR2, run="NULL") is None, "the run's row is not the depot's"
+    db.val(f"INSERT INTO public.ottoq_policy_params (scope_type, scope_id, param_key, param_value) VALUES ('depot', '{DEPOT}', 'return_latest_pct', 15), ('depot', '{DEPOT}', 'return_earliest_pct', 20)")
+    assert window(CAR2, run="NULL") == window(CAR2, run="NULL", depot="NULL") == [15, 20, "standing rule"]
+    # what else names that battery says the same: the forecast of the charging line, for the ladder and for the planner
+    _dial(db, "reserve_margin_pct", 25)
+    said = lambda: [db.json(f"SELECT COALESCE(to_jsonb(public.ottoq_recall_threshold_soc('{CAR2}', '{RUN}', '{T}')), 'null')") for i in (1, 2, 4) if _dial(db, "recall_implementation_id", i) is None]
+    assert said() == [15, None, 15]
+    _dial(db, "return_latest_pct", 0)
+    assert said() == [35, None, None], "off: the reserve and the margin, and no answer for the planner"
+    pages = db.json("SELECT jsonb_agg(p.prosrc) FROM pg_proc p WHERE p.oid IN ('public.ottoq_hw_vehicle_status(uuid)'::regprocedure, 'public.ottoq_hw_set_return_threshold(uuid,integer,text)'::regprocedure)")
+    assert len(pages) == 2 and all(src.count("public.ottoq_return_windows(NULL, NULL, now(), p_vehicle_id)") == 1 for src in pages)
+
+
+def test_a_charger_that_stands_open_for_one_more_car(db):
+    """0897: the ladder calls a car early for a charger that works, is empty and is not needed by a car that comes before it."""
+    spare = lambda: int(db.val(f"SELECT public.ottoq_chargers_to_spare('{RUN}', '{DEPOT}')"))
+    db.val("UPDATE public.vehicles SET current_state = 'deployed'")
+    assert spare() == 0, "no charger"
+    db.val(f"""INSERT INTO public.ottoq_ocpp_chargers (charger_id, station_state) SELECT md5('post ' || g)::uuid, 'Available' FROM generate_series(1, 3) g;
+               INSERT INTO public.stalls (id, depot_id, stall_code, stall_type, stall_kind, status, ocpp_charger_id) SELECT gen_random_uuid(), '{DEPOT}'::uuid, 'C' || g, 'dcfc', 'charging', 'available', md5('post ' || g)::uuid FROM generate_series(1, 3) g
+               UNION ALL SELECT gen_random_uuid(), '{DEPOT}'::uuid, 'P1', 'staging', 'staging', 'available', NULL""")
+    assert spare() == 3, "a parking stall is no charger"
+    for state in ("Faulted", "Unavailable", "Maintenance"):
+        db.val(f"UPDATE public.ottoq_ocpp_chargers SET station_state = '{state}' WHERE charger_id = md5('post 1')::uuid")
+        assert spare() == 2, state
+    db.val("UPDATE public.stalls SET status = 'occupied' WHERE stall_code = 'C2'")
+    assert spare() == 1
+    # a car on a charger that its stall does not show, and one that is kept for a car: that car is counted for itself
+    for state, n in (("Occupied", 0), ("Reserved", 1), ("Available", 1)):
+        db.val(f"UPDATE public.ottoq_ocpp_chargers SET station_state = '{state}' WHERE charger_id = md5('post 3')::uuid")
+        assert spare() == n, state
+    for state in ("en_route_to_depot", "arrived_at_gate"):
+        db.val(f"UPDATE public.vehicles SET current_state = '{state}' WHERE id = '{CAR}'")
+        assert spare() == 0, f"a car that is {state} takes it"
+    # a car that waits inside takes it while its charge is still to do
+    db.val(f"UPDATE public.vehicles SET current_state = 'staged_awaiting_service' WHERE id = '{CAR}'")
+    assert spare() == 1, "it has no charge to do"
+    def visit(status):
+        db.val(f"""DELETE FROM public.ottoq_visit_needs; INSERT INTO public.ottoq_visit_needs (visit_id, visit_key, vehicle_id, sim_run_id, status, created_at, atoms)
+                   VALUES (gen_random_uuid(), 'k', '{CAR}', '{RUN}', 'open', '{T}', '[{{"svc": "charge", "status": "{status}"}}, {{"svc": "exterior_wash", "status": "pending"}}]')""")
+        return spare()
+    assert (visit("pending"), visit("in_progress"), visit("done"), visit("cancelled")) == (0, 0, 1, 1)
+    visit("pending")
+    # a car that cannot come to a charger takes none, and one in a service bay takes it when its work there is done
+    for state, n in (("out_of_service", 1), ("tow_requested", 1), ("offline", 1), ("in_service_bay", 0), ("in_wash_bay", 0), ("staged_awaiting_service", 0)):
+        db.val(f"UPDATE public.vehicles SET current_state = '{state}' WHERE id = '{CAR}'")
+        assert spare() == n, f"a car that is {state} with a charge to do"
+    db.val(f"UPDATE public.vehicles SET current_state = 'en_route_to_depot' WHERE id = '{CAR2}'")
+    assert spare() == -1, "two cars for one charger"
+    # a car on a charging post has its place: it takes no second one
+    db.val(f"UPDATE public.vehicles SET current_stall_id = (SELECT id FROM public.stalls WHERE stall_code = 'C2') WHERE id = '{CAR}'")
+    assert spare() == 0
