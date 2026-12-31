@@ -4,8 +4,9 @@
 --
 --   1. The codes. The twin draws a code from six groups and never from the two that hold the battery, the inverter and low tires. Here these two take the place of
 --      "perception" and "planning": of 100 codes about 28 are the coolant or the inverter, 5 the battery sensor and 20 a low tire.
---   2. The limit. Jaguar's recall of 2026 (NHTSA 26V-067, for the 2020 and 2021 I-PACE, Waymo's among them) asks owners to charge the car to 90% at most until it is
---      repaired. In the engine that is the owner's own charge limit (0539, 0605), set here for every I-PACE as an owner's command would set it.
+--   2. The limit, a what-if. Jaguar's recall of 2026 (NHTSA 26V-067, for the 2020 and 2021 I-PACE, Waymo's among them) asks owners to charge the car to 90% at most until it
+--      has its software update or its repair. The twin's I-PACEs carry the model years 2023 to 2026, so none of them falls under it: a partner's real cars are checked by their
+--      vehicle identification number. In the engine such a limit is the owner's own (0539, 0605), set here for every I-PACE as an owner's command would set it.
 DO $lab_only$ BEGIN IF current_database() !~ '^ottoq_cap_' THEN RAISE EXCEPTION 'LAB ONLY: this file runs on a lab copy (ottoq_cap_...), not on %', current_database(); END IF; END $lab_only$;
 
 SELECT lab.swap(lab.fn('twin', 'ottoq_sim_maybe_spawn_dtc'), $o$WHEN v_pick < 0.28 THEN 'perception'$o$, $n$WHEN v_pick < 0.28 THEN 'powertrain'$n$);

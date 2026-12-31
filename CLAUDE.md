@@ -293,9 +293,13 @@ When information is missing:
        4. **A battery or power fault is repaired before the car charges** (added 2026-12-31, proposed like the others). When
           both service bays are taken, a car with a fault charges first and is repaired after it. With a fault in the
           battery, its coolant or the motor inverter, that would be a charge at up to 350 kW with the fault open. A car that
-          breaks down in the depot has been repaired first since `0557`; a code from the road slips past that rule. Draft
-          `0895` closes the gap, its switch off. Jaguar's recalls of the I-PACE, a car that Waymo runs, say why it matters:
-          a fault inside a battery can overheat it when it is charged above about 85% (the research note, section 5).
+          breaks down in the depot has been repaired first since `0557`; a code from the road slips past that rule, and so
+          does a battery fault that the car had before the run. A code that nobody has sorted counts as one of these until
+          somebody has. Draft `0895` closes the gap, its switch off. Jaguar's recalls of the I-PACE, a car that Waymo runs,
+          say why it matters: faults inside a battery can overheat it, in the cars of 2019 and 2020 above about 85% charge.
+          The maker does not forbid the charge. It limits it, to 75, 80 or 90% by the recall, and lets the car drive on. No
+          charge at all before the repair is our stricter choice, because the depot has a code and not the maker's
+          knowledge of the fault (the research note, section 5).
      **Which code is which, and where each is put right, belongs to the car maker's list.** We have none yet. Until then the
      lab's sorting of the twin's 22 codes stands in: 17 faults and 5 messages (`lab.code_says` in
      `lab/research/p4_max_throughput/p4_codes.sql`). The twin never sends 7 of the 22: four for a low tire, and the three about
@@ -308,16 +312,19 @@ When information is missing:
      meet the pass mark on 642 of 672 Saturdays of a mild week, where 639 pass, and 425 cars on 664
      (`sweeps/all_weeks.json`). July holds 400 and January 125 (`sweeps/seasons.json`). In the full twin a test day of 7 hours
      with 116 cars and 40 times the usual codes (run `ef230d94`) had 55 faults come up on the road: each called its car within
-     a minute, and no car left with one. The full days under this rule stand in `scores.jsonl` as rules 11.
+     a minute, and no car left with one. The full days under this rule are the last rows of `scores.jsonl`, from run
+     `6bdcfd87` on.
      **Where a fault is put right decides more than the call does.** With the lab's sorting (lens cleaned, restart, or a
      technician at the charging post; a service bay only for hands-on work) two service bays hold about 470 cars. If every
-     fault took a bay, about 260. If every code did, messages too, under 200 (`bays_alone.c`, 2,000 days a size). It also
+     fault took a bay, about 260. If every code did, messages too, under 200 (`bays_alone.c`, 20,000 days a size). It also
      keeps rule 15: about 1.9 bay visits a day for faults on 116 cars, against 4.0 if every fault took a bay.
-     **Who waits for the bay and who charges first matters as much.** At 450 cars 4.6 in 100 waits for a bay pass 30 minutes
-     (the mark is 5). If one repair in ten is a battery or power fault and may not charge first (step 4), it is 4.8. If every
-     car whose fault needs a bay waited there for its repair, it would be 11.0, and two bays would hold about 310 cars
-     (`sweeps/bays_alone.txt`). On eight full days in the full twin 50 of 65 such cars had a bay within 3 minutes of the
-     gate. The other 15 charged first, because both bays were taken, and had their bay after 29 to 98 minutes.
+     **Who waits for the bay and who charges first matters as much.** At 450 cars 4.5 in 100 waits for a bay pass 30 minutes
+     (the mark is 5). If one repair in ten is a battery or power fault, which is an assumption, and may not charge first
+     (step 4), it is 5.0: then 450 cars are as many as two bays carry. If every car whose fault needs a bay waited there for
+     its repair, it would be 10.8, and two bays would hold about 310 cars (`sweeps/bays_alone.txt`; the wait for the bay, not
+     the charge after it). On the eight usual full days in the full twin (runs `6bdcfd87`, `3700a6c6`, `231f2e0e`, `076de5b0`,
+     and Friday and Saturday of `03fa9600` and `c4933f1b`) 50 of 65 such cars had a bay within 3 minutes of the gate. The
+     other 15 charged first, because both bays were taken, and had their bay after 29 to 98 minutes.
      **Built in the lab, and written for the live engine as drafts, applied nowhere, every switch off:** `0872` (the call, the
      work, the door), `0873` (a collision), `0895` (step 4), and `0896`, the rule's own line in the engine's register of rules
      (`ottoq_rules`, `HW.008.no_open_fault_on_the_road`, a draft). **The live engine does not do it yet (read 2026-12-30):** it
@@ -344,9 +351,9 @@ When information is missing:
      |---|---|---|---|
      | A fault that stops the car (step 1 above) | Safe stop, towed or sent home empty, first for a service bay | Proposed | Called at once, drives home by itself |
      | Any other fault | Home now, out again only when cleared | Chase | A major one at once, small ones at the third |
-     | A fault in the battery or the power system | Home now, and on no charger before its repair | Proposed | A car that broke down in the depot is repaired first (`0557`). One with only a warning code may charge first |
+     | A fault in the battery or the power system, or a code that nobody has sorted | Home now, and on no charger before its repair | Proposed | A car that broke down in the depot is repaired first (`0557`). One with only a warning code, or with a fault from before the run, may charge first |
      | A message, not a fault | No trip. Its work on the next visit | Proposed | Counted like a fault |
-     | It had a collision | Stops. Looked over and repaired before it works again. If its battery may be damaged, it stands 50 feet from buildings and other cars, or behind a solid wall, until it is checked | Proposed | No look, no repair |
+     | It had a collision | Stops. Looked over and repaired before it works again. If its battery may be damaged, it stands 50 feet from buildings and other cars on all sides, or with a barrier of earth, steel, concrete or solid masonry around it, until it is checked | Proposed | No look, no repair |
      | A rider reports a dirty car | Home now | Chase | The same |
      | The cabin camera shows a mess | Home now. Light litter waits for the next visit | Chase; the line between the two is proposed | Counted, calls nobody |
      | Sensors too dirty to drive well | Home now | Chase; the mark (dirt 0.35) is proposed | Called, but not while the depot is busy |

@@ -1165,7 +1165,7 @@ jobs:
           python3 -m pytest -q tests/test_signing_rotation_sql.py
 
       # 0871-0896, EXECUTED: the capacity lab's rules and the rules of 2026-12-30 as draft files, each behind a switch that is
-      # off. They change 34 live functions, some of them in several files, and their own self-tests need a played run. So
+      # off. They change 35 live functions, some of them in several files, and their own self-tests need a played run. So
       # tests/test_step1_drafts_sql.py applies all of them in order to stand-in tables that hold the live texts of those functions
       # (tests/fixtures/step1_live_engine.sql; each file checks the md5 of every body before it changes it), and proves that a second
       # apply is refused, that every switch is off, that the snapshots give the live texts back, that nothing new is open to an

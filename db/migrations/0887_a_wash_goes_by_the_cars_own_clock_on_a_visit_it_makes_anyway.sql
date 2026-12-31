@@ -140,7 +140,7 @@ BEGIN
   FOR f IN SELECT DISTINCT e.fn FROM _0887_patch e ORDER BY 1 LOOP
     v_def := pg_get_functiondef(to_regprocedure(f.fn));
     FOR p IN SELECT * FROM _0887_patch e WHERE e.fn = f.fn ORDER BY e.seq DESC LOOP v_def := replace(v_def, p.c_new, p.c_old); END LOOP;
-    IF md5(v_def) IS DISTINCT FROM (SELECT s.def_md5 FROM public.ottoq_schema_snapshots s WHERE s.label = '0887_pre' AND s.object_name = f.fn) THEN
+    IF md5(v_def) IS DISTINCT FROM (SELECT s.def_md5 FROM public.ottoq_schema_snapshots s WHERE s.label = '0887_pre' AND s.object_name = f.fn ORDER BY s.snapshot_id DESC LIMIT 1) THEN
       RAISE EXCEPTION '0887 V1: % without its edits is not the function from before', f.fn;
     END IF;
   END LOOP;

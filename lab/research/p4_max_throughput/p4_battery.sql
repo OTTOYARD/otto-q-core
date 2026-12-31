@@ -13,8 +13,11 @@
 --      last such code the mark goes in the same step (lab.codes_done): the engine routes broken-down cars before the next tick's marks, and would repair the car twice.
 --   3. At the gate it goes to a parking stall and into the line for the bay, as a car without a charge to do.
 --
--- What it costs with 450 cars: 4.8 in 100 waits for a bay pass 30 minutes when one repair in ten may not charge first, against 4.6 (bays_alone.c, hold=0.1). If no car with ANY
--- fault might charge before its repair it would be 11.0 in 100, and the mark, 5, would be met with about 310 cars.
+-- What it costs with 450 cars: 5.0 in 100 waits for a bay pass 30 minutes when one repair in ten may not charge first (an assumption), against 4.5 (bays_alone.c, hold=0.1,
+-- 20,000 days). The mark is 5, so 450 cars are then as many as two bays carry. If no car whose fault needs a service bay might charge before its repair it would be 10.8 in 100, and
+-- the mark would be met with about 310 cars. The calculation counts the wait for the bay and not the charge after it.
+--
+-- Not in this file and in 0895: a battery fault from before the run (the lab's start clears those), and a code that nobody has sorted (the lab's list has all 22).
 --
 -- THE TWIN NEVER DRAWS THE THREE CODES (twin.ottoq_sim_maybe_spawn_dtc has no group for them), so no day in the tables changes with this file, and the rules keep their
 -- number, 11. battery_day.sql is a test day on which it draws them.

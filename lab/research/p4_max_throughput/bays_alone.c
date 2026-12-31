@@ -13,7 +13,8 @@
 //            when it is due. rule=1  only while no car anywhere has service-bay work open (rules 4)
 //   first=1  a car that needs a bay and finds one empty at the gate takes it and charges after. first=0  it charges first, as the engine does now
 //   hold=0   the share of the repairs that may not charge first (a battery or power fault: the proposed rule of 2026-12-31). Such a car stands in the line for a bay from the
-//            gate on, and its wait counts from there. hold=1  no car with a fault charges before its repair. The twin never draws a battery or power fault, so 0 is the rules here
+//            gate on, and its wait counts from there. hold=1  no car whose fault needs a service bay charges before its repair. The charge after the repair is not played.
+//            The twin never draws a battery or power fault, so 0 is the rules here
 //   keep=0   this many bays must stay empty beside the job that goes ahead
 //   week=1   each day of the week drives its own hours (Friday and Saturday a quarter more than a Wednesday, p4_week.sql). week=0  every day alike. only=5: only Saturdays counted
 //   change=3 minutes a bay stands empty between two cars. An assumption; the twin gave it no time until rules 8

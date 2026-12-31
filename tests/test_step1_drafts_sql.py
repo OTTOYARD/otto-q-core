@@ -2,7 +2,7 @@
 
 WHY THIS EXISTS. The 26 files carry the rules that the capacity lab played (lab/research/p4_max_throughput) and the rules of
 2026-12-30 (CLAUDE.md, rule 9: no car works or leaves with an open fault, a scheduled wash waits, a car known to be dirty comes
-home) into the engine, each behind a switch that is off. They change 34 live functions, some of them in several files, so an edit in
+home) into the engine, each behind a switch that is off. They change 35 live functions, some of them in several files, so an edit in
 one file can break the file after it, and a switch that is not off would change the live twin at the apply. Their own self-tests
 need a played run and run at the apply. What can be checked without one is checked here, on a scratch PostgreSQL with
 tests/fixtures/step1_live_engine.sql (stand-in tables with the real columns, and the live bodies, whose md5 the files check):
@@ -10,7 +10,7 @@ tests/fixtures/step1_live_engine.sql (stand-in tables with the real columns, and
   - every switch is 0 and every number has the default that the code names, no agent may write one, and no file leaves a row in
     ottoq_policy_params (even a 0 there changes every run's configuration hash);
   - the snapshots of the files, put back from the last to the first, give the live bodies back; each file's ROLLBACK paragraph says which
-    files must be undone before it, and the paragraphs, carried out from the last file to the first, leave nothing behind;
+    files must be undone before it, and the paragraphs, carried out from the last file to the first, leave nothing behind. After that all 26 go in again;
   - a new table has row security, gives an anonymous caller nothing and is registered with the runs it belongs to; no new function can
     be called by an anonymous caller;
   - the small new functions do what their headers say: which codes are faults and which need a service bay, how long the work in a bay
@@ -18,10 +18,11 @@ tests/fixtures/step1_live_engine.sql (stand-in tables with the real columns, and
     two levels;
   - what two independent readers found on 2026-12-31 stays mended: a camera's walkaround closes no code that asks for a technician, the
     retired way to decide a call home is refused while old runs keep their row, the service step never looks at fewer than 40 cars;
-  - 0895, the proposal of the same day: with its switch on, a car with an open battery or power code carries a mark that the engine's test for a broken-down car
-    knows, the mark goes in the step that closes the code, and the draft rule HW.007 refuses it a charging post and nothing else;
-  - 0896, Chase's rule of 2026-12-30 in the register: the draft rule HW.008 refuses to send out a car with an open fault, lets a plain message pass, and
-    says nothing while the switch of 0872 is off.
+  - 0895, the proposal of the same day: with its switch and that of 0872 on, a car with an open battery or power fault, from the road or from before the run, or
+    with a code that nobody has sorted, carries a mark that the engine's test for a broken-down car knows. The mark goes in the step that ends the repair, whatever
+    the switches say. The draft rule HW.007 reads the faults and not the mark, and refuses such a car a charging post and nothing else;
+  - 0896, Chase's rule of 2026-12-30 in the register: the draft rule HW.008 refuses to send out a car with an open fault, lets a plain message pass, says
+    nothing while the switch of 0872 is off, and reads that switch from the depot's own row when no run is live.
 It SKIPS where no scratch PostgreSQL is reachable.
 """
 import glob
@@ -178,7 +179,7 @@ def test_the_snapshots_give_the_live_bodies_back(built, db):
     before = built[1]
     now = db.json("SELECT jsonb_object_agg(k, m) FROM (" + BODIES + ") x")
     changed = [k for k in before if now[k] != before[k]]
-    assert len(changed) == 34, sorted(changed)
+    assert len(changed) == 35, sorted(changed)
     db.val("""SET check_function_bodies = off;
               DO $x$ DECLARE r record; BEGIN
                 FOR r IN SELECT definition FROM public.ottoq_schema_snapshots WHERE label ~ '^08(7[1-9]|8[0-9]|9[0-5])_pre$' AND object_kind = 'function' ORDER BY label DESC LOOP EXECUTE r.definition; END LOOP;
@@ -242,6 +243,13 @@ def test_the_rollback_paragraphs_leave_nothing_behind(built, db):
     left = db.json(WHOLE)
     assert {k: v for k, v in left.items() if whole.get(k) != v} == {}, "changed or left behind"
     assert set(whole) == set(left)
+    # and all of them go in again: a file that was undone must not be refused by the snapshots of its first time
+    for f in FILES:
+        rc, err = _apply(db, f)
+        assert rc == 0, f"{os.path.basename(f)} cannot be applied again after its ROLLBACK: {err}"
+    def no_times(state):
+        return {k: re.sub(r'"\d{4}-\d\d-\d\dT[^"]*"', '"a time"', v) for k, v in state.items()}
+    assert no_times(db.json(WHOLE)) == no_times(built[0].json(WHOLE))
 
 
 def test_new_tables_and_functions_are_closed_to_an_anonymous_caller(built):
@@ -301,35 +309,86 @@ def test_a_camera_does_not_close_a_code_that_asks_for_a_technician(db):
     assert done("arrival_arch", status="done") == [], "a technician's look after the cameras' one closes it"
 
 
-def test_a_car_with_a_battery_or_power_code_is_marked_until_the_code_is_closed(db):
-    def code(c):
-        db.val(f"""INSERT INTO public.ottoq_open_codes (sim_run_id, vehicle_id, code, since, is_fault, severity_rank, service)
-                   SELECT '{RUN}', '{CAR}', r.dtc_code, '{T}', r.is_fault, 2, r.service FROM public.ottoq_dtc_response r WHERE r.dtc_code = '{c}'""")
+def _road_code(d, code, car=CAR):
+    """A code from the road, as the twin would open it: a code that nobody has sorted counts as a fault for the service bay."""
+    d.val(f"""INSERT INTO public.ottoq_open_codes (sim_run_id, vehicle_id, code, since, is_fault, severity_rank, service)
+              SELECT '{RUN}', '{car}', '{code}', '{T}', COALESCE(max(r.is_fault::int), 1) = 1, 2, COALESCE(max(r.service), 'fault_repair') FROM public.ottoq_dtc_response r WHERE r.dtc_code = '{code}'""")
+
+
+def test_a_car_with_a_battery_or_power_code_is_marked_until_its_repair(db):
     def mark():
         n = int(db.val(f"SELECT public.ottoq_mark_repair_before_charge('{RUN}', '{DEPOT}')"))
         return n, db.json(f"SELECT COALESCE(config->'repair_before_charge', 'null') FROM public.vehicles WHERE id = '{CAR}'"), db.val(f"SELECT public.ottoq_vehicle_fault_open(config) FROM public.vehicles WHERE id = '{CAR}'")
+    def marked():
+        return db.val(f"SELECT config ? 'repair_before_charge' FROM public.vehicles WHERE id = '{CAR}'") == "t"
     assert db.json("SELECT jsonb_agg(dtc_code ORDER BY dtc_code) FROM public.ottoq_dtc_response WHERE no_charge_before_repair") == ["AV-PT001", "AV-PT010", "AV-SN010"]
     _dial(db, "no_car_works_with_an_open_fault", 1)
-    code("AV-PT001")
+    _road_code(db, "AV-PT001")
     assert mark() == (0, None, "f"), "with the switch at 0 nobody is marked"
     db.val(f"""UPDATE public.vehicles SET config = COALESCE(config, '{{}}') || '{{"repair_before_charge": {{"codes": ["AV-PT001"]}}}}' WHERE id = '{CAR}'""")
     assert mark() == (1, None, "f"), "and a mark that is left over goes"
     _dial(db, "repair_before_charge", 1)
-    code("AV-H0010")                              # worn brake pads: a repair, but one that a charge does not make worse
+    _road_code(db, "AV-H0010")                    # worn brake pads: a repair, but one that a charge does not make worse
     assert mark() == (1, {"codes": ["AV-PT001"], "since": "2027-01-16T04:00:00Z"}, "t")
     assert mark()[0] == 0, "a mark that is right is not written again"
+    # without the switch of 0872 nobody closes a code by name, so a car with a mark would be repaired again and again and never charged
+    _dial(db, "no_car_works_with_an_open_fault", 0)
+    assert mark() == (1, None, "f"), "both switches are needed"
+    _dial(db, "no_car_works_with_an_open_fault", 1)
+    assert mark()[0] == 1
     # a clean closes no battery code; the repair closes it, and the mark goes in the same step: the routing of broken-down cars runs before the next marks
     db.val(f"SELECT public.ottoq_codes_done('{RUN}', '{CAR}', 'sensor_clean', '{T}')")
-    assert db.val(f"SELECT config ? 'repair_before_charge' FROM public.vehicles WHERE id = '{CAR}'") == "t"
+    assert marked()
     db.val(f"SELECT public.ottoq_codes_done('{RUN}', '{CAR}', 'fault_repair', '{T}')")
-    assert db.val(f"SELECT config ? 'repair_before_charge' FROM public.vehicles WHERE id = '{CAR}'") == "f"
+    assert not marked() and mark()[0] == 0
+    # whatever the switches say
+    for a, b in ((0, 1), (1, 0), (0, 0)):
+        _dial(db, "no_car_works_with_an_open_fault", a), _dial(db, "repair_before_charge", b)
+        db.val(f"""UPDATE public.vehicles SET config = config || '{{"repair_before_charge": {{"codes": ["AV-PT001"]}}}}' WHERE id = '{CAR}'""")
+        db.val(f"SELECT public.ottoq_codes_done('{RUN}', '{CAR}', 'fault_repair', '{T}')")
+        assert not marked(), (a, b)
 
 
-def test_the_draft_rule_refuses_a_marked_car_a_charging_post_and_nothing_else(db):
+def test_a_battery_fault_from_before_the_run_and_a_code_that_nobody_sorted_go_before_the_charge_too(db):
+    _dial(db, "no_car_works_with_an_open_fault", 1), _dial(db, "repair_before_charge", 1)
+    def codes():
+        db.val(f"SELECT public.ottoq_mark_repair_before_charge('{RUN}', '{DEPOT}')")
+        return db.json(f"SELECT jsonb_object_agg(CASE id WHEN '{CAR}' THEN 'car' ELSE 'car 2' END, config#>'{{repair_before_charge,codes}}') FROM public.vehicles")
+    def record(faults, worst=1):
+        db.val(f"UPDATE public.vehicle_need_profile SET open_fault_codes = '{faults}', worst_fault_severity = {worst} WHERE vehicle_id = '{CAR}'")
+    record("{}", 99)
+    assert codes() == {"car": None, "car 2": None}
+    record("{P0AA6,U0100}")                       # what the start of a run gives 2 cars in 1,000 (0847): lost insulation in the high-voltage battery, and a silent control unit
+    assert codes() == {"car": ["P0AA6", "U0100"], "car 2": None}
+    record("{AV-H0010,AV-W0010}")                 # sorted, and not one of the three
+    assert codes()["car"] is None
+    record("{AV-W0010,AV-SN010}")
+    assert codes()["car"] == ["AV-SN010"]
+    record("{}", 2)                               # the record says how bad it is and not what it is
+    assert codes()["car"] == ["not listed"]
+    record("{}", 99)
+    _road_code(db, "XX-NEW01")
+    assert codes()["car"] == ["XX-NEW01"], "a code from the road that is in no list"
+    db.val("DELETE FROM public.ottoq_open_codes")
+    db.val(f"INSERT INTO public.ottoq_vehicle_wear (sim_run_id, vehicle_id, open_dtc_count) VALUES ('{RUN}', '{CAR}', 1)")
+    assert codes()["car"] == ["not listed"], "the ledger counts a fault that nobody listed"
+    _road_code(db, "AV-S0010")                    # a restart at the charging post closes it
+    assert codes()["car"] is None, "the fault that the ledger counts is listed now, and no repair in the bay goes with it"
+
+
+def test_a_new_run_starts_without_the_mark(built):
+    # the function needs a whole depot to run; the self-test of 0895 plays it. Here: both of its branches take the mark off with the record of a breakdown
+    body = built[0].json("SELECT to_jsonb(prosrc) FROM pg_proc WHERE oid = 'twin.ottoq_sim_seed_fleet(uuid,bigint,integer,timestamptz)'::regprocedure")
+    assert body.count("- 'exception' - 'repair_before_charge' - 'draining_item'") == 2 and body.count("- 'exception'") == 2
+
+
+def test_the_draft_rule_refuses_a_car_with_a_battery_fault_a_charging_post_and_nothing_else(db):
     post, bay = (str(uuid.uuid5(uuid.NAMESPACE_DNS, n)) for n in ("post", "bay"))
     db.val(f"INSERT INTO public.stalls (id, depot_id, stall_code, stall_type) VALUES ('{post}', '{DEPOT}', 'C1', 'dcfc'), ('{bay}', '{DEPOT}', 'S1', 'service_bay')")
-    db.val(f"""UPDATE public.vehicles SET config = '{{"repair_before_charge": {{"codes": ["AV-PT010"]}}}}' WHERE id = '{CAR}'""")
-    db.val(f"""UPDATE public.vehicles SET config = '{{}}' WHERE id = '{CAR2}'""")
+    db.val("UPDATE public.vehicles SET config = '{}'")
+    db.val("UPDATE public.vehicle_need_profile SET open_fault_codes = '{}', worst_fault_severity = 99")
+    _dial(db, "no_car_works_with_an_open_fault", 1), _dial(db, "repair_before_charge", 1)
+    _road_code(db, "AV-PT010")                    # no mark is set: the rule reads the faults themselves
     def says(kind, entity, stall=None):
         ctx = json.dumps({"stall_id": stall} if stall else {})
         return db.json(f"SELECT to_jsonb(r) FROM public.ottoq_eval_hw_007_repair_before_charge('{kind}', '{entity}', '{ctx}', '{{}}') r")
@@ -342,8 +401,21 @@ def test_the_draft_rule_refuses_a_marked_car_a_charging_post_and_nothing_else(db
     assert says("stall", post, post)["passed"], "nobody stands there"
     db.val(f"UPDATE public.stalls SET current_vehicle_id = '{CAR}' WHERE id = '{post}'")
     assert not says("stall", post, post)["passed"]
+    for k in ("no_car_works_with_an_open_fault", "repair_before_charge"):
+        _dial(db, k, 0)
+        assert says("stall", post, post)["passed"], f"with {k} at 0 it charges as before"
+        _dial(db, k, 1)
+    # no run is live: the switches come from the depot's own rows, and the fault from the car's record
+    db.val(f"UPDATE public.ottoq_sim_runs SET status = 'completed' WHERE sim_run_id = '{RUN}'; DELETE FROM public.ottoq_policy_params WHERE scope_id = '{RUN}'")
+    db.val(f"UPDATE public.vehicle_need_profile SET open_fault_codes = '{{P0AA6}}', worst_fault_severity = 1 WHERE vehicle_id = '{CAR}'")
+    assert says("stall", post, post)["passed"], "no row, no switch"
+    db.val(f"INSERT INTO public.ottoq_policy_params (scope_type, scope_id, param_key, param_value) SELECT 'depot', '{DEPOT}', k, 1 FROM unnest(ARRAY['no_car_works_with_an_open_fault', 'repair_before_charge']) k")
+    assert says("stall", post, post)["payload"]["codes"] == ["P0AA6"]
+    # a car that broke down is meant too, whatever the switches say (0557)
+    db.val(f"DELETE FROM public.ottoq_policy_params WHERE scope_id = '{DEPOT}'")
     db.val(f"""UPDATE public.vehicles SET config = '{{"exception": {{"fault_class": "steering"}}}}' WHERE id = '{CAR}'""")
-    assert not says("stall", post, post)["passed"], "a car that broke down is meant too (0557)"
+    no = says("stall", post, post)
+    assert not no["passed"] and no["payload"]["broke_down"] == "steering" and "codes" not in no["payload"], no
     r = db.json("SELECT jsonb_build_object('status', status, 'enforcement', enforcement, 'severity', severity, 'asks', evaluator_function, 'at', applies_to_actions) FROM public.ottoq_rules WHERE rule_code = 'HW.007.repair_before_charge'")
     assert r == {"status": "draft", "enforcement": "block", "severity": "safety_critical", "asks": "ottoq_eval_hw_007_repair_before_charge", "at": ["stall_assignment", "charge_session_start"]}
 
@@ -368,6 +440,18 @@ def test_the_draft_rule_lets_no_car_with_an_open_fault_out(db):
     db.val(f"UPDATE public.vehicle_need_profile SET open_fault_codes = ARRAY['AV-H0001'] WHERE vehicle_id = '{CAR}'")
     assert says(CAR)["payload"]["codes"] == ["AV-H0001"], "a fault from before the run, or one that the maker reports"
     db.val(f"UPDATE public.vehicle_need_profile SET open_fault_codes = NULL WHERE vehicle_id = '{CAR}'")
+    # a car with the mark of 0895 did not break down: the answer names its code
+    code("AV-PT001", True)
+    db.val(f"""UPDATE public.vehicles SET config = '{{"repair_before_charge": {{"codes": ["AV-PT001"]}}}}' WHERE id = '{CAR}'""")
+    no = says(CAR)
+    assert not no["passed"] and no["payload"]["codes"] == ["AV-PT001"] and "broke down" not in no["reason"], no
+    # no run is live: the switch comes from the depot's own row, else from the global one, and the fault from the car's record
+    db.val(f"UPDATE public.ottoq_sim_runs SET status = 'completed' WHERE sim_run_id = '{RUN}'; UPDATE public.vehicle_need_profile SET open_fault_codes = ARRAY['AV-H0001'] WHERE vehicle_id = '{CAR}'")
+    assert says(CAR)["passed"], "the run's row is not the depot's"
+    for scope, sid in (("global", "00000000-0000-0000-0000-000000000000"), ("depot", DEPOT)):
+        db.val(f"INSERT INTO public.ottoq_policy_params (scope_type, scope_id, param_key, param_value) VALUES ('{scope}', '{sid}', 'no_car_works_with_an_open_fault', {1 if scope == 'global' else 0})")
+        assert says(CAR)["passed"] == (scope == "depot"), "the depot's own row goes before the global one"
+    db.val(f"DELETE FROM public.ottoq_policy_params WHERE scope_type = 'depot'; UPDATE public.ottoq_sim_runs SET status = 'running' WHERE sim_run_id = '{RUN}'")
     _dial(db, "no_car_works_with_an_open_fault", 0)
     db.val(f"""UPDATE public.vehicles SET config = '{{"exception": {{"fault_class": "steering"}}}}' WHERE id = '{CAR}'""")
     assert not says(CAR)["passed"], "a car that broke down does not go out, whatever the switch says (0555)"

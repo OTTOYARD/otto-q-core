@@ -8939,3 +8939,113 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION twin.ottoq_sim_seed_fleet(p_depot_id uuid, p_seed bigint, p_hour integer, p_as_of timestamp with time zone)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'twin', 'ottoq', 'public', 'extensions'
+AS $function$
+DECLARE
+  -- 0531 (G256): the deal on a named clock. NULL is the wall clock, as the three-argument form always was.
+  v_as_of TIMESTAMPTZ := COALESCE(p_as_of, NOW());
+  v_seed BIGINT := COALESCE(p_seed, 42);
+  v_hour INT := COALESCE(p_hour, EXTRACT(HOUR FROM (v_as_of AT TIME ZONE 'America/Chicago'))::int);
+  v_deploy_frac NUMERIC := ottoq_deploy_target_fraction(v_hour, 0.90);
+BEGIN
+  -- superseded-run leftovers never actually returned: abort, don't "complete"
+  -- (completed requires return_trigger + feeds turnaround metrics)
+  /* 0181: two corrections to a statement whose STATUS was always right.
+     (1) sim-domain guard. 0066 section 5: this had no twin guard while
+     the ocpp reset beside it is twin-only by token convention, so a
+     depot reseed would abort a PRODUCTION dispatch (sim_run_id IS NULL)
+     for any vehicle homed here. 0 such rows exist today, so this is a
+     guard placed before the exposure, not after it.
+     (2) actual_return_at left alone - NOW() is a wall clock on a column
+     every reader treats as sim clock, and an aborted dispatch has no
+     return to timestamp. */
+  UPDATE ottoq_vehicle_dispatches d
+     SET status = 'aborted',
+         return_trigger = COALESCE(return_trigger, 'run_reseed_abort')
+    FROM vehicles v
+   WHERE d.vehicle_id = v.id AND v.home_depot_id = p_depot_id
+     AND d.sim_run_id IS NOT NULL
+     AND d.status IN ('active','returning');
+
+  UPDATE ocpp_sessions cs
+     -- 0524 (G249): closed as the release door closes a run's charges -- cancelled, `sim_reset`, on the charge's
+     -- OWN run's last clock. Was `completed` at NOW(): a wall clock in a sim column, the fallback 0357 removed from
+     -- ottoq_sim_release_depot, on a charge that did not complete.
+     SET status = 'cancelled',
+         ended_at = COALESCE(cs.ended_at,
+                             (SELECT COALESCE(r.sim_clock_current, r.sim_clock_start) FROM ottoq_sim_runs r
+                               WHERE r.sim_run_id = cs.sim_run_id),
+                             cs.started_at),
+         stopped_reason = COALESCE(cs.stopped_reason, 'sim_reset')
+   WHERE cs.depot_id = p_depot_id AND cs.status = 'active'::ocpp_session_status
+     AND cs.id_token LIKE 'TWIN-%';
+
+  -- 0524 (G249): LET GO OF THE ARMS FIRST, as ottoq_sim_release_depot does (hoisted there 2026-08-13). A tether is a
+  -- deadline on the clock of the run that set it, and the interlock judges it on the newest running run's clock -- at
+  -- seed time, the new run's own start. 11f15672 ended without the release door and left one on Waymo-AV-031 until
+  -- 16:32 sim; 929e323c started at 13:00 sim, the interlock refused the move below, and the whole seed rolled back
+  -- (db/checks/0392). A seed deals a new day: no arm of the old one is holding anything in it. Sim feed only, as in
+  -- the release door: on an external feed a tether mirrors a real latch.
+  IF COALESCE((SELECT d.feed_mode FROM depots d WHERE d.id = p_depot_id), 'sim') = 'sim' THEN
+    UPDATE vehicles
+       SET robotic_tether_until = NULL, robotic_tether_stall_id = NULL,
+           robotic_tether_direction = NULL, robotic_tether_phase = NULL
+     WHERE home_depot_id = p_depot_id AND category = 'autonomous'
+       AND (robotic_tether_until IS NOT NULL OR robotic_tether_stall_id IS NOT NULL);
+  END IF;
+
+  UPDATE vehicles v
+     SET current_state = CASE
+           WHEN r.rn <= FLOOR(r.total * v_deploy_frac) THEN 'staged_for_departure'::vehicle_state
+           -- ═══ THE DEPOT MUST HAVE FAST-CHARGE DEMAND FROM MINUTE ONE ═══
+           -- Was 0.20 ("thin gate trickle ... avoids the t0 entrance stack"), which left
+           -- roughly 2% of the fleet arriving low. MEASURED on run 8779146b: 72 sim-minutes
+           -- in, ZERO DCFC sessions had ever opened, every charging car was on L2, and the
+           -- lowest deployed SoC was 78%. The OTTO-CHARGE ARMs are mounted on DCFC stalls
+           -- only, so they had no car to connect to and could not move even once.
+           -- Doctrine (founder, 2026-08-11): ~90% of depot returns are a quick DCFC charge
+           -- and turnaround. A seed that produces no fast-charge demand cannot show that.
+           -- 0.55 restores the original share; the entrance stack it was thinned to avoid
+           -- is now handled by the gate backpressure metering in TwinMotionDriver, which
+           -- did not exist when that comment was written.
+           WHEN r.svcroll < 0.55 THEN 'arrived_at_gate'::vehicle_state
+           WHEN r.svcroll < 0.75 THEN 'charge_complete_holding'::vehicle_state
+           ELSE 'staged_awaiting_service'::vehicle_state
+         END,
+         current_soc = CASE
+           WHEN r.rn <= FLOOR(r.total * v_deploy_frac) THEN ROUND(86 + r.socroll * 13)::int
+           WHEN r.svcroll < 0.55 THEN ROUND(12 + r.socroll * 35)::int   -- gate: LOW, charge-first
+           WHEN r.svcroll < 0.75 THEN ROUND(88 + r.socroll * 11)::int   -- holding: high
+           ELSE ROUND(78 + r.socroll * 20)::int                          -- awaiting: mid/high
+         END,
+         current_stall_id = NULL, current_soc_updated_at = v_as_of, current_soc_source = 'oem_telemetry',
+         last_state_change = v_as_of - ((r.stagger * 90)::text || ' minutes')::interval,
+         config = CASE
+           WHEN r.rn > FLOOR(r.total * v_deploy_frac) AND r.svcroll >= 0.65
+             THEN jsonb_set(COALESCE(v.config,'{}'::jsonb) - 'service_ends_at' - 'flagged_issue' - 'flagged_issue_type' - 'exception' - 'draining_item',
+                            '{svc_step}', to_jsonb('need_service'::text))
+           ELSE COALESCE(v.config,'{}'::jsonb) - 'svc_step' - 'service_ends_at' - 'flagged_issue' - 'flagged_issue_type' - 'exception' - 'draining_item'
+         END
+    FROM (
+      SELECT id,
+             row_number() OVER (ORDER BY ottoq_sim_seeded_random(v_seed, 'lane:'||id::text)) AS rn,
+             count(*) OVER () AS total,
+             ottoq_sim_seeded_random(v_seed, 'soc:'||id::text)     AS socroll,
+             ottoq_sim_seeded_random(v_seed, 'stagger:'||id::text) AS stagger,
+             ottoq_sim_seeded_random(v_seed, 'svc:'||id::text)     AS svcroll
+        FROM vehicles WHERE home_depot_id = p_depot_id AND category = 'autonomous'
+    ) r
+   WHERE v.id = r.id;
+
+  UPDATE ottoq_ocpp_chargers SET station_state = 'Available', last_heartbeat_at = v_as_of, last_fault_code = NULL
+   WHERE depot_id = p_depot_id;
+  UPDATE stalls SET status = 'available', current_vehicle_id = NULL, reserved_by = NULL, reserved_at = NULL, reservation_expires_at = NULL
+   WHERE depot_id = p_depot_id;
+  RETURN;
+END;
+$function$;
+
