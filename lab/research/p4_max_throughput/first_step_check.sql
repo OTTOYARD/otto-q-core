@@ -20,7 +20,9 @@ bay AS (SELECT c.vehicle_id, c.code, g.gate_at, extract(epoch FROM COALESCE(b.at
           FROM codes c CROSS JOIN run
           CROSS JOIN LATERAL (SELECT t.gate_at FROM trips t WHERE t.vehicle_id = c.vehicle_id AND t.gate_at >= c.since ORDER BY t.gate_at LIMIT 1) g
           LEFT JOIN LATERAL (SELECT min(lower(k.during)) AS at FROM public.ottoq_stall_bookings k JOIN public.stalls s ON s.id = k.stall_id
-                              WHERE k.sim_run_id = run.id AND k.vehicle_id = c.vehicle_id AND s.stall_type::text = 'service_bay' AND k.state IN ('active', 'done') AND upper(k.during) > g.gate_at) b ON true
+                              WHERE k.sim_run_id = run.id AND k.vehicle_id = c.vehicle_id AND s.stall_type::text = 'service_bay' AND upper(k.during) > g.gate_at
+                                -- a car that is in the bay when the run stops: its booking ends as released, run_stopped
+                                AND (k.state IN ('active', 'done') OR (k.state = 'released' AND k.release_reason = 'run_stopped' AND lower(k.during) <= run.t1))) b ON true
          WHERE c.service = 'fault_repair'),
 said AS (SELECT e.rule_code, count(*) AS asked, count(*) FILTER (WHERE NOT e.passed) AS refused FROM public.ottoq_rule_evaluations e, run
           WHERE e.sim_run_id = run.id AND e.rule_code IN ('HW.007.repair_before_charge', 'HW.008.no_open_fault_on_the_road') GROUP BY 1),
