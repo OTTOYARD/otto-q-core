@@ -687,6 +687,9 @@ BEGIN
   -- How far away a car is can only be asked while its trip is open. A demo that was ended aborted the open trips: they are opened for this one look, which is rolled back
   BEGIN
   UPDATE public.ottoq_vehicle_dispatches SET status = 'active' WHERE sim_run_id = v_run AND status = 'aborted' AND NOT EXISTS (SELECT 1 FROM public.ottoq_vehicle_dispatches d WHERE d.sim_run_id = v_run AND d.status IN ('active', 'returning'));
+  -- where a car is goes with the minute it left, and in the scenes below every car left a minute ago: so it is asked for that departure. On the live twin the car that was nearest by its own departure
+  -- was 25 minutes away by the other one, and the plan rightly called it at 8% although every post was taken
+  UPDATE public.ottoq_vehicle_dispatches SET dispatched_at = v_clock - interval '1 minute' WHERE sim_run_id = v_run AND status = 'active';
   SELECT (array_agg(q.vehicle_id ORDER BY q.eta, q.vehicle_id))[1], (array_agg(q.vehicle_id ORDER BY q.eta, q.vehicle_id))[2], (array_agg(q.vehicle_id ORDER BY q.eta, q.vehicle_id))[3], (array_agg(q.vehicle_id ORDER BY q.eta, q.vehicle_id))[4:13]
     INTO v_low, v_mid, v_told, v_rush
     FROM (SELECT d.vehicle_id, public.ottoq_computed_eta_minutes(d.vehicle_id, v_depot, v_run, v_clock) AS eta FROM public.ottoq_vehicle_dispatches d
@@ -707,9 +710,11 @@ BEGIN
   FOR c IN SELECT * FROM (VALUES (1, 'ladder', 1, false, false, 0, true), (2, 'every_post_taken', 4, false, false, 0, true), (3, 'one_post_open', 4, true, false, 0, true),
                                  (4, 'rush_not_looked_at', 4, true, true, 0, true), (5, 'rush_seen_ahead', 4, true, true, 24, true), (6, 'no_plan_made', 4, false, false, 0, false)) AS t(n, name, impl, one_open, rush, ahead, planned) ORDER BY n LOOP
     BEGIN
-      DELETE FROM public.ottoq_policy_params WHERE scope_type = 'run' AND scope_id = v_run AND param_key IN (k, 'p99_burn_pct_per_min', 'reserve_margin_pct', 'call_plan_ahead_h', 'call_plan_ahead_spare_posts', 'call_plan_delay_min');
+      DELETE FROM public.ottoq_policy_params WHERE scope_type = 'run' AND scope_id = v_run AND param_key IN (k, 'p99_burn_pct_per_min', 'reserve_margin_pct', 'call_plan_ahead_h', 'call_plan_ahead_spare_posts', 'call_plan_delay_min', 'comms_stale_ticks', 'timer_backstop_min', 'no_car_works_with_an_open_fault');
       INSERT INTO public.ottoq_policy_params (scope_type, scope_id, param_key, param_value, updated_by) VALUES ('run', v_run, k, c.impl, '0886 self-test'), ('run', v_run, 'p99_burn_pct_per_min', 0.11, '0886 self-test'),
-        ('run', v_run, 'reserve_margin_pct', CASE WHEN c.ahead > 0 THEN 0 ELSE 25 END, '0886 self-test'), ('run', v_run, 'call_plan_ahead_h', c.ahead, '0886 self-test'), ('run', v_run, 'call_plan_ahead_spare_posts', 29, '0886 self-test'), ('run', v_run, 'call_plan_delay_min', 0, '0886 self-test');
+        ('run', v_run, 'reserve_margin_pct', CASE WHEN c.ahead > 0 THEN 0 ELSE 25 END, '0886 self-test'), ('run', v_run, 'call_plan_ahead_h', c.ahead, '0886 self-test'), ('run', v_run, 'call_plan_ahead_spare_posts', 29, '0886 self-test'), ('run', v_run, 'call_plan_delay_min', 0, '0886 self-test'),
+        -- a message that was lost at the demo's end, a trip that has lasted for hours or a fault on a car's card calls none of these cars
+        ('run', v_run, 'comms_stale_ticks', 1000000, '0886 self-test'), ('run', v_run, 'timer_backstop_min', 1000000, '0886 self-test'), ('run', v_run, 'no_car_works_with_an_open_fault', 0, '0886 self-test');
       -- each car keeps 5% as its own reserve, has no fault, no report and clean sensors, and nobody waits in the depot or drives home
       UPDATE public.vehicles SET min_soc_threshold = 5 WHERE home_depot_id = v_depot AND category = 'autonomous';
       UPDATE public.ottoq_vehicle_wear SET soil_index = 0, km_at_last_pm = drive_km_total, hours_at_last_calibration = drive_hours_total, open_dtc_count = 0, worst_open_dtc_rank = 99 WHERE sim_run_id = v_run;
