@@ -1,0 +1,138 @@
+{
+"rules": {
+"night_surplus": false,
+"timer_h": 0.0,
+"call_by": 15.0,
+"look_ahead_h": 24.0,
+"ahead_max_battery": 20.0,
+"ahead_slack_min": 240.0,
+"ahead_spare_posts": 0.0,
+"soil_early": 0.25,
+"cold_from": 5.0,
+"cold_ahead": 40.0,
+"cold_target": 80.0
+},
+"places": 131,
+"rows": [
+{
+"fleet": 250,
+"guests": 0,
+"nights": 168,
+"most_a_night": 121,
+"one_night_in_20_over": 135,
+"most": 140,
+"at_hour": 3.0,
+"at_noon": 1
+},
+{
+"fleet": 250,
+"guests": 25,
+"nights": 168,
+"most_a_night": 138,
+"one_night_in_20_over": 157,
+"most": 158,
+"at_hour": 3.0,
+"at_noon": 1
+},
+{
+"fleet": 250,
+"guests": 50,
+"nights": 168,
+"most_a_night": 162,
+"one_night_in_20_over": 182,
+"most": 183,
+"at_hour": 3.8,
+"at_noon": 9
+},
+{
+"fleet": 250,
+"guests": 75,
+"nights": 168,
+"most_a_night": 187,
+"one_night_in_20_over": 208,
+"most": 209,
+"at_hour": 3.9,
+"at_noon": 26
+},
+{
+"fleet": 300,
+"guests": 0,
+"nights": 168,
+"most_a_night": 156,
+"one_night_in_20_over": 177,
+"most": 178,
+"at_hour": 3.0,
+"at_noon": 1
+},
+{
+"fleet": 300,
+"guests": 25,
+"nights": 168,
+"most_a_night": 176,
+"one_night_in_20_over": 202,
+"most": 204,
+"at_hour": 3.0,
+"at_noon": 3
+},
+{
+"fleet": 300,
+"guests": 50,
+"nights": 168,
+"most_a_night": 201,
+"one_night_in_20_over": 226,
+"most": 228,
+"at_hour": 3.8,
+"at_noon": 14
+},
+{
+"fleet": 300,
+"guests": 75,
+"nights": 168,
+"most_a_night": 226,
+"one_night_in_20_over": 250,
+"most": 254,
+"at_hour": 3.9,
+"at_noon": 33
+},
+{
+"fleet": 400,
+"guests": 0,
+"nights": 168,
+"most_a_night": 228,
+"one_night_in_20_over": 265,
+"most": 269,
+"at_hour": 3.0,
+"at_noon": 4
+},
+{
+"fleet": 400,
+"guests": 25,
+"nights": 168,
+"most_a_night": 252,
+"one_night_in_20_over": 291,
+"most": 292,
+"at_hour": 3.5,
+"at_noon": 14
+},
+{
+"fleet": 400,
+"guests": 50,
+"nights": 168,
+"most_a_night": 276,
+"one_night_in_20_over": 317,
+"most": 320,
+"at_hour": 3.7,
+"at_noon": 29
+},
+{
+"fleet": 400,
+"guests": 75,
+"nights": 168,
+"most_a_night": 299,
+"one_night_in_20_over": 341,
+"most": 342,
+"at_hour": 3.8,
+"at_noon": 49
+}
+]
+}

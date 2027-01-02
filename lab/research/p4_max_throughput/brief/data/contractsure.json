@@ -1,0 +1,50 @@
+{
+ "rows": [
+  {
+   "cars": 250,
+   "with the plan": "no",
+   "middle case": 21.0,
+   "one case in ten over": 40.0,
+   "most": 55.5,
+   "cases": 32,
+   "cases that meet the standard on 95 of 100 days": 11
+  },
+  {
+   "cars": 300,
+   "with the plan": "no",
+   "middle case": 50.25,
+   "one case in ten over": 103.5,
+   "most": 216.5,
+   "cases": 32,
+   "cases that meet the standard on 95 of 100 days": 1
+  },
+  {
+   "cars": 250,
+   "with the plan": "yes",
+   "middle case": 5.5,
+   "one case in ten over": 19.5,
+   "most": 37.0,
+   "cases": 32,
+   "cases that meet the standard on 95 of 100 days": 28
+  },
+  {
+   "cars": 300,
+   "with the plan": "yes",
+   "middle case": 28.75,
+   "one case in ten over": 83.5,
+   "most": 190.0,
+   "cases": 32,
+   "cases that meet the standard on 95 of 100 days": 9
+  }
+ ],
+ "meta": [
+  {
+   "label": "What it is",
+   "value": "Days a year that miss the standard when every uncertain input is off at the same time, as the rules are and with the plan for cold days, and in how many of these cases the fleet still meets the standard on 95 of 100 days of the year."
+  },
+  {
+   "label": "Lab table read at",
+   "value": "2027-01-02T09:07:09+00:00"
+  }
+ ]
+}

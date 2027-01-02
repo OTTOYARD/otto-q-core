@@ -10,9 +10,12 @@
 --   2. The cars already waiting, then the cars driving in, take those openings in the order they reach the gate.
 --   3. Every other car that needs the depot is given the next opening, and is called when its drive home from where it is
 --      (its rider dropped off first) ends at that opening. Until then it stays out and earns:
---        battery        at or under lab_call_at_pct (8.5%) plus what its own drive home uses, so about 10% for a car a normal
---                       drive away and more for one far out; the car that has been at its line longest first. A car that would
---                       reach the gate at the 5% floor (more in the cold: lab.gate_keep) is called whatever the posts are doing.
+--        battery        from rules 12 on at the return percentage, lab_return_by_pct (15%): the car is called home at once, whatever the posts
+--                       are doing (Chase, 2026-12-31: "Recalling between 15 to 20%"), also between two plans, in a run's first five minutes
+--                       and with no post that works. With that dial at 0, the rules until 11: at or under
+--                       lab_call_at_pct (8.5%) plus what its own drive home uses, so about 10% for a car a normal drive away and more
+--                       for one far out, for the next opening; the car that has been at its line longest first. Under both, a car that
+--                       would reach the gate at the 5% floor (more in the cold: lab.gate_keep) is called whatever the posts are doing.
 --                       The minutes a car stands parked at its line with no rider are a wait for a post: lab.at_line keeps them, the
 --                       line at the gate goes on from them (p4_fair.sql) and score_day.py counts them
 --        ahead_of_rush  only with lab_look_ahead_h > 0: a car whose battery would run down in a rush for the posts, called while a post
@@ -31,9 +34,14 @@
 --      lab_ahead_slack_min (60) minutes before its latest minute. In the fast model of rules 6, 24 days a size, days that pass at 5 and 30 minutes, then at 15 and 60:
 --      July 600 cars 1 in 16, then 24 in 24; January 450 1 in 24, then 24 in 24; Saturday 550 (at 15 and 30) 22, then 24. The average wait goes from 3 to 5 minutes.
 --      Until rules 8 that hour counted for every car, with a rush ahead or not, so nearly every car came home at about 17% battery and none waited for its
---      10%. From rules 9 it counts only for a car that the plan had to move forward (lab_ahead_rush_only 1). Fast model, 144 mild weeks: 450 cars by the old
---      way (25% battery at most), 450 cars by this one, 300 cars if no car is ever called early, 375 cars if none is for its sensors. At 450 cars 123 calls a
---      day are for a low battery, at 11% on average, and 167 for a rush ahead, at 17%.
+--      line. From rules 9 it counts only for a car that the plan had to move forward (lab_ahead_rush_only 1). Fast model, mild weeks, rules 12: 400 cars by
+--      this rule, 400 cars too if a car may come from 20% down at any hour, with more visits and longer waits, 250 cars if each car comes at 15% and nothing
+--      plans the posts, 275 cars by the engine's simple rule (migration 0897 alone), 350 cars if none comes early for its sensors, 450 cars if a car at 15%
+--      works on until its post is about to open. At 400 cars 200 calls a day are for a low battery, at 15% on average, and 71 for a rush ahead, at 20%.
+--      With the window of 15 to 20% the look-ahead has five points of battery to move a charge in, about an hour of driving, and not ten. So under rules 12
+--      it may use all of them (lab_ahead_slack_min 240) and plans on every post (lab_ahead_spare_posts 0).
+--      The Wednesday and the two weekends with 375 cars were played before the last IF of this file was written: a car that crossed 15% between two plans
+--      was called with the next plan, a minute later, and at 14.9% on average.
 -- Calls for a fault, a rider's report, lost contact, a due service or sensors that are due stay the engine's own. The engine's
 -- battery line and wash wave no longer call anybody; nor does its night wave in a run with the dial overnight_recall_enabled = 0.
 -- Its critical-battery call stays as a net under this one, and so does its fixed timer, at 48 hours (timer_backstop_min = 2880).
@@ -41,6 +49,8 @@
 DO $lab_only$ BEGIN IF current_database() !~ '^ottoq_cap_' THEN RAISE EXCEPTION 'LAB ONLY: this file runs on a lab copy (ottoq_cap_...), not on %', current_database(); END IF; END $lab_only$;
 INSERT INTO public.ottoq_policy_param_catalog (param_key, description, default_value, min_value, max_value, affects) VALUES
   ('lab_call_at_pct', 'LAB: battery at or under which a car may be called home to charge, plus what its own drive home uses.', 8.5, 0, 100, 'lab.appointments'),
+  ('lab_return_by_pct', 'LAB: the return percentage. Above 0, a car is called home for a charge at this battery at the latest, at once and whatever the chargers do. 0 = at lab_call_at_pct, for the next opening.', 0, 0, 100, 'lab.appointments, lab.look_ahead'),
+  ('lab_return_by_waits', 'LAB: 1 = at the return percentage a car is called for the next opening, and works on until then.', 0, 0, 1, 'lab.appointments'),
   ('lab_floor_pct', 'LAB: battery a car keeps when it reaches the gate.', 5, 0, 50, 'lab.appointments'),
   ('lab_delay_reserve_min', 'LAB: ... or more: what it would use to stand this long in traffic in this hour''s weather, and 1%; 0 = always the floor.', 90, 0, 240, 'lab.gate_keep'),
   ('lab_checkin_h', 'LAB: hours out after which a car is called for its daily clean and check; 0 = never.', 24, 0, 1000, 'lab.appointments'),
@@ -172,7 +182,7 @@ DECLARE
   v_call_at float8 := ottoq_policy_get(p_run, 'lab_call_at_pct', 8.5); v_hold float8 := ottoq_policy_get(p_run, 'lab_change_before_min', 2.5) + ottoq_policy_get(p_run, 'lab_change_after_min', 5);
   v_burn_kw float8 := ottoq_policy_get(p_run, 'lab_plan_burn_kw', 6.5); v_drive float8 := 14;       -- the average drive home, a rider dropped off first
   v_used float8[]; v_slow float8[]; v_dirt float8[]; v_from float8[]; b int; r record; v_at float8; v_need float8; v_soc float8; v_keep record;
-  v_all boolean := ottoq_policy_get(p_run, 'lab_ahead_rush_only', 1) < 1;
+  v_all boolean := ottoq_policy_get(p_run, 'lab_ahead_rush_only', 1) < 1; v_by float8 := ottoq_policy_get(p_run, 'lab_return_by_pct', 0);
   v_due float8 := CASE WHEN ottoq_policy_get(p_run, 'lab_sensor_call', 1) >= 1 THEN ottoq_policy_get(p_run, 'sensor_soil_threshold', 0.35) ELSE 1e9 END;
   v_dries float8 := ottoq_policy_get(p_run, 'soil_decay_per_tick', 0.010) / 3.0;        -- the engine's number is for 30 minutes on the road
 BEGIN
@@ -186,7 +196,7 @@ BEGIN
       FROM (SELECT z.*, z.dirty IS NOT NULL AND (z.flat IS NULL OR z.dirty < z.flat) AS first
               FROM (SELECT o.*, lab.dirt_step(o.soil, o.rate, v_dirt, v_dries, v_due) AS dirty, CASE WHEN o.spare < v_used[v_steps] THEN width_bucket(o.spare, v_used) + 1 END AS flat
                       FROM (SELECT p.*, (p.soc - p.line) / 100.0 * p.kwh - v_burn_kw * v_drive / 60.0 AS spare
-                              FROM (SELECT d.vehicle_id AS car, c.kwh, c.post_min, v_call_at + GREATEST(0, 1 + v_keep.kwh / c.kwh * 100.0 - v_keep.floor) AS line, ottoq_effective_target_soc_at(v.id, p_clock)::float8 AS target,
+                              FROM (SELECT d.vehicle_id AS car, c.kwh, c.post_min, GREATEST(v_call_at + GREATEST(0, 1 + v_keep.kwh / c.kwh * 100.0 - v_keep.floor), v_by - v_burn_kw * v_drive / 60.0 / c.kwh * 100.0) AS line, ottoq_effective_target_soc_at(v.id, p_clock)::float8 AS target,
                                            GREATEST(0, d.soc_at_dispatch_pct - COALESCE(d.energy_consumed_kwh, 0) / v.battery_capacity_kwh * 100.0)::float8 AS soc,
                                            COALESCE(w.soil_index, 0)::float8 AS soil, COALESCE(NULLIF(v.config->>'soil_rate', '')::float8, 1) AS rate
                                       FROM ottoq_vehicle_dispatches d JOIN vehicles v ON v.id = d.vehicle_id JOIN lab.car c ON c.vehicle_id = v.id
@@ -223,7 +233,7 @@ DECLARE
   v_inside int; v_homebound int := 0; v_out int; v_asked int; v_waiting int := 0; v_room int; v_extra int := 0; v_share numeric; v_free int := 0;
   v_count jsonb := '{}'; v_trigger text; v_slow float8 := lab.charge_slow(ottoq_sim_site_ambient_c(p_run, p_clock));
   v_slack float8 := ottoq_policy_get(p_run, 'lab_ahead_slack_min', 60); v_ahead_max float8 := ottoq_policy_get(p_run, 'lab_ahead_max_pct', 20);
-  v_dirt_early float8 := ottoq_policy_get(p_run, 'lab_sensor_early', 0);
+  v_dirt_early float8 := ottoq_policy_get(p_run, 'lab_sensor_early', 0); v_by float8 := ottoq_policy_get(p_run, 'lab_return_by_pct', 0); v_by_waits boolean := ottoq_policy_get(p_run, 'lab_return_by_waits', 0) >= 1;
 BEGIN
   SELECT depot_id INTO v_depot FROM ottoq_sim_runs WHERE sim_run_id = p_run;
   -- in the first five minutes of a run the cars that stood on the posts are still being put back on them: every post looks free
@@ -294,7 +304,7 @@ BEGIN
         LEFT JOIN ottoq_vehicle_wear w ON w.vehicle_id = v.id AND w.sim_run_id = p_run
        WHERE d.sim_run_id = p_run AND d.status = 'active'),
     asked AS MATERIALIZED (
-      SELECT x.*, l.late, x.soc <= v_call_at + x.keep - v_keep.floor + 15 AS low, COALESCE(x.soc <= v_ahead_max AND l.late <= 60 + v_slack, false) AS ahead,
+      SELECT x.*, l.late, x.soc <= GREATEST(v_call_at + x.keep - v_keep.floor + 15, v_by) AS low, COALESCE(x.soc <= v_ahead_max AND l.late <= 60 + v_slack, false) AS ahead,
              COALESCE(v_dirt_early > 0 AND l.sensors_first AND x.soil >= v_dirt_early AND l.late <= 60 + v_slack, false) AS clean, v_checkin > 0 AND x.out_h >= v_checkin AS long_out,
              CASE WHEN v_extra > 0 AND x.soc < x.target - 3 THEN row_number() OVER (ORDER BY x.soc, x.car) END AS emptiest
         FROM outside x LEFT JOIN lab.look_ahead(p_run, p_clock, v_n) l USING (car)),
@@ -302,7 +312,7 @@ BEGIN
       SELECT a.*, k.working, (ceil((ottoq_computed_eta_minutes(a.car, v_depot, p_run, p_clock) + lab.finish_ride_min(p_run, a.car, p_clock, k.working)) / v_tick) * v_tick)::float8 AS drive
         FROM asked a CROSS JOIN LATERAL (SELECT lab.working(p_run, a.car, p_clock, v_share) AS working) k WHERE a.low OR a.ahead OR a.clean OR a.long_out OR a.emptiest <= 60),
     sorted AS (
-      SELECT t.*, CASE WHEN t.soc <= v_call_at + t.keep - v_keep.floor + v_burn_kw * t.drive / 60.0 / t.kwh * 100.0 THEN 1 WHEN t.ahead AND t.late <= t.drive + v_slack THEN 2 WHEN t.clean AND t.late <= t.drive + v_slack THEN 3 WHEN t.long_out THEN 4 WHEN t.emptiest <= 60 THEN 5 END AS why
+      SELECT t.*, CASE WHEN t.soc <= GREATEST(v_call_at + t.keep - v_keep.floor + v_burn_kw * t.drive / 60.0 / t.kwh * 100.0, v_by) THEN 1 WHEN t.ahead AND t.late <= t.drive + v_slack THEN 2 WHEN t.clean AND t.late <= t.drive + v_slack THEN 3 WHEN t.long_out THEN 4 WHEN t.emptiest <= 60 THEN 5 END AS why
         FROM timed t)
     SELECT s.*
       FROM sorted s LEFT JOIN lab.at_line l ON l.dispatch_id = s.dispatch_id WHERE s.why IS NOT NULL
@@ -316,7 +326,7 @@ BEGIN
     -- nobody further down can be on time for an opening more than an hour and a half off; only an empty car still matters
     EXIT WHEN r.why > 1 AND v_open[b] > 90;
     v_arrive := r.soc - v_burn_kw * r.drive / 60.0 / r.kwh * 100.0;
-    v_must := r.why = 1 AND v_arrive - v_burn_kw * v_tick / 60.0 / r.kwh * 100.0 <= r.keep;
+    v_must := r.why = 1 AND (v_arrive - v_burn_kw * v_tick / 60.0 / r.kwh * 100.0 <= r.keep OR (r.soc <= v_by AND NOT v_by_waits));
     v_due := v_open[b] <= r.drive + v_early;
     CONTINUE WHEN r.why = 5 AND (LEAST(v_extra, v_room) <= 0 OR NOT v_due);
     IF v_must OR v_due THEN
@@ -357,6 +367,10 @@ SELECT lab.swap(lab.fn('twin', 'ottoq_sim_advance_deployed_telemetry'),
         v_should_return := COALESCE(v_ret_should, false);
       ELSIF v_should_return AND v_ret_trigger IN (''overnight_prestage'', ''wash_cadence'') THEN
         v_should_return := false;
+      END IF;
+      IF NOT v_should_return AND v_new_soc <= ottoq_policy_get(p_sim_run_id, ''lab_return_by_pct'', 0) AND ottoq_policy_get(p_sim_run_id, ''lab_return_by_waits'', 0) < 1 THEN
+        v_should_return := true; v_ret_trigger := ''low_soc_reserve''; v_ret_urgency := ''urgent''; v_ret_deferrable := false;
+        v_ret_ev := COALESCE(v_ret_ev, ''{}''::jsonb) || jsonb_build_object(''soc'', v_new_soc, ''lab_at_the_return_percentage'', true);
       END IF;
     END IF;
 ');

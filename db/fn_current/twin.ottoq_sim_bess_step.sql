@@ -1,9 +1,6 @@
--- STALE: this body is NOT what the catalog holds.
---   file body md5: e1e1ae535e573d21997f51b8f968f962
---   live      md5: 22a341ca2826b2a62a2daa13fac9a757
--- md5 at capture: e1e1ae535e573d21997f51b8f968f962
--- re-measured 2026-09-09 14:15 UTC against gxdrcyphqjzjsuhxuqtg.
--- Read the catalog, not this file: SELECT pg_get_functiondef('twin.ottoq_sim_bess_step'::regproc);
+-- VERIFIED AGAINST THE LIVE CATALOG 2027-01-02: body md5 == live md5 (3ea0ab895f504965c4e6188303eaf6d0)
+-- md5 at capture: 3ea0ab895f504965c4e6188303eaf6d0
+-- captured 2027-01-02 after migration 0898. Live reads move on: SELECT pg_get_functiondef('twin.ottoq_sim_bess_step'::regproc);
 CREATE OR REPLACE FUNCTION twin.ottoq_sim_bess_step(p_bess_id uuid, p_sim_run_id uuid, p_sim_clock_now timestamp with time zone, p_tick_minutes numeric, p_target_power_kw numeric, p_ambient_temp_c numeric DEFAULT NULL::numeric, p_dispatch_reason text DEFAULT 'manual'::text)
  RETURNS TABLE(out_actual_power_kw numeric, out_soc_pct_new numeric, out_temp_c_new numeric, out_soh_pct_new numeric, out_thermal_derated boolean, out_soc_limited boolean)
  LANGUAGE plpgsql
@@ -25,19 +22,24 @@ DECLARE
   v_aux_noise    NUMERIC;
   v_new_temp     NUMERIC;
   v_target_temp  NUMERIC;
-  v_thermal_lag  NUMERIC := 0.18;            -- per tick (~5 min tau time)
+  v_thermal_lag  NUMERIC;                    -- 0450: 1 - exp(-tick_minutes / 5), set below (was 0.18 per tick)
   v_kwh_through  NUMERIC;
   v_delta_soh    NUMERIC;
   v_ambient      NUMERIC;
   v_thermal_noise NUMERIC;
   v_bms_margin   NUMERIC;
+  v_passive_c    NUMERIC;                    -- 0450 (G183): the old target, before the coolant loop
+  v_lift_c       NUMERIC;                    -- 0450: cooling lift the loop was sized for
+  v_lift_h       NUMERIC;                    -- 0450: heating lift
+  v_setpoint_c   NUMERIC;
+  v_duty         NUMERIC := 0;
 BEGIN
   SELECT * INTO v FROM ottoq_bess_units WHERE bess_id = p_bess_id FOR UPDATE;
   IF NOT FOUND THEN
     RAISE EXCEPTION 'bess % not found', p_bess_id;
   END IF;
 
-  v_seed   := abs(hashtextextended(p_bess_id::text || p_sim_clock_now::text, 23));
+  v_seed   := abs(hashtextextended(p_bess_id::text || twin.ottoq_sim_clock_salt(p_sim_run_id, p_sim_clock_now), 23));
   v_ambient := COALESCE(p_ambient_temp_c, v.current_temperature_c, 22);
   v_one_way_eff := SQRT(COALESCE(v.roundtrip_efficiency_pct, 0.96));   -- per-direction
 
@@ -78,7 +80,17 @@ BEGIN
 
   -- Auxiliary load (BMS + HVAC + comms) — always pulls from pack
   v_aux_noise  := 0.85 + ottoq_sim_seeded_random(v_seed, 'aux') * 0.30;
-  v_aux_load   := v.auxiliary_load_kw * v_aux_noise;
+  /* 0450 (G183): the coolant loop. The passive target is the old model; the loop holds the setpoint while the lift
+     it needs is within the lift it was sized for (rated power at the rated ambient), and pays for it in
+     proportion to duty. Computed here because the pack pays the loop in this tick's energy. */
+  v_setpoint_c := COALESCE(v.hvac_setpoint_c, 25);
+  v_passive_c  := v_ambient + 3.0 + (ABS(v_actual_kw) / v.max_charge_kw) * 12.0;
+  v_lift_c     := GREATEST(1.0, COALESCE(v.hvac_rated_ambient_c, 50) + 15.0 - v_setpoint_c);
+  v_lift_h     := GREATEST(1.0, v_setpoint_c - (COALESCE(v.hvac_rated_min_ambient_c, -30) + 3.0));
+  v_duty       := CASE WHEN v_passive_c > v_setpoint_c THEN LEAST(1.0, (v_passive_c - v_setpoint_c) / v_lift_c)
+                       ELSE LEAST(1.0, (v_setpoint_c - v_passive_c) / v_lift_h) END;
+  v_aux_load   := v.auxiliary_load_kw * v_aux_noise
+                + v_duty * COALESCE(v.hvac_rated_kw, 0.01 * GREATEST(v.max_charge_kw, v.max_discharge_kw));
   v_kwh_delta  := v_kwh_delta - (v_aux_load * (p_tick_minutes / 60.0));
 
   v_new_soc_kwh := v.current_soc_kwh + v_kwh_delta;
@@ -86,7 +98,11 @@ BEGIN
   v_new_soc_pct := v_new_soc_kwh / v.capacity_kwh * 100.0;
 
   -- Thermal model: heat from |P| × (1 - one_way_eff)
-  v_target_temp := v_ambient + 3.0 + (ABS(v_actual_kw) / v.max_charge_kw) * 12.0;
+  -- 0450 (G183): the loop holds the setpoint up to its lift; the cells follow only the excess beyond it.
+  v_target_temp := CASE WHEN v_passive_c > v_setpoint_c THEN GREATEST(v_setpoint_c, v_passive_c - v_lift_c)
+                        ELSE LEAST(v_setpoint_c, v_passive_c + v_lift_h) END;
+  -- 0450: tick-invariant lag with the 5-minute time constant the original comment named
+  v_thermal_lag := 1 - exp(-GREATEST(COALESCE(p_tick_minutes, 1), 0) / 5.0);
   v_thermal_noise := (ottoq_sim_seeded_random(v_seed, 'noise') - 0.5) * 3.0;
   v_new_temp := v.current_temperature_c
               + (v_target_temp - v.current_temperature_c) * v_thermal_lag
@@ -105,7 +121,17 @@ BEGIN
          current_state             = CASE
                                        WHEN v_actual_kw > 0  THEN 'charging'
                                        WHEN v_actual_kw < 0  THEN 'discharging'
-                                       ELSE 'idle' END,    -- 'idle' is the unit-level vocabulary
+                                       --: 0397 / G96. WAS 'idle'. The comment this replaces said
+                                      --: "'idle' is the unit-level vocabulary" and that was the
+                                      --: whole defect: the INSERT twelve lines below writes
+                                      --: 'standby' from this same v_actual_kw, and 'standby' is
+                                      --: what the bess_status enum and the bess rows of
+                                      --: ottoq_state_transitions both use. 'idle' appeared in no
+                                      --: matrix row, so a bess_state_change probe reading this
+                                      --: column would have refused every transition into or out
+                                      --: of rest -- a critical/block rule taking the BESS offline
+                                      --: on the first tick. One state, one word. db/checks/0298.
+                                      ELSE 'standby' END,
          current_state_updated_at  = p_sim_clock_now,
          last_heartbeat_at         = p_sim_clock_now,
          updated_at                = NOW()

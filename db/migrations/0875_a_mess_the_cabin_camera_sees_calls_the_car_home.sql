@@ -1,4 +1,4 @@
--- migration-version: PENDING
+-- migration-version: 20270102053657
 -- migration-name:    0875_a_mess_the_cabin_camera_sees_calls_the_car_home
 --
 -- 0875  **A mess that the cabin camera shows calls the car home at once, like a rider's report, and the reasons say who
@@ -59,14 +59,21 @@
 -- §5 CLASSIFICATION. forces_recert FALSE and forces_dial_restart FALSE: at 0 nothing changes. Who sets the rate certifies
 --   with it.
 --
--- ROLLBACK, the newest file first: 0894, 0889, 0887, 0886, 0885, 0882, 0879 must be undone before this one, in that order
---   (those of them that are applied). They change the same functions or use what this file makes, and a snapshot holds a
---   whole function: put back too early it takes their changes out without a word, and their own rollback then brings this
---   file's half back. Then EXECUTE each `definition` in ottoq_schema_snapshots WHERE label = '0875_pre'; ALTER TABLE
---   public.ottoq_rider_cleaning_flags DROP COLUMN seen_by (after the four functions are back); DROP FUNCTION
+-- ROLLBACK, the newest file first: 0898, 0897, 0894, 0889, 0887, 0886, 0885, 0882, 0879 must be undone before this one,
+--   in that order (those of them that are applied). They change the same functions or use what this file makes, and a
+--   snapshot holds a whole function: put back too early it takes their changes out without a word, and their own rollback
+--   then brings this file's half back. Then EXECUTE each `definition` in ottoq_schema_snapshots WHERE label = '0875_pre';
+--   ALTER TABLE public.ottoq_rider_cleaning_flags DROP COLUMN seen_by (after the four functions are back); DROP FUNCTION
 --   public.ottoq_flag_in_words(text,text); DELETE FROM public.ottoq_policy_params WHERE param_key IN
 --   ('camera_flag_daily_pct'); DELETE FROM public.ottoq_policy_param_catalog WHERE param_key IN
 --   ('camera_flag_daily_pct'); DELETE FROM public.ottoq_cert_lineage WHERE name LIKE '0875_%'.
+--
+-- APPLIED 2027-01-02 at 05:36:57 UTC (11:36 PM CT on 2027-01-01), ledger 20270102053657, through apply_migration, on the first send.
+--   The database fetched the text itself from commit 61e210c (sha256 f373310112587ae3084d8d313d2e210badf0ee4859e8894f718da7ba9facf470,
+--   29269 bytes) and ran it whole, less its own BEGIN and COMMIT, because the call is the transaction
+--   (scripts/load_committed.py). The ledger row holds that call. Only the version above and this note came afterwards.
+--   The self-test passed on run 64da9e95-b9a4-4fc5-af41-79bc8ddc8c15 and was rolled back.
+--   Every switch of the step was off until 05:57 UTC, when the twelve of the first step were set at the twin depot.
 
 BEGIN;
 SET LOCAL lock_timeout = '5s';

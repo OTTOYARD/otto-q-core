@@ -6,21 +6,32 @@
    "air, F": 18,
    "rain, mm": 0.0,
    "meets the standard": "yes",
-   "charges": 280,
+   "charges": 272,
    "within 30 minutes": 100.0,
-   "longest": 1.0,
-   "run": "0da93ad7"
+   "longest": 8.0,
+   "run": "27e3b34f"
   },
   {
    "day": "Saturday",
-   "cars": 450,
+   "cars": 300,
+   "air, F": 32,
+   "rain, mm": 0.0,
+   "meets the standard": "no",
+   "charges": 554,
+   "within 30 minutes": 41.7,
+   "longest": 210.0,
+   "run": "79c0972d"
+  },
+  {
+   "day": "Saturday",
+   "cars": 375,
    "air, F": 57,
    "rain, mm": 11.4,
-   "meets the standard": "no",
-   "charges": 606,
-   "within 30 minutes": 94.1,
-   "longest": 133.0,
-   "run": "6fff2050"
+   "meets the standard": "yes",
+   "charges": 518,
+   "within 30 minutes": 100.0,
+   "longest": 15.0,
+   "run": "70f307fa"
   }
  ],
  "meta": [
@@ -30,7 +41,7 @@
   },
   {
    "label": "Lab table read at",
-   "value": "2026-12-31T12:12:08+00:00"
+   "value": "2027-01-02T09:07:09+00:00"
   }
  ]
 }

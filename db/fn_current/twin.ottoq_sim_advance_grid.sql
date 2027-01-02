@@ -1,9 +1,6 @@
--- STALE: this body is NOT what the catalog holds.
---   file body md5: 617a867d3686400f45b20485fca77445
---   live      md5: ca8df6bc2f2779c75b58f0d03f565a15
--- md5 at capture: 617a867d3686400f45b20485fca77445
--- re-measured 2026-09-09 14:15 UTC against gxdrcyphqjzjsuhxuqtg.
--- Read the catalog, not this file: SELECT pg_get_functiondef('twin.ottoq_sim_advance_grid'::regproc);
+-- VERIFIED AGAINST THE LIVE CATALOG 2027-01-02: body md5 == live md5 (ca8df6bc2f2779c75b58f0d03f565a15)
+-- md5 at capture: ca8df6bc2f2779c75b58f0d03f565a15
+-- captured 2027-01-02 after migration 0898. Live reads move on: SELECT pg_get_functiondef('twin.ottoq_sim_advance_grid'::regproc);
 CREATE OR REPLACE FUNCTION twin.ottoq_sim_advance_grid(p_depot_id uuid, p_sim_run_id uuid, p_sim_clock_now timestamp with time zone)
  RETURNS uuid
  LANGUAGE plpgsql
@@ -34,15 +31,17 @@ DECLARE
   v_load_util      NUMERIC;
   v_load_bo_mult   NUMERIC;
 BEGIN
-  v_seed  := abs(hashtextextended(p_depot_id::text || p_sim_clock_now::text || 'grid', 31));
+  v_seed  := abs(hashtextextended(p_depot_id::text || twin.ottoq_sim_clock_salt(p_sim_run_id, p_sim_clock_now) || 'grid', 31));
   v_salt  := to_char(p_sim_clock_now, 'YYYYMMDD-HH24');
   v_hour  := EXTRACT(HOUR FROM p_sim_clock_now AT TIME ZONE 'America/Chicago')::int;
   v_dow   := EXTRACT(DOW  FROM p_sim_clock_now AT TIME ZONE 'America/Chicago')::int;
 
   SELECT ambient_temp_c INTO v_ambient
     FROM ottoq_weather_snapshots
-   WHERE depot_id = p_depot_id AND sim_clock_at <= p_sim_clock_now
-   ORDER BY sim_clock_at DESC LIMIT 1;
+   WHERE COALESCE(sim_run_id, '00000000-0000-0000-0000-000000000000'::uuid)
+       = COALESCE(p_sim_run_id, '00000000-0000-0000-0000-000000000000'::uuid)  /* 0134 */
+     AND depot_id = p_depot_id AND sim_clock_at <= p_sim_clock_now
+   ORDER BY sim_clock_at DESC, ambient_temp_c DESC, snapshot_id DESC LIMIT 1;
   v_ambient := COALESCE(v_ambient, 22);
 
   SELECT (profile_data->>(v_hour::text))::numeric INTO v_shape

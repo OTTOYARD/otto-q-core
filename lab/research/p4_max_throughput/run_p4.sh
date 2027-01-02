@@ -2,25 +2,28 @@
 # One P4 lab day in the real engine: a fleet that has already settled into its cycle, 12 hours to find its feet, then the 24 hours
 # that count (6 AM to 6 AM Central). Leaves the replica ottoq_cap_normal_day_<fleet>_<seed>_<tag> for score_day.py.
 #   run_p4.sh <fleet> <seed> <tag> [--day mild|january|july|WEEKDAY|january_WEEKDAY|july_WEEKDAY|weekend] [--air C] [--target 100|90|80] [--rule ahead|hour|wide|checkin|strict]
-#             [--early PCT] [--heat cooled|engine] [--checkin HOURS] [--miles N] [--what-if NAME ...] [--step MINUTES] [--ticks N]
+#             [--latest PCT] [--early PCT] [--heat cooled|engine] [--checkin HOURS] [--miles N] [--what-if NAME ...] [--step MINUTES] [--ticks N]
 #             [--lab key=value ...] [-- harness args]
 #     --day     monday ... sunday: that day's riders and the ones around it (p4_week.sql), at 20 C; january_saturday, july_friday and so on: the same at that
 #               month's AVERAGE air (4.2 and 27.1 C; one January day in six is 6 C colder or worse and holds far fewer cars). weekend: Friday 6 AM to Monday
 #               6 AM without a break, 84 hours with the evening before. mild, january, july: the average of a Tuesday, a Wednesday and a Thursday, every day alike
 #     --air     another average air for that day
-#     --rule    ahead: a car comes home to charge near 10%, or early, at 20% at most, when the day's plan, which keeps 3 posts free, moved its charge forward. Any
+#     --rule    ahead: a car comes home to charge between 20 and 15% of battery (Chase, 2026-12-31). From 20% down OTTO-Q picks the minute, when the day's plan
+#               moved its charge forward; at 15% the car is called at once, whatever the chargers do. Any
 #               other need (any open fault, a mess that a rider or a camera reports, sensors that are due) calls it at any battery; a scheduled wash waits for the next visit. Before such a rush a car
-#               whose sensors will be due before its battery may come a little early for that clean (from 0.25 of dirt; due at 0.35). strict: near 10%
-#               only, and nothing early.
-#               hour: rules 8's rule: also up to an hour early when a post is open, at 25% at most. wide: hour, but early at 35% at most, once every 24
+#               whose sensors will be due before its battery may come a little early for that clean (from 0.25 of dirt; due at 0.35). strict: at
+#               15% only, and nothing early.
+#               hour, wide and checkin call a car near 10%, as until rules 11. hour: rules 8's rule: also up to an hour early when a post is open, at 25% at most. wide: hour, but early at 35% at most, once every 24
 #               hours for its clean and check, and at night when no rider needs it. checkin: wide without the early calls
+#     --latest  the return percentage: the battery at which a car is called home at the latest (15 for ahead and strict). 0: the rule until rules 11, near 10%
+#               for the next opening, planned an hour ahead with 3 posts kept free
 #     --early   the most battery a car may have when it is called early (20 for ahead, 25 for hour, 35 for wide)
 #     --heat    cooled: a car cools its battery while it fast-charges, so warm air hardly slows the charge (p4_cooled_pack.sql has the
 #               measurements: eight cars took 1.04 times as long at 40 C as at 23 C). engine: the twin's present rule, 2% slower for each
 #               degree of battery above 35: 1.21 times as long at 23 C, 2.07 times at 40 C (open finding G186)
 #     --miles   miles a car on a Tuesday to Thursday (143). Friday and Saturday have more riders and so more miles: 150 a day over the week
 #     --what-if whatif_<NAME>.sql: all_waymo, ipace_slow, computer_15. The run's record names it (dial lab_whatif_<NAME>)
-#               The two controls for the planner: no_planning (with --rule strict: a car comes home at about 10% whatever the posts are doing) and
+#               The two controls for the planner: no_planning (with --rule strict: a car comes home at 15% whatever the posts are doing) and
 #               todays_calls (with --rule checkin: the engine's own calls and night wave, at a 10% line)
 #     --step    minutes a tick, 5 by default. At 1 the robots keep the depot's own times (a 6.5 minute wash, the arm's real
 #               release, the cabin clean's own lead); at 5 those are cut so that each still fits the ticks it needs. A post takes
@@ -29,11 +32,11 @@
 #     --lab     a dial of the lab files (lab_checkin_h=12 ...); the engine's own dials go after -- as --dial key=value
 #   OUT: the results file (results.jsonl here)
 set -eu
-RULES=11  # the number of these files' rules. Raise it with every change that can change a day's figures: capacity_table.py counts only the days of the newest
+RULES=12  # the number of these files' rules. Raise it with every change that can change a day's figures: capacity_table.py counts only the days of the newest
 cd "$(dirname "$0")/../../.."; D=lab/research/p4_max_throughput
-F=$1; S=$2; T=$3; shift 3; DAY=mild; TARGET=100; RULE=ahead; HEAT=cooled; STEP=5; TICKS=; MORE=(); CHECKIN=; AIR_SET=; MILES=; EARLY=; WHATIF=()
+F=$1; S=$2; T=$3; shift 3; DAY=mild; TARGET=100; RULE=ahead; HEAT=cooled; STEP=5; TICKS=; MORE=(); CHECKIN=; AIR_SET=; MILES=; EARLY=; LATEST=15; WHATIF=()
 while [ $# -gt 0 ]; do case $1 in
-  --day) DAY=$2; shift 2;; --air) AIR_SET=$2; shift 2;; --target) TARGET=$2; shift 2;; --rule) RULE=$2; shift 2;; --early) EARLY=$2; shift 2;; --heat) HEAT=$2; shift 2;;
+  --day) DAY=$2; shift 2;; --air) AIR_SET=$2; shift 2;; --target) TARGET=$2; shift 2;; --rule) RULE=$2; shift 2;; --early) EARLY=$2; shift 2;; --latest) LATEST=$2; shift 2;; --heat) HEAT=$2; shift 2;;
   --miles) MILES=$2; shift 2;; --what-if) WHATIF+=("$2"); shift 2;; --step) STEP=$2; shift 2;; --ticks) TICKS=$2; shift 2;; --lab) MORE+=("$2"); shift 2;; --checkin) CHECKIN=$2; shift 2;;
   --) shift; break;; *) echo "unknown: $1" >&2; exit 2;; esac; done
 SET=(target=$TARGET); DIAL=(); LAB=(); SQL=(); FIRST=(); LAST=()
@@ -61,12 +64,13 @@ AIR=${AIR_SET:-$AIR}
 [ -z "$AIR_SET" ] || BURN=$(awk "BEGIN {b = 6.5 + 0.33 * (18 - $AIR); print (b < 6.5 ? 6.5 : b > 13 ? 13 : b)}")      # another air: the plan's kW follow it, by the fast model's rule (sweep.py, calendar); it gives 11 at January's average
 SET+=(air_mean=$AIR); LAB+=(lab_air_mean_c=$AIR lab_rules=$RULES)
 case $HEAT in cooled) SQL_HEAT=(--lab-sql $D/p4_cooled_pack.sql);; engine) SQL_HEAT=(); SET+=(cooled_pack=false);; *) echo "unknown heat rule: $HEAT" >&2; exit 2;; esac
+BY=(); BY_LAB=(); if [ "$LATEST" != 0 ]; then BY=(call_by=$LATEST); BY_LAB=(lab_return_by_pct=$LATEST); [ $RULE != ahead ] || { BY+=(ahead_slack_min=240 ahead_spare_posts=0); BY_LAB+=(lab_ahead_slack_min=240 lab_ahead_spare_posts=0); }; fi
 case $RULE in
-  ahead)   SET+=(look_ahead_h=24 ahead_max_battery=${EARLY:-20} soil_early=0.25 timer_h=0 night_surplus=false); LAB+=(lab_look_ahead_h=24 lab_ahead_max_pct=${EARLY:-20} lab_sensor_early=0.25 lab_checkin_h=0 lab_night_calls=0);;
+  ahead)   SET+=(${BY[@]+"${BY[@]}"} look_ahead_h=24 ahead_max_battery=${EARLY:-20} soil_early=0.25 timer_h=0 night_surplus=false); LAB+=(${BY_LAB[@]+"${BY_LAB[@]}"} lab_look_ahead_h=24 lab_ahead_max_pct=${EARLY:-20} lab_sensor_early=0.25 lab_checkin_h=0 lab_night_calls=0);;
   hour)    SET+=(look_ahead_h=24 ahead_max_battery=${EARLY:-25} soil_early=0.25 ahead_rush_only=false timer_h=0 night_surplus=false); LAB+=(lab_look_ahead_h=24 lab_ahead_max_pct=${EARLY:-25} lab_sensor_early=0.25 lab_ahead_rush_only=0 lab_checkin_h=0 lab_night_calls=0);;
   wide)    SET+=(look_ahead_h=24 ahead_max_battery=${EARLY:-35} soil_early=0.25 ahead_rush_only=false); LAB+=(lab_look_ahead_h=24 lab_ahead_max_pct=${EARLY:-35} lab_sensor_early=0.25 lab_ahead_rush_only=0);;
   checkin) ;;
-  strict)  SET+=(timer_h=0 night_surplus=false); LAB+=(lab_checkin_h=0 lab_night_calls=0); DIAL+=(--dial timer_backstop_min=100000);;
+  strict)  SET+=(${BY[@]+"${BY[@]}"} timer_h=0 night_surplus=false); LAB+=(${BY_LAB[@]+"${BY_LAB[@]}"} lab_checkin_h=0 lab_night_calls=0); DIAL+=(--dial timer_backstop_min=100000);;
   *) echo "unknown rule: $RULE" >&2; exit 2;; esac
 if [ -n "$CHECKIN" ]; then SET+=(timer_h=$CHECKIN); LAB+=(lab_checkin_h=$CHECKIN); fi
 if [ -n "$MILES" ]; then SET+=(miles_a_day=$MILES home_kmh=$(awk "BEGIN {printf \"%.2f\", 17.64 * $MILES / 143}")); LAB+=(lab_work_kmh=$(awk "BEGIN {printf \"%.2f\", 16.8 * $MILES / 143}")); fi

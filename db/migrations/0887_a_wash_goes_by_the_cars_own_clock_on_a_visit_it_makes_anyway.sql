@@ -1,4 +1,4 @@
--- migration-version: PENDING
+-- migration-version: 20270102055304
 -- migration-name:    0887_a_wash_goes_by_the_cars_own_clock_on_a_visit_it_makes_anyway
 --
 -- 0887  **A scheduled wash goes by the car's own last wash, at any hour, on a visit the car makes anyway. Behind a
@@ -35,7 +35,8 @@
 --   its edit is the one from before. V3 on a finished run, rolled back, one car that stands at the depot, a visit each
 --   time. By day at 0.90 of its interval with an empty line: no wash with the switch at 0, one with it at 1. On its own
 --   night at 0.50: one at 0, none at 1. With nine cars in the line at 0.90: none at 1. With nine in the line at 1.30: one
---   at both.
+--   at both. It stages the cars it needs itself, so it also runs after a demo that was ended, which leaves every car
+--   offline, every open trip aborted and every stall empty.
 --
 -- §5 CLASSIFICATION. forces_recert FALSE and forces_dial_restart FALSE: at 0 every new branch is the old one. Who sets
 --   the switch certifies with it.
@@ -48,6 +49,13 @@
 --   ('wash_by_car_clock', 'wash_by_car_clock_ratio', 'wash_by_car_clock_line_max'); DELETE FROM
 --   public.ottoq_policy_param_catalog WHERE param_key IN ('wash_by_car_clock', 'wash_by_car_clock_ratio',
 --   'wash_by_car_clock_line_max'); DELETE FROM public.ottoq_cert_lineage WHERE name LIKE '0887_%'.
+--
+-- APPLIED 2027-01-02 at 05:53:04 UTC (11:53 PM CT on 2027-01-01), ledger 20270102055304, through apply_migration, on the first send.
+--   The database fetched the text itself from commit 2490c35 (sha256 9dbda2d90fe9c9a36a569f69e2e4681caf98847e669b84bc4b2566add88d07a9,
+--   17442 bytes) and ran it whole, less its own BEGIN and COMMIT, because the call is the transaction
+--   (scripts/load_committed.py). The ledger row holds that call. Only the version above and this note came afterwards.
+--   The self-test passed on run 64da9e95-b9a4-4fc5-af41-79bc8ddc8c15 and was rolled back.
+--   Every switch of the step was off until 05:57 UTC, when the twelve of the first step were set at the twin depot.
 
 BEGIN;
 SET LOCAL lock_timeout = '5s';
@@ -156,7 +164,7 @@ BEGIN
    WHERE r.status <> 'running' AND EXISTS (SELECT 1 FROM public.ottoq_visit_needs n WHERE n.sim_run_id = r.sim_run_id) ORDER BY r.started_at DESC LIMIT 1;
   IF NOT FOUND THEN INSERT INTO _0887_selftest VALUES ('{"ran": false, "why": "no finished run with a visit in it"}'); RETURN; END IF;
   SELECT v.id, p.wash_interval_h INTO v_car, v_int FROM public.vehicles v JOIN public.vehicle_need_profile p ON p.vehicle_id = v.id
-   WHERE v.home_depot_id = v_depot AND v.category = 'autonomous' AND v.current_state::text NOT IN ('deployed', 'en_route_to_depot', 'offline') AND p.wash_interval_h > 0
+   WHERE v.home_depot_id = v_depot AND v.category = 'autonomous' AND v.current_state::text NOT IN ('deployed', 'en_route_to_depot') AND p.wash_interval_h > 0
      AND EXISTS (SELECT 1 FROM public.ottoq_visit_needs n WHERE n.vehicle_id = v.id AND n.sim_run_id = v_run) ORDER BY v.id LIMIT 1;
   SELECT array_agg(q.id) INTO v_others FROM (SELECT v.id FROM public.vehicles v WHERE v.home_depot_id = v_depot AND v.category = 'autonomous' AND v.id <> v_car
      AND v.current_state::text NOT IN ('deployed', 'en_route_to_depot') AND EXISTS (SELECT 1 FROM public.ottoq_visit_needs n WHERE n.vehicle_id = v.id AND n.sim_run_id = v_run) ORDER BY v.id LIMIT 9) q;
@@ -169,6 +177,7 @@ BEGIN
     BEGIN
       DELETE FROM public.ottoq_policy_params WHERE scope_type = 'run' AND scope_id = v_run AND param_key = k;
       INSERT INTO public.ottoq_policy_params (scope_type, scope_id, param_key, param_value, updated_by) VALUES ('run', v_run, k, c.v_on, '0887 self-test');
+      UPDATE public.vehicles SET current_state = 'staged_awaiting_service' WHERE id = ANY (v_others || v_car) AND current_state::text = 'offline';   -- a demo that was ended left its cars offline: they are in the depot here
       DELETE FROM public.ottoq_rider_cleaning_flags WHERE sim_run_id = v_run AND vehicle_id = v_car;
       UPDATE public.ottoq_vehicle_wear SET soil_index = 0 WHERE vehicle_id = v_car;
       -- the car's own night in three is the one of the test, and it has made no visit without a wash

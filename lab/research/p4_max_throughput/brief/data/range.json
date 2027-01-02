@@ -4,112 +4,112 @@
    "input": "The cars",
    "in these days": "a mix of 6 models",
    "if it is": "all of one model (85 kWh, charges at up to 104 kW)",
-   "cars": 200,
-   "against": 450,
-   "difference": -250
+   "cars": 175,
+   "against": 400,
+   "difference": -225
+  },
+  {
+   "input": "The cars",
+   "in these days": "a mix of 6 models",
+   "if it is": "half of that model, half of one with 93 kWh and up to 200 kW",
+   "cars": 225,
+   "against": 400,
+   "difference": -175
   },
   {
    "input": "Miles a car drives on a midweek day, without the drive home",
    "in these days": "143",
    "if it is": "208",
    "cars": 300,
-   "against": 450,
-   "difference": -150
+   "against": 400,
+   "difference": -100
   },
   {
    "input": "How often the sensors need a clean",
    "in these days": "about every 3 days",
    "if it is": "twice as often",
    "cars": 325,
-   "against": 450,
-   "difference": -125
+   "against": 400,
+   "difference": -75
   },
   {
    "input": "Computer and sensors of a car",
    "in these days": "1 kW",
    "if it is": "2 kW",
-   "cars": 375,
-   "against": 450,
-   "difference": -75
-  },
-  {
-   "input": "The cars",
-   "in these days": "a mix of 6 models",
-   "if it is": "half of that model, half of one with 93 kWh and up to 200 kW",
-   "cars": 375,
-   "against": 450,
-   "difference": -75
-  },
-  {
-   "input": "Energy to move a car one mile",
-   "in these days": "0.28 kWh",
-   "if it is": "0.35 kWh",
-   "cars": 375,
-   "against": 450,
-   "difference": -75
-  },
-  {
-   "input": "Broken chargers at a time",
-   "in these days": "1.4",
-   "if it is": "3",
-   "cars": 400,
-   "against": 450,
+   "cars": 350,
+   "against": 400,
    "difference": -50
   },
   {
    "input": "Minutes to change cars at a charger",
    "in these days": "5.7",
    "if it is": "10",
-   "cars": 425,
-   "against": 450,
+   "cars": 375,
+   "against": 400,
+   "difference": -25
+  },
+  {
+   "input": "Broken chargers at a time",
+   "in these days": "1.4",
+   "if it is": "3",
+   "cars": 375,
+   "against": 400,
+   "difference": -25
+  },
+  {
+   "input": "Energy to move a car one mile",
+   "in these days": "0.28 kWh",
+   "if it is": "0.35 kWh",
+   "cars": 375,
+   "against": 400,
    "difference": -25
   },
   {
    "input": "The most cars riders want at once, for the same miles a day",
    "in these days": "90% of the fleet",
    "if it is": "80%",
-   "cars": 425,
-   "against": 450,
-   "difference": -25
+   "cars": 400,
+   "against": 400,
+   "difference": 0
   },
   {
    "input": "Minutes to drive back to the riders",
    "in these days": "0",
    "if it is": "11 to 12",
    "cars": 425,
-   "against": 450,
-   "difference": -25
+   "against": 400,
+   "difference": 25
   },
   {
    "input": "Computer and sensors of a car",
    "in these days": "1 kW",
    "if it is": "0.7 kW",
-   "cars": 475,
-   "against": 450,
-   "difference": 25
+   "cars": 450,
+   "against": 400,
+   "difference": 50
   },
   {
    "input": "How full each car is charged",
    "in these days": "100%",
    "if it is": "90%",
    "cars": 500,
-   "against": 450,
-   "difference": 50
+   "against": 400,
+   "difference": 100
   },
   {
    "input": "Miles a car drives on a midweek day, without the drive home",
    "in these days": "143",
    "if it is": "100",
-   "cars": 600,
-   "against": 450,
-   "difference": 150
+   "cars": 525,
+   "against": 400,
+   "difference": 125
   },
   {
    "input": "How full each car is charged",
    "in these days": "100%",
    "if it is": "80%",
-   "cars": 600,
-   "against": 450,
+   "cars": 550,
+   "against": 400,
    "difference": 150
   }
  ],
@@ -120,7 +120,7 @@
   },
   {
    "label": "Lab table read at",
-   "value": "2026-12-31T12:12:08+00:00"
+   "value": "2027-01-02T09:07:09+00:00"
   }
  ]
 }

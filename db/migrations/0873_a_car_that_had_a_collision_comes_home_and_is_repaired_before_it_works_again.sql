@@ -1,4 +1,4 @@
--- migration-version: PENDING
+-- migration-version: 20270102053631
 -- migration-name:    0873_a_car_that_had_a_collision_comes_home_and_is_repaired_before_it_works_again
 --
 -- 0873  **A car that had a collision and can still drive comes home at once, and is looked over and repaired in a service
@@ -56,11 +56,18 @@
 -- §6 CLASSIFICATION. forces_recert FALSE and forces_dial_restart FALSE: at 0 nothing changes. Who turns the switch on
 --   certifies with it on.
 --
--- ROLLBACK (none of the files 0871 to 0896 has to be undone before it; a newer one may, see db/migrations/README.md):
+-- ROLLBACK (none of the files 0871 to 0898 has to be undone before it; a newer one may, see db/migrations/README.md):
 --   DROP TRIGGER trg_incident_opens_a_fault ON public.ottoq_vehicle_incidents; DROP FUNCTION
 --   twin.ottoq_sim_incident_opens_a_fault(); DELETE FROM public.ottoq_policy_params WHERE param_key IN
 --   ('collision_gets_its_repair'); DELETE FROM public.ottoq_policy_param_catalog WHERE param_key IN
 --   ('collision_gets_its_repair'); DELETE FROM public.ottoq_cert_lineage WHERE name LIKE '0873_%'.
+--
+-- APPLIED 2027-01-02 at 05:36:31 UTC (11:36 PM CT on 2027-01-01), ledger 20270102053631, through apply_migration, on the first send.
+--   The database fetched the text itself from commit 61e210c (sha256 1d84d4c2e20f727b2c4041647ade44b9eab7c6b5e8493f0fbd0d67472be29c1a,
+--   15301 bytes) and ran it whole, less its own BEGIN and COMMIT, because the call is the transaction
+--   (scripts/load_committed.py). The ledger row holds that call. Only the version above and this note came afterwards.
+--   The self-test passed on run 64da9e95-b9a4-4fc5-af41-79bc8ddc8c15 and was rolled back.
+--   Every switch of the step was off until 05:57 UTC, when the twelve of the first step were set at the twin depot.
 
 BEGIN;
 SET LOCAL lock_timeout = '5s';

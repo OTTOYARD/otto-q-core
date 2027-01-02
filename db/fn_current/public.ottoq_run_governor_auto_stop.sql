@@ -1,6 +1,6 @@
--- VERIFIED AGAINST THE LIVE CATALOG 2026-09-09: body md5 == live md5 (3725c0c2ceb218ee9d124719c19238b5)
+-- VERIFIED AGAINST THE LIVE CATALOG 2027-01-02: body md5 == live md5 (3725c0c2ceb218ee9d124719c19238b5)
 -- md5 at capture: 3725c0c2ceb218ee9d124719c19238b5
--- re-measured 2026-09-09 14:15 UTC against gxdrcyphqjzjsuhxuqtg
+-- captured 2027-01-02 after migration 0898. Live reads move on: SELECT pg_get_functiondef('public.ottoq_run_governor_auto_stop'::regproc);
 CREATE OR REPLACE FUNCTION public.ottoq_run_governor_auto_stop()
  RETURNS integer
  LANGUAGE plpgsql

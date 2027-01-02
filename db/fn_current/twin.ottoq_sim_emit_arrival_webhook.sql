@@ -1,9 +1,6 @@
--- STALE: this body is NOT what the catalog holds.
---   file body md5: 11af2d80d71ec33e690f789dda765042
---   live      md5: 264d4600e731d996154e176ca8bf8967
--- md5 at capture: 11af2d80d71ec33e690f789dda765042
--- re-measured 2026-09-09 14:15 UTC against gxdrcyphqjzjsuhxuqtg.
--- Read the catalog, not this file: SELECT pg_get_functiondef('twin.ottoq_sim_emit_arrival_webhook'::regproc);
+-- VERIFIED AGAINST THE LIVE CATALOG 2027-01-02: body md5 == live md5 (264d4600e731d996154e176ca8bf8967)
+-- md5 at capture: 264d4600e731d996154e176ca8bf8967
+-- captured 2027-01-02 after migration 0898. Live reads move on: SELECT pg_get_functiondef('twin.ottoq_sim_emit_arrival_webhook'::regproc);
 CREATE OR REPLACE FUNCTION twin.ottoq_sim_emit_arrival_webhook(p_vehicle_id uuid, p_sim_run_id uuid, p_sim_clock_now timestamp with time zone, p_dispatch_id uuid, p_arrival_soc numeric)
  RETURNS uuid
  LANGUAGE plpgsql
@@ -61,13 +58,13 @@ BEGIN
      AND v_pattern.live_endpoint_url IS NOT NULL
      AND v_pattern.live_endpoint_url LIKE 'https://%' THEN
     v_payload := ottoq_sim_build_arrival_payload(v_oem, v_vehicle, p_sim_clock_now, p_arrival_soc, p_dispatch_id,
-                   abs(hashtextextended(p_vehicle_id::text || p_sim_clock_now::text || 'arrival', 42)), TRUE);
+                   abs(hashtextextended(p_vehicle_id::text || twin.ottoq_sim_clock_salt(p_sim_run_id, p_sim_clock_now) || 'arrival', 42)), TRUE);
     PERFORM ottoq_oem_deliver_live(v_webhook_id, p_sim_run_id, p_vehicle_id, v_pattern.fleet_operator_id,
                    v_oem, v_pattern.live_endpoint_url, v_payload, v_pattern.signing_secret_ref, p_sim_clock_now);
     RETURN v_webhook_id;
   END IF;
 
-  v_seed         := abs(hashtextextended(p_vehicle_id::text || p_sim_clock_now::text || 'arrival', 42));
+  v_seed         := abs(hashtextextended(p_vehicle_id::text || twin.ottoq_sim_clock_salt(p_sim_run_id, p_sim_clock_now) || 'arrival', 42));
   v_max_retries  := COALESCE((v_pattern.retry_policy->>'max_retries')::int, 3);
   v_backoff_ms   := ARRAY(SELECT (jsonb_array_elements_text(v_pattern.retry_policy->'backoff_ms'))::int);
   v_jitter_pct   := COALESCE((v_pattern.retry_policy->>'jitter_pct')::numeric, 15);

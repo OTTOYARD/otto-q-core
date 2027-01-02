@@ -2,25 +2,37 @@
  "rows": [
   {
    "holds less, %": 4,
-   "cars": 425
+   "cars": 375
   },
   {
    "holds less, %": 10,
-   "cars": 400
+   "cars": 375
   },
   {
    "every charge longer, %": 3,
-   "cars": 425
+   "cars": 400
+  },
+  {
+   "one small change": "157 miles on a midweek day and not 143",
+   "cars": 375
+  },
+  {
+   "one small change": "0.31 kWh to move a car one mile and not 0.28",
+   "cars": 375
+  },
+  {
+   "one small change": "a tenth of the energy lost in charging",
+   "cars": 375
   }
  ],
  "meta": [
   {
    "label": "What it is",
-   "value": "The largest fleet for a mild week if each battery holds less than a new one, or if every charge takes longer. The fast model, 144 weeks for each size around the limit."
+   "value": "The largest fleet for a mild week if each battery holds less than a new one, if every charge takes longer, or if one other input is off by a little. The fast model, 48 weeks for each size, and up to 336 around the limit."
   },
   {
    "label": "Lab table read at",
-   "value": "2026-12-31T12:12:08+00:00"
+   "value": "2027-01-02T09:07:09+00:00"
   }
  ]
 }

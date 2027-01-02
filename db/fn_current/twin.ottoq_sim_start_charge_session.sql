@@ -1,9 +1,6 @@
--- STALE: this body is NOT what the catalog holds.
---   file body md5: ee334e23ddb819483810abc33418b3ad
---   live      md5: 4536b07e5003388813ca6b6e89472f70
--- md5 at capture: ee334e23ddb819483810abc33418b3ad
--- re-measured 2026-09-09 14:15 UTC against gxdrcyphqjzjsuhxuqtg.
--- Read the catalog, not this file: SELECT pg_get_functiondef('twin.ottoq_sim_start_charge_session'::regproc);
+-- VERIFIED AGAINST THE LIVE CATALOG 2027-01-02: body md5 == live md5 (26c5ac4ee0f5e009d8367e74f83c4f81)
+-- md5 at capture: 26c5ac4ee0f5e009d8367e74f83c4f81
+-- captured 2027-01-02 after migration 0898. Live reads move on: SELECT pg_get_functiondef('twin.ottoq_sim_start_charge_session'::regproc);
 CREATE OR REPLACE FUNCTION twin.ottoq_sim_start_charge_session(p_vehicle_id uuid, p_stall_id uuid, p_sim_run_id uuid, p_target_soc numeric DEFAULT NULL::numeric, p_sim_clock_now timestamp with time zone DEFAULT NULL::timestamp with time zone)
  RETURNS uuid
  LANGUAGE plpgsql
@@ -39,12 +36,13 @@ BEGIN
   SELECT * INTO v_charger FROM ottoq_ocpp_chargers WHERE charger_id = v_stall.ocpp_charger_id;
   IF NOT FOUND THEN RAISE EXCEPTION 'charger for stall % not found', p_stall_id; END IF;
 
-  v_ambient_temp := ottoq_sample_calibrated('ambient_temp_c', 'global',
-    COALESCE(EXTRACT(EPOCH FROM v_clock)::BIGINT, 42), 'ambient:' || p_vehicle_id::text || ':' || v_clock::text);
+  -- 0510 (G241): the air a car charges in is the depot's, as its weather reads it, not a per-car draw from the whole
+  -- year. The battery's own offset below still varies by car.
+  v_ambient_temp := twin.ottoq_sim_site_ambient_c(p_sim_run_id, v_clock);
   v_ambient_temp := COALESCE(v_ambient_temp, 20);
   v_battery_temp := v_ambient_temp + 5 + ottoq_sim_seeded_random(42, 'btemp:' || p_vehicle_id::text) * 10;
 
-  v_target_soc := LEAST(COALESCE(p_target_soc, v_vehicle.target_soc, public.ottoq_default_target_soc()), public.ottoq_target_soc_cap(v_stall.stall_type::TEXT, COALESCE(p_sim_clock_now, NOW())));
+  v_target_soc := LEAST(COALESCE(p_target_soc, v_vehicle.target_soc, public.ottoq_default_target_soc()), public.ottoq_target_soc_cap(v_stall.stall_type::TEXT, COALESCE(p_sim_clock_now, NOW()), p_sim_run_id));
   v_charge_kind := CASE WHEN v_charger.max_kw > 50 THEN 'dcfc' ELSE 'l2' END;
   v_state := (CASE WHEN v_charger.max_kw > 50 THEN 'charging_dcfc' ELSE 'charging_l2' END)::vehicle_state;
 
@@ -54,8 +52,79 @@ BEGIN
     p_vehicle_max_kw := v_vehicle.inlet_max_kw, p_battery_capacity_kwh := v_vehicle.battery_capacity_kwh,
     p_battery_soh_pct := COALESCE(v_vehicle.soh, 95),
     p_noise_seed := abs(hashtextextended(COALESCE((SELECT random_seed::text FROM ottoq_sim_runs WHERE sim_run_id = p_sim_run_id), '42'), 42)),
-    p_noise_salt := p_vehicle_id::text || ':' || v_clock::text);
+    p_noise_salt := p_vehicle_id::text || ':' || twin.ottoq_sim_clock_salt(p_sim_run_id, v_clock));
 
+  -- ═══════════ 0356: THE SHIELD SEES POWER BEGIN ═══════════
+  -- Five block-enforcement rules declare charge_session_start -- EN.001 grid
+  -- capacity, EN.002 stall power ceiling, EN.004 demand response, EN.005 grid
+  -- event hardstop, HW.002 charger state -- and until this probe existed not one
+  -- of them had ever been evaluated, because nothing probed here. This is the
+  -- moment power actually begins, which makes it the gate rather than a forecast.
+  --
+  -- MEASURED, NOT ENFORCED: the probe records and does NOT refuse the session,
+  -- even on would_block. CLAUDE.md 2.9a -- measured first, enforced after a
+  -- flagship round. Promotion reads ottoq_shield_probe.would_block.
+  --
+  -- IT SITS BEFORE THE INSERT ON PURPOSE. EN.001 reads
+  -- ottoq_depot_current_demand_kw(depot, now_ts); after the insert that sum
+  -- already contains this session and the check double-counts its own load.
+  --
+  -- entity_id IS p_stall_id, NOT v_session_id: the session id is gen_random_uuid()
+  -- and differs between determinism-pair arms, and ottoq_hash_rule_evaluations
+  -- digests entity_id (0139's class, fifth instance). A stall is arm-stable.
+  -- now_ts IS v_clock, the SIM clock: wall clock makes every charger read stale
+  -- against HW.002's 90-second threshold and refuses the whole depot.
+  -- Never allowed to abort the session.
+  DECLARE
+    v_shield_blocks INT := 0;
+    v_shield_codes  TEXT[];
+  BEGIN
+    BEGIN
+      PERFORM set_config('ottoq.sim_run_id', p_sim_run_id::text, true);
+      SELECT count(*) FILTER (WHERE sp.would_block),
+             array_agg(sp.rule_code) FILTER (WHERE sp.would_block)
+        INTO v_shield_blocks, v_shield_codes
+        FROM public.ottoq_shield_probe(
+          p_action_context    := 'charge_session_start',
+          p_entity_type       := 'stall',
+          p_entity_id         := p_stall_id,
+          p_context           := jsonb_build_object(
+                                   'depot_id',     v_stall.depot_id::text,
+                                   'stall_id',      p_stall_id::text,
+                                   'charger_id',    v_charger.charger_id::text,
+                                   'requested_kw',  LEAST(v_charger.max_kw, v_vehicle.inlet_max_kw),
+                                   'now_ts',        v_clock::text)
+                                 || twin.ottoq_sim_dc_managed_context(p_sim_run_id, v_clock, v_stall.stall_type::text),  -- 0729
+          p_fleet_operator_id := v_vehicle.fleet_operator_id,
+          p_depot_id          := v_stall.depot_id) sp;
+    EXCEPTION WHEN OTHERS THEN
+      RAISE WARNING 'charge_session_start shield probe: %', SQLERRM;
+      v_shield_blocks := 0;
+    END;
+    IF COALESCE(v_shield_blocks, 0) > 0 THEN
+      PERFORM ottoq_record_event(
+        p_actor_type := 'ottoq_engine', p_actor_id := 'twin_charge_orchestrator',
+        p_event_type := 'ottoq.charge_start_refused',
+        p_entity_type := 'stall', p_entity_id := p_stall_id,
+        p_fleet_operator_id := v_vehicle.fleet_operator_id, p_depot_id := v_stall.depot_id,
+        p_payload := jsonb_build_object(
+          'vehicle_id', p_vehicle_id, 'charger_id', v_charger.charger_id,
+          'blocking_rules', to_jsonb(v_shield_codes), 'block_count', v_shield_blocks,
+          'requested_kw', LEAST(v_charger.max_kw, v_vehicle.inlet_max_kw),
+          'enforced', (public.ottoq_policy_get(p_sim_run_id,
+                          'shield_enforce_charge_session_start', 1) >= 1)),
+        p_severity := 'critical', p_ingest_source := 'twin', p_data_source := 'twin',
+        p_sim_run_id := p_sim_run_id);
+      IF public.ottoq_policy_get(p_sim_run_id,
+           'shield_enforce_charge_session_start', 1) >= 1 THEN
+        RETURN NULL;
+      END IF;
+    END IF;
+  END;
+  -- 0733 (G448): under a shared DC pool a new fast charge's first reading is what the pool has spare for it, at most its
+  -- own rate (dial dc_power_first_reading); off, the helper returns v_init_rate unchanged. Energy is not touched: the
+  -- charge step meters each interval at the rate it computes then.
+  v_init_rate := twin.ottoq_sim_dc_first_reading_kw(p_sim_run_id, v_clock, v_stall.stall_type::text, v_init_rate);
   INSERT INTO ocpp_sessions (
     id, depot_id, stall_id, vehicle_id, sim_run_id,
     charge_point_id, transaction_id, evse_id, connector_id,
@@ -70,18 +139,27 @@ BEGIN
     'active', v_clock, v_vehicle.current_soc,
     LEAST(v_charger.max_kw, v_vehicle.inlet_max_kw), v_ambient_temp,
     'TWIN-' || substr(v_vehicle.id::text, 1, 8),
-    jsonb_build_object('at', v_clock, 'power_kw', 0::numeric,
+    jsonb_build_object('at', v_clock, 'power_kw', ROUND(v_init_rate::numeric, 2),
       'soc_pct', ROUND(v_vehicle.current_soc::numeric, 1), 'battery_temp_c', ROUND(v_battery_temp::numeric, 1)),
     ROUND(v_init_rate::numeric, 2), 1
   );
 
   PERFORM ottoq_sim_emit_ocpp(v_session_id, v_charger.charger_id, p_vehicle_id, p_sim_run_id, v_clock,
     'cs_to_csms', 'StatusNotification', jsonb_build_object('connectorId', 1, 'connectorStatus', 'Occupied', 'evseId', 1, 'timestamp', v_clock));
+  -- 0694 (G412): what an OCPP 2.0.1 station sends. Authorize carries the token and nothing else; the transaction opens
+  -- as TransactionEvent Started (seqNo 0) with the register at zero and the car's charge; the car's target and the air
+  -- ride in customData
   PERFORM ottoq_sim_emit_ocpp(v_session_id, v_charger.charger_id, p_vehicle_id, p_sim_run_id, v_clock,
-    'cs_to_csms', 'Authorize', jsonb_build_object('idToken', jsonb_build_object('idToken', 'TWIN-' || substr(p_vehicle_id::text, 1, 8), 'type', 'ISO14443'), 'timestamp', v_clock));
+    'cs_to_csms', 'Authorize', jsonb_build_object('idToken', jsonb_build_object('idToken', 'TWIN-' || substr(p_vehicle_id::text, 1, 8), 'type', 'ISO14443')));
   PERFORM ottoq_sim_emit_ocpp(v_session_id, v_charger.charger_id, p_vehicle_id, p_sim_run_id, v_clock,
-    'cs_to_csms', 'StartTransaction', jsonb_build_object('connectorId', 1, 'idTag', 'TWIN-' || substr(p_vehicle_id::text, 1, 8),
-      'meterStart', 0, 'soc_start_pct', v_vehicle.current_soc, 'target_soc_pct', v_target_soc, 'timestamp', v_clock, 'ambient_temp_c', v_ambient_temp));
+    'cs_to_csms', 'TransactionEvent', twin.ottoq_ocpp201_tx_event(
+      'Started', 'CablePluggedIn', 0, (SELECT s.transaction_id FROM ocpp_sessions s WHERE s.id = v_session_id),
+      v_clock, 'Charging',
+      twin.ottoq_ocpp201_samples(ARRAY[
+        twin.ottoq_ocpp201_sample('Energy.Active.Import.Register', 0, 'kWh'),
+        twin.ottoq_ocpp201_sample('SoC', v_vehicle.current_soc, 'Percent')]),
+      jsonb_build_object('target_soc_pct', v_target_soc, 'ambient_temp_c', v_ambient_temp),
+      'TWIN-' || substr(p_vehicle_id::text, 1, 8)));
 
   UPDATE ottoq_ocpp_chargers SET station_state = 'Occupied', station_state_changed_at = v_clock WHERE charger_id = v_charger.charger_id;
   UPDATE stalls SET current_vehicle_id = p_vehicle_id WHERE id = p_stall_id;

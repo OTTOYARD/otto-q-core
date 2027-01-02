@@ -1,6 +1,6 @@
--- VERIFIED AGAINST THE LIVE CATALOG 2026-09-09: body md5 == live md5 (809257934e4314ee8d70d84005c93c81)
+-- VERIFIED AGAINST THE LIVE CATALOG 2027-01-02: body md5 == live md5 (809257934e4314ee8d70d84005c93c81)
 -- md5 at capture: 809257934e4314ee8d70d84005c93c81
--- re-measured 2026-09-09 14:15 UTC against gxdrcyphqjzjsuhxuqtg
+-- captured 2027-01-02 after migration 0898. Live reads move on: SELECT pg_get_functiondef('public.cuopt_log_gate'::regproc);
 CREATE OR REPLACE FUNCTION public.cuopt_log_gate(p_run uuid, p_reason text, p_cands integer DEFAULT NULL::integer, p_detail jsonb DEFAULT NULL::jsonb, p_t0 timestamp with time zone DEFAULT NULL::timestamp with time zone, p_note text DEFAULT 'sql_gate:v2'::text)
  RETURNS void
  LANGUAGE plpgsql

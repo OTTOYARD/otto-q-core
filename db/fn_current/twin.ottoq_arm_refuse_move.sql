@@ -1,9 +1,6 @@
--- STALE: this body is NOT what the catalog holds.
---   file body md5: e41bd0bdb025c8f46676046790666583
---   live      md5: 477205d8039a6f5656b298f4f3004a8b
--- md5 at capture: e41bd0bdb025c8f46676046790666583
--- re-measured 2026-09-09 14:15 UTC against gxdrcyphqjzjsuhxuqtg.
--- Read the catalog, not this file: SELECT pg_get_functiondef('twin.ottoq_arm_refuse_move'::regproc);
+-- VERIFIED AGAINST THE LIVE CATALOG 2027-01-02: body md5 == live md5 (477205d8039a6f5656b298f4f3004a8b)
+-- md5 at capture: 477205d8039a6f5656b298f4f3004a8b
+-- captured 2027-01-02 after migration 0898. Live reads move on: SELECT pg_get_functiondef('twin.ottoq_arm_refuse_move'::regproc);
 CREATE OR REPLACE FUNCTION twin.ottoq_arm_refuse_move(p_vehicle_id uuid, p_mover text, p_intended_stall uuid DEFAULT NULL::uuid, p_sim_run_id uuid DEFAULT NULL::uuid, p_clock timestamp with time zone DEFAULT NULL::timestamp with time zone)
  RETURNS boolean
  LANGUAGE plpgsql
@@ -16,10 +13,25 @@ DECLARE
 BEGIN
   IF p_vehicle_id IS NULL THEN RETURN false; END IF;
 
-  v_clock := COALESCE(p_clock,
-                      (SELECT sim_clock_current FROM public.ottoq_sim_runs
-                        WHERE sim_run_id = p_sim_run_id),
-                      now());
+  -- ══════════ 0049: THE MIRROR MUST USE THE BACKSTOP'S CLOCK ══════════
+  -- This function is the ASK-FIRST mirror of the trigger backstop
+  -- public.ottoq_arm_interlock_guard (its own exception handler says so). The
+  -- guard evaluates the tether against the RUN'S PERSISTED CLOCK
+  -- (ottoq_sim_runs.sim_clock_current, advanced only at END of tick), while
+  -- callers here passed the tick's IN-FLIGHT clock (p_sim_clock_now = clock
+  -- + tick_minutes). A tether expiring exactly on the tick boundary was
+  -- therefore movable to the mirror and held by the backstop, and the tick
+  -- died on the interlock (measured: re-cert #3 arm 5822181f, vehicle
+  -- 02f1a60b, demate expiring at the new tick's own timestamp). Sourcing the
+  -- clock from the guard's EXACT expression makes mirror and backstop
+  -- provably consistent for every caller; the boundary case defers one tick
+  -- and proceeds cleanly once the demate has been reaped. p_clock is kept in
+  -- the signature (and the event payload keeps reporting the evaluated
+  -- clock), but it no longer selects the tether-check domain.
+  v_clock := COALESCE(
+    (SELECT sim_clock_current FROM public.ottoq_sim_runs
+      WHERE status = 'running' ORDER BY started_at DESC NULLS LAST LIMIT 1),
+    now());
 
   IF NOT public.ottoq_vehicle_is_tethered(p_vehicle_id, v_clock) THEN
     RETURN false;

@@ -4,7 +4,7 @@
 set -eu; cd "$(dirname "$0")"; B=$(mktemp -d); trap 'rm -rf "$B"' EXIT; gcc -O2 -o "$B/bays_alone" bays_alone.c -lm
 all() { local t=$1; shift; echo; echo "$t"; for n in $SIZES; do echo $n "$@" days=20000 | sed 's/^/cars=/'; done | xargs -P ${THREADS:-4} -L 1 "$B/bays_alone" | sort -n; }
 echo "Two service bays alone, 20,000 days a line (bays_alone.c). LAB ONLY: a calculation, no engine day."
-SIZES="300 350 400 425 450 475 500 550 600 650"
+SIZES="300 350 375 400 425 450 475 500 550 600 650"
 all "The rules here: upkeep by timetable, an empty bay before the charge, every fault calls its car at once and those that need hands on the car take a bay"
 SIZES="150 200 225 250 275 300 350 400 450"
 all "Every fault is put right in a service bay, none at the charging post" small=0.0281
@@ -12,13 +12,13 @@ all "Every code is, the messages too" small=0.0444
 SIZES="300 350 400 450 475 500 550 600 650"
 all "One or two small codes may stay open, the third calls the car at once (rules 10, and the live twin today)" small=0.0444 debt=3
 all "The third by appointment, after 4 hours at most (rules 6 to 9)" small=0.0444 debt=3 codes=1
-SIZES="200 300 350 400 425 450 475 500"
+SIZES="200 300 350 375 400 425 450 475 500"
 all "A car with a battery or power fault (taken as one repair in ten) waits for its repair and charges after it (proposed 2026-12-31)" hold=0.1
 all "Every car whose fault needs a service bay waits for its repair and charges after it" hold=1
 SIZES="300 350 400 450 500 550 600 650"
 all "The rules here, but every car charges first" first=0
 all "The same, and no upkeep ahead" first=0 rule=0
-SIZES="350 400 450 500 550 600"
+SIZES="350 375 400 450 500 550 600"
 echo; echo "What if (the rules here)"
 all "no time between two cars" change=0
 all "no collisions" coll=0

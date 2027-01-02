@@ -1,70 +1,58 @@
 {
  "rows": [
   {
+   "cars": 150,
+   "days of 100": 99.3,
+   "January days of 100": 95.52,
+   "within 30 minutes": 99.86
+  },
+  {
    "cars": 200,
-   "days of 100": 98.1,
-   "January days of 100": 88.0,
-   "within 30 minutes": 99.27
+   "days of 100": 98.3,
+   "January days of 100": 88.53,
+   "within 30 minutes": 99.29
   },
   {
    "cars": 250,
    "days of 100": 96.6,
-   "January days of 100": 79.6,
-   "within 30 minutes": 98.45
+   "January days of 100": 78.49,
+   "within 30 minutes": 98.36
   },
   {
    "cars": 275,
-   "days of 100": 94.9,
-   "January days of 100": 72.8,
-   "within 30 minutes": 97.24
+   "days of 100": 94.4,
+   "January days of 100": 71.33,
+   "within 30 minutes": 97.02
   },
   {
    "cars": 300,
    "days of 100": 91.7,
-   "January days of 100": 64.2,
-   "within 30 minutes": 95.51
+   "January days of 100": 63.98,
+   "within 30 minutes": 95.39
+  },
+  {
+   "cars": 325,
+   "days of 100": 90.2,
+   "January days of 100": 58.42,
+   "within 30 minutes": 94.11
   },
   {
    "cars": 350,
-   "days of 100": 89.4,
-   "January days of 100": 57.7,
-   "within 30 minutes": 93.3
+   "days of 100": 88.7,
+   "January days of 100": 55.38,
+   "within 30 minutes": 92.71
+  },
+  {
+   "cars": 375,
+   "days of 100": 85.2,
+   "January days of 100": 49.1,
+   "within 30 minutes": 90.21
   },
   {
    "cars": 400,
-   "days of 100": 81.0,
-   "January days of 100": 39.6,
-   "within 30 minutes": 87.16
-  },
-  {
-   "cars": 425,
-   "days of 100": 76.1,
-   "January days of 100": 30.6,
-   "within 30 minutes": 83.71
-  },
-  {
-   "cars": 450,
-   "days of 100": 71.4,
-   "January days of 100": 24.6,
-   "within 30 minutes": 80.88
-  },
-  {
-   "cars": 475,
-   "days of 100": 64.8,
-   "January days of 100": 19.4,
-   "within 30 minutes": 77.26
-  },
-  {
-   "cars": 500,
-   "days of 100": 51.0,
-   "January days of 100": 11.1,
-   "within 30 minutes": 69.94
-  },
-  {
-   "cars": 550,
-   "days of 100": 25.4,
-   "January days of 100": 2.3,
-   "within 30 minutes": 47.7
+   "days of 100": 79.1,
+   "January days of 100": 36.56,
+   "within 30 minutes": 85.46
   }
  ],
  "meta": [
@@ -74,7 +62,7 @@
   },
   {
    "label": "Lab table read at",
-   "value": "2026-12-31T12:12:08+00:00"
+   "value": "2027-01-02T09:07:09+00:00"
   }
  ]
 }

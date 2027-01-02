@@ -1,6 +1,6 @@
--- VERIFIED AGAINST THE LIVE CATALOG 2026-09-09: body md5 == live md5 (31bfaa66111ebdda51189cef543f709c)
--- md5 at capture: 31bfaa66111ebdda51189cef543f709c
--- re-measured 2026-09-09 14:15 UTC against gxdrcyphqjzjsuhxuqtg
+-- VERIFIED AGAINST THE LIVE CATALOG 2027-01-02: body md5 == live md5 (ff8900b6557af16c8f4c56857eb6b63f)
+-- md5 at capture: ff8900b6557af16c8f4c56857eb6b63f
+-- captured 2027-01-02 after migration 0898. Live reads move on: SELECT pg_get_functiondef('public.ottoq_cuopt_first_refusal_arm'::regproc);
 CREATE OR REPLACE FUNCTION public.ottoq_cuopt_first_refusal_arm(p_sim_run_id uuid, p_tick bigint)
  RETURNS integer
  LANGUAGE plpgsql
@@ -44,7 +44,15 @@ BEGIN
                         AND p.entity_type    = 'vehicle'
                         AND p.entity_id      = v.id
                         AND p.status         = 'pending'
-                        AND p.source IN ('cuopt','cuopt_fallback'));
+                        --: 0390. AN ABSTENTION IS NOT AN ANSWER. Without this the
+                        --: proposer's own "I cannot serve this vehicle this tick"
+                        --: removed the vehicle from first-refusal arming, denying it
+                        --: the very seat a later proposal would need. Cast-free test,
+                        --: 0361's idiom.
+                        AND COALESCE(p.proposal->>'abstain', '') NOT IN ('true','t','1')
+                        -- 0259: any source that declares holds_tick counts as an answer.
+                        AND p.source IN (SELECT pp.source FROM public.ottoq_proposer_precedence pp
+                                          WHERE pp.holds_tick));
 
   IF v_ids IS NULL OR array_length(v_ids,1) IS NULL THEN RETURN 0; END IF;
 

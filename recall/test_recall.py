@@ -11,9 +11,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 #: the repo root, for the db/fn_current capture check below
 ROOT = Path(__file__).resolve().parents[1]
-from recall_decision import (AssetState, FixedWindowRecall, NaiveThresholdRecall,
-                             RecallEventLog, SiteForecast, WorkSideSignals,
-                             make_recall, run_recall_cycle)
+from recall_decision import (STANDING_RULES, AssetState, FixedWindowRecall,
+                             NaiveThresholdRecall, RecallEventLog, SiteForecast,
+                             WorkSideSignals, make_recall, run_recall_cycle)
 
 SITE = SiteForecast(sim_min_now=600, eta_min=12, free_capable_points=4,
                     inbound_assets=2)
@@ -53,6 +53,34 @@ def test_ladder():
     assert r.target_site == "site_alpha" and r.service_bundle and r.target_ready_time
     assert r.service_bundle == ("dc_fast_charge",)   # <55 -> DCFC
     print("ladder: OK")
+
+
+def test_the_rules_of_december():
+    """CLAUDE.md rule 9, 2026-12-30 and 31. That the engine's ladder gives the same
+    answers is asked in tests/test_step1_drafts_sql.py, which has a database."""
+    off, on = NaiveThresholdRecall(), NaiveThresholdRecall(STANDING_RULES)
+    busy = SiteForecast(sim_min_now=600, eta_min=2, free_capable_points=0, inbound_assets=9, congestion_wait_min=60)
+    near = SiteForecast(sim_min_now=600, eta_min=2, free_capable_points=1, inbound_assets=0, spare_charge_points=1)
+    off.cfg["horizon_min"] = on.cfg["horizon_min"] = 1.0            # a short beat: the guard of rung 0 is 0.75 of a point
+    said = lambda impl, site=busy, **kw: impl.decide(A(**kw), WORK, site).trigger
+    # one open fault calls, however small and however busy the site is, and nobody may refuse
+    assert said(off, open_fault_count=1, worst_fault_rank=2) is None
+    assert said(on, open_fault_count=1, worst_fault_rank=2) == "fault_major"
+    assert said(on, open_fault_count=1, worst_fault_rank=2, faults_need_a_bay=False) == "fault_at_post"
+    assert on.decide(A(open_fault_count=1), WORK, busy).deferrable is False
+    # the battery: at 15 at once, from 20 down while a charge point stands open for it, above 20 never for a charge alone
+    assert [said(on, soc_pct=s) for s in (15, 15.1, 20)] == ["low_soc_reserve", None, None]
+    assert [said(on, near, soc_pct=s) for s in (15, 15.1, 20, 20.1, 24)] == ["low_soc_reserve"] * 3 + [None, None]
+    assert said(off, soc_pct=24) == "low_soc_reserve", "before: the reserve of 10 and its margin of 15"
+    # the owner's own level is that level and no other, unless the owner names an early one too. Never under the reserve
+    assert [said(on, near, soc_pct=s, recall_soc_pct=30) for s in (30, 31)] == ["low_soc_reserve", None]
+    assert [said(on, near, soc_pct=s, recall_soc_pct=12) for s in (12, 13, 20)] == ["low_soc_reserve", None, None]
+    assert [said(on, near, soc_pct=s, recall_soc_pct=12, recall_early_soc_pct=40) for s in (40, 41)] == ["low_soc_reserve", None]
+    assert on.battery_window(A(reserve_soc_pct=25)) == (25, 25) and off.battery_window(A()) is None
+    # a confirmed mess and sensors that are due call at once, a busy site or not
+    assert said(off, user_flag_due=True) == said(on, user_flag_due=True) == "rider_flag_cleaning"
+    assert (said(off, soil_index=0.35), said(on, soil_index=0.35), said(on, soil_index=0.34)) == (None, "sensor_soil", None)
+    print("rules of 2026-12-30 and 31: OK")
 
 
 def test_swap_zero_call_site_changes():
@@ -132,10 +160,10 @@ def test_the_captured_evaluator_matches_the_hash_its_header_pins():
     `ottoq_recall_naive_threshold_v1` and left a dispatcher at
     `ottoq_evaluate_return_need`, and `recall_decision.py` went on calling the
     capture "the live public.ottoq_evaluate_return_need" for two migrations. The
-    BODY never moved — renaming the live ladder back md5s to `0c463ada` exactly —
-    so nothing mechanical could have caught it. The header now says which
-    function the body is, and this test makes sure the header cannot drift from
-    the body it describes.
+    BODY never moved, so nothing mechanical could have caught it. Since 2027-01-02
+    each of the two live functions has a capture of its own, and the body from
+    before 0206 is kept as history under `….before_0206.sql`. This test makes sure
+    that no header can drift from the body it describes.
 
     The kernel reads no database (doctrine 7), so this is a file-vs-file check.
     The body-vs-catalog half is the migration protocol's job, and 0206 did it:
@@ -171,6 +199,7 @@ def test_the_captured_evaluator_matches_the_hash_its_header_pins():
 
 if __name__ == "__main__":
     test_ladder()
+    test_the_rules_of_december()
     test_swap_zero_call_site_changes()
     test_event_contract()
     test_refusal_is_first_class()

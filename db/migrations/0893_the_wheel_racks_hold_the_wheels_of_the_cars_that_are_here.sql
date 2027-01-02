@@ -1,4 +1,4 @@
--- migration-version: PENDING
+-- migration-version: 20270102055432
 -- migration-name:    0893_the_wheel_racks_hold_the_wheels_of_the_cars_that_are_here
 --
 -- 0893  **The racks at the service bays hold the new wheels of cars that are at the depot or on their way, and a set
@@ -38,18 +38,26 @@
 --   four sets: with the switch at 0 the set of a car that is out goes into a rack and the one in a rack stays there; with
 --   it at 1 the first stays in the store and the second goes back to it. The set of a car that is here goes into a rack
 --   at both. A car that waits for its wheels while the bay beside them is busy and the other is empty: at 0 they stay, at
---   1 they are rolled over, once, and its work grows from 15 to 25 minutes.
+--   1 they are rolled over, once, and its work grows from 15 to 25 minutes. It stages the cars it needs itself, so it
+--   also runs after a demo that was ended, which leaves every car offline, every open trip aborted and every stall empty.
 --
 -- §5 CLASSIFICATION. forces_recert FALSE and forces_dial_restart FALSE: at 0 every new branch is the old one. Who sets
 --   the switch certifies with it.
 --
--- ROLLBACK (none of the files 0871 to 0896 has to be undone before it; a newer one may, see db/migrations/README.md):
+-- ROLLBACK (none of the files 0871 to 0898 has to be undone before it; a newer one may, see db/migrations/README.md):
 --   EXECUTE each `definition` in ottoq_schema_snapshots WHERE label = '0893_pre'; DROP FUNCTION
 --   public.ottoq_wheel_racks_tick(uuid,timestamptz); DELETE FROM public.ottoq_run_scope_registry WHERE table_name IN
 --   ('ottoq_wheel_set_moves'); DROP TABLE public.ottoq_wheel_set_moves; DELETE FROM public.ottoq_policy_params WHERE
 --   param_key IN ('wheel_racks_hold_present_cars', 'wheel_set_roll_min'); DELETE FROM public.ottoq_policy_param_catalog
 --   WHERE param_key IN ('wheel_racks_hold_present_cars', 'wheel_set_roll_min'); DELETE FROM public.ottoq_cert_lineage
 --   WHERE name LIKE '0893_%'.
+--
+-- APPLIED 2027-01-02 at 05:54:32 UTC (11:54 PM CT on 2027-01-01), ledger 20270102055432, through apply_migration, on the first send.
+--   The database fetched the text itself from commit 2490c35 (sha256 8a40c4fd16d11871fb900dd6a00521c14402a6a5f19fc32dc028acfc371dc9a7,
+--   28391 bytes) and ran it whole, less its own BEGIN and COMMIT, because the call is the transaction
+--   (scripts/load_committed.py). The ledger row holds that call. Only the version above and this note came afterwards.
+--   The self-test passed on run 64da9e95-b9a4-4fc5-af41-79bc8ddc8c15 and was rolled back.
+--   Every switch of the step was off until 05:57 UTC, when the twelve of the first step were set at the twin depot.
 
 BEGIN;
 SET LOCAL lock_timeout = '5s';
@@ -79,7 +87,7 @@ BEGIN
     RAISE EXCEPTION '0893 P1: public.ottoq_service_bay_work_min(uuid,uuid,boolean) is not the body this file was written against';
   END IF;
   IF (SELECT md5(p.prosrc) FROM pg_proc p WHERE p.oid = to_regprocedure('public.ottoq_takes_empty_service_bay_first(uuid,uuid,uuid,timestamptz)'))
-     IS DISTINCT FROM '9e6803f0f9e620f5675afb5d40be4ac1' THEN
+     IS DISTINCT FROM '7634894b3c1b3635f40536a79ca1c46a' THEN
     RAISE EXCEPTION '0893 P1: public.ottoq_takes_empty_service_bay_first(uuid,uuid,uuid,timestamptz) is not the body this file was written against';
   END IF;
   IF to_regclass('public.ottoq_wheel_set_moves') IS NOT NULL
@@ -261,10 +269,10 @@ BEGIN
   SELECT r.sim_run_id, r.depot_id, r.sim_clock_current INTO v_run, v_depot, v_clock FROM public.ottoq_sim_runs r
    WHERE r.status <> 'running' AND EXISTS (SELECT 1 FROM public.ottoq_visit_needs n WHERE n.sim_run_id = r.sim_run_id) ORDER BY r.started_at DESC LIMIT 1;
   IF NOT FOUND THEN INSERT INTO _0893_selftest VALUES ('{"ran": false, "why": "no finished run with a visit in it"}'); RETURN; END IF;
-  -- two cars out, three that stand on no stall and are put into the depot, and two empty service bays with racks
+  -- two cars out (offline, when the run was ended: they are out again below), three that stand on no stall and are put into the depot, and two empty service bays with racks
   SELECT array_agg(x.id ORDER BY x.id) INTO v_here FROM (SELECT y.id FROM public.vehicles y WHERE y.home_depot_id = v_depot AND y.category = 'autonomous' AND y.is_active AND y.current_stall_id IS NULL
      AND EXISTS (SELECT 1 FROM public.ottoq_visit_needs n WHERE n.vehicle_id = y.id AND n.sim_run_id = v_run) ORDER BY y.id LIMIT 3) x;
-  SELECT array_agg(x.id ORDER BY x.id) INTO v_out FROM (SELECT y.id FROM public.vehicles y WHERE y.home_depot_id = v_depot AND y.category = 'autonomous' AND y.current_state::text = 'deployed' AND y.id <> ALL (COALESCE(v_here, '{}')) ORDER BY y.id LIMIT 2) x;
+  SELECT array_agg(x.id ORDER BY x.id) INTO v_out FROM (SELECT y.id FROM public.vehicles y WHERE y.home_depot_id = v_depot AND y.category = 'autonomous' AND y.current_state::text IN ('deployed', 'offline') AND y.id <> ALL (COALESCE(v_here, '{}')) ORDER BY (y.current_state::text = 'offline'), y.id LIMIT 2) x;
   SELECT array_agg(s.id ORDER BY s.stall_code) INTO v_bays FROM public.stalls s JOIN public.ottoq_wheel_walls w ON w.stall_id = s.id AND w.new_set_cells > 0
    WHERE s.depot_id = v_depot AND s.stall_type::text = 'service_bay' AND s.status::text = 'available' AND s.current_vehicle_id IS NULL;
   IF COALESCE(cardinality(v_here), 0) < 3 OR COALESCE(cardinality(v_out), 0) < 2 OR COALESCE(cardinality(v_bays), 0) < 2 THEN
@@ -283,6 +291,7 @@ BEGIN
       -- the first bay is taken for an hour; the first car waits for a bay, and its wheels stand beside the taken one; the second is here and its wheels are in the store
       UPDATE public.vehicles SET current_state = 'in_service_bay', current_stall_id = v_bays[1], config = COALESCE(config, '{}'::jsonb) || jsonb_build_object('service_ends_at', v_clock + interval '1 hour') WHERE id = v_guest;
       UPDATE public.stalls SET current_vehicle_id = v_guest, status = 'occupied' WHERE id = v_bays[1];
+      UPDATE public.vehicles SET current_state = 'deployed' WHERE id = ANY (v_out) AND current_state::text = 'offline';
       UPDATE public.vehicles SET current_state = 'staged_awaiting_service' WHERE id = ANY (v_here[1:2]);
       UPDATE public.vehicles SET last_state_change = v_clock - interval '2 hours' WHERE id = v_here[1];
       UPDATE public.vehicles SET last_state_change = v_clock - interval '5 minutes' WHERE id = v_here[2];

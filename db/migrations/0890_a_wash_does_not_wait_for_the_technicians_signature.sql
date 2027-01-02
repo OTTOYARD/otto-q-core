@@ -1,4 +1,4 @@
--- migration-version: PENDING
+-- migration-version: 20270102055343
 -- migration-name:    0890_a_wash_does_not_wait_for_the_technicians_signature
 --
 -- 0890  **A repaired car that only waits for the technician's signature goes on with its wash or its deep clean. Behind a
@@ -34,9 +34,11 @@
 --
 -- §4 PRECONDITIONS AND CHECKS. P0 no certification in flight and no live run. P1 the two bodies are those this file was
 --   written against, and the helper does not exist. P2 once. V2 each old text stands once, and each function is stored as
---   edited. V1 each function without its edit is the one from before. V3 on a finished run, rolled back: a parked car
---   with an open signature is let through with the switch at 1 and not with it at 0; not with a request to move it open
---   too, and not without an open signature.
+--   edited. V1 each function without its edit is the one from before. V3 on a finished run, rolled back: a role that may
+--   call the cabin step may ask the helper it calls; a parked car with an open signature is let through with the switch
+--   at 1 and not with it at 0; not with a request to move it open too, and not without an open signature. It stages the
+--   cars it needs itself, so it also runs after a demo that was ended, which leaves every car offline, every open trip
+--   aborted and every stall empty.
 --
 -- §5 CLASSIFICATION. forces_recert FALSE and forces_dial_restart FALSE: at 0 every new branch is the old one. Who sets
 --   the switch certifies with it.
@@ -48,6 +50,13 @@
 --   public.ottoq_waits_only_for_the_sign_off(uuid,uuid); DELETE FROM public.ottoq_policy_params WHERE param_key IN
 --   ('work_goes_on_before_the_sign_off'); DELETE FROM public.ottoq_policy_param_catalog WHERE param_key IN
 --   ('work_goes_on_before_the_sign_off'); DELETE FROM public.ottoq_cert_lineage WHERE name LIKE '0890_%'.
+--
+-- APPLIED 2027-01-02 at 05:53:43 UTC (11:53 PM CT on 2027-01-01), ledger 20270102055343, through apply_migration, on the first send.
+--   The database fetched the text itself from commit 2490c35 (sha256 b01378670cc832290c2c3769051e7178906a343a7c98b51f363317fc33b4c9ae,
+--   15081 bytes) and ran it whole, less its own BEGIN and COMMIT, because the call is the transaction
+--   (scripts/load_committed.py). The ledger row holds that call. Only the version above and this note came afterwards.
+--   The self-test passed on run 64da9e95-b9a4-4fc5-af41-79bc8ddc8c15 and was rolled back.
+--   Every switch of the step was off until 05:57 UTC, when the twelve of the first step were set at the twin depot.
 
 BEGIN;
 SET LOCAL lock_timeout = '5s';
@@ -99,7 +108,7 @@ END $fn$;
 COMMENT ON FUNCTION public.ottoq_waits_only_for_the_sign_off(uuid, uuid) IS
   '0890: true for a parked car whose only open question is the technician''s signature after its repair. Always false while work_goes_on_before_the_sign_off is 0.';
 REVOKE ALL ON FUNCTION public.ottoq_waits_only_for_the_sign_off(uuid, uuid) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.ottoq_waits_only_for_the_sign_off(uuid, uuid) TO service_role;
+GRANT EXECUTE ON FUNCTION public.ottoq_waits_only_for_the_sign_off(uuid, uuid) TO authenticated, service_role;   -- public.ottoq_cabin_post_stops runs with the rights of its caller, and the app's role may call it
 
 -- ── the edits: each old text stands once in the function it changes, and the function without its edits is the one from before ──
 CREATE TEMP TABLE _0890_patch (seq int, fn text, c_old text, c_new text) ON COMMIT DROP;
@@ -142,12 +151,17 @@ CREATE TEMP TABLE _0890_selftest (result jsonb) ON COMMIT DROP;
 DO $v3$
 DECLARE k constant text := 'work_goes_on_before_the_sign_off'; v_run uuid; v_depot uuid; v_car uuid; v_clock timestamptz; v jsonb := '{}'::jsonb; v_res jsonb;
 BEGIN
-  SELECT r.sim_run_id, r.depot_id, r.sim_clock_current, x.id INTO v_run, v_depot, v_clock, v_car
-    FROM public.ottoq_sim_runs r JOIN public.vehicles x ON x.home_depot_id = r.depot_id AND x.category = 'autonomous' AND x.current_state::text = 'staged_awaiting_service'
-   WHERE r.status <> 'running' AND EXISTS (SELECT 1 FROM public.ottoq_visit_needs n WHERE n.sim_run_id = r.sim_run_id)
-     AND EXISTS (SELECT 1 FROM public.ottoq_approach_band b WHERE b.vehicle_id = x.id AND b.sim_run_id = r.sim_run_id AND NOT b.zone_c_hardware) ORDER BY r.started_at DESC, x.id LIMIT 1;
-  IF NOT FOUND THEN INSERT INTO _0890_selftest VALUES ('{"ran": false, "why": "no finished run with a car that is parked and waiting"}'); RETURN; END IF;
+  -- who may call the cabin step may ask the helper that it calls now
+  IF EXISTS (SELECT 1 FROM (VALUES ('authenticated'), ('service_role')) r(who) WHERE has_function_privilege(r.who, 'public.ottoq_cabin_post_stops(uuid,uuid,timestamptz,bigint,uuid,boolean)', 'EXECUTE')
+                AND NOT has_function_privilege(r.who, 'public.ottoq_waits_only_for_the_sign_off(uuid,uuid)', 'EXECUTE')) THEN RAISE EXCEPTION '0890 V3: a role may call the cabin step and not the helper it asks'; END IF;
+  SELECT r.sim_run_id, r.depot_id, r.sim_clock_current INTO v_run, v_depot, v_clock FROM public.ottoq_sim_runs r
+   WHERE r.status <> 'running' AND EXISTS (SELECT 1 FROM public.ottoq_visit_needs n WHERE n.sim_run_id = r.sim_run_id) ORDER BY r.started_at DESC LIMIT 1;
+  -- a car that is parked and waiting. A demo that was ended has none (every car is offline): there one is made so below
+  SELECT x.id INTO v_car FROM public.vehicles x JOIN public.ottoq_approach_band b ON b.vehicle_id = x.id AND b.sim_run_id = v_run AND NOT b.zone_c_hardware
+   WHERE x.home_depot_id = v_depot AND x.category = 'autonomous' AND x.current_state::text IN ('staged_awaiting_service', 'offline') ORDER BY (x.current_state::text = 'offline'), x.id LIMIT 1;
+  IF v_car IS NULL THEN INSERT INTO _0890_selftest VALUES ('{"ran": false, "why": "no finished run with a visit in it, or none of its cars is parked and waiting"}'); RETURN; END IF;
   BEGIN
+    UPDATE public.vehicles SET current_state = 'staged_awaiting_service' WHERE id = v_car AND current_state::text = 'offline';
     DELETE FROM public.ottoq_policy_params WHERE scope_type = 'run' AND scope_id = v_run AND param_key = k;
     DELETE FROM public.ottoq_ops_approvals WHERE vehicle_id = v_car AND sim_run_id = v_run AND status = 'pending';
     INSERT INTO public.ottoq_ops_approvals (approval_type, vehicle_id, sim_run_id, depot_id, payload, status, requested_at) VALUES ('tech_greenlight', v_car, v_run, v_depot, '{"by": "0890 self-test"}', 'pending', v_clock);

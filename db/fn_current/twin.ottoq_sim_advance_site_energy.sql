@@ -1,9 +1,6 @@
--- STALE: this body is NOT what the catalog holds.
---   file body md5: ec6fc85ada1fa81c6e75a9313994b182
---   live      md5: a7243c00c4a53d5bb5787194389cf925
--- md5 at capture: ec6fc85ada1fa81c6e75a9313994b182
--- re-measured 2026-09-09 14:15 UTC against gxdrcyphqjzjsuhxuqtg.
--- Read the catalog, not this file: SELECT pg_get_functiondef('twin.ottoq_sim_advance_site_energy'::regproc);
+-- VERIFIED AGAINST THE LIVE CATALOG 2027-01-02: body md5 == live md5 (a7243c00c4a53d5bb5787194389cf925)
+-- md5 at capture: a7243c00c4a53d5bb5787194389cf925
+-- captured 2027-01-02 after migration 0898. Live reads move on: SELECT pg_get_functiondef('twin.ottoq_sim_advance_site_energy'::regproc);
 CREATE OR REPLACE FUNCTION twin.ottoq_sim_advance_site_energy(p_depot_id uuid, p_sim_run_id uuid, p_sim_clock_now timestamp with time zone, p_tick_minutes numeric)
  RETURNS uuid
  LANGUAGE plpgsql
@@ -19,8 +16,8 @@ DECLARE
   v_building_kw      NUMERIC;
   v_grid_kw          NUMERIC;
   v_ambient          NUMERIC := 22;
-  v_dcfc_cap_kw      NUMERIC := 1800;
-  v_service_cap_kw   NUMERIC := 2500;
+  v_dcfc_cap_kw      NUMERIC;
+  v_service_cap_kw   NUMERIC;
   v_dcfc_load_kw     NUMERIC := 0;
   v_dr_cap_kw        NUMERIC;
   v_dr_call_id       UUID;
@@ -29,22 +26,35 @@ DECLARE
   v_snap_id          UUID := gen_random_uuid();
   v_peak_15min       NUMERIC;
 BEGIN
-  v_seed := abs(hashtextextended(p_depot_id::text || p_sim_clock_now::text || 'site', 11));
+  v_seed := abs(hashtextextended(p_depot_id::text || twin.ottoq_sim_clock_salt(p_sim_run_id, p_sim_clock_now) || 'site', 11));
   v_salt := to_char(p_sim_clock_now, 'YYYYMMDD-HH24MISS');
+  SELECT d.dcfc_max_concurrent_kw, d.service_max_kw INTO v_dcfc_cap_kw, v_service_cap_kw
+    FROM public.depots d WHERE d.id = p_depot_id;
 
+  /* 0133: neither run-scoped nor tiebroken; several runs share one sim_clock_at.
+     Ordered on the value actually selected, so the result is total either way. */
   SELECT ambient_temp_c INTO v_ambient
     FROM ottoq_weather_snapshots
    WHERE depot_id = p_depot_id AND sim_clock_at <= p_sim_clock_now
-   ORDER BY sim_clock_at DESC LIMIT 1;
+     AND COALESCE(sim_run_id, '00000000-0000-0000-0000-000000000000'::uuid)
+       = COALESCE(p_sim_run_id, '00000000-0000-0000-0000-000000000000'::uuid)
+   ORDER BY sim_clock_at DESC, ambient_temp_c DESC LIMIT 1;
   v_ambient := COALESCE(v_ambient, 22);
 
+  /* 0133: 860 solar rows from 215 DISTINCT runs shared sim 2026-09-01 08:00 on the
+     flagship depot, and this SUM added all of them -- inflating solar, deflating grid
+     import. Zero-uuid idiom (0020/0124) so production (sim_run_id NULL) is unchanged. */
   WITH latest AS (
     SELECT MAX(sim_clock_at) AS t FROM ottoq_solar_output
      WHERE depot_id = p_depot_id AND sim_clock_at <= p_sim_clock_now
+       AND COALESCE(sim_run_id, '00000000-0000-0000-0000-000000000000'::uuid)
+         = COALESCE(p_sim_run_id, '00000000-0000-0000-0000-000000000000'::uuid)
   )
   SELECT COALESCE(SUM(ac_power_kw), 0) INTO v_solar_ac_kw
     FROM ottoq_solar_output, latest
-   WHERE depot_id = p_depot_id AND sim_clock_at = latest.t;
+   WHERE depot_id = p_depot_id AND sim_clock_at = latest.t
+     AND COALESCE(sim_run_id, '00000000-0000-0000-0000-000000000000'::uuid)
+       = COALESCE(p_sim_run_id, '00000000-0000-0000-0000-000000000000'::uuid);
 
   SELECT COALESCE(SUM(current_power_kw), 0) INTO v_bess_kw
     FROM ottoq_bess_units WHERE depot_id = p_depot_id;
@@ -57,16 +67,21 @@ BEGIN
     JOIN stalls s ON s.id = cs.stall_id
    WHERE cs.depot_id = p_depot_id
      AND s.stall_type::text = 'dcfc'
-     AND cs.status = 'active'::ocpp_session_status
+     AND cs.status IN ('active'::ocpp_session_status, 'completed'::ocpp_session_status)
      AND cs.started_at <= p_sim_clock_now
-     AND (cs.ended_at IS NULL OR cs.ended_at >= p_sim_clock_now);
+     AND (cs.ended_at IS NULL OR cs.ended_at >= p_sim_clock_now)
+     AND COALESCE(cs.sim_run_id, '00000000-0000-0000-0000-000000000000'::uuid)
+       = COALESCE(p_sim_run_id, '00000000-0000-0000-0000-000000000000'::uuid);
 
   v_grid_kw := v_chargers_kw + v_building_kw - v_solar_ac_kw + v_bess_kw;
 
   SELECT dr_call_id, required_load_cap_kw INTO v_dr_call_id, v_dr_cap_kw
     FROM ottoq_dr_calls
    WHERE depot_id = p_depot_id AND call_status = 'active'
-     AND expires_at > p_sim_clock_now LIMIT 1;
+     AND expires_at > p_sim_clock_now
+     AND COALESCE(sim_run_id, '00000000-0000-0000-0000-000000000000'::uuid)
+       = COALESCE(p_sim_run_id, '00000000-0000-0000-0000-000000000000'::uuid)
+   ORDER BY required_load_cap_kw ASC, dr_call_id LIMIT 1;
 
   SELECT out_label, out_rate_usd_kwh INTO v_tariff_label, v_tariff_rate
     FROM ottoq_sim_current_tariff(p_depot_id, p_sim_clock_now);

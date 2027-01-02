@@ -1,9 +1,6 @@
--- STALE: this body is NOT what the catalog holds.
---   file body md5: 9cc341164274174bad52476463b3ff09
---   live      md5: f564ad9dd11b8c366a5438a9a2e26e7c
--- md5 at capture: 9cc341164274174bad52476463b3ff09
--- re-measured 2026-09-09 14:15 UTC against gxdrcyphqjzjsuhxuqtg.
--- Read the catalog, not this file: SELECT pg_get_functiondef('twin.ottoq_sim_vehicle_exception_handler'::regproc);
+-- VERIFIED AGAINST THE LIVE CATALOG 2027-01-02: body md5 == live md5 (53110c0f915c162d69f406f6c1f18431)
+-- md5 at capture: 53110c0f915c162d69f406f6c1f18431
+-- captured 2027-01-02 after migration 0898. Live reads move on: SELECT pg_get_functiondef('twin.ottoq_sim_vehicle_exception_handler'::regproc);
 CREATE OR REPLACE FUNCTION twin.ottoq_sim_vehicle_exception_handler(p_depot_id uuid, p_sim_clock timestamp with time zone, p_sim_run_id uuid DEFAULT NULL::uuid)
  RETURNS integer
  LANGUAGE plpgsql
@@ -25,8 +22,8 @@ DECLARE
   v_appr_n int := 0;      -- 0002: approval rows resolved alongside a technician decision
   v_tow_min numeric;      -- 0002: tow-retrieval dwell, compared in an EXPLICIT clock domain
 BEGIN
-  v_seed := abs(hashtextextended(p_depot_id::text || p_sim_clock::text || 'vexc', 17));
-  v_per_tick  := COALESCE(ottoq_policy_get(p_sim_run_id, 'vehicle_fault_rate_per_tick', 0.004), 0.004);
+  v_seed := abs(hashtextextended(p_depot_id::text || twin.ottoq_sim_clock_salt(p_sim_run_id, p_sim_clock) || 'vexc', 17));
+  v_per_tick  := public.ottoq_vehicle_fault_per_tick(p_sim_run_id);  -- 0413: per eligible vehicle-hour, converted from the run's tick_interval_seconds
   v_defer_max := COALESCE(ottoq_policy_get(p_sim_run_id, 'indepot_defer_max_min', 45), 45);
   -- A critical-but-mobile fault is deferred on a MUCH shorter budget than a major one.
   v_defer_max_crit := COALESCE(ottoq_policy_get(p_sim_run_id, 'indepot_defer_max_min_critical', 10), 10);
@@ -59,6 +56,7 @@ BEGIN
        AND current_state IN ('charging_dcfc','charging_l2','in_wash_bay','in_detail_bay',
                              'in_service_bay','charge_complete_holding','staged_awaiting_service')
        AND NOT jsonb_exists(config, 'exception')
+     ORDER BY id   -- 0050: run-stable cursor order (fleet/stall identity, never heap order)
   LOOP
     IF ottoq_sim_seeded_random(v_seed, 'roll:'||v_rec.id::text) < v_per_tick THEN
       v_sev := CASE WHEN ottoq_sim_seeded_random(v_seed,'sev:'||v_rec.id::text) < 0.35 THEN 'critical' ELSE 'major' END;
@@ -83,7 +81,7 @@ BEGIN
         FROM ottoq_stall_bookings b
        WHERE b.vehicle_id = v_rec.id AND b.sim_run_id = p_sim_run_id
          AND b.state IN ('held','active') AND b.during @> p_sim_clock
-       ORDER BY upper(b.during) DESC LIMIT 1;
+       ORDER BY upper(b.during) DESC, lower(b.during) DESC, b.stall_id LIMIT 1;  -- 0119: upper() ties between sibling holds; run-stable tail
       IF v_ends IS NULL THEN
         v_ends := NULLIF(v_rec.config->>'service_ends_at','')::timestamptz;
       END IF;
@@ -143,7 +141,7 @@ BEGIN
                         v_rec.id,
                         ottoq.ottoq_state_service_atoms(v_rec.current_state::text),
                         COALESCE(v_starts, v_rec.last_state_change),
-                        'vehicle_fault_eviction');
+                        'vehicle_fault_eviction', p_sim_clock /* 0194 */);
         IF v_booking IS NOT NULL THEN
           UPDATE ottoq_stall_bookings b
              SET state='interrupted', released_at=p_sim_clock,
@@ -225,6 +223,7 @@ BEGIN
       FROM vehicles
      WHERE home_depot_id = p_depot_id AND category = 'autonomous'
        AND config->'exception'->>'status' = 'deferred_awaiting_tech'
+     ORDER BY id   -- 0050: run-stable cursor order (fleet/stall identity, never heap order)
   LOOP
     v_ends       := NULLIF(v_rec.config->'exception'->>'service_ends_at','')::timestamptz;
     v_mid        := v_rec.current_state IN ('in_wash_bay','in_detail_bay','in_service_bay','charging_dcfc','charging_l2');
@@ -266,7 +265,7 @@ BEGIN
         FROM ottoq_stall_bookings b
        WHERE b.vehicle_id = v_rec.id AND b.sim_run_id = p_sim_run_id
          AND b.state IN ('held','active') AND b.during @> p_sim_clock
-       ORDER BY upper(b.during) DESC LIMIT 1;
+       ORDER BY upper(b.during) DESC, lower(b.during) DESC, b.stall_id LIMIT 1;  -- 0119: upper() ties between sibling holds; run-stable tail
       -- ══════════ P2 MEASUREMENT FIX: STOP STAMPING ZERO ══════════
       -- This path hardcoded `interrupted_with_min_remaining = 0`, which is why
       -- `deferred_awaiting_tech` appeared to destroy 0.00 minutes. MEASURED (phase 11,
@@ -281,7 +280,7 @@ BEGIN
                       v_rec.id,
                       ottoq.ottoq_state_service_atoms(v_rec.current_state::text),
                       COALESCE(v_starts, v_rec.last_state_change),
-                      'vehicle_fault_eviction_deferred_resumed');
+                      'vehicle_fault_eviction_deferred_resumed', p_sim_clock /* 0194 */);
       IF v_booking IS NOT NULL THEN
         UPDATE ottoq_stall_bookings b
            SET state='interrupted', released_at=p_sim_clock,
@@ -343,6 +342,7 @@ BEGIN
      WHERE home_depot_id = p_depot_id AND category = 'autonomous'
        AND config->'exception'->>'status' = 'pending_approval'
        AND (config->'exception'->>'flagged_at')::timestamptz <= p_sim_clock - (v_approve_delay_min || ' minutes')::interval
+     ORDER BY id   -- 0050: run-stable cursor order (fleet/stall identity, never heap order)
   LOOP
     UPDATE vehicles SET config = jsonb_set(config, '{exception,status}', to_jsonb('technician_approved'::text))
      WHERE id = v_rec.id;
@@ -448,6 +448,7 @@ BEGIN
              ELSE vh.last_state_change
                       <= now()       - (v_tow_min || ' minutes')::interval    -- REAL vs REAL
            END
+     ORDER BY vh.id   -- 0050: run-stable cursor order (fleet/stall identity, never heap order)
   LOOP
     v_plan := ottoq_stage_after_tow_retrieval(v_rec.id, p_sim_run_id, p_depot_id, p_sim_clock);
     v_stall := NULLIF(v_plan->>'stall_id','')::uuid;
@@ -486,6 +487,10 @@ BEGIN
 
   -- (5) RE-ADMIT TO THE INTERRUPTED VISIT  --  PHASE 11.
   v_n := v_n + COALESCE(ottoq.ottoq_readmit_resumed_visits(p_sim_run_id, p_depot_id, p_sim_clock), 0);
+
+  -- (6) 0555 (G290): a faulted car the readmit did not take (it had no cut-short visit) goes to the service bay for its
+  --     repair instead of staying in emergency staging for the rest of the day.
+  v_n := v_n + COALESCE(ottoq.ottoq_route_faulted_cars_to_repair(p_sim_run_id, p_depot_id, p_sim_clock), 0);
 
   RETURN v_n;
 

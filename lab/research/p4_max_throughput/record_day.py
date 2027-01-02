@@ -6,12 +6,13 @@
            on the same file, it goes on from the last line: also on a copy of the day made by continue_day.py, which keeps the run.
   pack     turn those lines, the depot's layout and the day's score into the one file the cockpit's recorded-day page plays. A score made with
            score_day.py --clock also carries each job's start and wait, the chargers' power each minute and how many cars riders would take, for the page's moving charts.
+           With --db (the day's database) a car that the engine is done with is packed as ready, also where it stands among the cars that wait (see `ready`).
 
 Only what the yard draws is kept: each car's state, stall and battery; its bay seat; the arm's work in its cabin; the timed
 legs of cars on site; and stalls held, faulted or on the arm. Nothing is worked out here that the engine did not say.
 
 Usage: /var/tmp/ottoq_lab_venv/bin/python -I record_day.py follow DB --out FILE.jsonl
-       /var/tmp/ottoq_lab_venv/bin/python -I record_day.py pack FILE.jsonl --name NAME [--score scores.jsonl] [--from INSTANT --hours H] --out FILE.json
+       /var/tmp/ottoq_lab_venv/bin/python -I record_day.py pack FILE.jsonl --name NAME [--score scores.jsonl] [--from INSTANT --hours H] [--db DB] --out FILE.json
 """
 from __future__ import annotations
 
@@ -121,7 +122,42 @@ SCORE = ("charge_wait", "wash_wait", "bay_wait", "any_wait_within_30_pct", "over
          "faults", "reports", "left_with_a_fault_open")
 
 
-def pack(src: str, name: str, scores: str, start: str | None, hours: float, out: str) -> None:
+def ready(day: dict, db: str) -> None:
+    """A car that the engine is done with can stand in staged_awaiting_service: the engine's top-off for idle cars (twin.ottoq_opportunistic_scan) puts it there, its own step for the car says "ready", and
+    the dispatcher may send it out at once (ottoq.ottoq_plan_dispatch_tick). The page would count it among the cars that wait for a charger. So it is packed as what it is, ready: staged_for_departure.
+    The step is not in the snapshot. It is read from the run's own events."""
+    import psycopg
+    from datetime import datetime
+    wait, done = (day["states"].index(x) if x in day["states"] else None for x in ("staged_awaiting_service", "staged_for_departure"))
+    if wait is None:
+        return
+    if done is None:
+        day["states"].append("staged_for_departure"); done = len(day["states"]) - 1
+    t0, steps = datetime.fromisoformat(day["from"]).timestamp(), {c[0]: [] for c in day["cars"]}
+    with psycopg.connect(f"dbname={db} host={HOST} port={PORT} user=postgres", autocommit=True) as c:
+        c.execute("SET default_transaction_read_only = on")
+        for car, at, step in c.execute("""SELECT entity_id::text, extract(epoch FROM sim_clock_at), payload->'diff'->'config'->'to'->>'svc_step' FROM public.ottoq_events
+                                           WHERE event_type = 'vehicle.state_changed' AND sim_run_id = %s AND payload->'diff'->'config'->'to' IS NOT NULL ORDER BY event_seq""", (day["run"],)):
+            if car in steps and (not steps[car] or steps[car][-1][1] != step):
+                steps[car].append((float(at) - t0, step))
+    if not any(steps.values()):
+        raise SystemExit(f"{db} has no events of run {day['run']}")
+    cur, pos = {}, [0] * len(day["cars"])
+    for tick in day["ticks"]:
+        told, tick[2] = {tick[2][i]: tick[2][i + 1:i + 4] for i in range(0, len(tick[2]), 4)}, []
+        for i, c in enumerate(day["cars"]):
+            mine = steps[c[0]]
+            while pos[i] < len(mine) and mine[pos[i]][0] <= tick[0]:
+                pos[i] += 1
+            was = cur.get(i)
+            real = told[i] if i in told else was[0]
+            shown = [done, *real[1:]] if real[0] == wait and pos[i] and mine[pos[i] - 1][1] == "ready" else list(real)
+            if was is None or shown != was[1]:
+                tick[2] += [i, *shown]
+            cur[i] = (real, shown)
+
+
+def pack(src: str, name: str, scores: str, start: str | None, hours: float, out: str, db: str | None = None) -> None:
     """One file the page can play: whole numbers for cars and stalls, seconds from the start for clocks, and only what changes."""
     from datetime import datetime, timedelta
     lines = [json.loads(x) for x in open(src)]
@@ -191,7 +227,7 @@ def pack(src: str, name: str, scores: str, start: str | None, hours: float, out:
     if not ticks:
         raise SystemExit("nothing was recorded in that window")
     day = {"v": 1, "name": name, "run": head["run"], "seed": head["seed"], "fleet": len(car), "from": lo.isoformat(), "clock_utc": lo.strftime("%H:%M"),
-           "step_s": round((clock(lines[-1]["t"]) - clock(lines[-2]["t"])).total_seconds()), "arm": head["arm"], "layout": head["layout"],
+           "step_s": round(ticks[1][0] - ticks[0][0]), "arm": head["arm"], "layout": head["layout"],
            "cars": [[r["id"], r["av_id"], r["make"], r["model"], r["platform"], -1 if not r["port"] else index(ports, r["port"])] for r in head["roster"]],
            "ports": ports, "states": states, "score": {k: score.get(k) for k in SCORE}, "ticks": ticks}
     if score.get("clock"):
@@ -204,6 +240,8 @@ def pack(src: str, name: str, scores: str, start: str | None, hours: float, out:
                 raise SystemExit(f"{len(curve)} values of {k} for {len(ticks)} ticks: the recording has a gap")
             if curve:
                 day[k] = curve[:len(ticks)]
+    if db:
+        ready(day, db)
     with open(out, "w") as f:
         json.dump(day, f, separators=(",", ":"))
     print(f"{name}: {len(ticks)} ticks from {lo:%H:%M} UTC, {os.path.getsize(out) / 1e6:.2f} MB, {len(states)} states, {len(ports)} inlets", file=sys.stderr)
@@ -221,12 +259,13 @@ def main() -> None:
     b.add_argument("--score", default="scores.jsonl")
     b.add_argument("--from", dest="start", help="an instant, UTC (2026-09-02T11:00:00+00:00); the start of the day scored last by default. Give it for a day of a weekend")
     b.add_argument("--hours", type=float, default=24.0)
+    b.add_argument("--db", help="the day's database, to pack a car as ready when the engine is done with it")
     b.add_argument("--out", required=True)
     x = ap.parse_args()
     if x.what == "follow":
         follow(x.db, x.out)
     else:
-        pack(x.src, x.name, x.score, x.start, x.hours, x.out)
+        pack(x.src, x.name, x.score, x.start, x.hours, x.out, x.db)
 
 
 if __name__ == "__main__":

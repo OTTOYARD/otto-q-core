@@ -1,4 +1,4 @@
--- migration-version: PENDING
+-- migration-version: 20270102053828
 -- migration-name:    0882_one_lost_message_does_not_call_a_car_home
 --
 -- 0882  **A car that has just left is not called home as silent because its last message is from before it left. Behind a
@@ -32,13 +32,20 @@
 -- §5 CLASSIFICATION. forces_recert FALSE and forces_dial_restart FALSE: at 0 every new branch is the old one. Who sets
 --   the switch certifies with it.
 --
--- ROLLBACK, the newest file first: 0894, 0889, 0886, 0885 must be undone before this one, in that order (those of them
---   that are applied). They change the same functions or use what this file makes, and a snapshot holds a whole function:
---   put back too early it takes their changes out without a word, and their own rollback then brings this file's half
---   back. Then EXECUTE each `definition` in ottoq_schema_snapshots WHERE label = '0882_pre'; DELETE FROM
+-- ROLLBACK, the newest file first: 0898, 0897, 0894, 0889, 0886, 0885 must be undone before this one, in that order
+--   (those of them that are applied). They change the same functions or use what this file makes, and a snapshot holds a
+--   whole function: put back too early it takes their changes out without a word, and their own rollback then brings this
+--   file's half back. Then EXECUTE each `definition` in ottoq_schema_snapshots WHERE label = '0882_pre'; DELETE FROM
 --   public.ottoq_policy_params WHERE param_key IN ('lost_message_is_no_call'); DELETE FROM
 --   public.ottoq_policy_param_catalog WHERE param_key IN ('lost_message_is_no_call'); DELETE FROM
 --   public.ottoq_cert_lineage WHERE name LIKE '0882_%'.
+--
+-- APPLIED 2027-01-02 at 05:38:28 UTC (11:38 PM CT on 2027-01-01), ledger 20270102053828, through apply_migration, on the first send.
+--   The database fetched the text itself from commit 61e210c (sha256 79aec9df858d853ae674a5589048d1d34d3b4265307b82638280a024c8cf760f,
+--   12823 bytes) and ran it whole, less its own BEGIN and COMMIT, because the call is the transaction
+--   (scripts/load_committed.py). The ledger row holds that call. Only the version above and this note came afterwards.
+--   The self-test passed on run 50ff39ea-1851-487d-a9a3-cac9cb7912a2 and was rolled back.
+--   Every switch of the step was off until 05:57 UTC, when the twelve of the first step were set at the twin depot.
 
 BEGIN;
 SET LOCAL lock_timeout = '5s';

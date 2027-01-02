@@ -42,10 +42,10 @@
 --     the same, and every fault put right in a bay                4.2   7.0  11.0  16.3  23.3                  
 --     the same, and every code, the messages too                 10.6  18.2  28.2  42.0 100.0                  
 --     one or two small codes may stay open (until rules 10)             1.4   2.1   3.0   4.1   5.5   7.2   9.0
--- So by the pass mark (95 in 100 within 30 minutes) two bays hold to about 470 cars, and the chargers to 450. The margin is thin, and what makes it is assumed: the
--- length of a repair, and technicians day and night. At 450 cars 4.5 in 100 wait. It is 8.0 if a repair takes 90 minutes on average and not 75, 6.5 if every job
--- takes a tenth longer, 14.9 if one repair in ten takes 6 hours more, and 10.9 if repairs come twice as often. With technicians from 6 AM to 10 PM only 21.1 in 100
--- wait at 150 cars already. More jobs come on a Saturday: there 6.0 in 100 wait at 450 cars, and the two bays hold to about 420. A third bay leaves much more room:
+-- So by the pass mark (95 in 100 within 30 minutes) two bays hold to about 470 cars, and the chargers to 400. The margin is thin, and what makes it is assumed: the
+-- length of a repair, and technicians day and night. At 400 cars 3.3 in 100 wait. It is 6.0 if a repair takes 90 minutes on average and not 75, 4.8 if every job
+-- takes a tenth longer, 11.5 if one repair in ten takes 6 hours more, and 7.7 if repairs come twice as often. With technicians from 6 AM to 10 PM only 21.1 in 100
+-- wait at 150 cars already. More jobs come on a Saturday: there 4.2 in 100 wait at 400 cars, and the two bays hold to about 420. A third bay leaves much more room:
 -- 0.9 in 100 at 600 cars.
 -- What decides is where a fault is put right (p4_codes.sql). Every fault calls its car at once, and here only those that need hands on the car take a bay. If every
 -- fault took one, two bays would hold to about 260 cars, and if every code did, the messages too, to 190. The sorting is ours until a car maker gives its own

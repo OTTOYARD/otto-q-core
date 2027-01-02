@@ -1,5 +1,5 @@
--- What 0871-0896 are applied to in tests/test_step1_drafts_sql.py. Written by a program from the engine's catalog, 2026-12-31.
---   1. stand-ins of the tables that the 26 files write to or refer to: the real columns, no triggers, no rules, enums and map types as text
+-- What 0871-0898 are applied to in tests/test_step1_drafts_sql.py. Written by a program from the engine's catalog, 2026-12-31.
+--   1. stand-ins of the tables that the 28 files write to or refer to: the real columns, no triggers, no rules, enums and map types as text
 --   2. the rows of four small tables that the files read when they are applied
 --   3. the live texts of the functions that the files change, and of the few that their new functions call
 -- The texts are proved by the files themselves: each checks the md5 of every body before it changes it.
@@ -658,6 +658,50 @@ CREATE TABLE public.ottoq_rules (
   external_references jsonb DEFAULT '{}'::jsonb,
   PRIMARY KEY (rule_id)
 );
+CREATE TABLE public.ottoq_fleet_operator_slas (
+  sla_id uuid DEFAULT gen_random_uuid(),
+  fleet_operator_id uuid,
+  contract_reference text,
+  effective_from timestamp with time zone DEFAULT now(),
+  effective_until timestamp with time zone,
+  status text DEFAULT 'active'::text,
+  version integer DEFAULT 1,
+  min_soc_at_deployment_pct numeric,
+  preferred_soc_at_deployment_pct numeric,
+  max_charge_target_pct numeric,
+  min_charge_target_pct numeric,
+  max_visit_duration_minutes integer,
+  max_queue_wait_minutes integer,
+  expected_visit_duration_minutes integer,
+  max_concurrent_vehicles_at_depot integer,
+  max_queue_depth integer,
+  max_overnight_stage_count integer,
+  required_services_before_deploy text[],
+  blocked_services text[],
+  oem_acceptance_required boolean DEFAULT true,
+  oem_acceptance_timeout_seconds integer DEFAULT 180,
+  oem_acceptance_on_timeout text DEFAULT 'auto_accept'::text,
+  oem_webhook_callback_url text,
+  oem_acceptance_mode text DEFAULT 'oem_webhook_final_only'::text,
+  maintenance_window_start time without time zone,
+  maintenance_window_end time without time zone,
+  allow_maintenance_during_peak boolean DEFAULT false,
+  reporting_email text,
+  reporting_webhook text,
+  reporting_frequency text DEFAULT 'per_visit'::text,
+  reports_must_be_signed boolean DEFAULT true,
+  audit_retention_days integer DEFAULT 2555,
+  pii_redaction_required boolean DEFAULT false,
+  penalty_schedule jsonb DEFAULT '{}'::jsonb,
+  notes text,
+  signed_by_oem text,
+  signed_by_depot text,
+  signed_at timestamp with time zone,
+  created_at timestamp with time zone DEFAULT now(),
+  updated_at timestamp with time zone DEFAULT now(),
+  return_reserve_soc_pct numeric,
+  PRIMARY KEY (sla_id)
+);
 -- the files' ON CONFLICT and the engine's one-active-row rules are not needed here
 
 INSERT INTO public.ottoq_dtc_catalog SELECT * FROM jsonb_populate_record(NULL::public.ottoq_dtc_catalog, $row${"category": "sensor", "description": "SOC reading variance above normal (sensor drift suspected)", "dtc_code": "AV-SN010", "introduced_in": "20260613_a4_3", "severity": "moderate", "title": "Battery sensor noisy"}$row$::jsonb);
@@ -809,6 +853,25 @@ AS $function$
      WHERE s.vehicle_id = p_vehicle_id AND s.kind = 'new' AND s.state = 'in_wall'
        AND s.wall_stall_id IS DISTINCT FROM p_stall_id
        AND public.ottoq_tire_replacement_due(p.tire_tread_mm))
+$function$;
+
+CREATE OR REPLACE FUNCTION public.ottoq_effective_reserve_soc(p_vehicle_id uuid, p_as_of timestamp with time zone)
+ RETURNS numeric
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'twin', 'ottoq', 'public', 'extensions'
+AS $function$
+  SELECT GREATEST(
+    COALESCE(
+      (SELECT s.return_reserve_soc_pct FROM ottoq_fleet_operator_slas s
+        WHERE s.fleet_operator_id = v.fleet_operator_id AND s.status='active'
+          AND s.effective_from <= p_as_of
+          AND (s.effective_until IS NULL OR s.effective_until > p_as_of)
+        ORDER BY s.version DESC LIMIT 1),
+      v.min_soc_threshold, 20),
+    COALESCE(v.min_soc_threshold, 20)
+  )
+  FROM vehicles v WHERE v.id = p_vehicle_id;
 $function$;
 
 CREATE OR REPLACE FUNCTION ottoq.ottoq_add_fault_repair(p_sim_run_id uuid, p_depot_id uuid, p_vehicle_id uuid, p_clock timestamp with time zone)
@@ -9046,6 +9109,464 @@ BEGIN
   UPDATE stalls SET status = 'available', current_vehicle_id = NULL, reserved_by = NULL, reserved_at = NULL, reservation_expires_at = NULL
    WHERE depot_id = p_depot_id;
   RETURN;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.ottoq_recall_threshold_soc(p_vehicle_id uuid, p_sim_run_id uuid, p_clock timestamp with time zone)
+ RETURNS numeric
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'extensions'
+AS $function$
+  /* 0627: the battery at which the kernel's own recall decision turns a working car home on its reserve rung, as the
+     run's recall implementation reads it (ottoq_evaluate_return_need): the car's reserve (ottoq_effective_reserve_soc,
+     its operator's contract or its own floor) plus the run's reserve_margin_pct. NULL when the run's implementation has
+     no such rung or decides no recall (retired), so a caller falls back to the reserve the depot's returns show.
+     Read-only. */
+  SELECT CASE WHEN i.status <> 'retired' AND i.implementation IN ('naive_threshold_v1', 'interval_scheduled_v1')
+              THEN public.ottoq_effective_reserve_soc(p_vehicle_id, p_clock)
+                   + COALESCE(public.ottoq_policy_get(p_sim_run_id, 'reserve_margin_pct', 15), 15) END
+    FROM public.ottoq_recall_implementations i
+   WHERE i.impl_id = COALESCE(public.ottoq_policy_get(p_sim_run_id, 'recall_implementation_id', 1), 1)::int
+$function$;
+
+CREATE OR REPLACE FUNCTION public.ottoq_hw_vehicle_status(p_vehicle_id uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'twin', 'ottoq', 'public', 'extensions'
+AS $function$
+DECLARE
+  v_veh     vehicles%ROWTYPE;
+  v_run     uuid;
+  v_pkt     RECORD;
+  v_pending int;
+  v_disp    RECORD;
+  v_margin  numeric;
+BEGIN
+  SELECT * INTO v_veh FROM vehicles WHERE id = p_vehicle_id;
+  IF NOT FOUND THEN RETURN jsonb_build_object('ok', false, 'error', 'vehicle_not_found'); END IF;
+
+  SELECT sim_run_id INTO v_run FROM ottoq_sim_runs
+   WHERE depot_id = v_veh.home_depot_id AND status = 'running' AND run_by = 'production_live'
+   ORDER BY started_at DESC LIMIT 1;
+
+  SELECT tp.packet_at, tp.soc_pct, tp.vehicle_state, tp.data_source
+    INTO v_pkt
+    FROM ottoq_telemetry_packets tp
+   WHERE tp.vehicle_id = p_vehicle_id
+   ORDER BY tp.packet_at DESC LIMIT 1;
+
+  SELECT count(*) INTO v_pending FROM ottoq_vehicle_commands
+   WHERE vehicle_id = p_vehicle_id AND status = 'issued';
+
+  SELECT d.dispatch_id, d.status, d.dispatched_at, d.return_trigger
+    INTO v_disp
+    FROM ottoq_vehicle_dispatches d
+   WHERE d.vehicle_id = p_vehicle_id AND d.status IN ('active','returning')
+   ORDER BY d.dispatched_at DESC LIMIT 1;
+
+  v_margin := ottoq_policy_get(NULL, 'reserve_margin_pct', 15);
+
+  RETURN jsonb_build_object(
+    'ok', true,
+    'vehicle_id', p_vehicle_id,
+    'display_name', v_veh.display_name,
+    'make', v_veh.make, 'model', v_veh.model,
+    'is_hardware', COALESCE((v_veh.config->>'hardware')::boolean, false),
+    'current_soc', v_veh.current_soc,
+    'current_state', v_veh.current_state::text,
+    'target_soc', v_veh.target_soc,
+    'threshold_pct', v_veh.min_soc_threshold,
+    'effective_reserve_pct', ottoq_effective_reserve_soc(p_vehicle_id, now()),
+    'reserve_margin_pct', v_margin,
+    'effective_recall_pct', ottoq_effective_reserve_soc(p_vehicle_id, now()) + v_margin,
+    'live_run_armed', v_run IS NOT NULL,
+    'live_run_id', v_run,
+    'pending_commands', v_pending,
+    'queue', public.ottoq_vehicle_queue_position(p_vehicle_id, v_run),
+    'dispatch_status', v_disp.status,
+    'dispatch_since', v_disp.dispatched_at,
+    'return_trigger', v_disp.return_trigger,
+    'last_packet_at', v_pkt.packet_at,
+    'last_packet_age_s', CASE WHEN v_pkt.packet_at IS NULL THEN NULL
+                              ELSE EXTRACT(EPOCH FROM (now() - v_pkt.packet_at))::int END,
+    'last_packet_source', v_pkt.data_source,
+    'bridge_live', v_pkt.packet_at IS NOT NULL
+                   AND v_pkt.packet_at > now() - interval '90 seconds'
+                   AND v_pkt.data_source = 'production');
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.ottoq_hw_set_return_threshold(p_vehicle_id uuid, p_threshold integer, p_actor text DEFAULT 'cockpit'::text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'twin', 'ottoq', 'public', 'extensions'
+AS $function$
+DECLARE
+  v_veh    vehicles%ROWTYPE;
+  v_margin numeric;
+  v_sla    numeric;
+  v_prev   int;
+BEGIN
+  SELECT * INTO v_veh FROM vehicles WHERE id = p_vehicle_id;
+  IF NOT FOUND THEN
+    RETURN jsonb_build_object('ok', false, 'error', 'vehicle_not_found');
+  END IF;
+
+  IF p_threshold IS NULL OR p_threshold < 5 OR p_threshold > 95 THEN
+    RETURN jsonb_build_object('ok', false, 'error', 'threshold must be between 5 and 95');
+  END IF;
+  IF p_threshold >= COALESCE(v_veh.target_soc, 100) THEN
+    RETURN jsonb_build_object('ok', false, 'error', 'threshold must be below target_soc',
+                              'target_soc', v_veh.target_soc);
+  END IF;
+
+  v_prev := v_veh.min_soc_threshold;
+  UPDATE vehicles SET min_soc_threshold = p_threshold, updated_at = now()
+   WHERE id = p_vehicle_id;
+
+  v_margin := ottoq_policy_get(NULL, 'reserve_margin_pct', 15);
+
+  -- Surface the SLA when one is in force, so the operator can see that the fleet
+  -- floor is what will actually bind rather than wondering why their number did
+  -- not take effect.
+  SELECT s.return_reserve_soc_pct INTO v_sla
+    FROM ottoq_fleet_operator_slas s
+   WHERE s.fleet_operator_id = v_veh.fleet_operator_id AND s.status = 'active'
+     AND s.effective_from <= now()
+     AND (s.effective_until IS NULL OR s.effective_until > now())
+   ORDER BY s.version DESC LIMIT 1;
+
+  BEGIN
+    PERFORM ottoq_record_event(
+      p_actor_type := 'operator', p_actor_id := p_actor,
+      p_event_type := 'vehicle.reserve_changed', p_entity_type := 'vehicle',
+      p_entity_id := p_vehicle_id, p_depot_id := v_veh.home_depot_id,
+      p_payload := jsonb_build_object('from', v_prev, 'to', p_threshold),
+      p_severity := 'info', p_ingest_source := 'production', p_data_source := 'production');
+  EXCEPTION WHEN OTHERS THEN NULL;
+  END;
+
+  RETURN jsonb_build_object(
+    'ok', true,
+    'vehicle', v_veh.display_name,
+    'threshold_pct', p_threshold,
+    'previous_pct', v_prev,
+    'effective_reserve_pct', ottoq_effective_reserve_soc(p_vehicle_id, now()),
+    'reserve_margin_pct', v_margin,
+    'effective_recall_pct', ottoq_effective_reserve_soc(p_vehicle_id, now()) + v_margin,
+    'fleet_sla_reserve_pct', v_sla);
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION twin.ottoq_sim_prime_deployment(p_sim_run_id uuid, p_sim_clock_now timestamp with time zone, p_fraction numeric DEFAULT 0.92)
+ RETURNS integer
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'twin', 'ottoq', 'public', 'extensions'
+AS $function$
+DECLARE
+  v_run ottoq_sim_runs%ROWTYPE; v_total INTEGER; v_count INTEGER := 0; v_vehicle RECORD;
+  v_seed BIGINT; v_planned NUMERIC; v_elapsed NUMERIC; v_remaining NUMERIC;
+  v_dispatched TIMESTAMPTZ; v_return TIMESTAMPTZ; v_did UUID;
+  v_limit INTEGER; v_pool INTEGER;
+  -- STAGGER (2026-08-02)
+  v_frac NUMERIC; v_inbound_frac NUMERIC; v_k INTEGER := 0; v_eta NUMERIC;
+  v_lead NUMERIC; v_inbound INTEGER := 0; v_j INTEGER := 0; v_is_inbound BOOLEAN;
+  v_fp_src TEXT := ''; v_fp TEXT; v_off NUMERIC;
+BEGIN
+  SELECT * INTO v_run FROM ottoq_sim_runs WHERE sim_run_id = p_sim_run_id;
+  IF NOT FOUND THEN RETURN 0; END IF;
+  v_seed := abs(hashtextextended(COALESCE(v_run.random_seed, 42)::text || 'prime', 11));
+  PERFORM set_config('ottoq.skip_wash_bump', '1', true); -- boot prime <> a deploy cycle
+  SELECT COUNT(*) INTO v_total FROM vehicles WHERE home_depot_id = v_run.depot_id AND category = 'autonomous';
+
+  -- the target IS the cap now, not just a sizing hint for the seed
+  v_limit := GREATEST(0, LEAST(v_total, CEIL(v_total * COALESCE(p_fraction, 0.92))::int));
+
+  -- ─────────────────────────────────────────────────────────────────────────────
+  -- BOOT-PRIME STAGGER (2026-08-02). WHY, precisely:
+  --
+  --  (1) Returns in this world are NEED-driven, not timer-driven -- the trigger that
+  --      actually fires is 'service_interval_due' in ottoq_evaluate_return_need
+  --      (measured: 22 of 23 real returns on run 55206b42, 50 of 51 on b3755871).
+  --      So spreading scheduled_return_at alone does nothing for arrivals.
+  --  (2) THE DEAD FRONT IS STRUCTURAL, NOT STOCHASTIC. Every primed vehicle booted
+  --      'active'. A vehicle can only arrive return_eta_minutes (policy, 30) AFTER it
+  --      decides to return, and nothing boots already inbound -- so the first ~30
+  --      sim-min of every run were arrival-free BY CONSTRUCTION, which is exactly the
+  --      2 of 10 empty buckets on the cert run.
+  --
+  -- THE FIX, in two deterministic parts:
+  --  A. STRATIFIED TRIP MATURITY. Each primed vehicle gets a low-discrepancy position
+  --     frac = ((rank-1) + jitter)/n through its own trip, instead of two unrelated
+  --     i.i.d. draws. elapsed = planned*frac and remaining = planned*(1-frac), so the
+  --     dispatch record is internally COHERENT for the first time (elapsed + remaining
+  --     = planned; previously remaining was an independent 0.3x-3.0x draw off planned).
+  --  B. INBOUND SLICE. The most-mature tail of the cohort (prime_inbound_fraction,
+  --     default 0.30) boots as status='returning' / en_route_to_depot with its
+  --     returning_started_at back-dated by a STRATIFIED lead across [0, eta), so their
+  --     arrivals land uniformly across the first eta sim-minutes. This is what fills
+  --     the structural dead front: at 08:00 a real depot has cars already driving home.
+  --
+  -- DETERMINISM: every draw is ottoq_sim_seeded_random(v_seed, <stable key>); rank is
+  -- row_number() over that same seeded order with vehicle id as an absolute tiebreak;
+  -- the fingerprint below is built from RELATIVE minute offsets (never wall-clock), so
+  -- two runs of the same seed must produce byte-identical fingerprints.
+  -- ─────────────────────────────────────────────────────────────────────────────
+  SELECT COUNT(*) INTO v_pool
+    FROM vehicles v
+   WHERE v.home_depot_id = v_run.depot_id AND v.category = 'autonomous'
+     AND v.current_soc >= 80
+     AND v.current_state IN ('staged_for_departure','en_route_to_deployment','offline')
+     AND NOT EXISTS (SELECT 1 FROM ottoq_vehicle_dispatches d
+                      WHERE d.vehicle_id = v.id AND d.sim_run_id = p_sim_run_id AND d.status IN ('active','returning'));
+  v_limit := LEAST(v_limit, COALESCE(v_pool,0));
+  IF v_limit = 0 THEN RETURN 0; END IF;
+
+  v_inbound_frac := LEAST(0.60, GREATEST(0, COALESCE(ottoq_policy_get(p_sim_run_id,'prime_inbound_fraction',0.30), 0.30)));
+  v_eta          := GREATEST(1, COALESCE(ottoq_policy_get(p_sim_run_id,'return_eta_minutes',30), 30));
+  v_k            := LEAST(v_limit, FLOOR(v_limit * v_inbound_frac)::int);
+
+  FOR v_vehicle IN
+    SELECT q.id, q.current_soc, q.fleet_operator_id, q.rn,
+           ((q.rn - 1)::numeric + q.jit) / v_limit AS frac
+      FROM (
+        SELECT v.id, v.current_soc, v.fleet_operator_id,
+               row_number() OVER (ORDER BY ottoq_sim_seeded_random(v_seed, 'prime:' || v.id::text), v.id) AS rn,
+               ottoq_sim_seeded_random(v_seed, 'pf:' || v.id::text) AS jit
+          FROM vehicles v
+         WHERE v.home_depot_id = v_run.depot_id AND v.category = 'autonomous'
+           AND v.current_soc >= 80
+           AND v.current_state IN ('staged_for_departure','en_route_to_deployment','offline')
+           AND NOT EXISTS (SELECT 1 FROM ottoq_vehicle_dispatches d
+                            WHERE d.vehicle_id = v.id AND d.sim_run_id = p_sim_run_id AND d.status IN ('active','returning'))
+      ) q
+     WHERE q.rn <= v_limit
+     ORDER BY q.rn
+  LOOP
+    v_planned := GREATEST(1,
+        COALESCE(ottoq_sample_calibrated('trip_duration_minutes','global', v_seed, 'pt:'||v_vehicle.id::text), 30)
+      * (2 + ottoq_sim_seeded_random(v_seed, 'pm:'||v_vehicle.id::text) * 6)
+      * ottoq_profile_rate_mult(p_sim_run_id, 'trip_duration'));
+
+    v_frac      := LEAST(0.999, GREATEST(0, v_vehicle.frac));
+    v_elapsed   := v_planned * v_frac;
+    v_remaining := v_planned * (1 - v_frac);
+    v_is_inbound := (v_vehicle.rn > v_limit - v_k);
+    v_did := gen_random_uuid();
+
+    IF v_is_inbound THEN
+      v_j    := v_j + 1;
+      -- stratified lead so the slice's arrivals tile [now, now + eta) evenly
+      v_lead := v_eta * ((v_j - 1)::numeric + ottoq_sim_seeded_random(v_seed, 'pl:'||v_vehicle.id::text)) / GREATEST(v_k,1);
+      -- a car cannot have started driving home before it was dispatched
+      v_elapsed    := GREATEST(v_elapsed, v_lead + 1);
+      v_dispatched := p_sim_clock_now - (v_elapsed || ' minutes')::interval;
+      v_return     := p_sim_clock_now + ((v_eta - v_lead) || ' minutes')::interval;
+
+      INSERT INTO ottoq_vehicle_dispatches (dispatch_id, vehicle_id, sim_run_id, fleet_operator_id,
+        dispatched_at, scheduled_return_at, planned_duration_min, soc_at_dispatch_pct, status,
+        returning_started_at, return_eta_minutes, eta_refreshed_at, eta_source,
+        return_trigger, return_evidence)
+      VALUES (v_did, v_vehicle.id, p_sim_run_id, v_vehicle.fleet_operator_id,
+        v_dispatched, v_return, v_planned, v_vehicle.current_soc, 'returning',
+        p_sim_clock_now - (v_lead || ' minutes')::interval, v_eta,
+        -- 0321: the t=0 fixture, which was never a forecast. Labelled so a
+        -- reader can tell "the fixture put 30 here" from "the computation
+        -- returned 30" -- db/checks/0240 found 38 rows where they could not.
+        p_sim_clock_now, 'fixture:prime_deployment', 'prime_inbound',
+        jsonb_build_object('boot_prime', true, 'stratum', v_j, 'strata', v_k,
+                           'lead_min', round(v_lead,3), 'eta_min', v_eta,
+                           'arrives_in_min', round(v_eta - v_lead, 3)));
+
+      UPDATE vehicles SET current_state = 'en_route_to_depot'::vehicle_state,
+             config = (COALESCE(config, '{}'::jsonb) - 'service_manifest' - 'service_manifest_meta'),
+             last_state_change = p_sim_clock_now, current_stall_id = NULL
+       WHERE id = v_vehicle.id;
+      v_inbound := v_inbound + 1;
+    ELSE
+      v_dispatched := p_sim_clock_now - (v_elapsed   || ' minutes')::interval;
+      v_return     := p_sim_clock_now + (v_remaining || ' minutes')::interval;
+
+      INSERT INTO ottoq_vehicle_dispatches (dispatch_id, vehicle_id, sim_run_id, fleet_operator_id,
+        dispatched_at, scheduled_return_at, planned_duration_min, soc_at_dispatch_pct, status)
+      VALUES (v_did, v_vehicle.id, p_sim_run_id, v_vehicle.fleet_operator_id,
+        v_dispatched, v_return, v_planned, v_vehicle.current_soc, 'active');
+
+      UPDATE vehicles SET current_state = 'deployed'::vehicle_state,
+             config = (COALESCE(config, '{}'::jsonb) - 'service_manifest' - 'service_manifest_meta'),
+             last_state_change = p_sim_clock_now, current_stall_id = NULL
+       WHERE id = v_vehicle.id;
+    END IF;
+
+    -- SEED-DETERMINISM FINGERPRINT: relative minute offsets only, never wall clock.
+    v_off   := round(EXTRACT(EPOCH FROM (v_return - p_sim_clock_now))/60.0, 3);
+    v_fp_src := v_fp_src || v_vehicle.id::text || ':'
+                || CASE WHEN v_is_inbound THEN 'R' ELSE 'A' END || ':' || v_off::text || '|';
+    v_count := v_count + 1;
+  END LOOP;
+
+  v_fp := md5(v_fp_src);
+
+  IF v_count > 0 THEN
+    UPDATE ottoq_sim_runs
+       SET payload = COALESCE(payload,'{}'::jsonb) || jsonb_build_object('boot_prime_stagger',
+             jsonb_build_object('ok', true, 'primed', v_count, 'inbound', v_inbound,
+               'inbound_fraction', v_inbound_frac, 'eta_min', v_eta, 'pool', v_pool,
+               'cap', v_limit, 'seed', v_run.random_seed, 'prime_fingerprint', v_fp))
+     WHERE sim_run_id = p_sim_run_id;
+
+    PERFORM ottoq_record_event(p_actor_type := 'ottoq_engine', p_actor_id := 'twin_prime_deployment',
+      p_event_type := 'twin.deployment_primed', p_entity_type := 'system',
+      p_payload := jsonb_build_object('count', v_count, 'fleet', v_total, 'fraction', p_fraction,
+        'cap', v_limit, 'inbound', v_inbound, 'inbound_fraction', v_inbound_frac,
+        'eta_min', v_eta, 'prime_fingerprint', v_fp, 'stagger', 'stratified_v1'),
+      p_severity := 'info', p_ingest_source := 'twin', p_data_source := 'twin', p_sim_run_id := p_sim_run_id);
+  END IF;
+  RETURN v_count;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION twin.ottoq_sim_departure_recheck(p_sim_run_id uuid, p_sim_clock_now timestamp with time zone, p_depot_id uuid)
+ RETURNS integer
+ LANGUAGE plpgsql
+ SET search_path TO 'twin', 'ottoq', 'public', 'extensions'
+AS $function$
+DECLARE v_rec record; v_remedy text; v_n int := 0; v_back int := 0;
+        v_rec0 record; v_card text[]; v_card_n int := 0; v_early int := 0; v_card_cars jsonb := '[]'::jsonb;   -- 0866
+        v_moved jsonb := '[]'::jsonb; v_back_cars jsonb := '[]'::jsonb;
+BEGIN
+  -- 0866 (CLAUDE.md rule 9, G554). (0) Once a visit, when its car is charging, the needs card's must-do work that the
+  -- visit does not carry goes on it (public.ottoq_card_work_mark, opening no visit), so a software update or an item
+  -- retrieval runs during the charge, as the visit's own digital and cabin work does, and the visit holds the car until
+  -- it is done. A visit read is stamped in meta.card_work and not read here again. The departure test reads the card as
+  -- well, so a must-do the card raises later in the visit, or for a car with no visit, still holds the car, and (1) below
+  -- puts that work on a visit.
+  FOR v_rec0 IN
+    SELECT v.id
+      FROM vehicles v
+      JOIN LATERAL (SELECT n.meta FROM ottoq_visit_needs n
+                     WHERE n.vehicle_id = v.id AND n.sim_run_id = p_sim_run_id AND n.status IN ('open', 'in_progress')
+                     ORDER BY n.created_at DESC, n.visit_key DESC LIMIT 1) vn ON true
+     WHERE v.home_depot_id = p_depot_id AND v.category = 'autonomous'
+       AND v.current_state IN ('charging_dcfc', 'charging_l2')
+       AND NOT (COALESCE(vn.meta, '{}'::jsonb) ? 'card_work')
+     ORDER BY v.id
+  LOOP
+    v_card := public.ottoq_card_work_mark(p_sim_run_id, p_depot_id, v_rec0.id, p_sim_clock_now, false);
+    IF cardinality(v_card) > 0 THEN
+      v_early := v_early + 1;
+      v_card_cars := v_card_cars || jsonb_build_array(jsonb_build_object('vehicle_id', v_rec0.id,
+                       'svcs', to_jsonb(v_card), 'when', 'charging'));
+    END IF;
+  END LOOP;
+
+  -- 0543 (CLAUDE.md rule 9). (1) A car in staged_for_departure (or staged and 'ready') that is not departure-clear
+  -- was staged to leave too early. It goes back to what it needs. Below its charge target - 1: need_charge, and the
+  -- charge cursor takes it to the next free charger. Service-bay work: need_service. Wash or detail work: need_deploy,
+  -- where the readiness gate holds it and the bay admission takes it from staging. Until then it stays where it is
+  -- parked, which is the temporary parking. In-place work (cabin, exterior, digital) is left to finish where the car
+  -- is, and a charge step at target - 1 is the flow contract's to close; the dispatchers wait for both.
+  FOR v_rec IN
+    SELECT v.id, v.current_soc, v.config, public.ottoq_effective_target_soc_at(v.id, p_sim_clock_now) AS tgt,
+           o.open_svcs, o.open_svc_bay, o.open_wash_detail
+      FROM vehicles v
+      CROSS JOIN LATERAL (
+        SELECT COALESCE(array_agg(DISTINCT a->>'svc' ORDER BY a->>'svc'), ARRAY[]::text[]) AS open_svcs,
+               COALESCE(bool_or(cp.lane = 'service_bay'), false)           AS open_svc_bay,
+               COALESCE(bool_or(cp.lane IN ('wash_bay', 'detail')), false) AS open_wash_detail
+          FROM ottoq_visit_needs vn
+          CROSS JOIN LATERAL jsonb_array_elements(vn.atoms) a
+          LEFT JOIN service_cadence_policy cp ON cp.svc = a->>'svc' AND cp.is_active
+         WHERE vn.vehicle_id = v.id AND vn.sim_run_id = p_sim_run_id AND vn.status IN ('open', 'in_progress')
+           AND COALESCE(a->>'status', 'pending') NOT IN ('done', 'cancelled')
+           AND a->>'svc' <> 'readiness_check') o
+     WHERE v.home_depot_id = p_depot_id AND v.category = 'autonomous'
+       AND (v.current_state = 'staged_for_departure'
+            OR (v.current_state = 'staged_awaiting_service' AND COALESCE(v.config->>'svc_step', 'ready') = 'ready'))
+       AND NOT public.ottoq_departure_clear(v.id, p_sim_run_id, p_sim_clock_now, false)
+     ORDER BY v.id
+  LOOP
+    -- 0866 (rule 9, G554): the needs card's must-do work that no open visit carries goes on the visit first (a visit is
+    -- opened for a car with none), so the visit machinery does it and the visit holds the car: in-place work (a software
+    -- update, an item retrieval) where the car stands, as below; bay work through the remedies below.
+    v_card := public.ottoq_card_work_mark(p_sim_run_id, p_depot_id, v_rec.id, p_sim_clock_now, true);
+    IF cardinality(v_card) > 0 THEN
+      v_card_n := v_card_n + 1;
+      v_card_cars := v_card_cars || jsonb_build_array(jsonb_build_object('vehicle_id', v_rec.id,
+                       'svcs', to_jsonb(v_card), 'when', 'staged'));
+    END IF;
+    v_remedy := CASE
+                  -- 0555 (G290): an open vehicle fault first. The repair comes before the charge.
+                  WHEN public.ottoq_vehicle_fault_open(v_rec.config)                 THEN 'need_service'
+                  WHEN v_rec.current_soc IS NULL OR v_rec.current_soc < v_rec.tgt - 1 THEN 'need_charge'
+                  WHEN v_rec.open_svc_bay                                           THEN 'need_service'
+                  WHEN v_rec.open_wash_detail                                       THEN 'need_deploy'
+                  -- 0845 (rule 9): a tire job owed that no visit carries, only the needs card. The card's seat, section (4b)
+                  -- of the decide tick, takes a car only from staged_awaiting_service: without this the car stood
+                  -- here, refused at departure and never seated.
+                  WHEN public.ottoq_tire_job_owed(v_rec.id, p_sim_clock_now)        THEN 'need_service'
+                  -- 0866 (G554): the needs card's bay work just put on the visit, as the visit's own bay work above
+                  WHEN EXISTS (SELECT 1 FROM service_cadence_policy cp
+                                WHERE cp.svc = ANY (v_card) AND cp.is_active AND cp.lane = 'service_bay')
+                                                                                    THEN 'need_service'
+                  WHEN EXISTS (SELECT 1 FROM service_cadence_policy cp
+                                WHERE cp.svc = ANY (v_card) AND cp.is_active AND cp.lane IN ('wash_bay', 'detail'))
+                                                                                    THEN 'need_deploy'
+                  ELSE NULL END;
+    CONTINUE WHEN v_remedy IS NULL;
+    -- 0555 (G290): the repair goes on the card before the car is staged for the service bay, so the bay has the work to
+    -- do and to credit.
+    IF public.ottoq_vehicle_fault_open(v_rec.config) THEN
+      PERFORM ottoq.ottoq_add_fault_repair(p_sim_run_id, p_depot_id, v_rec.id, p_sim_clock_now);
+    END IF;
+    UPDATE vehicles
+       SET current_state = 'staged_awaiting_service'::vehicle_state, last_state_change = p_sim_clock_now,
+           config = jsonb_set(COALESCE(config, '{}'::jsonb), '{svc_step}', to_jsonb(v_remedy))
+                    || jsonb_build_object('departure_hold', jsonb_build_object(
+                         'at', p_sim_clock_now, 'run', p_sim_run_id, 'remedy', v_remedy,
+                         'card_work', to_jsonb(v_card),
+                         'soc', v_rec.current_soc, 'target_soc', v_rec.tgt, 'open', to_jsonb(v_rec.open_svcs)))
+     WHERE id = v_rec.id;
+    v_n := v_n + 1;
+    v_moved := v_moved || jsonb_build_array(jsonb_build_object('vehicle_id', v_rec.id, 'remedy', v_remedy,
+                 'card_work', to_jsonb(v_card),
+                 'soc', v_rec.current_soc, 'target_soc', v_rec.tgt, 'open', to_jsonb(v_rec.open_svcs)));
+  END LOOP;
+
+  -- (2) A car waiting for a charger it no longer needs (at its target - 1, no charge step open) goes back to the
+  -- readiness gate, which routes it to what it needs next or releases it. The charge cursor takes a car only below
+  -- its target - 1, and nothing else takes a car off need_charge.
+  WITH back AS (
+    UPDATE vehicles v
+       SET config = jsonb_set(COALESCE(v.config, '{}'::jsonb), '{svc_step}', to_jsonb('need_deploy'::text))
+     WHERE v.home_depot_id = p_depot_id AND v.category = 'autonomous'
+       AND v.current_state = 'staged_awaiting_service' AND v.config->>'svc_step' = 'need_charge'
+       AND COALESCE(v.current_soc >= public.ottoq_effective_target_soc_at(v.id, p_sim_clock_now) - 1, false)
+       AND NOT EXISTS (SELECT 1 FROM ottoq_visit_needs vn
+                         CROSS JOIN LATERAL jsonb_array_elements(vn.atoms) a
+                        WHERE vn.vehicle_id = v.id AND vn.sim_run_id = p_sim_run_id
+                          AND vn.status IN ('open', 'in_progress')
+                          AND a->>'svc' = 'charge' AND COALESCE(a->>'status', 'pending') NOT IN ('done', 'cancelled'))
+    RETURNING v.id, v.current_soc)
+  SELECT count(*), COALESCE(jsonb_agg(jsonb_build_object('vehicle_id', b.id, 'soc', b.current_soc) ORDER BY b.id), '[]'::jsonb)
+    INTO v_back, v_back_cars FROM back b;
+
+  IF v_n + v_back + v_card_n + v_early > 0 THEN
+    PERFORM ottoq_record_event(p_actor_type := 'ottoq_engine', p_actor_id := 'departure_recheck',
+      p_event_type := 'twin.departure_recheck', p_entity_type := 'depot', p_entity_id := p_depot_id,
+      p_payload := jsonb_build_object('rerouted', v_n, 'cars', v_moved,
+        'card_work_staged', v_card_n, 'card_work_charging', v_early, 'card_work_cars', v_card_cars,
+        'back_to_gate', v_back, 'back_cars', v_back_cars,
+        'note', 'a car staged to leave that is not finished goes back to its charge or bay; a car that no longer needs '
+                || 'a charge goes back to the gate (CLAUDE.md rule 9)'),
+      p_severity := CASE WHEN v_n > 0 THEN 'warning' ELSE 'info' END,
+      p_ingest_source := 'twin', p_data_source := 'twin', p_sim_run_id := p_sim_run_id);
+  END IF;
+  RETURN v_n + v_back;
 END;
 $function$;
 

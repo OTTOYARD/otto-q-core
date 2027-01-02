@@ -1,0 +1,36 @@
+{
+ "rows": [
+  {
+   "rules": "as the rules are",
+   "cars": 300,
+   "charges": 554,
+   "within 30 minutes": 41.7,
+   "average wait": 57.6,
+   "longest wait": 210,
+   "visits a car": 1.82,
+   "riders, 8 AM to 10 PM, of 100": 97.9,
+   "run": "79c0972d"
+  },
+  {
+   "rules": "with the plan for cold days",
+   "cars": 300,
+   "charges": 820,
+   "within 30 minutes": 99.8,
+   "average wait": 2.9,
+   "longest wait": 41,
+   "visits a car": 2.68,
+   "riders, 8 AM to 10 PM, of 100": 95.3,
+   "run": "b011e609"
+  }
+ ],
+ "meta": [
+  {
+   "label": "What it is",
+   "value": "One freezing Saturday in the full twin, the same cars and the same weather, without and with the plan for cold days."
+  },
+  {
+   "label": "Lab table read at",
+   "value": "2027-01-02T09:07:09+00:00"
+  }
+ ]
+}

@@ -1,9 +1,6 @@
--- STALE: this body is NOT what the catalog holds.
---   file body md5: f98acd974d73f094dd9e214a2de344b9
---   live      md5: 66e7bd98c34ba0c0aef5676b2aa9ce62
--- md5 at capture: f98acd974d73f094dd9e214a2de344b9
--- re-measured 2026-09-09 14:15 UTC against gxdrcyphqjzjsuhxuqtg.
--- Read the catalog, not this file: SELECT pg_get_functiondef('twin.ottoq_sim_auto_dispatch_tick'::regproc);
+-- VERIFIED AGAINST THE LIVE CATALOG 2027-01-02: body md5 == live md5 (bdcf37f6c84aeeab91a361c7be8102a4)
+-- md5 at capture: bdcf37f6c84aeeab91a361c7be8102a4
+-- captured 2027-01-02 after migration 0898. Live reads move on: SELECT pg_get_functiondef('twin.ottoq_sim_auto_dispatch_tick'::regproc);
 CREATE OR REPLACE FUNCTION twin.ottoq_sim_auto_dispatch_tick(p_sim_run_id uuid, p_sim_clock_now timestamp with time zone, p_tick_minutes numeric)
  RETURNS integer
  LANGUAGE plpgsql
@@ -59,18 +56,19 @@ BEGIN
   v_target_deployed_pct := COALESCE((v_scenario.fleet_overrides->>'target_deployed_fraction')::numeric, 0.90);
 
   v_hour := EXTRACT(HOUR FROM p_sim_clock_now AT TIME ZONE 'America/Chicago')::int;
-  v_seed := abs(hashtextextended(COALESCE(v_run.random_seed, 42)::text || p_sim_clock_now::text || 'disp', 7));
+  v_seed := abs(hashtextextended(COALESCE(v_run.random_seed, 42)::text || twin.ottoq_sim_clock_salt(p_sim_run_id, p_sim_clock_now) || 'disp', 7));   -- 0051: run-relative salt, never the absolute clock
 
   SELECT COUNT(*) INTO v_total_fleet FROM vehicles
    WHERE category = 'autonomous' AND home_depot_id = v_run.depot_id;
   SELECT COUNT(*) INTO v_currently_deployed
     FROM ottoq_vehicle_dispatches
-   WHERE sim_run_id = p_sim_run_id AND status IN ('active', 'returning');
+   WHERE sim_run_id = p_sim_run_id AND status IN ('active', 'returning')
+     AND (status = 'active' OR (SELECT COALESCE(ottoq_policy_get(p_sim_run_id, 'dispatch_counts_only_cars_out', 0), 0) < 1));
 
   v_desired_deployed := FLOOR(v_total_fleet * ottoq_deploy_target_fraction(
       v_hour, ottoq_policy_get(p_sim_run_id,'deploy_peak_fraction', v_target_deployed_pct)) * v_dispatch_mult);
 
-  v_to_dispatch := GREATEST(0, v_desired_deployed - v_currently_deployed);
+  v_to_dispatch := GREATEST(0, v_desired_deployed - v_currently_deployed, public.ottoq_yard_excess(p_sim_run_id));   -- 0883: a yard that is too full
 
   -- (1) DEPLOY toward the target. OTTO-Q ranks and paces; the twin departs them.
   IF v_to_dispatch > 0 THEN
@@ -122,14 +120,15 @@ BEGIN
 
   -- (2) OVERNIGHT SURPLUS RECALL. Twin measures the surplus (a demand fact) and
   -- applies the world writes; OTTO-Q ranks it and secures the appointments.
-  v_recall_on   := ottoq_policy_get(p_sim_run_id,'overnight_recall_enabled',1) > 0;
+  v_recall_on   := ottoq_policy_get(p_sim_run_id,'overnight_recall_enabled',1) > 0
+                   AND NOT public.ottoq_call_planner_on(p_sim_run_id);   -- 0886: one planner calls cars home, nobody beside it
   v_win_start   := ottoq_policy_get(p_sim_run_id,'overnight_recall_start_hour',22)::int;
   v_win_end     := ottoq_policy_get(p_sim_run_id,'overnight_recall_end_hour',3)::int;
   v_hyst        := ottoq_policy_get(p_sim_run_id,'overnight_recall_hysteresis',2)::int;
   v_holdout_pct := ottoq_policy_get(p_sim_run_id,'overnight_holdout_pct',1)::int;
 
   IF v_recall_on AND (v_hour >= v_win_start OR v_hour < 6) THEN
-    v_to_recall := GREATEST(0, v_currently_deployed - v_desired_deployed - v_hyst);
+    v_to_recall := LEAST(GREATEST(0, v_currently_deployed - v_desired_deployed - v_hyst), public.ottoq_yard_room(p_sim_run_id));   -- 0883: only as many as fit
     IF v_to_recall > 0 THEN
       v_plan := ottoq_plan_dispatch_tick(
                   'recall', p_sim_run_id, v_run.depot_id, p_sim_clock_now,
@@ -148,6 +147,12 @@ BEGIN
            SET status='returning', return_trigger='surplus_to_demand',
                returning_started_at = p_sim_clock_now,
                return_eta_minutes = v_eta,
+               -- 0321: this ETA came from the SECURED BOOKING
+               -- (v_plan->'secured'->>'eta_minutes'), not from a recompute. It is
+               -- what the stall was actually held for, so it is recorded rather
+               -- than overruled -- and now it says so.
+               eta_refreshed_at = p_sim_clock_now,
+               eta_source = 'booking_plan:secured',
                scheduled_return_at = p_sim_clock_now + (v_eta || ' minutes')::interval,
                return_evidence = jsonb_build_object('decided_at',p_sim_clock_now,
                  'soc_at_decision',(v_sec.d->>'soc_at_decision')::int,'hour_cst',v_hour,
@@ -174,4 +179,3 @@ BEGIN
   RETURN v_count;
 END;
 $function$
-;

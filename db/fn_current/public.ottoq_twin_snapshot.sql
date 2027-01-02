@@ -1,9 +1,6 @@
--- STALE: this body is NOT what the catalog holds.
---   file body md5: 723d1b70c3cd9fb0aba473ad33a354a4
---   live      md5: 2aa3f6b92788785a9b3501f25d7a294f
--- md5 at capture: 723d1b70c3cd9fb0aba473ad33a354a4
--- re-measured 2026-09-09 14:15 UTC against gxdrcyphqjzjsuhxuqtg.
--- Read the catalog, not this file: SELECT pg_get_functiondef('public.ottoq_twin_snapshot'::regproc);
+-- VERIFIED AGAINST THE LIVE CATALOG 2027-01-02: body md5 == live md5 (a3089c660f05d0c10259d05b7f423a4f)
+-- md5 at capture: a3089c660f05d0c10259d05b7f423a4f
+-- captured 2027-01-02 after migration 0898. Live reads move on: SELECT pg_get_functiondef('public.ottoq_twin_snapshot'::regproc);
 CREATE OR REPLACE FUNCTION public.ottoq_twin_snapshot(p_sim_run_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -32,7 +29,7 @@ BEGIN
       'sim_clock',   v_clock,
       'tick_count',  v_run.tick_count,
       'time_scale',  v_run.time_scale,
-      'seed',        v_run.random_seed,
+      'seed',        v_run.random_seed::text,
       -- PLAYBACK CONTRACT for the renderer.
       -- 'live'  => 1 real second advances the sim clock by speed_x sim seconds (true 1:1 at 1x)
       -- 'fixed' => historical tick_interval_seconds * time_scale behaviour (certs/benchmarks)
@@ -134,7 +131,33 @@ BEGIN
         SELECT jsonb_agg(jsonb_build_object(
           'id', v.id, 'av_id', v.av_api_vehicle_id, 'make', v.make,
           'platform', v.platform, 'state', v.current_state,
+          -- 0824: which vehicle it is and where its charge inlet is, for the arms. NULL port: no profile.
+          'model', v.model, 'port', public.ottoq_vehicle_port_json(v.id),
           'soc', ROUND(v.current_soc::numeric, 1), 'stall_id', v.current_stall_id,
+          -- 0762 (G480): a car in a wash, detail or service bay carries its seat there: when it entered the bay (the
+          -- bay door changes its state) and when the twin's timer ends its work (config.service_ends_at, which 0746
+          -- times by the work). Both are on the sim clock. The renderer plays the bay's robot inside this window.
+          -- The timer goes through public.ottoq_try_timestamptz, so a malformed one is null and cannot end the
+          -- snapshot. NULL for a car in no bay.
+          'bay_seat', CASE WHEN v.current_state::text IN ('in_wash_bay', 'in_detail_bay', 'in_service_bay')
+                           THEN jsonb_build_object(
+                                  'since', v.last_state_change,
+                                  'ends_at', public.ottoq_try_timestamptz(v.config ->> 'service_ends_at'),
+                                  -- 0843: the work the seat is doing, as the bay exit will credit it, so the renderer
+                                  -- plays the right machine's program (the tire robot's for a tire job)
+                                  'work', to_jsonb(public.ottoq_bay_seat_work(v.id, v.current_state::text,
+                                                                              v_run.sim_run_id, v.config)),
+                                  -- 0870 (G556): true when a technician renews the car's brakes on this seat (its work holds
+                                  -- maintenance and the brakes are due for renewal), so the yard parks the tire robot's
+                                  -- arms and shows the technician at the wheels
+                                  'brakes', public.ottoq_seat_renews_brakes(v.id,
+                                              public.ottoq_bay_seat_work(v.id, v.current_state::text, v_run.sim_run_id, v.config)),
+                                  -- 0846: why OTTO-Q seated it, for each service of that work, in plain words (the
+                                  -- needs card's own lines), so the car's card can say why it is in the bay
+                                  'why', public.ottoq_service_reasons(v.id,
+                                           public.ottoq_bay_seat_work(v.id, v.current_state::text, v_run.sim_run_id, v.config),
+                                           v_clock))
+                      END,
           -- VISIT WORKFLOW. What OTTO-Q decided this car needs THIS visit, and
           -- how far through it the car is. NULL when there is no open visit for
           -- this run — the renderer must show that as "no workflow published",
@@ -173,8 +196,23 @@ BEGIN
                        'svc',     a.value->>'svc',
                        'status',  lower(COALESCE(a.value->>'status','pending')),
                        'must_do', COALESCE((a.value->>'must_do')::boolean, false),
+                       -- 0512 (G236): who performed it (charger_sensors; absent for a technician), whether it waits
+                       -- on the triage check's verdict, and the verdict once given
+                       'performed_by', a.value->>'performed_by',
+                       'awaiting_triage', COALESCE((a.value->>'confirm_required')::boolean, false)
+                                          AND lower(COALESCE(a.value->>'status','pending')) = 'pending',
+                       'triage_verdict', a.value->>'triage_verdict',
                        'est_min', CASE WHEN a.value->>'est_min' ~ '^[0-9]+(\.[0-9]+)?$'
-                                       THEN (a.value->>'est_min')::numeric END)
+                                       THEN (a.value->>'est_min')::numeric END,
+                       -- 0758: when the work started and ends and when it was done (the sim clock, as the engine wrote
+                       -- them), and the stall whose cleaning arm does it, so the renderer plays the arm on the twin's own
+                       -- times. Each is null when absent; a value that is not a JSON string reads null.
+                       'started_at', CASE WHEN jsonb_typeof(a.value->'started_at') = 'string' THEN a.value->'started_at' END,
+                       'ends_at', CASE WHEN jsonb_typeof(a.value->'ends_at') = 'string' THEN a.value->'ends_at' END,
+                       'done_at', CASE WHEN jsonb_typeof(a.value->'done_at') = 'string' THEN a.value->'done_at' END,
+                       'robot_stall_id', a.value->>'robot_stall_id',
+                       -- 0818: the fast-charger post a car was sent to for a cabin stop (0817), while the stop is open
+                       'cabin_stop_stall_id', a.value->>'cabin_stop_stall_id')
                      ORDER BY a.ord)
                 FROM jsonb_array_elements(COALESCE(n.atoms,'[]'::jsonb))
                      WITH ORDINALITY AS a(value, ord)
@@ -202,7 +240,15 @@ BEGIN
     -- something flips its status to 'available' mid-window, or the cable would vanish.
     'stalls_status', COALESCE((
       SELECT jsonb_agg(jsonb_build_object(
-        'id', st.id, 'status', st.status, 'vehicle_id', st.current_vehicle_id,
+        'id', st.id,
+        -- 0612: a stall whose charger is Faulted reads 'faulted' until the drawn repair ends, so the twin draws it down
+        -- and its assignment pool drops it. The engine's own candidate source refuses it already (0372).
+        'status', CASE WHEN oc.station_state = 'Faulted' THEN 'faulted' ELSE st.status::text END,
+        'vehicle_id', st.current_vehicle_id,
+        'charger_state', oc.station_state,
+        'fault_code', CASE WHEN oc.station_state = 'Faulted' THEN oc.last_fault_code END,
+        'fault_until', CASE WHEN oc.station_state = 'Faulted' THEN oc.station_state_changed_at
+                              + ((oc.last_fault_payload ->> 'repair_minutes')::numeric || ' minutes')::interval END,
         -- WHO the stall is held for, so the renderer can drive the car to the
         -- stall OTTO-Q actually chose instead of picking one itself. Without
         -- this the cockpit knew only that a stall was 'reserved' and fell back
@@ -224,12 +270,14 @@ BEGIN
         'tether_phase', tv.robotic_tether_phase
       ))
       FROM stalls st
+      LEFT JOIN public.ottoq_ocpp_chargers oc ON oc.charger_id = st.ocpp_charger_id   -- 0612
       LEFT JOIN vehicles tv
         ON tv.robotic_tether_stall_id = st.id
        AND tv.robotic_tether_until IS NOT NULL
        AND tv.robotic_tether_until > v_clock
       WHERE st.depot_id = v_depot
         AND (st.status::text <> 'available'       -- only occupied/charging/faulted (light payload)
+             OR oc.station_state = 'Faulted'      -- 0612: ...plus any stall whose charger is down
              OR tv.id IS NOT NULL                 -- ...plus any stall a robot is still holding
              OR (st.reserved_by IS NOT NULL       -- ...plus any stall HELD for an inbound car,
                  AND (st.reservation_expires_at IS NULL
@@ -270,7 +318,7 @@ BEGIN
         'humidity_pct', w.relative_humidity_pct
       )
       FROM ottoq_weather_snapshots w WHERE w.sim_run_id = p_sim_run_id
-      ORDER BY w.sim_clock_at DESC LIMIT 1
+      ORDER BY w.sim_clock_at DESC, w.snapshot_id DESC  /* 0134 */ LIMIT 1
     ),
 
     'grid', (
@@ -321,6 +369,10 @@ BEGIN
     -- SCALE AND UNITS, so a renderer never has to guess them. See
     -- the_site_geometry_contract_has_one_home.
     'geometry', public.ottoq_site_geometry(p_sim_run_id),
+    -- 0850: whether the charging halls' stall doors work or stand open (the twin's weather decides; the yard draws)
+    'hall_doors', public.ottoq_hall_doors(p_sim_run_id),
+    -- 0864: each service bay's wheel walls: the sets OTTO-Q holds there and the cell each stands in (the yard draws)
+    'wheel_walls', public.ottoq_wheel_walls_state(p_sim_run_id),
     'arm', jsonb_build_object(
       'timings', public.ottoq_arm_timings(p_sim_run_id),
       -- REGISTRATION ACCURACY. Millimetres between where the arm believed the

@@ -2,15 +2,19 @@
  "rows": [
   {
    "sets": 32,
-   "between": 29,
+   "between": 28,
    "with the drive back": 425,
-   "a due wash calls the car": 350,
-   "a due wash calls the car, planned ahead": 425,
+   "with the drive back, clear of the mark": 400,
+   "with the drive back, weakest day": "Saturday",
+   "times it met the standard": 320,
+   "weeks": 336,
+   "a due wash calls the car": 400,
+   "a due wash calls the car, planned ahead": 400,
    "low": 275,
-   "middle": 350,
-   "high": 425,
+   "middle": 325,
+   "high": 400,
    "least": 250,
-   "most": 500,
+   "most": 425,
    "inputs": 15,
    "service bays, twice the repairs": 340
   }
@@ -22,7 +26,7 @@
   },
   {
    "label": "Lab table read at",
-   "value": "2026-12-31T12:12:08+00:00"
+   "value": "2027-01-02T09:07:09+00:00"
   }
  ]
 }

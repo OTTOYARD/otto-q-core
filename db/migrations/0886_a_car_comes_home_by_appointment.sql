@@ -1,4 +1,4 @@
--- migration-version: PENDING
+-- migration-version: 20270102055247
 -- migration-name:    0886_a_car_comes_home_by_appointment
 --
 -- 0886  **OTTO-Q can call a car home for the minute a charging post opens. It is a fourth way to decide a call, parked:
@@ -61,19 +61,21 @@
 --   planted cars out and a reserve of 5%: number 1 calls the cars at 8% and at 25% for their battery. Number 4 with every
 --   post taken for long calls neither, but calls a car at 8% with a report of a dirty cabin, for that report. With one
 --   post open it calls the car at 8% and holds the one at 25%. With ten cars at 18% before a rush it calls none early
---   while call_plan_ahead_h is 0, and at 24 it does. Without a plan row the ladder's answer stands.
+--   while call_plan_ahead_h is 0, and at 24 it does. Without a plan row the ladder's answer stands. It stages the cars it
+--   needs itself, so it also runs after a demo that was ended, which leaves every car offline, every open trip aborted
+--   and every stall empty.
 --
 -- §5 CLASSIFICATION. forces_recert FALSE and forces_dial_restart FALSE: with recall_implementation_id at 1 every new
 --   branch is the old one. Who chooses number 4 certifies with it.
 --
--- ROLLBACK, the newest file first: 0894, 0889 must be undone before this one, in that order (those of them that are
---   applied). They change the same functions or use what this file makes, and a snapshot holds a whole function: put back
---   too early it takes their changes out without a word, and their own rollback then brings this file's half back. Then
---   EXECUTE each `definition` in ottoq_schema_snapshots WHERE label = '0886_pre'; ALTER TABLE public.ottoq_policy_params
---   DROP CONSTRAINT ottoq_policy_params_recall_implementation_known; DELETE FROM public.ottoq_policy_params WHERE
---   param_key = 'recall_implementation_id' AND param_value = 4; DELETE FROM public.ottoq_recall_implementations WHERE
---   impl_id = 4 (the dial's old ceiling and words are among the definitions); DROP FUNCTION
---   public.ottoq_call_planner_on(uuid), public.ottoq_curve_at(float8[],float8),
+-- ROLLBACK, the newest file first: 0898, 0897, 0894, 0889 must be undone before this one, in that order (those of them
+--   that are applied). They change the same functions or use what this file makes, and a snapshot holds a whole function:
+--   put back too early it takes their changes out without a word, and their own rollback then brings this file's half
+--   back. Then EXECUTE each `definition` in ottoq_schema_snapshots WHERE label = '0886_pre'; ALTER TABLE
+--   public.ottoq_policy_params DROP CONSTRAINT ottoq_policy_params_recall_implementation_known; DELETE FROM
+--   public.ottoq_policy_params WHERE param_key = 'recall_implementation_id' AND param_value = 4; DELETE FROM
+--   public.ottoq_recall_implementations WHERE impl_id = 4 (the dial's old ceiling and words are among the definitions);
+--   DROP FUNCTION public.ottoq_call_planner_on(uuid), public.ottoq_curve_at(float8[],float8),
 --   public.ottoq_curve_minutes(float8[],float8,float8), public.ottoq_charge_curves_fill(uuid),
 --   public.ottoq_charge_air_slowdown_fill(), public.ottoq_charge_slowdown(numeric),
 --   public.ottoq_gate_keep(uuid,timestamptz), public.ottoq_car_on_the_road(uuid,uuid,timestamptz),
@@ -94,6 +96,16 @@
 --   'call_plan_change_after_min', 'call_plan_burn_kw', 'call_plan_speed_kmh', 'call_plan_standby_kw',
 --   'call_plan_ahead_h', 'call_plan_ahead_spare_posts', 'call_plan_ahead_slack_min', 'call_plan_ahead_max_pct',
 --   'call_plan_sensor_from'); DELETE FROM public.ottoq_cert_lineage WHERE name LIKE '0886_%'.
+--
+-- APPLIED 2027-01-02 at 05:52:47 UTC (11:52 PM CT on 2027-01-01), ledger 20270102055247, through apply_migration, on the second send.
+--   The database fetched the text itself from commit 2490c35 (sha256 cd84f7d2be5f62e96767eb9203a58e75682bd363a970466514233f2f668341aa,
+--   73198 bytes) and ran it whole, less its own BEGIN and COMMIT, because the call is the transaction
+--   (scripts/load_committed.py). The ledger row holds that call. Only the version above and this note came afterwards.
+--   The first send, from commit 61e210c, was refused by its own self-test and left nothing behind: the test had moved
+--   each car's departure after it had looked for the nearest car, which then stood 25 minutes away and was rightly
+--   called. The test was mended in commit 2490c35, the engine's part was not touched.
+--   The self-test passed on run 50ff39ea-1851-487d-a9a3-cac9cb7912a2 and was rolled back.
+--   Every switch of the step was off until 05:57 UTC, when the twelve of the first step were set at the twin depot.
 
 BEGIN;
 SET LOCAL lock_timeout = '5s';
@@ -678,31 +690,55 @@ DECLARE
   k constant text := 'recall_implementation_id'; v_run uuid; v_depot uuid; v_clock timestamptz; v_low uuid; v_mid uuid; v_told uuid; v_rush uuid[]; v_post uuid; v_guest uuid; c record; v jsonb; v_res jsonb := '{}'::jsonb;
 BEGIN
   SELECT r.sim_run_id, r.depot_id, r.sim_clock_current INTO v_run, v_depot, v_clock FROM public.ottoq_sim_runs r
-   WHERE r.status <> 'running' AND EXISTS (SELECT 1 FROM public.ottoq_visit_needs n WHERE n.sim_run_id = r.sim_run_id) ORDER BY r.started_at DESC LIMIT 1;
-  IF NOT FOUND THEN INSERT INTO _0886_selftest VALUES ('{"ran": false, "why": "no finished run with a visit in it"}'); RETURN; END IF;
-  -- the cars out, the nearest first: one at 8%, one at 25%, one that a rider reports dirty, and ten more for the rush
+   WHERE r.status <> 'running' AND r.sim_clock_current >= r.sim_clock_start + interval '10 minutes'
+     AND (SELECT count(DISTINCT d.vehicle_id) FROM public.ottoq_vehicle_dispatches d WHERE d.sim_run_id = r.sim_run_id AND d.status IN ('active', 'aborted')) >= 13 ORDER BY r.started_at DESC LIMIT 1;
+  IF NOT FOUND THEN INSERT INTO _0886_selftest VALUES ('{"ran": false, "why": "no finished run of ten minutes or longer with thirteen cars out at its end"}'); RETURN; END IF;
+  -- the cars out, the nearest first: one at 8%, one at 25%, one that a rider reports dirty, and ten more for the rush.
+  -- How far away a car is can only be asked while its trip is open. A demo that was ended aborted the open trips: they are opened for this one look, which is rolled back
+  BEGIN
+  UPDATE public.ottoq_vehicle_dispatches SET status = 'active' WHERE sim_run_id = v_run AND status = 'aborted' AND NOT EXISTS (SELECT 1 FROM public.ottoq_vehicle_dispatches d WHERE d.sim_run_id = v_run AND d.status IN ('active', 'returning'));
+  -- where a car is goes with the minute it left, and in the scenes below every car left a minute ago: so it is asked for that departure. On the live twin the car that was nearest by its own departure
+  -- was 25 minutes away by the other one, and the plan rightly called it at 8% although every post was taken
+  UPDATE public.ottoq_vehicle_dispatches SET dispatched_at = v_clock - interval '1 minute' WHERE sim_run_id = v_run AND status = 'active';
   SELECT (array_agg(q.vehicle_id ORDER BY q.eta, q.vehicle_id))[1], (array_agg(q.vehicle_id ORDER BY q.eta, q.vehicle_id))[2], (array_agg(q.vehicle_id ORDER BY q.eta, q.vehicle_id))[3], (array_agg(q.vehicle_id ORDER BY q.eta, q.vehicle_id))[4:13]
     INTO v_low, v_mid, v_told, v_rush
     FROM (SELECT d.vehicle_id, public.ottoq_computed_eta_minutes(d.vehicle_id, v_depot, v_run, v_clock) AS eta FROM public.ottoq_vehicle_dispatches d
            WHERE d.sim_run_id = v_run AND d.status = 'active' GROUP BY d.vehicle_id) q WHERE q.eta <= 20;
-  -- a post that works, and the car that stands on it
+  RAISE EXCEPTION USING ERRCODE = 'P0886', MESSAGE = 'looked';
+  EXCEPTION WHEN SQLSTATE 'P0886' THEN NULL;
+  END;
+  -- a post that works, and the car that stands on it. In a demo that was ended the posts are empty: there cars that were not out are put on them below, the first of them on this one
   SELECT s.id, s.current_vehicle_id INTO v_post, v_guest FROM public.stalls s JOIN public.ottoq_ocpp_chargers h ON h.charger_id = s.ocpp_charger_id AND h.station_state <> 'Faulted'
-   WHERE s.depot_id = v_depot AND s.stall_kind::text = 'charging' AND s.current_vehicle_id IS NOT NULL ORDER BY s.stall_code LIMIT 1;
-  IF COALESCE(cardinality(v_rush), 0) < 10 OR v_post IS NULL OR v_clock < (SELECT r.sim_clock_start FROM public.ottoq_sim_runs r WHERE r.sim_run_id = v_run) + interval '10 minutes' THEN
-    INSERT INTO _0886_selftest VALUES ('{"ran": false, "why": "the newest finished run has fewer than 13 cars out within 20 minutes of the depot, or no car on a post"}'); RETURN;
+   WHERE s.depot_id = v_depot AND s.stall_kind::text = 'charging' ORDER BY (s.current_vehicle_id IS NULL), s.stall_code LIMIT 1;
+  IF v_guest IS NULL THEN
+    SELECT x.id INTO v_guest FROM public.vehicles x WHERE x.home_depot_id = v_depot AND x.category = 'autonomous' AND x.current_state::text = 'offline'
+       AND NOT EXISTS (SELECT 1 FROM public.ottoq_vehicle_dispatches d WHERE d.vehicle_id = x.id AND d.sim_run_id = v_run AND d.status IN ('active', 'returning', 'aborted')) ORDER BY x.id LIMIT 1;
+  END IF;
+  IF COALESCE(cardinality(v_rush), 0) < 10 OR v_post IS NULL OR v_guest IS NULL THEN
+    INSERT INTO _0886_selftest VALUES ('{"ran": false, "why": "that run has fewer than 13 cars out within 20 minutes of the depot, or no car for a charging post"}'); RETURN;
   END IF;
   FOR c IN SELECT * FROM (VALUES (1, 'ladder', 1, false, false, 0, true), (2, 'every_post_taken', 4, false, false, 0, true), (3, 'one_post_open', 4, true, false, 0, true),
                                  (4, 'rush_not_looked_at', 4, true, true, 0, true), (5, 'rush_seen_ahead', 4, true, true, 24, true), (6, 'no_plan_made', 4, false, false, 0, false)) AS t(n, name, impl, one_open, rush, ahead, planned) ORDER BY n LOOP
     BEGIN
-      DELETE FROM public.ottoq_policy_params WHERE scope_type = 'run' AND scope_id = v_run AND param_key IN (k, 'p99_burn_pct_per_min', 'reserve_margin_pct', 'call_plan_ahead_h', 'call_plan_ahead_spare_posts', 'call_plan_delay_min');
+      DELETE FROM public.ottoq_policy_params WHERE scope_type = 'run' AND scope_id = v_run AND param_key IN (k, 'p99_burn_pct_per_min', 'reserve_margin_pct', 'call_plan_ahead_h', 'call_plan_ahead_spare_posts', 'call_plan_delay_min', 'comms_stale_ticks', 'timer_backstop_min', 'no_car_works_with_an_open_fault');
       INSERT INTO public.ottoq_policy_params (scope_type, scope_id, param_key, param_value, updated_by) VALUES ('run', v_run, k, c.impl, '0886 self-test'), ('run', v_run, 'p99_burn_pct_per_min', 0.11, '0886 self-test'),
-        ('run', v_run, 'reserve_margin_pct', CASE WHEN c.ahead > 0 THEN 0 ELSE 25 END, '0886 self-test'), ('run', v_run, 'call_plan_ahead_h', c.ahead, '0886 self-test'), ('run', v_run, 'call_plan_ahead_spare_posts', 29, '0886 self-test'), ('run', v_run, 'call_plan_delay_min', 0, '0886 self-test');
+        ('run', v_run, 'reserve_margin_pct', CASE WHEN c.ahead > 0 THEN 0 ELSE 25 END, '0886 self-test'), ('run', v_run, 'call_plan_ahead_h', c.ahead, '0886 self-test'), ('run', v_run, 'call_plan_ahead_spare_posts', 29, '0886 self-test'), ('run', v_run, 'call_plan_delay_min', 0, '0886 self-test'),
+        -- a message that was lost at the demo's end, a trip that has lasted for hours or a fault on a car's card calls none of these cars
+        ('run', v_run, 'comms_stale_ticks', 1000000, '0886 self-test'), ('run', v_run, 'timer_backstop_min', 1000000, '0886 self-test'), ('run', v_run, 'no_car_works_with_an_open_fault', 0, '0886 self-test');
       -- each car keeps 5% as its own reserve, has no fault, no report and clean sensors, and nobody waits in the depot or drives home
       UPDATE public.vehicles SET min_soc_threshold = 5 WHERE home_depot_id = v_depot AND category = 'autonomous';
       UPDATE public.ottoq_vehicle_wear SET soil_index = 0, km_at_last_pm = drive_km_total, hours_at_last_calibration = drive_hours_total, open_dtc_count = 0, worst_open_dtc_rank = 99 WHERE sim_run_id = v_run;
       DELETE FROM public.ottoq_rider_cleaning_flags WHERE sim_run_id = v_run;
       UPDATE public.ottoq_visit_needs SET status = 'superseded' WHERE sim_run_id = v_run AND status IN ('open', 'in_progress');
       UPDATE public.ottoq_vehicle_dispatches SET status = 'completed' WHERE sim_run_id = v_run AND status = 'returning';
+      -- a demo that was ended left every car offline and its open trips aborted: the cars of those trips are out again here
+      UPDATE public.ottoq_vehicle_dispatches SET status = 'active' WHERE sim_run_id = v_run AND status = 'aborted' AND NOT EXISTS (SELECT 1 FROM public.ottoq_vehicle_dispatches d WHERE d.sim_run_id = v_run AND d.status IN ('active', 'returning'));
+      UPDATE public.vehicles x SET current_state = 'deployed' WHERE x.home_depot_id = v_depot AND x.category = 'autonomous' AND x.current_state::text = 'offline'
+         AND EXISTS (SELECT 1 FROM public.ottoq_vehicle_dispatches d WHERE d.vehicle_id = x.id AND d.sim_run_id = v_run AND d.status = 'active');
+      WITH car AS (SELECT x.id, row_number() OVER (ORDER BY (x.id = v_guest) DESC, x.id) AS n FROM public.vehicles x WHERE x.home_depot_id = v_depot AND x.category = 'autonomous' AND x.current_state::text = 'offline'),
+           post AS (SELECT s.id, row_number() OVER (ORDER BY (s.id = v_post) DESC, s.stall_code) AS n FROM public.stalls s JOIN public.ottoq_ocpp_chargers h ON h.charger_id = s.ocpp_charger_id AND h.station_state <> 'Faulted'
+                     WHERE s.depot_id = v_depot AND s.stall_kind::text = 'charging' AND s.current_vehicle_id IS NULL)
+      UPDATE public.vehicles x SET current_state = 'charging_dcfc', current_stall_id = post.id FROM car JOIN post USING (n) WHERE x.id = car.id;
       -- each post that works is taken for an hour or longer: its car is nearly empty. A post with no car is out of order
       UPDATE public.vehicles SET current_soc = 2 WHERE id IN (SELECT s.current_vehicle_id FROM public.stalls s WHERE s.depot_id = v_depot AND s.stall_kind::text = 'charging' AND s.current_vehicle_id IS NOT NULL);
       UPDATE public.ottoq_ocpp_chargers h SET station_state = 'Faulted' FROM public.stalls s WHERE s.ocpp_charger_id = h.charger_id AND s.depot_id = v_depot AND s.current_vehicle_id IS NULL;

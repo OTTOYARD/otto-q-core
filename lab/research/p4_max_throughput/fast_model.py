@@ -10,8 +10,9 @@ What it copies from the engine, and where from (ledger 20261206191317):
   - charging: public.ottoq_sim_compute_charge_rate, its three acceptance curves, a 350 kW post, the car's own limit
   - energy on the road ("flat" roads): twin.ottoq_sim_compute_discharge_rate with ridehail_real_mileage.sql's speeds
   - riders by hour: ridehail_v1.sql (Chicago, 7.0 million trips, Tuesday to Thursday), peak 90% of the fleet
-  - the dispatcher: cars go out while riders ask for more than are out (most charged first); from 10 PM to 6 AM the
-    emptiest surplus cars come home
+  - the dispatcher: cars go out while riders ask for more than are out, and while more cars rest than the parking stalls
+    hold (p4_yard.sql). First the cars that OTTO-Q chose first, then the most charged, among equals any of them; from
+    10 PM to 6 AM the emptiest surplus cars come home
   - the depot: 30 posts, 3 wash bays, 2 service bays, 101 parking stalls (the 12 inspection spaces are for arriving cars)
 What it leaves out: single stalls and lanes, power limits (none bound in the lab days), a day hotter or colder than its month's
 average unless air_mean says so, and everything OTTO-Q learns.
@@ -214,6 +215,10 @@ class Rules:
     plan_burn_kw: float = 6.5           # what a working car draws at most, to size its last drive home
     # when a car comes home
     call_at: float = 8.5                # battery at which a car may be called home to charge, plus what its own drive home uses (1.5 points on average)
+    call_by: float = 0.0                # above 0: the return percentage (rules 12: 15). A car is called home for a charge at this battery at the latest, at once and whatever the chargers do. 0: at call_at, for the next opening, as until rules 11
+    call_by_waits: float = 0.0          # ... 1: at this battery a car is called for the next opening, and works on until then, as it does at call_at
+    engine_reserve: float = 0.0         # the live engine's own reserve (rung 0 of the ladder), which its real cars need: at this battery plus 0.20 points for each minute of the drive home and one tick a car is called at once. 0: only what the car keeps at the gate (floor)
+    open_by: float = 0.0                # without appointments: from this battery down a car comes home while a charger stands open for it, an empty one that no car on its way home or waiting in the depot wants first, the emptiest car first. The engine's simple rule (draft 0897, public.ottoq_recall_naive_threshold_v1). 0: never early
     floor: float = 5.0                  # battery a car keeps when it reaches the gate ...
     delay_reserve_min: float = 90.0     # ... or more: what this many minutes of standing in traffic would use in this hour's weather, and 1% (p4_appointments.sql). 0: always the floor
     line_order: int = 1                 # which car at its line gets the next opening: 0 the one with the least time to spare (rules 6); 1 the one longest at its line; 2 the one parked longest there, after those with under 10 minutes to spare; 3 time to spare less the minutes parked
@@ -242,7 +247,23 @@ class Rules:
     burns: tuple = ()                   # ... and what a working car draws at most, as plan_burn_kw
     dirts: tuple = ()                   # ... and its dirt for each km, 1 on a dry day; () for dry days. The twin means rain to count (1 + 0.5 x mm) but never does
     settle_days: int = 0                # above 0: every day after this many is measured, not the last alone (run_days)
+    # a plan for cold days (Chase, 2026-12-31: one depot size all year). Off unless cold_from is set. Proposed: it needs his word and, for the charge, each owner's
+    cold_from: float = -999.0           # C. A day whose average air is under this is a cold day (10: 50 F)
+    cold_call_by: float = 0.0           # on it, and from cold_eve_h hours before it, a car is called home at this battery at the latest. 0: as on any day
+    cold_ahead: float = 0.0             # and may be called early, when a rush is ahead, from this battery down. 0: as on any day
+    cold_target: float = 0.0            # on it a charge ends at this battery, and a car whose maker allows less keeps the maker's. 0: as on any day
+    cold_eve_h: float = 12.0
     warm_battery: bool = False          # a car called home warms its battery on the way, so a cold day does not slow its charge
+    # personal cars that live at the depot (Chase, 2026-12-31). Off unless guests is set; their parking places are taken off `stalls`. OTTO-Q charges them at night on a post that no robotaxi needs
+    guests: float = 0.0
+    guest_kwh: float = 14.0             # what one uses a day: 39 miles at 0.33 kWh from the post, and its computer for an hour. A household's vehicle drives 22 to 28 miles a day (NHTS 2022, table 2-10), the one car of a household about 50 (Department of Energy, fact 1332)
+    guest_cold: float = 0.0135          # more of it for each degree under 20 C: at 0 C 27%, as a fleet of real cars keeps 79% of its range there
+    guest_charge_kwh: float = 35.0      # what it takes at a time: a battery of 70 kWh from 30 to 80%
+    guest_min: float = 35.0             # on the post for that, on a battery at 25 C; longer in the cold as every car's
+    guest_plug: float = 8.0             # to drive up, plug in, unplug and drive off
+    guest_from: float = 20.0            # they are here from this hour of the evening
+    guest_to: float = 7.0               # to this hour of the morning
+    guest_spare: float = 2.0            # posts that stay free for robotaxis when one is plugged in
     cooled_pack: bool = True            # the car cools its battery while it charges (p4_cooled_pack.sql); False: the engine's present rule, slower from about 15 C of air up
     # other work, per car
     wash_every_days: float = 3.0
@@ -315,7 +336,7 @@ def lib():
     global _LIB
     with _ONE:
         if _LIB is None:
-            src = "enum { " + ", ".join("P_" + k for k in NUMBERS) + " };\n" + open(os.path.join(HERE, "fast_model.c")).read()
+            src = "enum { " + ", ".join("P_" + k for k in NUMBERS) + ", P_COUNT };\n" + open(os.path.join(HERE, "fast_model.c")).read()
             out = os.path.join(tempfile.gettempdir(), "ottoq_fast_" + hashlib.sha256(src.encode()).hexdigest()[:16] + ".so")
             if not os.path.exists(out):
                 tmp = f"{out}.{os.getpid()}"
@@ -360,7 +381,7 @@ def _play(r: Rules, line: bool = False, end: bool = False) -> tuple:
     table = np.concatenate([charge_minutes(*kinds[k]) for k in names])
     cap = np.array([kinds[k][0] for k in names], float)
     room = n * r.days * 8 if r.days < 10 else n * r.days * 2 + 5000
-    v, hours, states, tot = np.zeros((room, 18)), np.zeros((24, 8)), np.zeros(11), np.zeros(10)
+    v, hours, states, tot = np.zeros((room, 18)), np.zeros((24, 8)), np.zeros(11), np.zeros(16)
     trace = np.zeros((r.days * 288, 6)) if line else None
     riders = np.concatenate([_DAYS[r.riders_by][k] for k in lead(r.demand, r.days) + ["midweek", DOW[r.next_day - 1] if r.next_day else "midweek"]])
     airs, wxs, burns = list(r.airs) or [r.air_mean] * r.days, list(r.wxs) or [r.weather] * r.days, list(r.burns) or [r.plan_burn_kw] * r.days
@@ -416,7 +437,7 @@ def run_days(r: Rules) -> dict:
     m = day >= 0
     H = dict(zip(("out", "asked", "met", "inside", "parked_out", "waiting", "charging", "held"), hours.T))
     turns = (done - gate)[m & (done >= 0)]
-    return dict(fleet=n, seed=r.seed, days=rows, visits_a_car=round(m.sum() / n / D, 3), kwh_a_car=round(tot[1] / n / D, 1), miles_a_car=round(tot[0] / n / D, 1), posts_charging=round(tot[2] / 1440 / D, 2), posts_held=round(tot[3] / 1440 / D, 2),
+    return dict(fleet=n, seed=r.seed, days=rows, **(dict(guests=dict(cars=r.guests, charges_a_night=round(tot[10] / D, 1), same_night_pct=round(100 * tot[12] / max(tot[11], 1), 1), by_the_next_pct=round(100 * tot[13] / max(tot[11], 1), 1), most_nights_late=int(tot[14]), not_done=int(tot[10] - tot[11]), post_hours_a_night=round(tot[15] / 60 / D, 1))) if r.guests else {}), visits_a_car=round(m.sum() / n / D, 3), kwh_a_car=round(tot[1] / n / D, 1), miles_a_car=round(tot[0] / n / D, 1), posts_charging=round(tot[2] / 1440 / D, 2), posts_held=round(tot[3] / 1440 / D, 2),
                 gate_to_ready_mean=round(float(turns.mean()), 1), most_inside=int(tot[4]), riders_served_pct=round(100 * H["met"].sum() / H["asked"].sum(), 2), hours_working_a_car=round(H["met"].sum() / n / D, 2),
                 states_pct={k: round(100 * float(x), 2) for k, x in zip(STATES, states / states.sum())}, lowest_battery_at_gate=round(float(soc_in[m].min()), 1),
                 why={WHY[k]: [round(float((m & (why == k)).sum()) / D, 1), round(float(soc_called[m & (why == k)].mean()), 1), round(float(np.median(soc_called[m & (why == k)])), 1)] for k in range(len(WHY)) if (m & (why == k)).any()},
@@ -483,7 +504,8 @@ def of_day(s: dict) -> dict:
     if kw["demand"] in DOW:
         kw["next_day"] = (DOW.index(kw["demand"]) + 1) % 7 + 1      # the engine's plan of a Friday evening sees the Saturday
     kw["miles_a_day"] = 143.0 * r.get("work_kmh", 16.8) / 16.8
-    kw.update(early_min=r.get("early_min", 5.0), ahead_slack_min=r.get("ahead_slack_min", 30.0), ahead_rush_only=bool(r.get("ahead_rush_only", 0)))
+    kw.update(early_min=r.get("early_min", 5.0), ahead_slack_min=r.get("ahead_slack_min", 30.0), ahead_spare_posts=r.get("ahead_spare_posts", 3.0), ahead_rush_only=bool(r.get("ahead_rush_only", 0)),
+              call_by=r.get("return_by_pct", 0.0), call_by_waits=r.get("return_by_waits", 0.0))           # the return percentage, from rules 12 on
     if "night_calls" in r:                                  # the days before rules 7 all called cars home at night that no rider needed
         kw["night_surplus"] = bool(r["night_calls"])
     ten = r.get("rules", 0) >= 10                           # until rules 9 the engine's gate held a car with dirty sensors in the city while the depot looked busy. The scorer counts that wait from rules 9 on, so this model does too

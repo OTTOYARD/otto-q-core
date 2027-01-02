@@ -8,123 +8,113 @@
    "longest": 1,
    "days that met the standard": 24,
    "of days": 24,
-   "largest that holds": 500
+   "largest that holds": 425
+  },
+  {
+   "failure": "one transformer out for 4 hours, on a Wednesday",
+   "cars": 250,
+   "within 30 minutes": 100.0,
+   "average": 0.0,
+   "longest": 1,
+   "days that met the standard": 24,
+   "of days": 24,
+   "largest that holds": 425
   },
   {
    "failure": "one transformer out for 4 hours, on a Wednesday",
    "cars": 300,
    "within 30 minutes": 100.0,
    "average": 0.0,
-   "longest": 2,
+   "longest": 1,
    "days that met the standard": 24,
    "of days": 24,
-   "largest that holds": 500
+   "largest that holds": 425
+  },
+  {
+   "failure": "one transformer out for 4 hours, on a Wednesday",
+   "cars": 325,
+   "within 30 minutes": 100.0,
+   "average": 0.1,
+   "longest": 5,
+   "days that met the standard": 24,
+   "of days": 24,
+   "largest that holds": 425
   },
   {
    "failure": "one transformer out for 4 hours, on a Wednesday",
    "cars": 350,
    "within 30 minutes": 100.0,
    "average": 0.1,
-   "longest": 4,
+   "longest": 7,
    "days that met the standard": 24,
    "of days": 24,
-   "largest that holds": 500
+   "largest that holds": 425
+  },
+  {
+   "failure": "one transformer out for 4 hours, on a Wednesday",
+   "cars": 375,
+   "within 30 minutes": 100.0,
+   "average": 0.3,
+   "longest": 12,
+   "days that met the standard": 24,
+   "of days": 24,
+   "largest that holds": 425
   },
   {
    "failure": "one transformer out for 4 hours, on a Wednesday",
    "cars": 400,
    "within 30 minutes": 100.0,
-   "average": 0.3,
-   "longest": 11,
+   "average": 1.3,
+   "longest": 22,
    "days that met the standard": 24,
    "of days": 24,
-   "largest that holds": 500
+   "largest that holds": 425
   },
   {
    "failure": "one transformer out for 4 hours, on a Wednesday",
    "cars": 425,
-   "within 30 minutes": 100.0,
-   "average": 0.9,
-   "longest": 16,
-   "days that met the standard": 24,
-   "of days": 24,
-   "largest that holds": 500
-  },
-  {
-   "failure": "one transformer out for 4 hours, on a Wednesday",
-   "cars": 450,
-   "within 30 minutes": 100.0,
-   "average": 1.2,
-   "longest": 19,
-   "days that met the standard": 24,
-   "of days": 24,
-   "largest that holds": 500
-  },
-  {
-   "failure": "one transformer out for 4 hours, on a Wednesday",
-   "cars": 475,
-   "within 30 minutes": 100.0,
+   "within 30 minutes": 99.9,
    "average": 1.7,
    "longest": 22,
    "days that met the standard": 24,
    "of days": 24,
-   "largest that holds": 500
-  },
-  {
-   "failure": "one transformer out for 4 hours, on a Wednesday",
-   "cars": 500,
-   "within 30 minutes": 99.9,
-   "average": 2.7,
-   "longest": 26,
-   "days that met the standard": 24,
-   "of days": 24,
-   "largest that holds": 500
+   "largest that holds": 425
   },
   {
    "failure": "every charger out for 1 hour, on a Wednesday",
    "cars": 200,
-   "within 30 minutes": 93.0,
-   "average": 3.9,
+   "within 30 minutes": 94.5,
+   "average": 3.2,
    "longest": 57,
-   "days that met the standard": 1,
+   "days that met the standard": 8,
+   "of days": 24,
+   "largest that holds": null
+  },
+  {
+   "failure": "every charger out for 1 hour, on a Wednesday",
+   "cars": 250,
+   "within 30 minutes": 94.9,
+   "average": 3.0,
+   "longest": 58,
+   "days that met the standard": 16,
    "of days": 24,
    "largest that holds": null
   },
   {
    "failure": "every charger out for 1 hour, on a Wednesday",
    "cars": 300,
-   "within 30 minutes": 93.5,
-   "average": 3.8,
+   "within 30 minutes": 94.6,
+   "average": 3.2,
    "longest": 57,
-   "days that met the standard": 1,
+   "days that met the standard": 10,
    "of days": 24,
    "largest that holds": null
   },
   {
    "failure": "every charger out for 1 hour, on a Wednesday",
-   "cars": 350,
-   "within 30 minutes": 93.6,
-   "average": 3.8,
-   "longest": 58,
-   "days that met the standard": 1,
-   "of days": 24,
-   "largest that holds": null
-  },
-  {
-   "failure": "every charger out for 1 hour, on a Wednesday",
-   "cars": 400,
-   "within 30 minutes": 93.9,
-   "average": 3.8,
-   "longest": 57,
-   "days that met the standard": 3,
-   "of days": 24,
-   "largest that holds": null
-  },
-  {
-   "failure": "every charger out for 1 hour, on a Wednesday",
-   "cars": 425,
+   "cars": 325,
    "within 30 minutes": 94.4,
-   "average": 3.9,
+   "average": 3.4,
    "longest": 57,
    "days that met the standard": 7,
    "of days": 24,
@@ -132,19 +122,19 @@
   },
   {
    "failure": "every charger out for 1 hour, on a Wednesday",
-   "cars": 450,
-   "within 30 minutes": 93.5,
-   "average": 4.8,
-   "longest": 58,
+   "cars": 350,
+   "within 30 minutes": 94.0,
+   "average": 3.8,
+   "longest": 57,
    "days that met the standard": 3,
    "of days": 24,
    "largest that holds": null
   },
   {
    "failure": "every charger out for 1 hour, on a Wednesday",
-   "cars": 475,
-   "within 30 minutes": 93.4,
-   "average": 5.5,
+   "cars": 375,
+   "within 30 minutes": 93.6,
+   "average": 4.3,
    "longest": 58,
    "days that met the standard": 5,
    "of days": 24,
@@ -152,11 +142,21 @@
   },
   {
    "failure": "every charger out for 1 hour, on a Wednesday",
-   "cars": 500,
-   "within 30 minutes": 92.8,
-   "average": 6.7,
-   "longest": 61,
-   "days that met the standard": 3,
+   "cars": 400,
+   "within 30 minutes": 91.5,
+   "average": 5.9,
+   "longest": 58,
+   "days that met the standard": 1,
+   "of days": 24,
+   "largest that holds": null
+  },
+  {
+   "failure": "every charger out for 1 hour, on a Wednesday",
+   "cars": 425,
+   "within 30 minutes": 91.4,
+   "average": 6.5,
+   "longest": 59,
+   "days that met the standard": 0,
    "of days": 24,
    "largest that holds": null
   },
@@ -168,154 +168,154 @@
    "longest": 2,
    "days that met the standard": 24,
    "of days": 24,
-   "largest that holds": 450
+   "largest that holds": 400
+  },
+  {
+   "failure": "one transformer out for 4 hours, on a Saturday",
+   "cars": 250,
+   "within 30 minutes": 100.0,
+   "average": 0.0,
+   "longest": 3,
+   "days that met the standard": 24,
+   "of days": 24,
+   "largest that holds": 400
   },
   {
    "failure": "one transformer out for 4 hours, on a Saturday",
    "cars": 300,
    "within 30 minutes": 100.0,
-   "average": 0.5,
-   "longest": 16,
+   "average": 0.6,
+   "longest": 14,
    "days that met the standard": 24,
    "of days": 24,
-   "largest that holds": 450
+   "largest that holds": 400
+  },
+  {
+   "failure": "one transformer out for 4 hours, on a Saturday",
+   "cars": 325,
+   "within 30 minutes": 100.0,
+   "average": 1.0,
+   "longest": 19,
+   "days that met the standard": 24,
+   "of days": 24,
+   "largest that holds": 400
   },
   {
    "failure": "one transformer out for 4 hours, on a Saturday",
    "cars": 350,
    "within 30 minutes": 100.0,
-   "average": 1.1,
-   "longest": 19,
+   "average": 1.4,
+   "longest": 21,
    "days that met the standard": 24,
    "of days": 24,
-   "largest that holds": 450
+   "largest that holds": 400
+  },
+  {
+   "failure": "one transformer out for 4 hours, on a Saturday",
+   "cars": 375,
+   "within 30 minutes": 100.0,
+   "average": 1.9,
+   "longest": 24,
+   "days that met the standard": 24,
+   "of days": 24,
+   "largest that holds": 400
   },
   {
    "failure": "one transformer out for 4 hours, on a Saturday",
    "cars": 400,
    "within 30 minutes": 99.9,
-   "average": 2.8,
-   "longest": 29,
+   "average": 3.0,
+   "longest": 26,
    "days that met the standard": 24,
    "of days": 24,
-   "largest that holds": 450
+   "largest that holds": 400
   },
   {
    "failure": "one transformer out for 4 hours, on a Saturday",
    "cars": 425,
-   "within 30 minutes": 99.7,
-   "average": 3.8,
-   "longest": 35,
-   "days that met the standard": 24,
+   "within 30 minutes": 98.1,
+   "average": 4.8,
+   "longest": 34,
+   "days that met the standard": 21,
    "of days": 24,
-   "largest that holds": 450
-  },
-  {
-   "failure": "one transformer out for 4 hours, on a Saturday",
-   "cars": 450,
-   "within 30 minutes": 99.4,
-   "average": 5.4,
-   "longest": 42,
-   "days that met the standard": 24,
-   "of days": 24,
-   "largest that holds": 450
-  },
-  {
-   "failure": "one transformer out for 4 hours, on a Saturday",
-   "cars": 475,
-   "within 30 minutes": 95.7,
-   "average": 8.7,
-   "longest": 105,
-   "days that met the standard": 19,
-   "of days": 24,
-   "largest that holds": 450
-  },
-  {
-   "failure": "one transformer out for 4 hours, on a Saturday",
-   "cars": 500,
-   "within 30 minutes": 83.6,
-   "average": 17.7,
-   "longest": 135,
-   "days that met the standard": 3,
-   "of days": 24,
-   "largest that holds": 450
+   "largest that holds": 400
   },
   {
    "failure": "every charger out for 1 hour, on a Saturday",
    "cars": 200,
+   "within 30 minutes": 96.4,
+   "average": 2.2,
+   "longest": 57,
+   "days that met the standard": 21,
+   "of days": 24,
+   "largest that holds": null
+  },
+  {
+   "failure": "every charger out for 1 hour, on a Saturday",
+   "cars": 250,
    "within 30 minutes": 95.9,
    "average": 2.4,
    "longest": 57,
-   "days that met the standard": 20,
+   "days that met the standard": 21,
    "of days": 24,
    "largest that holds": null
   },
   {
    "failure": "every charger out for 1 hour, on a Saturday",
    "cars": 300,
-   "within 30 minutes": 95.1,
-   "average": 3.1,
-   "longest": 57,
-   "days that met the standard": 13,
+   "within 30 minutes": 95.4,
+   "average": 3.0,
+   "longest": 58,
+   "days that met the standard": 18,
+   "of days": 24,
+   "largest that holds": null
+  },
+  {
+   "failure": "every charger out for 1 hour, on a Saturday",
+   "cars": 325,
+   "within 30 minutes": 94.7,
+   "average": 3.5,
+   "longest": 58,
+   "days that met the standard": 10,
    "of days": 24,
    "largest that holds": null
   },
   {
    "failure": "every charger out for 1 hour, on a Saturday",
    "cars": 350,
-   "within 30 minutes": 94.3,
-   "average": 4.0,
+   "within 30 minutes": 94.2,
+   "average": 4.5,
    "longest": 58,
-   "days that met the standard": 9,
+   "days that met the standard": 10,
+   "of days": 24,
+   "largest that holds": null
+  },
+  {
+   "failure": "every charger out for 1 hour, on a Saturday",
+   "cars": 375,
+   "within 30 minutes": 93.5,
+   "average": 5.6,
+   "longest": 58,
+   "days that met the standard": 7,
    "of days": 24,
    "largest that holds": null
   },
   {
    "failure": "every charger out for 1 hour, on a Saturday",
    "cars": 400,
-   "within 30 minutes": 93.3,
-   "average": 6.7,
-   "longest": 65,
-   "days that met the standard": 2,
+   "within 30 minutes": 91.1,
+   "average": 8.2,
+   "longest": 63,
+   "days that met the standard": 0,
    "of days": 24,
    "largest that holds": null
   },
   {
    "failure": "every charger out for 1 hour, on a Saturday",
    "cars": 425,
-   "within 30 minutes": 92.8,
-   "average": 7.6,
-   "longest": 67,
-   "days that met the standard": 0,
-   "of days": 24,
-   "largest that holds": null
-  },
-  {
-   "failure": "every charger out for 1 hour, on a Saturday",
-   "cars": 450,
-   "within 30 minutes": 92.0,
-   "average": 9.7,
-   "longest": 79,
-   "days that met the standard": 0,
-   "of days": 24,
-   "largest that holds": null
-  },
-  {
-   "failure": "every charger out for 1 hour, on a Saturday",
-   "cars": 475,
-   "within 30 minutes": 86.0,
-   "average": 13.8,
-   "longest": 118,
-   "days that met the standard": 0,
-   "of days": 24,
-   "largest that holds": null
-  },
-  {
-   "failure": "every charger out for 1 hour, on a Saturday",
-   "cars": 500,
-   "within 30 minutes": 73.0,
-   "average": 24.6,
-   "longest": 135,
+   "within 30 minutes": 88.4,
+   "average": 10.3,
+   "longest": 66,
    "days that met the standard": 0,
    "of days": 24,
    "largest that holds": null
@@ -328,7 +328,7 @@
   },
   {
    "label": "Lab table read at",
-   "value": "2026-12-31T12:12:08+00:00"
+   "value": "2027-01-02T09:07:09+00:00"
   }
  ]
 }

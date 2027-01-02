@@ -1,9 +1,6 @@
--- STALE: this body is NOT what the catalog holds.
---   file body md5: 098bba55e5c771c70c58a07fd190756a
---   live      md5: 0519b29c0450c391c6f409a670cc52c3
--- md5 at capture: 098bba55e5c771c70c58a07fd190756a
--- re-measured 2026-09-09 14:15 UTC against gxdrcyphqjzjsuhxuqtg.
--- Read the catalog, not this file: SELECT pg_get_functiondef('twin.ottoq_sim_auto_charge_assign_tick'::regproc);
+-- VERIFIED AGAINST THE LIVE CATALOG 2027-01-02: body md5 == live md5 (bf2f629ba38a04ded31b760a921e33d2)
+-- md5 at capture: bf2f629ba38a04ded31b760a921e33d2
+-- captured 2027-01-02 after migration 0898. Live reads move on: SELECT pg_get_functiondef('twin.ottoq_sim_auto_charge_assign_tick'::regproc);
 CREATE OR REPLACE FUNCTION twin.ottoq_sim_auto_charge_assign_tick(p_sim_run_id uuid, p_sim_clock_now timestamp with time zone)
  RETURNS integer
  LANGUAGE plpgsql
@@ -18,7 +15,7 @@ DECLARE
   v_target_soc NUMERIC;
   v_seed       BIGINT;
 BEGIN
-  v_seed := abs(hashtextextended(COALESCE((SELECT random_seed::text FROM ottoq_sim_runs WHERE sim_run_id = p_sim_run_id), '42') || p_sim_clock_now::text || 'assign', 13));
+  v_seed := abs(hashtextextended(COALESCE((SELECT random_seed::text FROM ottoq_sim_runs WHERE sim_run_id = p_sim_run_id), '42') || twin.ottoq_sim_clock_salt(p_sim_run_id, p_sim_clock_now) || 'assign', 13));   -- 0051: run-relative salt, never the absolute clock
 
   FOR v_vehicle IN
     SELECT id, current_soc, target_soc, fleet_operator_id, inlet_type, home_depot_id
@@ -26,7 +23,7 @@ BEGIN
      WHERE current_state = 'arrived_at_gate'
        AND category = 'autonomous'
        AND current_soc < 85
-     ORDER BY current_soc ASC                          -- lowest SOC first (most urgent)
+     ORDER BY current_soc ASC, id                      -- lowest SOC first (most urgent); 0051: run-stable id tiebreak, never heap order
   LOOP
     v_stall_id := NULL;                                -- FIX 3: never inherit the previous vehicle's stall
 
@@ -67,9 +64,9 @@ BEGIN
     -- a naive assigner must feel charger scarcity, which it never did before.
     IF v_stall_id IS NULL THEN CONTINUE; END IF;
 
-    -- A.10: target_soc knob shifts the charge target (clamped 50-100%)
-    v_target_soc := GREATEST(50, LEAST(100,
-      ottoq_apply_profile(p_sim_run_id, 'target_soc', COALESCE(v_vehicle.target_soc, public.ottoq_default_target_soc()), COALESCE(v_vehicle.target_soc, public.ottoq_default_target_soc()))));
+    -- 0539 (CLAUDE.md rule 9): the car charges to its own target. The A.10 `target_soc` profile knob shifted it,
+    -- clamped to 50-100%: a scenario lowering the owner's target. No variability profile carried it (0 of 19).
+    v_target_soc := COALESCE(v_vehicle.target_soc, public.ottoq_default_target_soc());
 
     BEGIN
       v_session_id := ottoq_sim_start_charge_session(
@@ -77,6 +74,8 @@ BEGIN
     EXCEPTION WHEN OTHERS THEN
       CONTINUE;        -- lost a race, or uniq_ocpp_active_session_per_stall fired; skip this tick
     END;
+
+    IF v_session_id IS NULL THEN CONTINUE; END IF;
 
     v_count := v_count + 1;
 
@@ -98,4 +97,3 @@ BEGIN
   RETURN v_count;
 END;
 $function$
-;

@@ -1,4 +1,4 @@
--- migration-version: PENDING
+-- migration-version: 20270102053754
 -- migration-name:    0879_a_riders_report_on_a_parked_car_asks_for_work_of_its_own
 --
 -- 0879  **A report of a dirty cabin on a parked car is not answered by a cleaning that was finished before the report.
@@ -28,10 +28,17 @@
 -- §5 CLASSIFICATION. forces_recert FALSE and forces_dial_restart FALSE: at 0 every new branch is the old one. Who sets
 --   the switch certifies with it.
 --
--- ROLLBACK (none of the files 0871 to 0896 has to be undone before it; a newer one may, see db/migrations/README.md):
+-- ROLLBACK (none of the files 0871 to 0898 has to be undone before it; a newer one may, see db/migrations/README.md):
 --   EXECUTE each `definition` in ottoq_schema_snapshots WHERE label = '0879_pre'; DELETE FROM public.ottoq_policy_params
 --   WHERE param_key IN ('rider_flag_own_work'); DELETE FROM public.ottoq_policy_param_catalog WHERE param_key IN
 --   ('rider_flag_own_work'); DELETE FROM public.ottoq_cert_lineage WHERE name LIKE '0879_%'.
+--
+-- APPLIED 2027-01-02 at 05:37:54 UTC (11:37 PM CT on 2027-01-01), ledger 20270102053754, through apply_migration, on the first send.
+--   The database fetched the text itself from commit 61e210c (sha256 dea03e3467060336c6a3f8eb1b11bde5e3768721141b391685d81990c187e1c2,
+--   10998 bytes) and ran it whole, less its own BEGIN and COMMIT, because the call is the transaction
+--   (scripts/load_committed.py). The ledger row holds that call. Only the version above and this note came afterwards.
+--   The self-test passed on run 64da9e95-b9a4-4fc5-af41-79bc8ddc8c15 and was rolled back.
+--   Every switch of the step was off until 05:57 UTC, when the twelve of the first step were set at the twin depot.
 
 BEGIN;
 SET LOCAL lock_timeout = '5s';

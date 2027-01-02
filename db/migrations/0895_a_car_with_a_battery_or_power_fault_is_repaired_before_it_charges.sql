@@ -1,4 +1,4 @@
--- migration-version: PENDING
+-- migration-version: 20270102055500
 -- migration-name:    0895_a_car_with_a_battery_or_power_fault_is_repaired_before_it_charges
 --
 -- 0895  **A car with an open battery or power fault waits for its repair in the service bay and charges only afterwards.
@@ -33,8 +33,10 @@
 -- §1 WHAT THIS DOES, with the switch repair_before_charge at 1. It acts only where no_car_works_with_an_open_fault (0872)
 --   is 1 too, because only then are the codes kept by name.
 --   (a) public.ottoq_dtc_response gets a column, no_charge_before_repair. It is true for the three codes. A code that
---       nobody has sorted counts as one of them until somebody has, P0AA6 among them. The car maker's own list replaces
---       both.
+--       nobody has sorted counts as one of them until somebody has, P0AA6 among them. The name that 0873 writes down for
+--       a collision is not on the list either, so a car that had one and can still drive is repaired before it charges
+--       too: nobody knows what the crash did to its battery before somebody has looked. The car maker's own list replaces
+--       all of this.
 --   (b) At the start of each decision tick public.ottoq_mark_repair_before_charge puts a mark,
 --       config.repair_before_charge, on every car with such a fault open, wherever the car is. One new function says
 --       which faults these are, public.ottoq_faults_before_charge. It reads the same three sources as
@@ -51,7 +53,12 @@
 --       the repair, its charge is refused at the gate for commands, and it does not leave.
 --   (d) At the gate the car goes to a parking stall and into the line for the service bay, as a car without a charge to
 --       do. Before, only a car that needed no charge took that way, and this one would have stood at the gate.
---   (e) A rule for the register that the shield asks, HW.007.repair_before_charge, for the choice of a charging post and
+--   (e) A marked car that stands in a parking stall and still reads "at the gate" counts as parked from the next decision
+--       on, and keeps the minute it was parked. That happens when the engine parks a car whose visit is not worked out
+--       yet, or one that a solver looks at first (ottoq.ottoq_place_unplaced_vehicles; 0891 (c) tells it for the service
+--       bays). The charging line passes such a car over, the way in at the gate is for cars without a stall, and the
+--       service step reads only the parked cars: it would have stood there with its fault open and nobody to move it.
+--   (f) A rule for the register that the shield asks, HW.007.repair_before_charge, for the choice of a charging post and
 --       for the moment power begins. It reads the faults themselves and not the mark, so it holds also when a mark is
 --       missing. It is written as a DRAFT: the shield asks only active and shadow rules. Who sets the switch sets the
 --       rule to active too, so that no other door can start such a charge.
@@ -103,14 +110,16 @@
 --   post with the switch at 0, and with it at 1 to a parking stall and into the line for the bay; so does a car whose own
 --   record holds P0AA6, and its repair takes the mark off for good; the rule, once active, refuses the post also after
 --   the mark is taken off by hand; the mark goes when somebody turns the switch of 0872 off, and the next run starts with
---   none; a parked one gives its promised post back and is planned with the repair first; its charge is refused, by the
---   gate for commands and by the rule once that is active; when the repair is done the mark is gone, nobody sends the car
---   back for a second one, and it goes to a post; and a code about the steering sets no mark.
+--   none; one that stands in a parking stall, still reads "at the gate" and finds one bay empty goes to a charging post
+--   with the switch at 0, and with it at 1 it reads as parked, keeps its minute and takes that bay; a parked one gives
+--   its promised post back and is planned with the repair first; its charge is refused, by the gate for commands and by
+--   the rule once that is active; when the repair is done the mark is gone, nobody sends the car back for a second one,
+--   and it goes to a post; and a code about the steering sets no mark and moves no car.
 --
 -- §6 CLASSIFICATION. forces_recert FALSE and forces_dial_restart FALSE: at 0 every new branch is the old one. Who sets
 --   the switch certifies with it.
 --
--- ROLLBACK (none of the files 0871 to 0896 has to be undone before it; a newer one may, see db/migrations/README.md):
+-- ROLLBACK (none of the files 0871 to 0898 has to be undone before it; a newer one may, see db/migrations/README.md):
 --   EXECUTE each `definition` in ottoq_schema_snapshots WHERE label = '0895_pre'; UPDATE public.vehicles SET config =
 --   config - 'repair_before_charge' WHERE config ? 'repair_before_charge'; DELETE FROM public.ottoq_rules WHERE rule_code
 --   = 'HW.007.repair_before_charge' (set it to archived instead when it has been asked, its evaluations name it); ALTER
@@ -119,6 +128,13 @@
 --   public.ottoq_eval_hw_007_repair_before_charge(text,uuid,jsonb,jsonb); DELETE FROM public.ottoq_policy_params WHERE
 --   param_key IN ('repair_before_charge'); DELETE FROM public.ottoq_policy_param_catalog WHERE param_key IN
 --   ('repair_before_charge'); DELETE FROM public.ottoq_cert_lineage WHERE name LIKE '0895_%'.
+--
+-- APPLIED 2027-01-02 at 05:55:00 UTC (11:55 PM CT on 2027-01-01), ledger 20270102055500, through apply_migration, on the first send.
+--   The database fetched the text itself from commit 2490c35 (sha256 fdccc225c2a4b721a69865e72f7ff1fbfaafe27b10dc87845221439ae23ec30f,
+--   55040 bytes) and ran it whole, less its own BEGIN and COMMIT, because the call is the transaction
+--   (scripts/load_committed.py). The ledger row holds that call. Only the version above and this note came afterwards.
+--   The self-test passed on run 64da9e95-b9a4-4fc5-af41-79bc8ddc8c15 and was rolled back.
+--   Every switch of the step was off until 05:57 UTC, when the twelve of the first step were set at the twin depot.
 
 BEGIN;
 SET LOCAL lock_timeout = '5s';
@@ -139,7 +155,7 @@ BEGIN
     RAISE EXCEPTION '0895 P1: public.ottoq_vehicle_fault_open(jsonb) is not the body this file was written against';
   END IF;
   IF (SELECT md5(p.prosrc) FROM pg_proc p WHERE p.oid = to_regprocedure('ottoq.ottoq_add_fault_repair(uuid,uuid,uuid,timestamptz)'))
-     IS DISTINCT FROM '5afa406f350096aeea5e3ea88a7a456b' THEN
+     IS DISTINCT FROM 'a4194f34b218a09a46cfd03760e21a70' THEN
     RAISE EXCEPTION '0895 P1: ottoq.ottoq_add_fault_repair(uuid,uuid,uuid,timestamptz) is not the body this file was written against';
   END IF;
   IF (SELECT md5(p.prosrc) FROM pg_proc p WHERE p.oid = to_regprocedure('ottoq.ottoq_route_faulted_cars_to_repair(uuid,uuid,timestamptz)'))
@@ -226,10 +242,17 @@ BEGIN
     FROM public.vehicles c LEFT JOIN public.ottoq_faults_before_charge(p_sim_run_id, p_depot_id) n ON v_on AND n.vehicle_id = c.id
    WHERE c.id = v.id AND c.home_depot_id = p_depot_id AND c.category = 'autonomous' AND (c.config->'repair_before_charge') IS DISTINCT FROM n.mark;
   GET DIAGNOSTICS v_n = ROW_COUNT;
+  -- a marked car that was given a parking stall and still reads "at the gate": the charging line passes it over, the way in at the gate is for cars without a stall, and the service step reads the parked cars.
+  -- So it counts as parked. It keeps the minute it was parked: the microsecond stops trg_vehicle_state_change from stamping the run's clock on it
+  IF v_on THEN
+    UPDATE public.vehicles v SET current_state = 'staged_awaiting_service', last_state_change = v.last_state_change + interval '1 microsecond'
+     WHERE v.home_depot_id = p_depot_id AND v.category = 'autonomous' AND v.current_state = 'arrived_at_gate' AND jsonb_typeof(v.config->'repair_before_charge') = 'object'
+       AND EXISTS (SELECT 1 FROM public.stalls s WHERE s.id = v.current_stall_id AND s.stall_type::text = 'staging');
+  END IF;
   RETURN v_n;
 END $fn$;
 COMMENT ON FUNCTION public.ottoq_mark_repair_before_charge(uuid, uuid) IS
-  '0895: puts the mark config.repair_before_charge on every car of the depot with an open fault that is repaired before the car charges (ottoq_faults_before_charge), and takes it off when none is open. Called at the start of each decision tick. While repair_before_charge or no_car_works_with_an_open_fault is 0 it only takes off marks that are left over.';
+  '0895: puts the mark config.repair_before_charge on every car of the depot with an open fault that is repaired before the car charges (ottoq_faults_before_charge), and takes it off when none is open. A marked car that stands in a parking stall and still reads "at the gate" is marked as parked, so that the service step sees it. Called at the start of each decision tick. While repair_before_charge or no_car_works_with_an_open_fault is 0 it only takes off marks that are left over.';
 
 -- ── the same rule for the register that the shield asks ──
 CREATE FUNCTION public.ottoq_eval_hw_007_repair_before_charge(p_entity_type text, p_entity_id uuid, p_context jsonb, p_parameters jsonb) RETURNS public.ottoq_rule_result
@@ -383,8 +406,8 @@ BEGIN
   IF v_car IS NULL OR v_post IS NULL OR v_place IS NULL THEN INSERT INTO _0895_selftest VALUES ('{"ran": false, "why": "the newest finished run has not a car out, a charging post and a parking stall without a car"}'); RETURN; END IF;
   SELECT m.visit_id INTO v_visit FROM public.ottoq_visit_needs m WHERE m.vehicle_id = v_car AND m.sim_run_id = v_run ORDER BY m.created_at DESC, m.visit_key DESC LIMIT 1;
   -- gate: a car at the gate, coolant too hot. before_the_run: the same, but the fault stands in the car's own record, where the twin's start puts it (P0AA6: lost insulation in the high-voltage battery).
-  -- parked: the same car parked, with a post promised to it. steering: the same car with a code that has no part in the battery
-  FOREACH v_kind IN ARRAY ARRAY['gate', 'before_the_run', 'parked', 'steering'] LOOP
+  -- parked: the same car parked, with a post promised to it. parked_from_the_gate: the same car in its parking stall, but it still reads "at the gate", and one service bay is empty. steering: a car like that one with a code that has no part in the battery: it is none of this file's business
+  FOREACH v_kind IN ARRAY ARRAY['gate', 'before_the_run', 'parked', 'parked_from_the_gate', 'steering'] LOOP
     FOR v_on IN 0..1 LOOP
       BEGIN
         v_code := CASE v_kind WHEN 'steering' THEN 'AV-H0001' ELSE 'AV-PT001' END;
@@ -396,15 +419,24 @@ BEGIN
         UPDATE public.ottoq_visit_needs SET status = 'superseded' WHERE sim_run_id = v_run AND status IN ('open', 'in_progress');
         UPDATE public.vehicles SET current_state = 'staged_for_departure' WHERE home_depot_id = v_depot AND category = 'autonomous' AND current_state::text IN ('staged_awaiting_service', 'arrived_at_gate');
         UPDATE public.stalls SET status = 'maintenance' WHERE depot_id = v_depot AND stall_type::text = 'service_bay';
+        IF v_kind = 'parked_from_the_gate' THEN
+          UPDATE public.vehicles SET current_state = 'staged_for_departure', current_stall_id = NULL WHERE home_depot_id = v_depot AND current_state::text = 'in_service_bay';
+          UPDATE public.ottoq_stall_bookings b SET state = 'released', released_at = GREATEST(v_clock, b.booked_at_sim) FROM public.stalls s WHERE s.id = b.stall_id AND s.depot_id = v_depot AND s.stall_type::text = 'service_bay' AND b.sim_run_id = v_run AND b.state IN ('held', 'active');
+          UPDATE public.stalls SET status = 'available', current_vehicle_id = NULL, reserved_by = NULL, reserved_at = NULL, reservation_expires_at = NULL
+           WHERE id = (SELECT s.id FROM public.stalls s WHERE s.depot_id = v_depot AND s.stall_type::text = 'service_bay' ORDER BY s.stall_code LIMIT 1);
+        END IF;
         UPDATE public.ottoq_stall_bookings b SET state = 'released', released_at = GREATEST(v_clock, b.booked_at_sim) WHERE (b.stall_id = v_post OR b.vehicle_id = v_car) AND b.sim_run_id = v_run AND b.state IN ('held', 'active');
-        UPDATE public.vehicle_need_profile SET brake_wear_pct = 0, last_wash_at = v_clock, open_fault_codes = CASE v_kind WHEN 'before_the_run' THEN ARRAY['P0AA6'] ELSE '{}'::text[] END,
+        -- the car owes nothing but what this test gives it, whatever the last demo left on its card
+        UPDATE public.ottoq_vehicle_wear SET soil_index = 0, km_at_last_pm = drive_km_total, hours_at_last_calibration = drive_hours_total, open_dtc_count = 0, worst_open_dtc_rank = 99 WHERE sim_run_id = v_run AND vehicle_id = v_car;
+        DELETE FROM public.ottoq_rider_cleaning_flags WHERE sim_run_id = v_run AND vehicle_id = v_car;
+        UPDATE public.vehicle_need_profile SET brake_wear_pct = 0, exterior_soil_level = 0, cabin_condition = 'clean', last_wash_at = v_clock, last_deep_clean_at = v_clock, last_calibration_at = v_clock, software_version = sw_target_version, item_retrieval_pending = false, rider_flag_pending = false, km_at_last_pm = odometer_km, last_tire_rotation_at = v_clock, open_fault_codes = CASE v_kind WHEN 'before_the_run' THEN ARRAY['P0AA6'] ELSE '{}'::text[] END,
                worst_fault_severity = CASE v_kind WHEN 'before_the_run' THEN 1 ELSE 99 END WHERE vehicle_id = v_car;
         UPDATE public.ottoq_itinerary_legs SET status = 'skipped' WHERE sim_run_id = v_run AND vehicle_id = v_car AND status IN ('planned', 'active');
         UPDATE public.ottoq_vehicle_itineraries SET status = 'completed' WHERE sim_run_id = v_run AND vehicle_id = v_car AND status = 'active';
         UPDATE public.ottoq_visit_needs SET status = 'in_progress', atoms = c_work WHERE visit_id = v_visit;
         INSERT INTO public.ottoq_open_codes (sim_run_id, vehicle_id, code, since, is_fault, severity_rank, service)
         SELECT v_run, v_car, v_code, v_clock - interval '30 minutes', true, 1, 'fault_repair' WHERE v_kind <> 'before_the_run';
-        UPDATE public.vehicles SET current_state = CASE WHEN v_kind IN ('gate', 'before_the_run') THEN 'arrived_at_gate' ELSE 'staged_awaiting_service' END::vehicle_state, current_stall_id = CASE WHEN v_kind IN ('gate', 'before_the_run') THEN NULL ELSE v_place END, current_soc = 30,
+        UPDATE public.vehicles SET current_state = CASE WHEN v_kind IN ('gate', 'before_the_run', 'parked_from_the_gate', 'steering') THEN 'arrived_at_gate' ELSE 'staged_awaiting_service' END::vehicle_state, current_stall_id = CASE WHEN v_kind IN ('gate', 'before_the_run') THEN NULL ELSE v_place END, current_soc = 30,
                last_state_change = v_clock - interval '2 minutes', config = (config - 'exception' - 'bay_need' - 'service_done' - 'repair_before_charge') || '{"svc_step": "need_charge"}' WHERE id = v_car;
         UPDATE public.vehicles SET last_state_change = v_clock - interval '2 minutes' WHERE id = v_car;   -- a trigger stamps the real time when the state changes
         IF v_kind NOT IN ('gate', 'before_the_run') THEN
@@ -443,6 +475,8 @@ BEGIN
               v := v || (SELECT jsonb_build_object('marked_after_the_repair', y.config ? 'repair_before_charge') FROM public.vehicles y WHERE y.id = v_car);
             END IF;
           END IF;
+        ELSIF v_kind IN ('parked_from_the_gate', 'steering') THEN
+          v := v || (SELECT jsonb_build_object('reads', y.current_state, 'its_minute_is_kept', abs(EXTRACT(EPOCH FROM (v_clock - interval '2 minutes' - y.last_state_change))) < 1) FROM public.vehicles y WHERE y.id = v_car);
         ELSIF v_kind = 'parked' THEN
           v := v || jsonb_build_object('the_promised_post', (SELECT COALESCE(b.release_reason, b.state) FROM public.ottoq_stall_bookings b WHERE b.sim_run_id = v_run AND b.why = '0895 self-test'),
                  'step', (SELECT y.config->>'svc_step' FROM public.vehicles y WHERE y.id = v_car),
@@ -485,7 +519,9 @@ BEGIN
      OR v_res#>>'{on_parked,goes_to}' = 'dcfc' OR v_res#>>'{on_parked,the_promised_post}' IS DISTINCT FROM 'vehicle_fault_open' OR v_res#>>'{on_parked,step}' IS DISTINCT FROM 'need_service' OR v_res#>>'{on_parked,first_in_its_plan}' IS DISTINCT FROM 'service'
      OR v_res#>>'{on_parked,the_rule_says}' IS DISTINCT FROM 'no' OR v_res#>>'{on_parked,and_when_power_begins}' IS DISTINCT FROM 'no' OR v_res#>'{on_parked,broke_down}' IS DISTINCT FROM 'false'::jsonb
      OR v_res#>'{on_parked,repaired}' IS DISTINCT FROM '{"marked": false, "sent_back": false, "goes_to": "dcfc"}'::jsonb
-     OR v_res#>>'{on_steering,goes_to}' IS DISTINCT FROM 'dcfc' OR v_res#>'{on_steering,marked_for}' IS DISTINCT FROM 'null'::jsonb THEN
+     OR v_res#>>'{off_parked_from_the_gate,goes_to}' IS DISTINCT FROM 'dcfc' OR v_res#>>'{off_parked_from_the_gate,reads}' IS DISTINCT FROM 'arrived_at_gate'
+     OR v_res#>>'{on_parked_from_the_gate,goes_to}' IS DISTINCT FROM 'service_bay' OR v_res#>>'{on_parked_from_the_gate,reads}' IS DISTINCT FROM 'staged_awaiting_service' OR v_res#>'{on_parked_from_the_gate,its_minute_is_kept}' IS DISTINCT FROM 'true'::jsonb
+     OR v_res#>>'{on_steering,goes_to}' IS DISTINCT FROM 'dcfc' OR v_res#>'{on_steering,marked_for}' IS DISTINCT FROM 'null'::jsonb OR v_res#>>'{on_steering,reads}' IS DISTINCT FROM 'arrived_at_gate' THEN
     RAISE EXCEPTION '0895 V3: %', v_res;
   END IF;
   IF EXISTS (SELECT 1 FROM public.ottoq_policy_params WHERE updated_by = '0895 self-test') OR EXISTS (SELECT 1 FROM public.ottoq_stall_bookings WHERE why = '0895 self-test') OR EXISTS (SELECT 1 FROM public.vehicles WHERE config ? 'repair_before_charge')

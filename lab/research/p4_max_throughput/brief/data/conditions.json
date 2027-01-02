@@ -1,17 +1,37 @@
 {
  "rows": [
   {
+   "condition": "every car is one model of the mix, with 85 kWh and at up to 104 kW on a charger",
+   "cars": 175,
+   "fewer than": null
+  },
+  {
+   "condition": "half of the cars are that model, and half are one with 93 kWh and up to 200 kW",
+   "cars": 225,
+   "fewer than": null
+  },
+  {
+   "condition": "every car is one other model of the mix: the least of the four that were played",
+   "cars": 300,
+   "fewer than": null
+  },
+  {
+   "condition": "every car is one other model of the mix: the most of the four that were played",
+   "cars": 525,
+   "fewer than": null
+  },
+  {
    "condition": "rain sends cars home for a sensor clean, by the twin's own rule",
-   "cars": 125,
-   "fewer than": 150
+   "cars": 150,
+   "fewer than": 175
   },
   {
    "condition": "rain does it by a tenth of that rule",
-   "cars": 350,
-   "fewer than": 375
+   "cars": 300,
+   "fewer than": 325
   },
   {
-   "condition": "dirty sensors wait until the chargers have room, as in the software today",
+   "condition": "dirty sensors wait until the chargers have room, as in the software until January 1, 2027",
    "cars": 275,
    "fewer than": 300
   },
@@ -39,11 +59,11 @@
  "meta": [
   {
    "label": "What it is",
-   "value": "Rules of these days that change the number most if a real fleet works by other ones. The first three are the largest fleet for a mild week in the fast model, 48 weeks or more for each size around the limit. The last four are the fleet at which 5 in 100 jobs for the 2 service bays wait over 30 minutes, a calculation of 20,000 days. `fewer than` is the size that did not hold where no size that was played held."
+   "value": "Cars and rules of these days that change the number most if a real fleet has other ones. The first seven are the largest fleet for a mild week in the fast model, 48 weeks or more for each size around the limit. The last four are the fleet at which 5 in 100 jobs for the 2 service bays wait over 30 minutes, a calculation of 20,000 days. `fewer than` is the size that did not hold where no size that was played held."
   },
   {
    "label": "Lab table read at",
-   "value": "2026-12-31T12:12:08+00:00"
+   "value": "2027-01-02T09:07:09+00:00"
   }
  ]
 }

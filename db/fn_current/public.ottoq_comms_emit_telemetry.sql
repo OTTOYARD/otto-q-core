@@ -1,9 +1,6 @@
--- STALE: this body is NOT what the catalog holds.
---   file body md5: 3dd58d878e62b69b31133ddfdbe63e3e
---   live      md5: 0039ae2c2360b4c6c0596b6c9cac40c9
--- md5 at capture: 3dd58d878e62b69b31133ddfdbe63e3e
--- re-measured 2026-09-09 14:15 UTC against gxdrcyphqjzjsuhxuqtg.
--- Read the catalog, not this file: SELECT pg_get_functiondef('public.ottoq_comms_emit_telemetry'::regproc);
+-- VERIFIED AGAINST THE LIVE CATALOG 2027-01-02: body md5 == live md5 (0039ae2c2360b4c6c0596b6c9cac40c9)
+-- md5 at capture: 0039ae2c2360b4c6c0596b6c9cac40c9
+-- captured 2027-01-02 after migration 0898. Live reads move on: SELECT pg_get_functiondef('public.ottoq_comms_emit_telemetry'::regproc);
 CREATE OR REPLACE FUNCTION public.ottoq_comms_emit_telemetry(p_run uuid, p_vehicle uuid, p_clock timestamp with time zone, p_lat numeric DEFAULT NULL::numeric, p_lng numeric DEFAULT NULL::numeric, p_speed_mps numeric DEFAULT NULL::numeric, p_heading numeric DEFAULT NULL::numeric)
  RETURNS uuid
  LANGUAGE plpgsql
@@ -13,7 +10,7 @@ AS $function$
 DECLARE v RECORD; v_dropout numeric; v_dropped boolean; v_payload jsonb; v_msg_id uuid; v_seed bigint;
 BEGIN
   SELECT current_soc, current_state, battery_capacity_kwh INTO v FROM vehicles WHERE id=p_vehicle;
-  v_seed := abs(hashtextextended(p_run::text||p_vehicle::text||p_clock::text,7));
+  v_seed := abs(hashtextextended(COALESCE((SELECT random_seed::text FROM ottoq_sim_runs WHERE sim_run_id = p_run), p_run::text)||p_vehicle::text||twin.ottoq_sim_clock_salt(p_run, p_clock),7));   -- 0052: run-relative salt, never run uuid + absolute clock
   v_dropout := 0.01 * COALESCE(ottoq_profile_rate_mult(p_run,'telemetry_dropout'),1);  -- comms-loss variable
   v_dropped := ottoq_sim_seeded_random(v_seed,'drop') < v_dropout;
   v_payload := jsonb_build_object(
@@ -36,4 +33,3 @@ BEGIN
   RETURNING msg_id INTO v_msg_id;
   RETURN v_msg_id;
 END $function$
-;

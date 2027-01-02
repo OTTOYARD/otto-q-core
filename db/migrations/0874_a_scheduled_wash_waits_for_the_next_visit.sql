@@ -1,4 +1,4 @@
--- migration-version: PENDING
+-- migration-version: 20270102053645
 -- migration-name:    0874_a_scheduled_wash_waits_for_the_next_visit
 --
 -- 0874  **A wash that only the calendar asks for calls no car home. It is done on the next visit the car makes for
@@ -58,13 +58,20 @@
 -- §5 CLASSIFICATION. forces_recert FALSE and forces_dial_restart FALSE: at 0 nothing changes. Who turns the switch on
 --   certifies with it on.
 --
--- ROLLBACK, the newest file first: 0894, 0889, 0887, 0886, 0885, 0882, 0879, 0875 must be undone before this one, in that
---   order (those of them that are applied). They change the same functions or use what this file makes, and a snapshot
---   holds a whole function: put back too early it takes their changes out without a word, and their own rollback then
---   brings this file's half back. Then EXECUTE each `definition` in ottoq_schema_snapshots WHERE label = '0874_pre';
---   DELETE FROM public.ottoq_policy_params WHERE param_key IN ('scheduled_wash_waits_for_a_visit'); DELETE FROM
---   public.ottoq_policy_param_catalog WHERE param_key IN ('scheduled_wash_waits_for_a_visit'); DELETE FROM
+-- ROLLBACK, the newest file first: 0898, 0897, 0894, 0889, 0887, 0886, 0885, 0882, 0879, 0875 must be undone before this
+--   one, in that order (those of them that are applied). They change the same functions or use what this file makes, and
+--   a snapshot holds a whole function: put back too early it takes their changes out without a word, and their own
+--   rollback then brings this file's half back. Then EXECUTE each `definition` in ottoq_schema_snapshots WHERE label =
+--   '0874_pre'; DELETE FROM public.ottoq_policy_params WHERE param_key IN ('scheduled_wash_waits_for_a_visit'); DELETE
+--   FROM public.ottoq_policy_param_catalog WHERE param_key IN ('scheduled_wash_waits_for_a_visit'); DELETE FROM
 --   public.ottoq_cert_lineage WHERE name LIKE '0874_%'.
+--
+-- APPLIED 2027-01-02 at 05:36:45 UTC (11:36 PM CT on 2027-01-01), ledger 20270102053645, through apply_migration, on the first send.
+--   The database fetched the text itself from commit 61e210c (sha256 5cd945ef182e01c451260cdfc77d78a355d649d06fab69a4fc8899a1410f4003,
+--   17422 bytes) and ran it whole, less its own BEGIN and COMMIT, because the call is the transaction
+--   (scripts/load_committed.py). The ledger row holds that call. Only the version above and this note came afterwards.
+--   The self-test passed on run 64da9e95-b9a4-4fc5-af41-79bc8ddc8c15 and was rolled back.
+--   Every switch of the step was off until 05:57 UTC, when the twelve of the first step were set at the twin depot.
 
 BEGIN;
 SET LOCAL lock_timeout = '5s';

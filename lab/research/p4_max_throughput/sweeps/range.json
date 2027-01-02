@@ -95,29 +95,22 @@
 "soil_per_km": 0.0022,
 "battery_holds": 0.9578
 },
-"holds": 350,
+"holds": 325,
 "kwh_a_car": 74.0,
 "rows": [
 {
+"fleet": 325,
+"days": 168,
+"days_hold": 168,
+"within_30_pct": 99.99,
+"wait_mean": 0.68
+},
+{
 "fleet": 350,
 "days": 168,
-"days_hold": 167,
-"within_30_pct": 99.96,
-"wait_mean": 0.99
-},
-{
-"fleet": 375,
-"days": 168,
-"days_hold": 160,
-"within_30_pct": 99.2,
-"wait_mean": 2.36
-},
-{
-"fleet": 400,
-"days": 168,
-"days_hold": 119,
-"within_30_pct": 94.77,
-"wait_mean": 6.01
+"days_hold": 165,
+"within_30_pct": 99.6,
+"wait_mean": 1.31
 }
 ]
 },
@@ -139,29 +132,29 @@
 "soil_per_km": 0.0026,
 "battery_holds": 0.9887
 },
-"holds": 300,
+"holds": 275,
 "kwh_a_car": 82.0,
 "rows": [
 {
+"fleet": 275,
+"days": 168,
+"days_hold": 168,
+"within_30_pct": 99.98,
+"wait_mean": 0.6
+},
+{
 "fleet": 300,
 "days": 168,
-"days_hold": 165,
-"within_30_pct": 99.81,
-"wait_mean": 1.9
+"days_hold": 164,
+"within_30_pct": 99.61,
+"wait_mean": 1.93
 },
 {
-"fleet": 325,
+"fleet": 350,
 "days": 168,
-"days_hold": 142,
-"within_30_pct": 97.41,
-"wait_mean": 3.98
-},
-{
-"fleet": 400,
-"days": 168,
-"days_hold": 26,
-"within_30_pct": 61.92,
-"wait_mean": 44.15
+"days_hold": 111,
+"within_30_pct": 89.92,
+"wait_mean": 10.39
 }
 ]
 },
@@ -183,29 +176,29 @@
 "soil_per_km": 0.0024,
 "battery_holds": 0.9603
 },
-"holds": 325,
-"kwh_a_car": 77.2,
+"holds": 300,
+"kwh_a_car": 77.1,
 "rows": [
+{
+"fleet": 300,
+"days": 168,
+"days_hold": 168,
+"within_30_pct": 99.97,
+"wait_mean": 0.64
+},
 {
 "fleet": 325,
 "days": 168,
-"days_hold": 167,
-"within_30_pct": 99.97,
-"wait_mean": 1.06
+"days_hold": 165,
+"within_30_pct": 99.78,
+"wait_mean": 1.23
 },
 {
 "fleet": 350,
 "days": 168,
 "days_hold": 156,
-"within_30_pct": 98.95,
-"wait_mean": 2.43
-},
-{
-"fleet": 400,
-"days": 168,
-"days_hold": 86,
-"within_30_pct": 86.74,
-"wait_mean": 14.51
+"within_30_pct": 98.46,
+"wait_mean": 2.69
 }
 ]
 },
@@ -227,29 +220,29 @@
 "soil_per_km": 0.0013,
 "battery_holds": 0.9361
 },
-"holds": 475,
-"kwh_a_car": 67.1,
+"holds": 425,
+"kwh_a_car": 66.8,
 "rows": [
 {
-"fleet": 400,
+"fleet": 350,
 "days": 168,
 "days_hold": 168,
-"within_30_pct": 99.98,
-"wait_mean": 0.36
+"within_30_pct": 100.0,
+"wait_mean": 0.14
 },
 {
-"fleet": 475,
+"fleet": 425,
 "days": 168,
-"days_hold": 167,
-"within_30_pct": 99.75,
-"wait_mean": 1.21
+"days_hold": 165,
+"within_30_pct": 99.71,
+"wait_mean": 0.88
 },
 {
-"fleet": 500,
+"fleet": 450,
 "days": 168,
-"days_hold": 160,
-"within_30_pct": 99.24,
-"wait_mean": 2.2
+"days_hold": 165,
+"within_30_pct": 99.54,
+"wait_mean": 1.3
 }
 ]
 },
@@ -275,18 +268,32 @@
 "kwh_a_car": 71.2,
 "rows": [
 {
-"fleet": 375,
+"fleet": 350,
 "days": 168,
 "days_hold": 168,
 "within_30_pct": 100.0,
-"wait_mean": 0.7
+"wait_mean": 0.37
+},
+{
+"fleet": 375,
+"days": 168,
+"days_hold": 167,
+"within_30_pct": 99.92,
+"wait_mean": 0.81
 },
 {
 "fleet": 400,
 "days": 168,
 "days_hold": 161,
-"within_30_pct": 99.32,
-"wait_mean": 1.94
+"within_30_pct": 99.09,
+"wait_mean": 2.26
+},
+{
+"fleet": 450,
+"days": 168,
+"days_hold": 122,
+"within_30_pct": 92.55,
+"wait_mean": 8.88
 }
 ]
 },
@@ -309,21 +316,42 @@
 "battery_holds": 0.994
 },
 "holds": 375,
-"kwh_a_car": 69.7,
+"kwh_a_car": 69.6,
 "rows": [
+{
+"fleet": 350,
+"days": 168,
+"days_hold": 168,
+"within_30_pct": 99.97,
+"wait_mean": 0.29
+},
 {
 "fleet": 375,
 "days": 168,
-"days_hold": 167,
-"within_30_pct": 99.93,
-"wait_mean": 0.42
+"days_hold": 168,
+"within_30_pct": 99.99,
+"wait_mean": 0.52
 },
 {
 "fleet": 400,
 "days": 168,
-"days_hold": 164,
-"within_30_pct": 99.72,
-"wait_mean": 0.99
+"days_hold": 166,
+"within_30_pct": 99.76,
+"wait_mean": 1.34
+},
+{
+"fleet": 425,
+"days": 168,
+"days_hold": 154,
+"within_30_pct": 98.65,
+"wait_mean": 2.68
+},
+{
+"fleet": 450,
+"days": 168,
+"days_hold": 141,
+"within_30_pct": 96.63,
+"wait_mean": 4.71
 }
 ]
 },
@@ -351,23 +379,16 @@
 {
 "fleet": 325,
 "days": 168,
-"days_hold": 168,
-"within_30_pct": 99.98,
+"days_hold": 167,
+"within_30_pct": 99.86,
 "wait_mean": 1.43
 },
 {
 "fleet": 350,
 "days": 168,
-"days_hold": 164,
-"within_30_pct": 99.63,
-"wait_mean": 2.54
-},
-{
-"fleet": 400,
-"days": 168,
-"days_hold": 97,
-"within_30_pct": 89.25,
-"wait_mean": 13.46
+"days_hold": 157,
+"within_30_pct": 98.82,
+"wait_mean": 2.73
 }
 ]
 },
@@ -389,29 +410,43 @@
 "soil_per_km": 0.0012,
 "battery_holds": 0.9969
 },
-"holds": 325,
-"kwh_a_car": 80.5,
+"holds": 250,
+"kwh_a_car": 80.1,
 "rows": [
+{
+"fleet": 250,
+"days": 168,
+"days_hold": 167,
+"within_30_pct": 99.86,
+"wait_mean": 0.25
+},
+{
+"fleet": 275,
+"days": 168,
+"days_hold": 164,
+"within_30_pct": 99.38,
+"wait_mean": 0.81
+},
+{
+"fleet": 300,
+"days": 168,
+"days_hold": 161,
+"within_30_pct": 99.27,
+"wait_mean": 1.33
+},
 {
 "fleet": 325,
 "days": 168,
-"days_hold": 167,
-"within_30_pct": 99.87,
-"wait_mean": 1.19
+"days_hold": 156,
+"within_30_pct": 98.79,
+"wait_mean": 1.82
 },
 {
 "fleet": 350,
 "days": 168,
-"days_hold": 164,
-"within_30_pct": 99.53,
-"wait_mean": 2.02
-},
-{
-"fleet": 400,
-"days": 168,
-"days_hold": 114,
-"within_30_pct": 93.2,
-"wait_mean": 9.04
+"days_hold": 154,
+"within_30_pct": 98.58,
+"wait_mean": 2.47
 }
 ]
 },
@@ -433,29 +468,29 @@
 "soil_per_km": 0.0023,
 "battery_holds": 0.9446
 },
-"holds": 325,
-"kwh_a_car": 69.9,
+"holds": 300,
+"kwh_a_car": 69.8,
 "rows": [
+{
+"fleet": 300,
+"days": 168,
+"days_hold": 168,
+"within_30_pct": 99.99,
+"wait_mean": 0.49
+},
 {
 "fleet": 325,
 "days": 168,
-"days_hold": 167,
-"within_30_pct": 99.87,
-"wait_mean": 1.08
+"days_hold": 164,
+"within_30_pct": 99.69,
+"wait_mean": 1.4
 },
 {
 "fleet": 350,
 "days": 168,
-"days_hold": 164,
-"within_30_pct": 99.63,
-"wait_mean": 2.09
-},
-{
-"fleet": 400,
-"days": 168,
-"days_hold": 98,
-"within_30_pct": 88.2,
-"wait_mean": 13.77
+"days_hold": 156,
+"within_30_pct": 98.83,
+"wait_mean": 2.4
 }
 ]
 },
@@ -477,22 +512,43 @@
 "soil_per_km": 0.0011,
 "battery_holds": 0.963
 },
-"holds": 375,
-"kwh_a_car": 72.3,
+"holds": 250,
+"kwh_a_car": 71.8,
 "rows": [
 {
-"fleet": 375,
+"fleet": 250,
 "days": 168,
-"days_hold": 166,
-"within_30_pct": 99.77,
-"wait_mean": 1.22
+"days_hold": 168,
+"within_30_pct": 99.99,
+"wait_mean": 0.19
 },
 {
-"fleet": 400,
+"fleet": 275,
 "days": 168,
-"days_hold": 156,
-"within_30_pct": 99.0,
-"wait_mean": 2.56
+"days_hold": 166,
+"within_30_pct": 99.81,
+"wait_mean": 0.41
+},
+{
+"fleet": 300,
+"days": 168,
+"days_hold": 164,
+"within_30_pct": 99.48,
+"wait_mean": 0.74
+},
+{
+"fleet": 325,
+"days": 168,
+"days_hold": 163,
+"within_30_pct": 99.46,
+"wait_mean": 0.9
+},
+{
+"fleet": 350,
+"days": 168,
+"days_hold": 162,
+"within_30_pct": 99.26,
+"wait_mean": 1.28
 }
 ]
 },
@@ -514,29 +570,29 @@
 "soil_per_km": 0.0018,
 "battery_holds": 0.9342
 },
-"holds": 300,
-"kwh_a_car": 79.6,
+"holds": 275,
+"kwh_a_car": 79.4,
 "rows": [
+{
+"fleet": 275,
+"days": 168,
+"days_hold": 168,
+"within_30_pct": 99.99,
+"wait_mean": 0.56
+},
 {
 "fleet": 300,
 "days": 168,
-"days_hold": 166,
-"within_30_pct": 99.83,
-"wait_mean": 1.13
+"days_hold": 158,
+"within_30_pct": 99.28,
+"wait_mean": 1.52
 },
 {
-"fleet": 325,
+"fleet": 350,
 "days": 168,
-"days_hold": 154,
-"within_30_pct": 98.59,
-"wait_mean": 2.52
-},
-{
-"fleet": 400,
-"days": 168,
-"days_hold": 50,
-"within_30_pct": 72.34,
-"wait_mean": 31.46
+"days_hold": 125,
+"within_30_pct": 93.52,
+"wait_mean": 6.35
 }
 ]
 },
@@ -558,22 +614,22 @@
 "soil_per_km": 0.0018,
 "battery_holds": 0.9822
 },
-"holds": 375,
-"kwh_a_car": 73.3,
+"holds": 350,
+"kwh_a_car": 73.2,
 "rows": [
+{
+"fleet": 350,
+"days": 168,
+"days_hold": 168,
+"within_30_pct": 100.0,
+"wait_mean": 0.44
+},
 {
 "fleet": 375,
 "days": 168,
-"days_hold": 168,
-"within_30_pct": 99.97,
-"wait_mean": 0.93
-},
-{
-"fleet": 400,
-"days": 168,
-"days_hold": 160,
-"within_30_pct": 99.29,
-"wait_mean": 2.24
+"days_hold": 165,
+"within_30_pct": 99.7,
+"wait_mean": 0.98
 }
 ]
 },
@@ -595,36 +651,36 @@
 "soil_per_km": 0.0017,
 "battery_holds": 0.9913
 },
-"holds": 425,
-"kwh_a_car": 74.5,
+"holds": 400,
+"kwh_a_car": 74.3,
 "rows": [
+{
+"fleet": 350,
+"days": 168,
+"days_hold": 168,
+"within_30_pct": 100.0,
+"wait_mean": 0.12
+},
 {
 "fleet": 400,
 "days": 168,
 "days_hold": 168,
-"within_30_pct": 99.98,
-"wait_mean": 0.69
+"within_30_pct": 99.99,
+"wait_mean": 0.56
 },
 {
 "fleet": 425,
 "days": 168,
-"days_hold": 167,
-"within_30_pct": 99.86,
-"wait_mean": 1.07
+"days_hold": 165,
+"within_30_pct": 99.65,
+"wait_mean": 1.35
 },
 {
 "fleet": 450,
 "days": 168,
-"days_hold": 160,
-"within_30_pct": 99.29,
-"wait_mean": 1.99
-},
-{
-"fleet": 500,
-"days": 168,
-"days_hold": 109,
-"within_30_pct": 92.55,
-"wait_mean": 8.81
+"days_hold": 158,
+"within_30_pct": 98.65,
+"wait_mean": 2.79
 }
 ]
 },
@@ -650,18 +706,39 @@
 "kwh_a_car": 70.2,
 "rows": [
 {
-"fleet": 375,
+"fleet": 350,
 "days": 168,
 "days_hold": 168,
-"within_30_pct": 99.99,
-"wait_mean": 0.52
+"within_30_pct": 100.0,
+"wait_mean": 0.26
+},
+{
+"fleet": 375,
+"days": 168,
+"days_hold": 167,
+"within_30_pct": 99.93,
+"wait_mean": 0.55
 },
 {
 "fleet": 400,
 "days": 168,
-"days_hold": 166,
-"within_30_pct": 99.9,
-"wait_mean": 1.15
+"days_hold": 163,
+"within_30_pct": 99.55,
+"wait_mean": 1.4
+},
+{
+"fleet": 425,
+"days": 168,
+"days_hold": 153,
+"within_30_pct": 97.98,
+"wait_mean": 3.23
+},
+{
+"fleet": 450,
+"days": 168,
+"days_hold": 134,
+"within_30_pct": 95.76,
+"wait_mean": 5.72
 }
 ]
 },
@@ -683,29 +760,36 @@
 "soil_per_km": 0.0027,
 "battery_holds": 0.964
 },
-"holds": 275,
+"holds": 250,
 "kwh_a_car": 73.3,
 "rows": [
 {
+"fleet": 250,
+"days": 168,
+"days_hold": 168,
+"within_30_pct": 100.0,
+"wait_mean": 0.31
+},
+{
 "fleet": 275,
 "days": 168,
-"days_hold": 167,
-"within_30_pct": 99.84,
-"wait_mean": 1.29
+"days_hold": 165,
+"within_30_pct": 99.62,
+"wait_mean": 1.35
 },
 {
 "fleet": 300,
 "days": 168,
-"days_hold": 159,
-"within_30_pct": 98.92,
-"wait_mean": 2.92
+"days_hold": 149,
+"within_30_pct": 98.1,
+"wait_mean": 3.19
 },
 {
-"fleet": 400,
+"fleet": 350,
 "days": 168,
-"days_hold": 13,
-"within_30_pct": 47.48,
-"wait_mean": 73.4
+"days_hold": 90,
+"within_30_pct": 84.67,
+"wait_mean": 16.72
 }
 ]
 },
@@ -727,43 +811,36 @@
 "soil_per_km": 0.0013,
 "battery_holds": 0.9927
 },
-"holds": 300,
-"kwh_a_car": 74.6,
+"holds": 275,
+"kwh_a_car": 74.5,
 "rows": [
+{
+"fleet": 275,
+"days": 168,
+"days_hold": 168,
+"within_30_pct": 99.95,
+"wait_mean": 0.2
+},
 {
 "fleet": 300,
 "days": 168,
-"days_hold": 168,
-"within_30_pct": 99.9,
-"wait_mean": 0.41
+"days_hold": 165,
+"within_30_pct": 99.68,
+"wait_mean": 0.55
 },
 {
 "fleet": 325,
 "days": 168,
-"days_hold": 166,
-"within_30_pct": 99.77,
-"wait_mean": 0.56
+"days_hold": 164,
+"within_30_pct": 99.54,
+"wait_mean": 0.71
 },
 {
 "fleet": 350,
 "days": 168,
-"days_hold": 166,
-"within_30_pct": 99.75,
-"wait_mean": 0.68
-},
-{
-"fleet": 375,
-"days": 168,
-"days_hold": 164,
-"within_30_pct": 99.58,
-"wait_mean": 1.22
-},
-{
-"fleet": 400,
-"days": 168,
-"days_hold": 152,
-"within_30_pct": 98.31,
-"wait_mean": 2.94
+"days_hold": 165,
+"within_30_pct": 99.62,
+"wait_mean": 0.99
 }
 ]
 },
@@ -785,22 +862,22 @@
 "soil_per_km": 0.0021,
 "battery_holds": 0.9476
 },
-"holds": 375,
-"kwh_a_car": 72.3,
+"holds": 350,
+"kwh_a_car": 72.2,
 "rows": [
+{
+"fleet": 350,
+"days": 168,
+"days_hold": 168,
+"within_30_pct": 100.0,
+"wait_mean": 0.4
+},
 {
 "fleet": 375,
 "days": 168,
-"days_hold": 168,
-"within_30_pct": 99.98,
-"wait_mean": 0.85
-},
-{
-"fleet": 400,
-"days": 168,
-"days_hold": 163,
-"within_30_pct": 99.5,
-"wait_mean": 2.28
+"days_hold": 166,
+"within_30_pct": 99.81,
+"wait_mean": 0.97
 }
 ]
 },
@@ -822,29 +899,29 @@
 "soil_per_km": 0.0014,
 "battery_holds": 0.9955
 },
-"holds": 500,
-"kwh_a_car": 64.0,
+"holds": 425,
+"kwh_a_car": 63.8,
 "rows": [
 {
-"fleet": 400,
+"fleet": 350,
 "days": 168,
 "days_hold": 168,
 "within_30_pct": 100.0,
-"wait_mean": 0.32
+"wait_mean": 0.15
 },
 {
-"fleet": 500,
+"fleet": 425,
 "days": 168,
 "days_hold": 166,
 "within_30_pct": 99.8,
-"wait_mean": 1.71
+"wait_mean": 1.0
 },
 {
-"fleet": 525,
+"fleet": 450,
 "days": 168,
-"days_hold": 147,
-"within_30_pct": 97.63,
-"wait_mean": 4.41
+"days_hold": 165,
+"within_30_pct": 99.79,
+"wait_mean": 1.33
 }
 ]
 },
@@ -866,36 +943,22 @@
 "soil_per_km": 0.0026,
 "battery_holds": 0.9987
 },
-"holds": 300,
-"kwh_a_car": 74.2,
+"holds": 325,
+"kwh_a_car": 74.5,
 "rows": [
-{
-"fleet": 300,
-"days": 168,
-"days_hold": 168,
-"within_30_pct": 99.98,
-"wait_mean": 0.61
-},
 {
 "fleet": 325,
 "days": 168,
-"days_hold": 165,
-"within_30_pct": 99.73,
-"wait_mean": 1.04
+"days_hold": 168,
+"within_30_pct": 99.98,
+"wait_mean": 1.0
 },
 {
 "fleet": 350,
 "days": 168,
 "days_hold": 164,
-"within_30_pct": 99.63,
-"wait_mean": 1.9
-},
-{
-"fleet": 400,
-"days": 168,
-"days_hold": 99,
-"within_30_pct": 89.51,
-"wait_mean": 11.41
+"within_30_pct": 99.52,
+"wait_mean": 1.89
 }
 ]
 },
@@ -918,28 +981,21 @@
 "battery_holds": 0.9715
 },
 "holds": 350,
-"kwh_a_car": 72.5,
+"kwh_a_car": 72.8,
 "rows": [
 {
 "fleet": 350,
 "days": 168,
 "days_hold": 168,
-"within_30_pct": 100.0,
-"wait_mean": 0.67
+"within_30_pct": 99.97,
+"wait_mean": 0.74
 },
 {
 "fleet": 375,
 "days": 168,
-"days_hold": 165,
-"within_30_pct": 99.77,
-"wait_mean": 1.53
-},
-{
-"fleet": 400,
-"days": 168,
-"days_hold": 143,
-"within_30_pct": 97.02,
-"wait_mean": 4.36
+"days_hold": 159,
+"within_30_pct": 99.2,
+"wait_mean": 1.95
 }
 ]
 },
@@ -962,28 +1018,21 @@
 "battery_holds": 0.9881
 },
 "holds": 350,
-"kwh_a_car": 78.8,
+"kwh_a_car": 78.9,
 "rows": [
 {
 "fleet": 350,
 "days": 168,
 "days_hold": 167,
-"within_30_pct": 99.92,
-"wait_mean": 1.06
+"within_30_pct": 99.8,
+"wait_mean": 1.24
 },
 {
 "fleet": 375,
 "days": 168,
-"days_hold": 164,
-"within_30_pct": 99.6,
-"wait_mean": 1.87
-},
-{
-"fleet": 400,
-"days": 168,
-"days_hold": 139,
-"within_30_pct": 96.91,
-"wait_mean": 4.82
+"days_hold": 159,
+"within_30_pct": 99.11,
+"wait_mean": 2.37
 }
 ]
 },
@@ -1005,36 +1054,43 @@
 "soil_per_km": 0.0009,
 "battery_holds": 0.9406
 },
-"holds": 325,
-"kwh_a_car": 79.0,
+"holds": 250,
+"kwh_a_car": 78.4,
 "rows": [
+{
+"fleet": 250,
+"days": 168,
+"days_hold": 168,
+"within_30_pct": 99.99,
+"wait_mean": 0.15
+},
+{
+"fleet": 275,
+"days": 168,
+"days_hold": 166,
+"within_30_pct": 99.89,
+"wait_mean": 0.27
+},
+{
+"fleet": 300,
+"days": 168,
+"days_hold": 165,
+"within_30_pct": 99.58,
+"wait_mean": 0.67
+},
 {
 "fleet": 325,
 "days": 168,
-"days_hold": 166,
-"within_30_pct": 99.9,
-"wait_mean": 0.45
+"days_hold": 161,
+"within_30_pct": 99.32,
+"wait_mean": 0.87
 },
 {
 "fleet": 350,
 "days": 168,
-"days_hold": 166,
-"within_30_pct": 99.87,
-"wait_mean": 0.6
-},
-{
-"fleet": 375,
-"days": 168,
-"days_hold": 161,
-"within_30_pct": 99.4,
-"wait_mean": 1.22
-},
-{
-"fleet": 400,
-"days": 168,
-"days_hold": 157,
-"within_30_pct": 98.85,
-"wait_mean": 1.99
+"days_hold": 162,
+"within_30_pct": 99.31,
+"wait_mean": 1.13
 }
 ]
 },
@@ -1056,36 +1112,36 @@
 "soil_per_km": 0.0019,
 "battery_holds": 0.9748
 },
-"holds": 425,
-"kwh_a_car": 69.2,
+"holds": 400,
+"kwh_a_car": 69.0,
 "rows": [
+{
+"fleet": 350,
+"days": 168,
+"days_hold": 168,
+"within_30_pct": 99.98,
+"wait_mean": 0.18
+},
 {
 "fleet": 400,
 "days": 168,
 "days_hold": 168,
 "within_30_pct": 99.99,
-"wait_mean": 0.68
+"wait_mean": 0.93
 },
 {
 "fleet": 425,
 "days": 168,
-"days_hold": 167,
-"within_30_pct": 99.9,
-"wait_mean": 1.23
+"days_hold": 165,
+"within_30_pct": 99.67,
+"wait_mean": 1.76
 },
 {
 "fleet": 450,
 "days": 168,
-"days_hold": 160,
-"within_30_pct": 99.32,
-"wait_mean": 2.36
-},
-{
-"fleet": 500,
-"days": 168,
-"days_hold": 106,
-"within_30_pct": 91.06,
-"wait_mean": 11.75
+"days_hold": 156,
+"within_30_pct": 98.36,
+"wait_mean": 3.74
 }
 ]
 },
@@ -1107,29 +1163,29 @@
 "soil_per_km": 0.0017,
 "battery_holds": 0.9865
 },
-"holds": 325,
-"kwh_a_car": 79.2,
+"holds": 300,
+"kwh_a_car": 79.0,
 "rows": [
+{
+"fleet": 300,
+"days": 168,
+"days_hold": 168,
+"within_30_pct": 99.95,
+"wait_mean": 0.66
+},
 {
 "fleet": 325,
 "days": 168,
-"days_hold": 168,
-"within_30_pct": 99.96,
-"wait_mean": 1.02
+"days_hold": 166,
+"within_30_pct": 99.71,
+"wait_mean": 1.17
 },
 {
 "fleet": 350,
 "days": 168,
-"days_hold": 163,
-"within_30_pct": 99.47,
-"wait_mean": 2.06
-},
-{
-"fleet": 400,
-"days": 168,
-"days_hold": 102,
-"within_30_pct": 91.03,
-"wait_mean": 10.42
+"days_hold": 156,
+"within_30_pct": 98.42,
+"wait_mean": 2.42
 }
 ]
 },
@@ -1151,29 +1207,29 @@
 "soil_per_km": 0.0023,
 "battery_holds": 0.983
 },
-"holds": 325,
+"holds": 300,
 "kwh_a_car": 80.5,
 "rows": [
 {
+"fleet": 300,
+"days": 168,
+"days_hold": 168,
+"within_30_pct": 100.0,
+"wait_mean": 0.77
+},
+{
 "fleet": 325,
 "days": 168,
-"days_hold": 166,
-"within_30_pct": 99.86,
-"wait_mean": 1.67
+"days_hold": 165,
+"within_30_pct": 99.65,
+"wait_mean": 1.75
 },
 {
 "fleet": 350,
 "days": 168,
-"days_hold": 164,
-"within_30_pct": 99.44,
-"wait_mean": 2.96
-},
-{
-"fleet": 400,
-"days": 168,
-"days_hold": 89,
-"within_30_pct": 86.32,
-"wait_mean": 16.27
+"days_hold": 152,
+"within_30_pct": 98.65,
+"wait_mean": 3.02
 }
 ]
 },
@@ -1196,35 +1252,35 @@
 "battery_holds": 0.9253
 },
 "holds": 250,
-"kwh_a_car": 75.6,
+"kwh_a_car": 75.7,
 "rows": [
 {
 "fleet": 250,
 "days": 168,
 "days_hold": 168,
 "within_30_pct": 100.0,
-"wait_mean": 0.44
+"wait_mean": 0.34
 },
 {
 "fleet": 275,
 "days": 168,
-"days_hold": 163,
-"within_30_pct": 99.55,
-"wait_mean": 1.79
+"days_hold": 165,
+"within_30_pct": 99.79,
+"wait_mean": 1.47
 },
 {
-"fleet": 300,
+"fleet": 325,
 "days": 168,
-"days_hold": 132,
-"within_30_pct": 96.34,
-"wait_mean": 4.76
+"days_hold": 101,
+"within_30_pct": 87.43,
+"wait_mean": 12.98
 },
 {
-"fleet": 400,
+"fleet": 350,
 "days": 168,
-"days_hold": 0,
-"within_30_pct": 37.99,
-"wait_mean": 87.62
+"days_hold": 62,
+"within_30_pct": 78.5,
+"wait_mean": 22.91
 }
 ]
 },
@@ -1247,35 +1303,21 @@
 "battery_holds": 0.9528
 },
 "holds": 325,
-"kwh_a_car": 78.8,
+"kwh_a_car": 78.9,
 "rows": [
 {
 "fleet": 325,
 "days": 168,
-"days_hold": 168,
-"within_30_pct": 100.0,
-"wait_mean": 0.49
+"days_hold": 167,
+"within_30_pct": 99.95,
+"wait_mean": 0.59
 },
 {
 "fleet": 350,
 "days": 168,
 "days_hold": 166,
-"within_30_pct": 99.9,
-"wait_mean": 0.81
-},
-{
-"fleet": 375,
-"days": 168,
-"days_hold": 165,
-"within_30_pct": 99.8,
-"wait_mean": 1.63
-},
-{
-"fleet": 400,
-"days": 168,
-"days_hold": 141,
-"within_30_pct": 96.73,
-"wait_mean": 4.27
+"within_30_pct": 99.65,
+"wait_mean": 1.23
 }
 ]
 },
@@ -1297,22 +1339,22 @@
 "soil_per_km": 0.0018,
 "battery_holds": 0.97
 },
-"holds": 375,
-"kwh_a_car": 77.7,
+"holds": 325,
+"kwh_a_car": 77.5,
 "rows": [
 {
-"fleet": 375,
+"fleet": 325,
 "days": 168,
-"days_hold": 164,
-"within_30_pct": 99.86,
-"wait_mean": 1.32
+"days_hold": 168,
+"within_30_pct": 100.0,
+"wait_mean": 0.37
 },
 {
-"fleet": 400,
+"fleet": 350,
 "days": 168,
-"days_hold": 151,
-"within_30_pct": 98.25,
-"wait_mean": 3.25
+"days_hold": 165,
+"within_30_pct": 99.86,
+"wait_mean": 0.7
 }
 ]
 },
@@ -1334,29 +1376,22 @@
 "soil_per_km": 0.0024,
 "battery_holds": 0.9197
 },
-"holds": 350,
-"kwh_a_car": 73.8,
+"holds": 325,
+"kwh_a_car": 73.7,
 "rows": [
+{
+"fleet": 325,
+"days": 168,
+"days_hold": 167,
+"within_30_pct": 99.89,
+"wait_mean": 0.81
+},
 {
 "fleet": 350,
 "days": 168,
-"days_hold": 168,
-"within_30_pct": 99.89,
-"wait_mean": 1.17
-},
-{
-"fleet": 375,
-"days": 168,
-"days_hold": 161,
-"within_30_pct": 99.36,
-"wait_mean": 2.4
-},
-{
-"fleet": 400,
-"days": 168,
-"days_hold": 118,
-"within_30_pct": 93.64,
-"wait_mean": 7.38
+"days_hold": 166,
+"within_30_pct": 99.76,
+"wait_mean": 1.26
 }
 ]
 },
@@ -1378,36 +1413,36 @@
 "soil_per_km": 0.0015,
 "battery_holds": 0.9809
 },
-"holds": 450,
-"kwh_a_car": 74.6,
+"holds": 400,
+"kwh_a_car": 74.3,
 "rows": [
+{
+"fleet": 350,
+"days": 168,
+"days_hold": 168,
+"within_30_pct": 100.0,
+"wait_mean": 0.15
+},
 {
 "fleet": 400,
 "days": 168,
 "days_hold": 168,
-"within_30_pct": 99.99,
-"wait_mean": 0.72
+"within_30_pct": 100.0,
+"wait_mean": 0.66
 },
 {
 "fleet": 425,
 "days": 168,
-"days_hold": 168,
-"within_30_pct": 99.97,
-"wait_mean": 1.08
+"days_hold": 165,
+"within_30_pct": 99.63,
+"wait_mean": 1.33
 },
 {
 "fleet": 450,
 "days": 168,
-"days_hold": 166,
-"within_30_pct": 99.75,
-"wait_mean": 1.8
-},
-{
-"fleet": 475,
-"days": 168,
-"days_hold": 159,
-"within_30_pct": 98.94,
-"wait_mean": 3.03
+"days_hold": 162,
+"within_30_pct": 99.31,
+"wait_mean": 2.23
 }
 ]
 },
@@ -1429,22 +1464,36 @@
 "soil_per_km": 0.0016,
 "battery_holds": 0.978
 },
-"holds": 400,
-"kwh_a_car": 76.9,
+"holds": 375,
+"kwh_a_car": 76.5,
 "rows": [
+{
+"fleet": 350,
+"days": 168,
+"days_hold": 168,
+"within_30_pct": 100.0,
+"wait_mean": 0.35
+},
+{
+"fleet": 375,
+"days": 168,
+"days_hold": 168,
+"within_30_pct": 99.99,
+"wait_mean": 0.7
+},
 {
 "fleet": 400,
 "days": 168,
-"days_hold": 165,
-"within_30_pct": 99.66,
-"wait_mean": 1.63
+"days_hold": 160,
+"within_30_pct": 99.02,
+"wait_mean": 2.23
 },
 {
-"fleet": 425,
+"fleet": 450,
 "days": 168,
-"days_hold": 158,
-"within_30_pct": 99.07,
-"wait_mean": 2.62
+"days_hold": 121,
+"within_30_pct": 92.72,
+"wait_mean": 8.54
 }
 ]
 },
@@ -1466,46 +1515,46 @@
 "soil_per_km": 0.0015,
 "battery_holds": 0.977
 },
-"holds": 375,
-"kwh_a_car": 80.0,
+"holds": 350,
+"kwh_a_car": 79.8,
 "rows": [
+{
+"fleet": 350,
+"days": 168,
+"days_hold": 167,
+"within_30_pct": 99.94,
+"wait_mean": 0.61
+},
 {
 "fleet": 375,
 "days": 168,
-"days_hold": 167,
-"within_30_pct": 99.89,
-"wait_mean": 0.94
-},
-{
-"fleet": 400,
-"days": 168,
-"days_hold": 152,
-"within_30_pct": 98.45,
-"wait_mean": 2.79
+"days_hold": 165,
+"within_30_pct": 99.69,
+"wait_mean": 1.28
 }
 ]
 }
 ],
-"median": 350,
-"one_in_ten_below": 300,
-"one_in_ten_above": 425,
+"median": 325,
+"one_in_ten_below": 250,
+"one_in_ten_above": 400,
 "least": 250,
-"most": 500,
+"most": 425,
 "moves": {
-"miles_a_day": -0.68,
-"charge_minutes": -0.53,
-"soil_per_km": -0.45,
-"accessory_kw": -0.38,
-"kwh_mile": 0.28,
-"wash_every_days": -0.27,
-"home_radius_km": -0.19,
-"wash_min": 0.19,
-"repairs": -0.18,
-"changeover_minutes": -0.14,
-"late_trips": -0.11,
-"battery_holds": 0.07,
-"standby_kw": 0.05,
-"flag_trips": -0.04,
-"posts_down": -0.03
+"miles_a_day": -0.59,
+"charge_minutes": -0.57,
+"wash_every_days": -0.4,
+"accessory_kw": -0.34,
+"soil_per_km": -0.2,
+"kwh_mile": 0.16,
+"wash_min": 0.15,
+"battery_holds": 0.13,
+"flag_trips": 0.05,
+"standby_kw": -0.04,
+"changeover_minutes": -0.04,
+"late_trips": -0.04,
+"repairs": -0.04,
+"posts_down": -0.03,
+"home_radius_km": -0.02
 }
 }

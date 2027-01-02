@@ -1164,13 +1164,14 @@ jobs:
           set -euo pipefail
           python3 -m pytest -q tests/test_signing_rotation_sql.py
 
-      # 0871-0896, EXECUTED: the capacity lab's rules and the rules of 2026-12-30 as draft files, each behind a switch that is
-      # off. They change 35 live functions, some of them in several files, and their own self-tests need a played run. So
-      # tests/test_step1_drafts_sql.py applies all of them in order to stand-in tables that hold the live texts of those functions
-      # (tests/fixtures/step1_live_engine.sql; each file checks the md5 of every body before it changes it), and proves that a second
-      # apply is refused, that every switch is off, that the snapshots give the live texts back, that nothing new is open to an
-      # anonymous caller, and what the small new functions answer. SKIPS without these variables, like the steps above.
-      - name: The capacity lab's rules as drafts, every switch off, executed (0871-0896 against the live bodies)
+      # 0871-0898, EXECUTED: the capacity lab's rules and the rules of 2026-12-30 and 31, each behind a switch that is off when the
+      # file is applied. They are in the live engine since 2027-01-02. They change 46 live functions, some of them in several
+      # files, and their own self-tests need a played run. So tests/test_step1_drafts_sql.py applies all of them in order to
+      # stand-in tables that hold the texts those functions had before (tests/fixtures/step1_live_engine.sql; each file checks the
+      # md5 of every body before it changes it), and proves that a second apply is refused, that every switch is off, that the
+      # snapshots give the texts before back, that nothing new is open to an anonymous caller, and what the small new functions
+      # answer. SKIPS without these variables, like the steps above.
+      - name: The capacity lab's rules, every switch off, executed (0871-0898 against the bodies before them)
         env:
           PGHOST: localhost
           PGPORT: "5432"
@@ -1180,7 +1181,23 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m pytest -q tests/test_step1_drafts_sql.py
-          echo "0871-0896: every file applies on the live bodies, and every switch is off"
+          echo "0871-0898: every file applies on the bodies it was written for, and every switch is off"
+
+      # 0899-0907, EXECUTED on top of them: drafts, not applied anywhere but on copies. Cars that drive like measured robotaxis, a
+      # start with time for hundreds of cars that opens on a depot at work, one call that adds simulated cars, and a signature for
+      # each repair. tests/test_step2_drafts_sql.py takes the same stand-ins and the 28 files, adds tests/fixtures/step2_live_engine.sql
+      # (the live texts of the functions that only these nine change), and proves the same of them, and what each of them does.
+      - name: Drafts for hundreds of cars in the twin, every switch off, executed (0899-0907 on top of 0871-0898)
+        env:
+          PGHOST: localhost
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: postgres
+          PGDATABASE: postgres
+        run: |
+          set -euo pipefail
+          python3 -m pytest -q tests/test_step2_drafts_sql.py
+          echo "0899-0907: every draft applies on the live bodies, and every switch is off"
 
       # G12, first rung: the only step in this file that talks to a database.
       # Read-only, and it SOFT-SKIPS without the secret so secretless PRs still pass.
