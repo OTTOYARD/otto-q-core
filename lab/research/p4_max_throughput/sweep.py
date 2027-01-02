@@ -10,7 +10,7 @@ The pass line is Chase's: no charge or service waits longer than 30 minutes. A d
 For a charge that minute is when the car reached the gate. If the car had to stand parked in the city at its calling line first, or drove on with sensors that were
 due for a clean, those minutes count too (the second since rules 10: until then such cars were held in the city for hours and no figure showed it).
 A size holds in a season when each day of the week holds at least 95 times in 100, and every smaller size does too.
-Every size is judged step by step on the same weeks (`judged`): 48 of them, 144 where those leave it open, 336 where those do too. Until rules 11 it was 144 at most: they said 400 cars where 336 and 672 say 375.
+Every size is judged step by step on the same weeks (`judged`): 48 of them, 144 where those leave it open, 336 where those do too.
 A car comes home to charge between 20 and 15% of battery (Chase, 2026-12-31): RULE below. Until rules 11 it came home near 10%.
 The two service bays are not judged here: they have about 15 jobs a day, which a few hundred days cannot judge. bays_alone.c does, over 2,000 days.
 score_day.py judges a day of the full twin by the same lines, and by a few more that the fast model cannot see.
@@ -19,13 +19,17 @@ Usage: python3 sweep.py <name> [name ...]     THREADS=2 for two at a time. Write
   weeks        a mild week (about 20 C), a week in July and one in January, by fleet size: runs of 12 weeks without a break
   returns      what each owner's return percentage costs: the largest fleet with cars called home from 20 down to 10%, 20 to 15, 25 to 20 ... 45 to 40, or at exactly 15, 20 or 30%, in a mild week, in July and in January
   year         18 Nashville years, day after day, by fleet size;   year_measured_heat: the same days with the cabin's heat as measured on two standing cars, for four sizes
+  year_plan    the same years with the plan for cold days (proposed 2026-12-31, not agreed): under 5 C a car may be called early from 40% and a charge ends at 80%.   year_from: in force under 2 C and under 10 C;   year_halves: each half alone;
+               year_plan_35, year_plan_40: with 5 and 10 more chargers;   year_plan_measured_heat;   year_sure: both ways again when the inputs are off at once, 32 sets
+  year_guests  the same years with 25, 50 and 75 personal cars that live at the depot beside 250 robotaxis: each has a parking place of its own, and charges at night on a post that no robotaxi needs. year_guests_hard: each driven 50 miles a day and plugged in every night
+  parking      how many robotaxis park away from the depot at night, by the size of the fleet and by the places that personal cars take
   policy       what each habit of OTTO-Q's planner is worth over mild weeks
   target       the same weeks with cars charged to 90% and to 80%
   inputs       one input at a time set to another value;   miles, mix, january, data: the same for miles a day, the kinds of car, the cold and unloading data
   surge        10 to 80 cars called home in the same minute, and an evening without a transformer, by fleet size
   simple       the engine's simple rule, without the planner: a car comes home from 20% down while a charger stands open for it, and at 15% at the latest. The largest fleet in each season, and the live twin's 116 cars.
                And the largest fleets, this rule's and the planner's, with the reserve that the live engine keeps (10% and 0.20 points a minute, not the lab's 5%)
-  unplanned    the rule's own size in mild weeks with the planner, with the simple rule and with neither, all on the same 144 weeks: the days of the week on which planning tells
+  unplanned    the rule's own size in mild weeks, and 25 cars fewer, with the planner, with the simple rule and with neither, all on the same 336 weeks: the days of the week on which planning tells
   limit        the rule with one of its parts changed: no planner and no early call, early calls at any hour and not only before a rush, a car at 15% that works on until its charger is about to open, a daily check, no early sensor clean
   all_weeks    the sizes at the edge of each season on all 672 weeks that were drawn to judge them, 336 of them by two separate checks inside this project: each set by itself and all together, and every day that was missed
   kind         three things that the twin leaves out or takes the easy way, turned around: the drive back to the riders, due washes that call no car, dirt that dries off a parked car
@@ -117,6 +121,8 @@ def together(ys: list) -> dict:
         out[k] = round(float(sum(y[k] for y in ys)) / len(ys), 2)
     out["most_inside"], out["lowest_battery_at_gate"] = max(y["most_inside"] for y in ys), min(y["lowest_battery_at_gate"] for y in ys)
     out["states_pct"] = {k: round(sum(y["states_pct"][k] for y in ys) / len(ys), 2) for k in ys[0]["states_pct"]}
+    if "guests" in ys[0]:          # personal cars that live at the depot
+        out["guests"] = {k: max(y["guests"][k] for y in ys) if k == "most_nights_late" else round(sum(y["guests"][k] for y in ys) / len(ys), 1) for k in ys[0]["guests"]}
     why: dict = {}
     for y in ys:
         for k, (c, mean, mid) in y["why"].items():
@@ -189,7 +195,7 @@ WAITS = dict(RULE, call_by_waits=1.0)                                       # as
 NEVER = dict(NEAR, call_by=15.0, timing_appointment=False)                  # no planner and no early call: each car at 15%
 SIMPLE = dict(NEVER, open_by=20.0)                                          # the engine's simple rule, as draft 0897 writes it into the ladder: from 20% down while a charger stands open for the car, at 15% at the latest
 POLICY = {
-    "1 waves at night as OTTO-Q calls today, but at 15% (today's line is 40 to 45%)": dict(timing_appointment=False, call_by=15.0),
+    "1 waves at night as OTTO-Q called until 2027-01-01, but at 15% (its line was 40 to 45%)": dict(timing_appointment=False, call_by=15.0),
     "2 at 15%, without the night waves": dict(NEVER),
     "3 from 20% down while a charger stands open, at 15% at the latest (the engine's simple rule, draft 0897)": dict(SIMPLE),
     "4 from 20% down when a rush is ahead, at 15% at the latest (the lab's rule)": dict(RULE),
@@ -211,7 +217,7 @@ INPUTS = {
     "a car works on with 1 or 2 small error codes, as in the live twin": dict(fault_trips=0.0100, code_trips=0.0109, post_fault_trips=0.0, bay_a_day=0.0314),
     "the engine's order at the chargers, not first come first served": dict(wait_floor_min=90.0, line_order=0),
     "no car home for dirty sensors alone": dict(soil_per_km=0.0), "sensors dirty twice as fast": dict(soil_per_km=0.0032), "a sensor clean due at 0.50 of dirt, not 0.35": dict(soil_home=0.50, soil_early=0.40),
-    "sensors cleaned only when due, never early": dict(soil_early=0.0), "cars with dirty sensors held until the chargers have room, as OTTO-Q does today": dict(sensor_book=False, soil_early=0.0),
+    "sensors cleaned only when due, never early": dict(soil_early=0.0), "cars with dirty sensors held until the chargers have room, as OTTO-Q did until 2027-01-01": dict(sensor_book=False, soil_early=0.0),
     "rain dirties the sensors by the twin's own rule (1 + 0.5 x mm)": dict(rain_soil=0.5), "... by a tenth of it": dict(rain_soil=0.05),
     "each drive home misses its planned minutes by a quarter": dict(drive_error=0.25), "the same, and a car keeps 7% for the gate, not 5%": dict(drive_error=0.25, floor=7.0, call_at=10.5),
     "each drive home misses its planned minutes by half, and a car keeps 10%": dict(drive_error=0.50, floor=10.0, call_at=13.5),
@@ -231,13 +237,13 @@ MIX = {"half Ojai, half I-PACE (Waymo)": dict(mix="waymo"), "all I-PACE": dict(m
 JANUARY = {"base": dict(), "the cabin's heat as measured on two standing cars": dict(cabin=0.65), "the cabin's heat half as much again": dict(cabin=1.5), "a car warms its battery on the way home": dict(warm_battery=True),
            "charge to 80%": dict(target=80.0), "all three: the measured heat, a warm battery and 80%": dict(cabin=0.65, warm_battery=True, target=80.0)}
 ARMS = {       # name: season, where to start, rules
-    "policy": ("mild", 375, POLICY),
+    "policy": ("mild", 400, POLICY),
     "target": ("mild", 425, {f"charge to {t:.0f}%": dict(RULE, target=t) for t in (100.0, 90.0, 80.0)}),
-    "inputs": ("mild", 375, {k: dict(RULE, **v) for k, v in INPUTS.items()}),
-    "miles": ("mild", 375, {f"{m} miles a car a day on a midweek day": dict(RULE, miles_a_day=float(m)) for m in (100, 125, 143, 157, 172, 208)}),
-    "mix": ("mild", 375, {k: dict(RULE, **v) for k, v in MIX.items()}),
+    "inputs": ("mild", 400, {k: dict(RULE, **v) for k, v in INPUTS.items()}),
+    "miles": ("mild", 400, {f"{m} miles a car a day on a midweek day": dict(RULE, miles_a_day=float(m)) for m in (100, 125, 143, 157, 172, 208)}),
+    "mix": ("mild", 400, {k: dict(RULE, **v) for k, v in MIX.items()}),
     "january": ("january", 125, {k: dict(RULE, **v) for k, v in JANUARY.items()}),
-    "data": ("mild", 375, {f"a car keeps its charger {m} minutes at least, to unload its data": dict(RULE, post_min=float(m)) for m in (45, 60, 90)}),
+    "data": ("mild", 400, {f"a car keeps its charger {m} minutes at least, to unload its data": dict(RULE, post_min=float(m)) for m in (45, 60, 90)}),
 }
 # These inputs off at the same time (the mix of cars, the charge target, the cold and the early calls stay as they are): the low end, the value used, the high end. A draw is a triangle between them, spread evenly over each input (a Latin hypercube)
 TOGETHER = {
@@ -258,7 +264,7 @@ def weeks(pool) -> dict:
 
 
 WINDOWS = [(10, 20, ""), (15, 20, ""), (20, 25, ""), (25, 30, ""), (30, 35, ""), (35, 40, ""), (40, 45, ""), (15, 25, ""), (15, 30, ""), (15, 20, "works on"), (15, 15, ""), (20, 20, ""), (30, 30, "")]      # (the latest, the earliest battery). 40 to 45 is where the live twin calls today. The same number twice: an owner names one number, which is kept exactly, so no car is called early for a charge
-START = {"mild": 375, "july": 375, "january": 125}
+START = {"mild": 400, "july": 375, "january": 125}
 
 
 def returns(pool) -> dict:
@@ -275,7 +281,7 @@ def returns(pool) -> dict:
 
 def on_all_weeks(rows: list, pool) -> list:
     """The owners' table on the weeks of the main table (`all_weeks`) wherever it is close. A size whose weakest day of the week holds 93 to 97.4 times in 100 on 336 weeks is played on all 672,
-    and where that moves the edge up the next size is judged too, until one fails."""
+    and where that moves the edge the next size is judged too, until one holds and the one above it fails. Such a size has to hold on both: `first_336` keeps the weakest day of the first 336."""
     rows, runs, about = list(rows), [s for some in ALL_WEEKS.values() for s in some], ("season", "latest", "earliest", "also", "rules")
     least = lambda x: min(v["days_hold"] for v in x["week"].values())
     for key in dict.fromkeys(tuple(x[k] for k in about[:4]) for x in rows):
@@ -283,18 +289,19 @@ def on_all_weeks(rows: list, pool) -> list:
             for i, x in enumerate(rows):
                 if tuple(x[k] for k in about[:4]) == key and x["weeks"] == 336 and 0.93 <= least(x) / 336 <= 0.974:
                     y = together(list(pool.map(chain, [(x["rules"], x["fleet"], x["season"], s, 84) for s in runs])))
-                    rows[i] = dict(y, weeks=12 * len(runs), **{k: x[k] for k in about})
+                    rows[i] = dict(y, weeks=12 * len(runs), first_336=least(x), holds=y["holds"] and x["holds"], **{k: x[k] for k in about})
                     print(f"{key}: {x['fleet']} cars, {least(x)} of 336 -> {said(rows[i])}", flush=True)
             mine = [x for x in rows if tuple(x[k] for k in about[:4]) == key]
             best = largest(mine)
-            if best == 0 or any(x["fleet"] == best + 25 for x in mine):
+            n = best + 25 if best else min(x["fleet"] for x in mine) - 25          # the smallest size played no longer holds: one below it
+            if n < 25 or any(x["fleet"] == n for x in mine):
                 break
-            rows.append(dict(judged(mine[0]["rules"], best + 25, pool, key[0]), **{k: mine[0][k] for k in about}))
-            print(f"{key}: {best + 25} cars {said(rows[-1])}", flush=True)
+            rows.append(dict(judged(mine[0]["rules"], n, pool, key[0]), **{k: mine[0][k] for k in about}))
+            print(f"{key}: {n} cars {said(rows[-1])}", flush=True)
     return rows
 
 
-def year(pool, sizes=(150, 200, 225, 250, 275, 300, 325, 350, 375, 400, 450), years: int = 18, **more) -> dict:
+def year(pool, sizes=(250, 300, 200, 275, 325, 350, 375, 400, 150), years: int = 18, **more) -> dict:
     """Each year is a run of 365 days with its own weather. The winter decides, and one winter is not like the next: the first 3 years drawn had a January 1.9 C too warm and no day under -10 C,
     so there are 18, whose winters are the normal one on average (5.4 C). `year_measured_heat` plays the same days with the cabin's heat as measured on two standing cars (see JANUARY)."""
     rows, months = [], {}
@@ -304,9 +311,78 @@ def year(pool, sizes=(150, 200, 225, 250, 275, 300, 325, 350, 375, 400, 450), ye
         x["month"] = {m: figures([q for y in ys for q in y["days"] if q["month"] == m]) for m in range(1, 13)}
         bad = [[not q["holds"] for q in y["days"]] for y in ys]
         x["longest_bad_run_days"] = max(max((len(r) for r in "".join("x" if b else " " for b in q).split()), default=0) for q in bad)
+        days = [q for y in ys for q in y["days"]]
+        miss, cold = [q for q in days if not q["holds"]], [q for q in days if q["air"] < 5]
+        x["days_missed_a_year"], x["missed"] = round(len(miss) / years, 1), figures(miss) if miss else None       # and what such a day looks like
+        x["days_under_5"] = dict(figures(cold), visits_a_car=round(sum(q["visits"] for q in cold) / len(cold) / n, 2), riders_pct=round(sum(q["riders_served_8am_10pm_pct"] for q in cold) / len(cold), 1))
         rows.append(x)
-        print(f"{n} cars: {x['days_hold_pct']:5.1f}% of days hold, {x['within_30_pct']:5.1f}% of charges start within 30 minutes, average wait {x['wait_mean']:5.1f}; months " + " ".join(f"{m}:{v['days_hold_pct']:.0f}" for m, v in x["month"].items()) + f"; longest run of bad days {x['longest_bad_run_days']}", flush=True)
-    return dict(rules=dict(RULE, **more), years=years, rows=rows)
+        print(f"{n} cars: {x['days_hold_pct']:5.1f}% of days hold, {x['days_missed_a_year']} days a year miss, {x['within_30_pct']:5.1f}% of charges start within 30 minutes, average wait {x['wait_mean']:5.1f}; months " + " ".join(f"{m}:{v['days_hold_pct']:.0f}" for m, v in x["month"].items()) + f"; longest run of bad days {x['longest_bad_run_days']}", flush=True)
+    return dict(rules=dict(RULE, **more), years=years, days_a_year_under={c: round(sum(q["air"] < c for q in days) / years, 1) for c in (-5, 0, 2, 5, 10)}, rows=sorted(rows, key=lambda x: x["fleet"]))
+
+
+COLD_DAYS = dict(cold_from=5.0, cold_ahead=40.0, cold_target=80.0)             # on a day that averages under 5 C (41 F) a car may be called early from 40%, and a charge ends at 80%
+
+
+def year_from(pool, sizes=(250, 300), under=(2.0, 10.0)) -> dict:
+    """On how many days the plan for cold days must be in force: on those that average under 2 C, and under 10 C. `year_plan` has those under 5 C."""
+    return {f"under {c:g} C": year(pool, sizes, **dict(COLD_DAYS, cold_from=c)) for c in under}
+
+
+HARD_GUESTS = dict(guest_kwh=18.0, guest_charge_kwh=18.0, guest_min=18.0)        # each personal car driven 50 miles a day, not 39, and plugged in every night
+
+
+def year_guests(pool, size: int = 250, guests=(25, 50, 75), **more) -> dict:
+    """Personal cars that live at the depot all year beside one fleet of robotaxis, with the plan for cold days: each has a parking place of its own, and charges at night on a post that no robotaxi needs."""
+    rows = []
+    for g in guests:
+        rows += year(pool, (size,), guests=g, stalls=95 - g, **dict(COLD_DAYS, **more))["rows"]
+        print(f"  with {g} personal cars: {rows[-1]['guests']}", flush=True)
+    return dict(rules=dict(RULE, **COLD_DAYS, **more), fleet=size, rows=rows)
+
+
+def parking(pool, sizes=(250, 300, 400), guests=(0, 25, 50, 75)) -> dict:
+    """The depot has 131 places, 30 of them chargers and 5 bays. A robotaxi that no rider asks for and that finds no place waits in another lot. The most of them at one time, night by night, over four weeks of each season, each drawn twice;
+    and the same when personal cars that live here have taken some of the places for good."""
+    np = f.np
+
+    def one(job):
+        n, g, season, seed = job
+        cal = calendar(season, SETTLE + 28, seed)
+        r = f.Rules(**dict(dict(fleet=n, seed=seed, days=len(cal), settle_days=SETTLE, demand=cal[-1]["day"], airs=tuple(c["air"] for c in cal), wxs=tuple(c["delay"] for c in cal), burns=tuple(c["burn"] for c in cal), dirts=tuple(1.0 for c in cal)),
+                          **dict(RULE, **COLD_DAYS, guests=g, stalls=95 - g)))
+        line = f._play(r, line=True)[5].reshape(r.days, 288, 6)[SETTLE:]                    # every five minutes: out, home, riders who ask, ...
+        return np.maximum(0, line[:, :, 0] - line[:, :, 4])
+    rows = []
+    for n in sizes:
+        for g in guests:
+            got = np.concatenate(list(pool.map(one, [(n, g, season, 900 + k) for season in ("mild", "july", "january") for k in range(2)])))
+            most, by = got.max(axis=1), got.mean(axis=0)
+            rows.append(dict(fleet=n, guests=g, nights=len(most), most_a_night=round(float(most.mean())), one_night_in_20_over=round(float(np.percentile(most, 95))), most=round(float(most.max())), at_hour=round((6 + int(np.argmax(by)) / 12) % 24, 1), at_noon=round(float(by[72]))))
+            print(f"{n} robotaxis, {g} places taken: {rows[-1]}", flush=True)
+    return dict(rules=dict(RULE, **COLD_DAYS), places=131, rows=rows)
+
+
+def year_halves(pool, sizes=(250, 300)) -> dict:
+    """Each half of the plan for cold days alone."""
+    return {half: year(pool, sizes, **{k: v for k, v in COLD_DAYS.items() if k != off}) for half, off in (("early calls from 40%, charge as ever", "cold_target"), ("charge to 80%, early calls as ever", "cold_ahead"))}
+
+
+def year_sure(pool, sizes=(250, 300), sets: int = 32, years: int = 2) -> dict:
+    """One size for the whole year when the inputs are off at once (the sets of `range`, and the cabin's heat from what two standing cars used to half as much again): on how many days a year it misses the standard,
+    under the rules as they are and with the plan for cold days."""
+    cases, rows = [dict(x, **y) for x, y in zip(inputs_off(TOGETHER, sets, 2026), inputs_off(dict(cabin=(0.65, 1.0, 1.5)), sets, 77))], []
+    for way, more in (("the rules as they are", {}), ("with the plan for cold days", COLD_DAYS)):
+        for n in sizes:
+            got = list(pool.map(chain, [(dict(drawn(x), **more), n, "year", 700 + years * i + k, 365) for i, x in enumerate(cases) for k in range(years)]))
+            missed = [sum(not d["holds"] for y in got[years * i:years * (i + 1)] for d in y["days"]) / years for i in range(sets)]
+            s, rank = sorted(missed), lambda v: [sorted(v).index(z) + (v.count(z) - 1) / 2 for z in v]
+            a, moves = rank(missed), {}
+            for k in cases[0]:
+                b, m = rank([x[k] for x in cases]), (sets - 1) / 2
+                moves[k] = round(sum((p - m) * (q - m) for p, q in zip(a, b)) / math.sqrt(max(1e-9, sum((p - m) ** 2 for p in a) * sum((q - m) ** 2 for q in b))), 2)
+            rows.append(dict(way=way, fleet=n, days_missed=missed, least=s[0], middle=(s[(sets - 1) // 2] + s[sets // 2]) / 2, one_in_ten_over=s[int(0.9 * sets)], most=s[-1], mean=round(sum(s) / sets, 1), moves=dict(sorted(moves.items(), key=lambda kv: -abs(kv[1])))))
+            print(f"{way}, {n} cars: days a year that miss, {sets} sets of inputs: least {s[0]:g}, middle {rows[-1]['middle']:g}, mean {rows[-1]['mean']:g}, one in ten over {rows[-1]['one_in_ten_over']:g}, most {s[-1]:g}", flush=True)
+    return dict(ranges=dict(TOGETHER, cabin=(0.65, 1.0, 1.5)), rules=dict(RULE), plan=COLD_DAYS, years_a_set=years, sets=cases, rows=rows)
 
 
 def drawn(x: dict) -> dict:
@@ -328,16 +404,20 @@ def spread(out: list) -> dict:
     return dict(median=at(0.5), one_in_ten_below=at(0.1), one_in_ten_above=at(0.9), least=got[0], most=got[-1], moves=dict(sorted(moves.items(), key=lambda kv: -abs(kv[1]))))
 
 
-def together_off(pool, sets: int = 32) -> dict:
-    """The largest fleet that holds in a mild week when these inputs are off at once. charge_minutes, changeover_minutes and repairs are factors on the values used."""
-    rng, col = random.Random(2026), {}
-    for k, (a, m, b) in TOGETHER.items():
+def inputs_off(ranges: dict, sets: int, seed: int) -> list[dict]:
+    """Sets of inputs that are off at once: each input from its least over its likeliest to its most, every part of that span once."""
+    rng, col = random.Random(seed), {}
+    for k, (a, m, b) in ranges.items():
         u = [(i + rng.random()) / sets for i in range(sets)]
         rng.shuffle(u)
         col[k] = [round(a + math.sqrt(q * (b - a) * (m - a)) if q < (m - a) / (b - a) else b - math.sqrt((1 - q) * (b - a) * (b - m)), 4) for q in u]
+    return [{k: v[i] for k, v in col.items()} for i in range(sets)]
+
+
+def together_off(pool, sets: int = 32) -> dict:
+    """The largest fleet that holds in a mild week when these inputs are off at once. charge_minutes, changeover_minutes and repairs are factors on the values used."""
     out = []
-    for i in range(sets):
-        x = {k: v[i] for k, v in col.items()}
+    for i, x in enumerate(inputs_off(TOGETHER, sets, 2026)):
         kw = drawn(x)
         rows = climb(kw, 350, pool, seeds=(100, 101))
         out.append(dict(inputs=x, holds=largest(rows), kwh_a_car=round(rows[0]["kwh_a_car"], 1), rows=[{k: z[k] for k in ("fleet", "days", "days_hold", "within_30_pct", "wait_mean")} for z in rows]))
@@ -378,7 +458,7 @@ def further(kw: dict, sizes, pool, tell: str, **more) -> list[dict]:
     return sorted(mine, key=lambda y: y["fleet"])
 
 
-def edge(pool, sizes=(350, 375, 400)) -> dict:
+def edge(pool, sizes=(375, 400, 425)) -> dict:
     """How close the edge is: only the charge changes. The full twin deals each car its own charging speed and thirst; here all cars of a model are alike."""
     ways = [("as the sweeps have it", {}), ("each car its own charging speed and thirst, the averages as they are", dict(own_charge=True, own_use=True)), ("a change of cars half a minute shorter, as the full twin's days have it", dict(after_charge=3.0)),
             ("every charge 3% longer", dict(charge_loss=1 - 1 / 1.03)), ("every charge 3% longer, and each car its own speed and thirst", dict(own_charge=True, own_use=True, own_charge_level=1.0, own_use_level=1.0))]
@@ -407,13 +487,13 @@ def all_weeks(pool) -> dict:
 
 def wear(pool) -> dict:
     """Batteries that hold less than new ones. The twin's own cars are 96% healthy on average, and the engine only slows their charge by it."""
-    return dict(rows=[x for left, sizes in ((0.96, (350, 375)), (0.90, (300, 325, 350))) for x in further(dict(RULE, battery_holds=left), sizes, pool, f"batteries that hold {left:.0%} of a new one", battery_holds=left)])
+    return dict(rows=[x for left, sizes in ((0.96, (375, 400)), (0.90, (325, 350, 375))) for x in further(dict(RULE, battery_holds=left), sizes, pool, f"batteries that hold {left:.0%} of a new one", battery_holds=left)])
 
 
 CROWDS = (5, 10, 15, 20, 25, 30, 40, 50, 60, 80)
 
 
-def crowds(pool, sizes=(300, 350, 375)) -> dict:
+def crowds(pool, sizes=(300, 350, 400)) -> dict:
     """How many cars may come home at once at any hour: for every third hour of a mild Wednesday and Saturday, the most cars that can all be called home in one minute, on top of the day's own calls, with 95 in 100 of them on a charger within 30 minutes of the gate."""
     rows, most = [], []
     for n in sizes:
@@ -454,39 +534,39 @@ KIND = {"as it is": {}, "a car drives to the riders first, 11 to 12 minutes afte
         "and before that, while chargers and wash bays have room": dict(wash_calls=2.0), "a parked car keeps its dirt": dict(dry_parked=0.0), "all three, with the washes planned": dict(drive_back=1.0, wash_calls=2.0, dry_parked=0.0)}
 
 
-def kind(pool, sizes=(350, 375)) -> dict:
+def kind(pool, sizes=(375, 400)) -> dict:
     """Three things that the twin leaves out or takes the easy way, turned around one by one and all together.
     A due wash that calls its car home is played in two ways: called at the very minute, and called ahead as well while chargers and wash bays have room."""
     return dict(sizes=sizes, rows=[x for what, more in KIND.items() for x in further(dict(RULE, **more), sizes, pool, what, what=what, changed=more)])
 
 
-def limit(pool, sizes=(375, 400)) -> dict:
+def limit(pool, sizes=(400, 425)) -> dict:
     """The rule with one of its parts changed. `limit` is the battery at which the look-ahead may call at most, 0 without it."""
     ways = [(20.0, "", dict(RULE)), (0.0, "", dict(NEVER)), (20.0, "at any hour, not only before a rush", dict(RULE, ahead_rush_only=False)), (20.0, "works on", dict(WAITS)),
             (20.0, "daily check", dict(RULE, timer_h=24.0)), (20.0, "no early sensor clean", dict(RULE, soil_early=0.0))]
-    return dict(sizes=sizes, rows=[x for most, also, rule in ways for x in further(rule, (200, 225) if not most else sizes, pool, f"early at {most:.0f}% at most{', ' + also if also else ''}", limit=most, also=also, rules=rule)])
+    return dict(sizes=sizes, rows=[x for most, also, rule in ways for x in further(rule, (250, 275) if not most else sizes, pool, f"early at {most:.0f}% at most{', ' + also if also else ''}", limit=most, also=also, rules=rule)])
 
 
 def simple(pool) -> dict:
     """The engine's simple rule in each season: what OTTO-Q's planner is worth beside it, and whether the live twin's 116 cars can start with it. Then the edges of both with the engine's own reserve."""
     rows = []
-    for season, start in {"mild": 250, "july": 275, "january": 125}.items():
+    for season, start in {"mild": 275, "july": 300, "january": 125}.items():
         mine = climb(SIMPLE, start, pool, season)
         mine += [judged(SIMPLE, 116, pool, season)] * (116 not in [x["fleet"] for x in mine])
         rows += [dict(x, season=season, way="simple", reserve="lab") for x in sorted(mine, key=lambda x: x["fleet"])]
         print(f"{season}: {largest([x for x in mine if x['fleet'] != 116])} cars; " + "; ".join(f"{x['fleet']} {said(x)}" for x in mine), flush=True)
-    for way, kw, season, sizes in (("simple", SIMPLE, "mild", (250, 275)), ("simple", SIMPLE, "july", (275, 300)), ("simple", SIMPLE, "january", (125, 150)), ("planner", RULE, "mild", (375, 400)), ("planner", RULE, "july", (375, 400)), ("planner", RULE, "january", (125, 150))):
+    for way, kw, season, sizes in (("simple", SIMPLE, "mild", (275, 300)), ("simple", SIMPLE, "july", (300, 325)), ("simple", SIMPLE, "january", (125, 150)), ("planner", RULE, "mild", (400, 425)), ("planner", RULE, "july", (375, 400)), ("planner", RULE, "january", (125, 150))):
         for n in sizes:
             rows.append(dict(judged(dict(kw, engine_reserve=10.0), n, pool, season), season=season, way=way, reserve="engine"))
             print(f"{season}, the {'planner' if way == 'planner' else 'simple rule'} with the engine's reserve, {n} cars: {said(rows[-1])}", flush=True)
     return dict(rules=SIMPLE, planner=RULE, rows=rows)
 
 
-def unplanned(pool, fleet: int = 375) -> dict:
-    """The size that the rule holds in a mild week, with the planner, with the engine's simple rule and with neither (each car at 15%), each on the same 144 weeks whatever it shows: on which days of the
-    week planning tells. `climb` stops at 48 weeks where a size fails clearly, too few to compare a Friday with a Saturday."""
-    rows, runs = [], [s for some in STEPS[:2] for s in some]
-    for way, kw in (("planner", RULE), ("simple", SIMPLE), ("never early", NEVER)):
+def unplanned(pool, fleets=(400, 375)) -> dict:
+    """The size that the rule holds in a mild week and the one below it, with the planner, with the engine's simple rule and with neither (each car at 15%), each on the same 336 weeks whatever it shows:
+    on which days of the week planning tells. `climb` stops at 48 weeks where a size fails clearly, too few to compare a Friday with a Saturday."""
+    rows, runs = [], [s for some in STEPS for s in some]
+    for fleet, way, kw in [(n, *q) for n in fleets for q in (("planner", RULE), ("simple", SIMPLE), ("never early", NEVER))]:
         rows.append(dict(together(list(pool.map(chain, [(kw, fleet, "mild", s, 84) for s in runs]))), weeks=12 * len(runs), way=way, rules=kw))
         print(f"{fleet} cars, {way}: {said(rows[-1])}", flush=True)
     return dict(rows=rows)
@@ -509,7 +589,7 @@ def surge(pool) -> dict:
                 most[n] = cars
             most.setdefault(n, 0)
         print(f"{n} cars: {most[n]} at once with 95 in 100 of them on a charger within 30 minutes; " + ", ".join(f"{r['cars']}: {r['wait_mean']} min, {r['within_30_pct']:.0f}%" for r in rows if r["fleet"] == n), flush=True)
-    for n, cars in ((300, 20), (375, 10)):
+    for n, cars in ((300, 20), (400, 10)):
         for hour in range(0, 24, 3):
             xs = [x["surge"] for x in many(n, cars, hour) if x["surge"]]
             hours.append(dict(fleet=n, cars=cars, hour=hour, days=len(xs), wait_mean=round(sum(x["wait_mean"] * x["cars"] for x in xs) / sum(x["cars"] for x in xs), 1), within_30_pct=round(100 * sum(x["within_30"] for x in xs) / sum(x["cars"] for x in xs), 1)))
@@ -546,7 +626,8 @@ def main() -> None:
         for name in sys.argv[1:]:
             print(f"\n=== {name}", flush=True)
             to = os.path.join(folder, name + ".json")
-            whole = {"weeks": weeks, "returns": returns, "year": year, "year_measured_heat": lambda p: year(p, (225, 275, 325, 375), cabin=0.65), "surge": surge, "range": together_off, "cases": cases, "simple": simple, "unplanned": unplanned, "limit": limit, "kind": kind, "all_weeks": all_weeks, "edge": edge, "wear": wear, "crowds": crowds}
+            whole = {"weeks": weeks, "returns": returns, "year": year, "year_measured_heat": lambda p: year(p, (250, 300, 350, 375), cabin=0.65), "year_plan_measured_heat": lambda p: year(p, (250, 300, 350, 375), cabin=0.65, **COLD_DAYS),
+                     "year_plan": lambda p: year(p, (250, 300, 200, 275, 350, 375), **COLD_DAYS), "year_from": year_from, "year_halves": year_halves, "year_guests": year_guests, "year_guests_hard": lambda p: year_guests(p, guests=(50, 75), **HARD_GUESTS), "parking": parking, "year_plan_35": lambda p: year(p, (300, 350, 375), posts=35, **COLD_DAYS), "year_plan_40": lambda p: year(p, (300, 350, 375), posts=40, **COLD_DAYS), "year_sure": year_sure, "surge": surge, "range": together_off, "cases": cases, "simple": simple, "unplanned": unplanned, "limit": limit, "kind": kind, "all_weeks": all_weeks, "edge": edge, "wear": wear, "crowds": crowds}
             if name in whole:
                 done = whole[name](pool)
                 json.dump(done, open(to + ".part", "w"), indent=0, default=clean)

@@ -2,7 +2,7 @@
  "rows": [
   {
    "no": 1,
-   "assumption": "Each car drives about 143 miles on a midweek day and about 180 on a Saturday. Over the week that is about 150 miles a day, and 154 with the drives home. A car then uses 0.47 kWh a mile in all, with its computer and its cabin."
+   "assumption": "Each car drives about 143 miles on a midweek day and about 180 on a Saturday. Over the week that is about 150 miles a day, and 153 with the drives home. A car then uses 0.47 kWh a mile in all, with its computer and its cabin."
   },
   {
    "no": 2,
@@ -18,134 +18,138 @@
   },
   {
    "no": 5,
-   "assumption": "A car that only needs a charge comes home near 10% battery. OTTO-Q calls many of these cars early, at 20% or less, before the chargers fill up. With 450 cars that is 6 in 10 over a week, and 8 in 10 on a Friday or Saturday. Today's software does not do this yet."
+   "assumption": "A car that only needs a charge comes home between 15 and 20% battery. At 15% OTTO-Q calls it at once. From 20% down OTTO-Q calls it early if the chargers will be full later. With 400 cars that is 3 in 10 over a week, and 3 in 10 on a Friday or Saturday. The live software has this part since January 2, 2027. It is not switched on."
   },
   {
    "no": 6,
-   "assumption": "A car also comes home when its sensors are dirty, when a rider or the cabin camera reports a mess, or with a fault. That can be at any battery, and the car charges on the same visit."
+   "assumption": "Each car owner can choose another percentage. In these days no owner has."
   },
   {
    "no": 7,
-   "assumption": "The twin calls a car for a sensor clean at 35% dirt. Before a rush for the chargers, a car can come at 25% dirt. With 450 cars that is about 143 visits a day. So each car comes for a clean about once in 3 days. Each visit cleans the sensors."
+   "assumption": "A car also comes home when its sensors are dirty, when a rider or the cabin camera reports a mess, or with a fault. That can be at any battery, and the car charges on the same visit."
   },
   {
    "no": 8,
-   "assumption": "Rain does not dirty the sensors in these days. The twin has a rule for that, but an error in its program stops it. If rain sends cars home, a wet day holds far fewer cars."
+   "assumption": "The twin calls a car for a sensor clean at 35% dirt. Before a rush for the chargers, a car can come at 25% dirt. With 400 cars that is about 124 visits a day. So each car comes for a clean about once in 3 days. Each visit cleans the sensors."
   },
   {
    "no": 9,
-   "assumption": "In cold air a car comes home a little earlier, so that it can stand 90 minutes in traffic. After 48 hours OTTO-Q calls a car in any case."
+   "assumption": "Rain does not dirty the sensors in these days. The twin has a rule for that, but an error in its program stops it. If rain sends cars home, a wet day holds far fewer cars."
   },
   {
    "no": 10,
-   "assumption": "A car is at most 3 miles (5 km) from the depot when OTTO-Q calls it."
+   "assumption": "In hard cold a car with a small battery comes home earlier, so that it can stand 90 minutes in traffic. After 48 hours OTTO-Q calls a car in any case."
   },
   {
    "no": 11,
-   "assumption": "On the way home, 18 of 100 cars meet a delay of 5 to 90 minutes. So OTTO-Q calls cars to arrive up to 15 minutes before their charger is free."
+   "assumption": "A car is at most 3 miles (5 km) from the depot when OTTO-Q calls it."
   },
   {
    "no": 12,
-   "assumption": "OTTO-Q knows how many minutes each drive home takes, except for those delays."
+   "assumption": "On the way home, 18 of 100 cars meet a delay of 5 to 90 minutes. So OTTO-Q calls cars to arrive up to 15 minutes before their charger is free."
   },
   {
    "no": 13,
-   "assumption": "The drive home comes before the 30 minutes. It takes 24 minutes on average, and 8 to 49 for 90 of 100 cars."
+   "assumption": "OTTO-Q knows how many minutes each drive home takes, except for those delays."
   },
   {
    "no": 14,
-   "assumption": "A wait ends when the car has its charger. The robot then needs 2 minutes to connect it."
+   "assumption": "The drive home comes before the 30 minutes. It takes 22 minutes on average, and 7 to 48 for 90 of 100 cars."
   },
   {
    "no": 15,
-   "assumption": "Time in a wash bay or a service bay before a charge is not a wait for a charger."
+   "assumption": "A wait ends when the car has its charger. The robot then needs 2 minutes to connect it."
   },
   {
    "no": 16,
-   "assumption": "Each car charges to 100%."
+   "assumption": "Time in a wash bay or a service bay before a charge is not a wait for a charger."
   },
   {
    "no": 17,
-   "assumption": "Each battery holds as much as a new one. In the fast model a mild week holds 425 cars with 4% less, and 400 with 10% less."
+   "assumption": "Each car charges to 100%."
   },
   {
    "no": 18,
-   "assumption": "Air at 104 °F (40 °C) makes a charge 5% longer. Tests of eight cars show 4%."
+   "assumption": "Each battery holds as much as a new one. In the fast model a mild week holds 375 cars with 4% less, and 375 with 10% less."
   },
   {
    "no": 19,
-   "assumption": "The computer and the sensors of a car use 1 kW. A parked car in the city uses 0.5 kW. A car in the depot is switched off."
+   "assumption": "Air at 104 °F (40 °C) makes a charge 5% longer. Tests of eight cars show 4%."
   },
   {
    "no": 20,
-   "assumption": "To heat or cool a car takes 0.5 kW. Each degree Celsius below 63 °F (17 °C) or above 81 °F (27 °C) takes 0.15 kW more."
+   "assumption": "The computer and the sensors of a car use 1 kW. A parked car in the city uses 0.5 kW. A car in the depot is switched off."
   },
   {
    "no": 21,
-   "assumption": "A robot connects the charger and cleans the cabin at the charger. The robots do not break down."
+   "assumption": "To heat or cool a car takes 0.5 kW. Each degree Celsius below 63 °F (17 °C) or above 81 °F (27 °C) takes 0.15 kW more."
   },
   {
    "no": 22,
-   "assumption": "A car is washed about every third day, on a visit that it makes anyway. A wash takes 6.5 minutes. If a wash comes due while the car is out, the car gets it on its next visit. That time does not count as a wait. Counted from the minute it falls due, 51 of 100 washes start within 30 minutes."
+   "assumption": "A robot connects the charger and cleans the cabin at the charger. The robots do not break down."
   },
   {
    "no": 23,
-   "assumption": "A charger gives up to 350 kW. The site has power for every charger at full speed, and the chargers lose no energy."
+   "assumption": "A car is washed about every third day, on a visit that it makes anyway. A wash takes 6.5 minutes. If a wash comes due while the car is out, the car gets it on its next visit. That time does not count as a wait. Counted from the minute it falls due, 51 of 100 washes start within 30 minutes."
   },
   {
    "no": 24,
-   "assumption": "Each charger breaks down about once in 2 days. So 1 or 2 of the 30 are out at a time. Half of the repairs take less than 1 hour, and 1 in 20 takes more than 7 hours."
+   "assumption": "A charger gives up to 350 kW. The site has power for every charger at full speed, and the chargers lose no energy."
   },
   {
    "no": 25,
-   "assumption": "At night riders need few cars, and most cars park away from the depot. The depot has places for 131 cars."
+   "assumption": "Each charger breaks down about once in 2 days. So 1 or 2 of the 30 are out at a time. Half of the repairs take less than 1 hour, and 1 in 20 takes more than 7 hours."
   },
   {
    "no": 26,
-   "assumption": "In the fast model each day has its own weather. The full twin's days that count for a size are dry, with the average air of their season."
+   "assumption": "At night riders need few cars, and most cars park away from the depot. The depot has places for 131 cars."
   },
   {
    "no": 27,
-   "assumption": "Each car has maintenance and a calibration about each 90 days. OTTO-Q does them up to 9 days early, when a service bay is empty. Today's software does not do this yet."
+   "assumption": "In the fast model each day has its own weather. The full twin's days that count for a size are dry, with the average air of their season."
   },
   {
    "no": 28,
-   "assumption": "About 1 car in 100 breaks down each day, and about 1 in 700 has a collision. Each goes to a service bay before it works again. A car that has to be towed after a collision works no more in the full twin. The first rate is an assumption."
+   "assumption": "Each car has maintenance and a calibration about each 90 days. OTTO-Q does them up to 9 days early, when a service bay is empty. The live software has this part since January 2, 2027. It is not switched on."
   },
   {
    "no": 29,
-   "assumption": "Each fault calls its car home at once, and no car leaves the depot with one. On the full twin's days each car had a fault about once in 3 weeks, with the breakdowns. Nobody publishes a real rate."
+   "assumption": "About 1 car in 100 breaks down each day, and about 1 in 700 has a collision. Each goes to a service bay before it works again. A car that has to be towed after a collision works no more in the full twin. The first rate is an assumption."
   },
   {
    "no": 30,
-   "assumption": "About half of the faults end at the charger: the robot cleans a lens, the system starts again, or a technician looks at the car. The others need a service bay."
+   "assumption": "Each fault calls its car home at once, and no car leaves the depot with one. On the full twin's days each car had a fault about once in 3 weeks, with the breakdowns. Nobody publishes a real rate."
   },
   {
    "no": 31,
-   "assumption": "A message is not a fault, for example a software update that waits. It calls no car home. Its work is done on the next visit."
+   "assumption": "About half of the faults end at the charger: the robot cleans a lens, the system starts again, or a technician looks at the car. The others need a service bay."
   },
   {
    "no": 32,
-   "assumption": "Riders report 3 of 100 cars a day as dirty, and the cabin camera finds as many more. Each of these cars comes home at once. Both rates are assumptions."
+   "assumption": "A message is not a fault, for example a software update that waits. It calls no car home. Its work is done on the next visit."
   },
   {
    "no": 33,
-   "assumption": "A repair takes 30 to 119 minutes, and 8 of 100 are done twice. A calibration takes 60 minutes and maintenance 40. 1 car in 5 also gets new brakes then, for 90 minutes more. A service bay needs 3 minutes to change cars."
+   "assumption": "Riders report 3 of 100 cars a day as dirty, and the cabin camera finds as many more. Each of these cars comes home at once. Both rates are assumptions."
   },
   {
    "no": 34,
-   "assumption": "Technicians and parts are there day and night."
+   "assumption": "A repair takes 30 to 119 minutes, and 8 of 100 are done twice. A calibration takes 60 minutes and maintenance 40. 1 car in 5 also gets new brakes then, for 90 minutes more. A service bay needs 3 minutes to change cars."
   },
   {
    "no": 35,
-   "assumption": "The time for a car to send its driving data is not in these days."
+   "assumption": "Technicians and parts are there day and night."
   },
   {
    "no": 36,
-   "assumption": "A car that leaves can take a rider at once. The minutes of the drive back to the riders do not count. With 11 to 12 minutes for it after each visit, and no delays, the most is 425 cars."
+   "assumption": "The time for a car to send its driving data is not in these days."
   },
   {
    "no": 37,
+   "assumption": "A car that leaves can take a rider at once. The minutes of the drive back to the riders do not count. With 11 to 12 minutes for it after each visit, and no delays, the most is 425 cars."
+  },
+  {
+   "no": 38,
    "assumption": "Cars never block one another inside the depot, and there is no line at the gate itself."
   }
  ],
@@ -156,7 +160,7 @@
   },
   {
    "label": "Lab table read at",
-   "value": "2026-12-31T12:12:08+00:00"
+   "value": "2027-01-02T06:52:55+00:00"
   }
  ]
 }

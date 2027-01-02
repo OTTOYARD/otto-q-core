@@ -2,16 +2,16 @@
  "rows": [
   {
    "condition": "rain sends cars home for a sensor clean, by the twin's own rule",
-   "cars": 125,
-   "fewer than": 150
+   "cars": 150,
+   "fewer than": 175
   },
   {
    "condition": "rain does it by a tenth of that rule",
-   "cars": 350,
-   "fewer than": 375
+   "cars": 300,
+   "fewer than": 325
   },
   {
-   "condition": "dirty sensors wait until the chargers have room, as in the software today",
+   "condition": "dirty sensors wait until the chargers have room, as in the software until January 1, 2027",
    "cars": 275,
    "fewer than": 300
   },
@@ -43,7 +43,7 @@
   },
   {
    "label": "Lab table read at",
-   "value": "2026-12-31T12:12:08+00:00"
+   "value": "2027-01-02T06:52:55+00:00"
   }
  ]
 }

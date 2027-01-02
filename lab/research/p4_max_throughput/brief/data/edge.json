@@ -1,49 +1,43 @@
 {
  "rows": [
   {
+   "cars": 375,
+   "day": "Saturday",
+   "weeks": 672,
+   "weeks drawn in two later checks": 336,
+   "times it met the standard": 672,
+   "of 100": 100.0,
+   "one in": null
+  },
+  {
+   "cars": 400,
+   "day": "Saturday",
+   "weeks": 672,
+   "weeks drawn in two later checks": 336,
+   "times it met the standard": 662,
+   "of 100": 98.5,
+   "one in": 67,
+   "days it missed": 10,
+   "of them for late charges": 10,
+   "within 30 minutes on a day it missed, least": 83.5,
+   "within 30 minutes on a day it missed, most": 92.7,
+   "longest wait on a day it missed, least": 47,
+   "longest wait on a day it missed, most": 81
+  },
+  {
    "cars": 425,
    "day": "Saturday",
    "weeks": 672,
    "weeks drawn in two later checks": 336,
-   "times it met the standard": 664,
-   "of 100": 98.8,
-   "one in": 84,
-   "days it missed": 8,
-   "of them for late charges": 7,
-   "within 30 minutes on a day it missed, least": 84.2,
-   "within 30 minutes on a day it missed, most": 99.7,
-   "longest wait on a day it missed, least": 74,
-   "longest wait on a day it missed, most": 238
-  },
-  {
-   "cars": 450,
-   "day": "Saturday",
-   "weeks": 672,
-   "weeks drawn in two later checks": 336,
-   "times it met the standard": 642,
-   "of 100": 95.5,
+   "times it met the standard": 641,
+   "of 100": 95.4,
    "one in": 22,
-   "days it missed": 30,
-   "of them for late charges": 27,
-   "within 30 minutes on a day it missed, least": 80.1,
-   "within 30 minutes on a day it missed, most": 99.8,
-   "longest wait on a day it missed, least": 39,
-   "longest wait on a day it missed, most": 188
-  },
-  {
-   "cars": 475,
-   "day": "Saturday",
-   "weeks": 672,
-   "weeks drawn in two later checks": 336,
-   "times it met the standard": 573,
-   "of 100": 85.3,
-   "one in": 7,
-   "days it missed": 99,
-   "of them for late charges": 96,
-   "within 30 minutes on a day it missed, least": 69.8,
-   "within 30 minutes on a day it missed, most": 96.8,
-   "longest wait on a day it missed, least": 82,
-   "longest wait on a day it missed, most": 198
+   "days it missed": 31,
+   "of them for late charges": 31,
+   "within 30 minutes on a day it missed, least": 76.4,
+   "within 30 minutes on a day it missed, most": 94.8,
+   "longest wait on a day it missed, least": 43,
+   "longest wait on a day it missed, most": 143
   }
  ],
  "meta": [
@@ -53,7 +47,7 @@
   },
   {
    "label": "Lab table read at",
-   "value": "2026-12-31T12:12:08+00:00"
+   "value": "2027-01-02T06:52:55+00:00"
   }
  ]
 }

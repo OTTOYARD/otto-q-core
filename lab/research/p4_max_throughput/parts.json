@@ -1,155 +1,155 @@
 {
  "together": {
-  "charges": 3767,
-  "charge_ratio": 1.005,
-  "changes": 1140,
-  "change_min": 5.24,
-  "homes": 4275,
-  "home_min": 24.1,
+  "charges": 3270,
+  "charge_ratio": 1.003,
+  "changes": 640,
+  "change_min": 5.25,
+  "homes": 3711,
+  "home_min": 21.9,
   "days": 9.0,
-  "broken": 1.03,
+  "broken": 1.22,
   "change_fast_min": 5.7
  },
  "runs": [
   {
-   "db": "ottoq_cap_normal_day_450_161803_f11wed",
-   "run": "076de5b0-3380-49f8-84f6-007efd42617a",
-   "days": 1.0,
+   "db": "ottoq_cap_normal_day_400_171717_f12wk",
+   "run": "d5c75533-a4b4-4096-b434-bb1bae71260a",
+   "days": 3.0,
    "air_c": 19.8,
-   "charges": 378,
-   "charge_twin_min": 62.8,
-   "charge_fast_min": 62.5,
-   "charge_ratio": 1.005,
-   "changes": 53,
-   "change_min": 6.08,
-   "homes": 429,
-   "home_min": 23.3,
+   "charges": 1239,
+   "charge_twin_min": 62.5,
+   "charge_fast_min": 62.0,
+   "charge_ratio": 1.009,
+   "changes": 311,
+   "change_min": 5.52,
+   "homes": 1417,
+   "home_min": 21.7,
    "home_5_50_95": [
     7,
-    21,
-    48
+    19,
+    47
    ],
-   "broken": 0.94,
-   "full_hours": [
-    {
-     "day": "Wednesday",
-     "hours": 4.0
-    }
-   ]
-  },
-  {
-   "db": "ottoq_cap_normal_day_450_171717_f11wk",
-   "run": "03fa9600-7a71-4d39-9a2f-f0b33f3f9c85",
-   "days": 3.0,
-   "air_c": 19.8,
-   "charges": 1342,
-   "charge_twin_min": 62.9,
-   "charge_fast_min": 62.4,
-   "charge_ratio": 1.009,
-   "changes": 425,
-   "change_min": 5.43,
-   "homes": 1564,
-   "home_min": 24.1,
-   "home_5_50_95": [
-    8,
-    22,
-    49
-   ],
-   "broken": 1.54,
+   "broken": 1.5,
    "full_hours": [
     {
      "day": "Friday",
-     "hours": 8.8
+     "hours": 9.1
     },
     {
      "day": "Saturday",
-     "hours": 14.2
+     "hours": 9.8
     },
     {
      "day": "Sunday",
-     "hours": 3.5
+     "hours": 1.9
     }
    ]
   },
   {
-   "db": "ottoq_cap_normal_day_450_271828_f11wk",
-   "run": "c4933f1b-85d0-41e1-bacc-a395a55e0349",
+   "db": "ottoq_cap_normal_day_400_271828_f12wk",
+   "run": "2eb37e8d-0b02-4b9d-9c75-51b9408cd04f",
    "days": 3.0,
    "air_c": 19.8,
-   "charges": 1402,
-   "charge_twin_min": 62.7,
-   "charge_fast_min": 62.3,
-   "charge_ratio": 1.006,
-   "changes": 522,
-   "change_min": 4.88,
-   "homes": 1564,
-   "home_min": 24.1,
+   "charges": 1243,
+   "charge_twin_min": 63.0,
+   "charge_fast_min": 62.6,
+   "charge_ratio": 1.008,
+   "changes": 169,
+   "change_min": 5.01,
+   "homes": 1413,
+   "home_min": 22.0,
    "home_5_50_95": [
-    9,
-    23,
-    46
+    7,
+    18,
+    51
    ],
-   "broken": 0.87,
+   "broken": 1.03,
    "full_hours": [
     {
      "day": "Friday",
-     "hours": 14.9
+     "hours": 6.3
     },
     {
      "day": "Saturday",
-     "hours": 14.3
+     "hours": 7.2
     },
     {
      "day": "Sunday",
-     "hours": 4.8
+     "hours": 1.5
     }
    ]
   },
   {
-   "db": "ottoq_cap_normal_day_400_314159_f11jul",
-   "run": "231f2e0e-ce1a-404c-950c-f2d206bfac81",
+   "db": "ottoq_cap_normal_day_375_314159_f12jul",
+   "run": "d58351dd-71ed-4159-82ad-88b3899db63e",
    "days": 1.0,
    "air_c": 27.1,
-   "charges": 469,
-   "charge_twin_min": 62.9,
-   "charge_fast_min": 63.0,
-   "charge_ratio": 0.998,
-   "changes": 138,
-   "change_min": 5.54,
-   "homes": 525,
-   "home_min": 24.6,
+   "charges": 429,
+   "charge_twin_min": 61.6,
+   "charge_fast_min": 61.6,
+   "charge_ratio": 1.0,
+   "changes": 160,
+   "change_min": 4.99,
+   "homes": 495,
+   "home_min": 21.8,
    "home_5_50_95": [
-    10,
-    22,
-    54
+    7,
+    19,
+    43
    ],
-   "broken": 0.91,
+   "broken": 2.35,
    "full_hours": [
     {
      "day": "Saturday",
-     "hours": 10.9
+     "hours": 11.1
     }
    ]
   },
   {
-   "db": "ottoq_cap_normal_day_125_577215_f11jan",
-   "run": "6bdcfd87-3e57-49c7-830f-70bb484a83db",
+   "db": "ottoq_cap_normal_day_116_577215_f12jan",
+   "run": "710d1b74-b2a8-47d4-8f62-07b30ffa716a",
    "days": 1.0,
    "air_c": 4.2,
-   "charges": 176,
+   "charges": 169,
+   "charge_twin_min": 65.2,
+   "charge_fast_min": 66.9,
+   "charge_ratio": 0.975,
+   "changes": 0,
+   "change_min": null,
+   "homes": 183,
+   "home_min": 22.5,
+   "home_5_50_95": [
+    7,
+    20,
+    47
+   ],
+   "broken": 0.53,
+   "full_hours": [
+    {
+     "day": "Saturday",
+     "hours": 0.0
+    }
+   ]
+  },
+  {
+   "db": "ottoq_cap_normal_day_125_577215_f12jan",
+   "run": "10e335f4-14e8-4f11-a087-f0e8c717e3ff",
+   "days": 1.0,
+   "air_c": 4.2,
+   "charges": 190,
    "charge_twin_min": 64.5,
    "charge_fast_min": 66.0,
    "charge_ratio": 0.977,
-   "changes": 2,
-   "change_min": 17.5,
-   "homes": 193,
-   "home_min": 24.5,
+   "changes": 0,
+   "change_min": null,
+   "homes": 203,
+   "home_min": 21.4,
    "home_5_50_95": [
-    9,
-    22,
-    54
+    7,
+    18,
+    47
    ],
-   "broken": 0.2,
+   "broken": 0.51,
    "full_hours": [
     {
      "day": "Saturday",

@@ -1,0 +1,183 @@
+{
+ "rows": [
+  {
+   "a car comes home for a charge": "Near 10%, or early at 20% at most",
+   "at the latest": 10,
+   "from": 20,
+   "works on": "no",
+   "rule of this page": "no",
+   "cars, mild week": 450,
+   "cars, July week": 400,
+   "cars, January week": 125,
+   "visits a car a day": 1.04,
+   "hours of work a car": 14.4,
+   "average wait": 1.3
+  },
+  {
+   "a car comes home for a charge": "Between 15 and 20%",
+   "at the latest": 15,
+   "from": 20,
+   "works on": "no",
+   "rule of this page": "yes",
+   "cars, mild week": 400,
+   "cars, July week": 375,
+   "cars, January week": 125,
+   "visits a car a day": 1.07,
+   "hours of work a car": 14.4,
+   "average wait": 0.6
+  },
+  {
+   "a car comes home for a charge": "Between 20 and 25%",
+   "at the latest": 20,
+   "from": 25,
+   "works on": "no",
+   "rule of this page": "no",
+   "cars, mild week": 375,
+   "cars, July week": 375,
+   "cars, January week": 125,
+   "visits a car a day": 1.09,
+   "hours of work a car": 14.3,
+   "average wait": 0.3
+  },
+  {
+   "a car comes home for a charge": "Between 25 and 30%",
+   "at the latest": 25,
+   "from": 30,
+   "works on": "no",
+   "rule of this page": "no",
+   "cars, mild week": 375,
+   "cars, July week": 375,
+   "cars, January week": 125,
+   "visits a car a day": 1.15,
+   "hours of work a car": 14.3,
+   "average wait": 0.5
+  },
+  {
+   "a car comes home for a charge": "Between 30 and 35%",
+   "at the latest": 30,
+   "from": 35,
+   "works on": "no",
+   "rule of this page": "no",
+   "cars, mild week": 375,
+   "cars, July week": 350,
+   "cars, January week": 125,
+   "visits a car a day": 1.21,
+   "hours of work a car": 14.3,
+   "average wait": 0.7
+  },
+  {
+   "a car comes home for a charge": "Between 35 and 40%",
+   "at the latest": 35,
+   "from": 40,
+   "works on": "no",
+   "rule of this page": "no",
+   "cars, mild week": 350,
+   "cars, July week": 350,
+   "cars, January week": 125,
+   "visits a car a day": 1.27,
+   "hours of work a car": 14.3,
+   "average wait": 0.5
+  },
+  {
+   "a car comes home for a charge": "Between 40 and 45%",
+   "at the latest": 40,
+   "from": 45,
+   "works on": "no",
+   "rule of this page": "no",
+   "cars, mild week": 350,
+   "cars, July week": 275,
+   "cars, January week": 125,
+   "visits a car a day": 1.35,
+   "hours of work a car": 14.3,
+   "average wait": 0.8
+  },
+  {
+   "a car comes home for a charge": "Between 15 and 25%",
+   "at the latest": 15,
+   "from": 25,
+   "works on": "no",
+   "rule of this page": "no",
+   "cars, mild week": 425,
+   "cars, July week": 375,
+   "cars, January week": 125,
+   "visits a car a day": 1.09,
+   "hours of work a car": 14.4,
+   "average wait": 1.3
+  },
+  {
+   "a car comes home for a charge": "Between 15 and 30%",
+   "at the latest": 15,
+   "from": 30,
+   "works on": "no",
+   "rule of this page": "no",
+   "cars, mild week": 425,
+   "cars, July week": 400,
+   "cars, January week": 125,
+   "visits a car a day": 1.11,
+   "hours of work a car": 14.3,
+   "average wait": 1.7
+  },
+  {
+   "a car comes home for a charge": "Between 15 and 20%, but at the lower one a car works on until its charger is about to open",
+   "at the latest": 15,
+   "from": 20,
+   "works on": "yes",
+   "rule of this page": "no",
+   "cars, mild week": 450,
+   "cars, July week": 400,
+   "cars, January week": 125,
+   "visits a car a day": 1.07,
+   "hours of work a car": 14.4,
+   "average wait": 1.6
+  },
+  {
+   "a car comes home for a charge": "At exactly 15%, never earlier",
+   "at the latest": 15,
+   "from": 15,
+   "works on": "no",
+   "rule of this page": "no",
+   "cars, mild week": 375,
+   "cars, July week": 375,
+   "cars, January week": 125,
+   "visits a car a day": 1.04,
+   "hours of work a car": 14.3,
+   "average wait": 0.5
+  },
+  {
+   "a car comes home for a charge": "At exactly 20%, never earlier",
+   "at the latest": 20,
+   "from": 20,
+   "works on": "no",
+   "rule of this page": "no",
+   "cars, mild week": 275,
+   "cars, July week": 350,
+   "cars, January week": 125,
+   "visits a car a day": 1.08,
+   "hours of work a car": 14.3,
+   "average wait": 0.1
+  },
+  {
+   "a car comes home for a charge": "At exactly 30%, never earlier",
+   "at the latest": 30,
+   "from": 30,
+   "works on": "no",
+   "rule of this page": "no",
+   "cars, mild week": 275,
+   "cars, July week": 275,
+   "cars, January week": 125,
+   "visits a car a day": 1.19,
+   "hours of work a car": 14.3,
+   "average wait": 0.2
+  }
+ ],
+ "meta": [
+  {
+   "label": "What it is",
+   "value": "What another return percentage costs: the largest fleet that met the standard, each day of the week at least 95 times in 100, if every car came home for a charge in this window of battery. OTTO-Q picks the minute from the upper end down, and calls the car at once at the lower end. An owner who names one number gets exactly that number, and OTTO-Q then cannot bring the car home before a rush. The owner of a car decides. The fast model, 48 weeks or more for each size around the limit. The visits, the hours of work and the wait are those of a mild week."
+  },
+  {
+   "label": "Lab table read at",
+   "value": "2027-01-02T06:52:55+00:00"
+  }
+ ]
+}

@@ -2,73 +2,73 @@
  "rows": [
   {
    "month": "January",
-   "cars": 450,
-   "days of 100": 24.6
+   "cars": 400,
+   "days of 100": 36.6
   },
   {
    "month": "February",
-   "cars": 450,
-   "days of 100": 30.4
+   "cars": 400,
+   "days of 100": 45.0
   },
   {
    "month": "March",
-   "cars": 450,
-   "days of 100": 54.5
+   "cars": 400,
+   "days of 100": 68.5
   },
   {
    "month": "April",
-   "cars": 450,
-   "days of 100": 87.2
+   "cars": 400,
+   "days of 100": 93.0
   },
   {
    "month": "May",
-   "cars": 450,
-   "days of 100": 97.8
+   "cars": 400,
+   "days of 100": 99.3
   },
   {
    "month": "June",
-   "cars": 450,
-   "days of 100": 97.4
+   "cars": 400,
+   "days of 100": 99.6
   },
   {
    "month": "July",
-   "cars": 450,
-   "days of 100": 93.5
+   "cars": 400,
+   "days of 100": 98.4
   },
   {
    "month": "August",
-   "cars": 450,
-   "days of 100": 95.3
+   "cars": 400,
+   "days of 100": 98.2
   },
   {
    "month": "September",
-   "cars": 450,
-   "days of 100": 98.9
+   "cars": 400,
+   "days of 100": 99.6
   },
   {
    "month": "October",
-   "cars": 450,
-   "days of 100": 91.6
+   "cars": 400,
+   "days of 100": 96.1
   },
   {
    "month": "November",
-   "cars": 450,
-   "days of 100": 53.7
+   "cars": 400,
+   "days of 100": 69.1
   },
   {
    "month": "December",
-   "cars": 450,
-   "days of 100": 29.6
+   "cars": 400,
+   "days of 100": 44.3
   }
  ],
  "meta": [
   {
    "label": "What it is",
-   "value": "The same years by month, for a fleet of 450 cars: the percent of the month's days that met the standard."
+   "value": "The same years by month, for a fleet of 400 cars: the percent of the month's days that met the standard."
   },
   {
    "label": "Lab table read at",
-   "value": "2026-12-31T12:12:08+00:00"
+   "value": "2027-01-02T06:52:55+00:00"
   }
  ]
 }

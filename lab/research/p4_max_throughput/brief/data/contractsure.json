@@ -1,0 +1,28 @@
+{
+ "rows": [
+  {
+   "cars": 250,
+   "middle case": 5.5,
+   "one case in ten over": 19.5,
+   "most": 37.0,
+   "cases": 32
+  },
+  {
+   "cars": 300,
+   "middle case": 28.75,
+   "one case in ten over": 83.5,
+   "most": 190.0,
+   "cases": 32
+  }
+ ],
+ "meta": [
+  {
+   "label": "What it is",
+   "value": "Days a year that miss the standard, with the plan for cold days, when every uncertain input is off at the same time."
+  },
+  {
+   "label": "Lab table read at",
+   "value": "2027-01-02T06:52:55+00:00"
+  }
+ ]
+}

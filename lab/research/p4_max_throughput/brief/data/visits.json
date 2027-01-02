@@ -1,56 +1,56 @@
 {
  "rows": [
   {
-   "why": "Its battery is near 10%",
-   "of 100 visits": 26.3,
-   "battery at the call": 11.3,
-   "visits a day": 123.0
+   "why": "Its battery is at 15%",
+   "of 100 visits": 46.9,
+   "battery at the call": 15.0,
+   "visits a day": 200.1
   },
   {
    "why": "A little early, before the chargers fill up",
-   "of 100 visits": 35.6,
-   "battery at the call": 17.2,
-   "visits a day": 166.7
+   "of 100 visits": 16.7,
+   "battery at the call": 19.5,
+   "visits a day": 71.4
   },
   {
    "why": "Its sensors are due for a clean",
-   "of 100 visits": 18.0,
-   "battery at the call": 45.5,
-   "visits a day": 84.2
+   "of 100 visits": 19.2,
+   "battery at the call": 45.7,
+   "visits a day": 82.0
   },
   {
    "why": "A little early for that clean, before the chargers fill up",
-   "of 100 visits": 12.5,
-   "battery at the call": 45.0,
-   "visits a day": 58.4
+   "of 100 visits": 9.7,
+   "battery at the call": 50.4,
+   "visits a day": 41.6
   },
   {
    "why": "A rider or the cabin camera reports a mess",
-   "of 100 visits": 4.4,
-   "battery at the call": 60.6,
-   "visits a day": 20.4
+   "of 100 visits": 4.3,
+   "battery at the call": 61.8,
+   "visits a day": 18.3
   },
   {
    "why": "It has a fault that ends at the charger",
    "of 100 visits": 1.6,
-   "battery at the call": 60.9,
-   "visits a day": 7.6
+   "battery at the call": 61.8,
+   "visits a day": 6.9
   },
   {
    "why": "It has a fault for a service bay",
    "of 100 visits": 1.6,
-   "battery at the call": 60.6,
-   "visits a day": 7.5
+   "battery at the call": 61.6,
+   "visits a day": 6.7
   }
  ],
  "meta": [
   {
    "label": "What it is",
-   "value": "Why a car comes home, of 100 visits on an average day of a mild week with 450 cars, and its battery when it is called. A car that comes for another reason charges on the same visit. The fast model."
+   "value": "Why a car comes home, of 100 visits on an average day of a mild week with 400 cars, and its battery when it is called. A car that comes for another reason charges on the same visit. The fast model."
   },
   {
    "label": "Lab table read at",
-   "value": "2026-12-31T12:12:08+00:00"
+   "value": "2027-01-02T06:52:55+00:00"
   }
  ]
 }

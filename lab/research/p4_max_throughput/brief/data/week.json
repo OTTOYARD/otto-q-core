@@ -1,75 +1,63 @@
 {
  "rows": [
   {
-   "cars": 400,
-   "Monday": 48,
-   "Tuesday": 48,
-   "Wednesday": 48,
-   "Thursday": 48,
-   "Friday": 48,
-   "Saturday": 48,
-   "Sunday": 48,
-   "of": 48,
+   "cars": 350,
+   "Monday": 144,
+   "Tuesday": 144,
+   "Wednesday": 144,
+   "Thursday": 144,
+   "Friday": 144,
+   "Saturday": 144,
+   "Sunday": 144,
+   "of": 144,
    "meets the standard": "yes"
   },
   {
-   "cars": 425,
+   "cars": 375,
    "Monday": 672,
    "Tuesday": 672,
    "Wednesday": 672,
    "Thursday": 672,
-   "Friday": 670,
-   "Saturday": 664,
+   "Friday": 672,
+   "Saturday": 672,
    "Sunday": 672,
    "of": 672,
    "meets the standard": "yes"
   },
   {
-   "cars": 450,
+   "cars": 400,
    "Monday": 672,
    "Tuesday": 672,
    "Wednesday": 672,
    "Thursday": 672,
-   "Friday": 664,
-   "Saturday": 642,
-   "Sunday": 671,
+   "Friday": 672,
+   "Saturday": 662,
+   "Sunday": 672,
    "of": 672,
    "meets the standard": "yes"
   },
   {
-   "cars": 475,
+   "cars": 425,
    "Monday": 672,
-   "Tuesday": 672,
-   "Wednesday": 671,
-   "Thursday": 670,
-   "Friday": 632,
-   "Saturday": 573,
-   "Sunday": 660,
+   "Tuesday": 671,
+   "Wednesday": 672,
+   "Thursday": 671,
+   "Friday": 671,
+   "Saturday": 641,
+   "Sunday": 671,
    "of": 672,
    "meets the standard": "no"
   },
   {
-   "cars": 500,
-   "Monday": 48,
-   "Tuesday": 47,
-   "Wednesday": 47,
-   "Thursday": 48,
-   "Friday": 29,
-   "Saturday": 18,
-   "Sunday": 38,
-   "of": 48,
-   "meets the standard": "no"
-  },
-  {
-   "cars": 525,
-   "Monday": 48,
-   "Tuesday": 47,
-   "Wednesday": 46,
-   "Thursday": 35,
-   "Friday": 2,
-   "Saturday": 0,
-   "Sunday": 6,
-   "of": 48,
+   "cars": 450,
+   "Monday": 144,
+   "Tuesday": 143,
+   "Wednesday": 142,
+   "Thursday": 143,
+   "Friday": 141,
+   "Saturday": 125,
+   "Sunday": 143,
+   "of": 144,
    "meets the standard": "no"
   }
  ],
@@ -80,7 +68,7 @@
   },
   {
    "label": "Lab table read at",
-   "value": "2026-12-31T12:12:08+00:00"
+   "value": "2027-01-02T06:52:55+00:00"
   }
  ]
 }

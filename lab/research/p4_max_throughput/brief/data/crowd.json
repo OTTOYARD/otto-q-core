@@ -2,37 +2,49 @@
  "rows": [
   {
    "cars": 20,
-   "average": 9.6,
-   "longest": 27.0,
+   "fleet": 375,
+   "average": 11.0,
+   "longest": 29.0,
    "within 30 minutes": 100.0,
-   "minutes until no car waits over 30": 0,
-   "run": "76d9d458"
+   "minutes until no car waits over 30": 68,
+   "run": "a124b13d"
+  },
+  {
+   "cars": 30,
+   "fleet": 375,
+   "average": 25.0,
+   "longest": 56.0,
+   "within 30 minutes": 63.3,
+   "minutes until no car waits over 30": 101,
+   "run": "a124b13d"
   },
   {
    "cars": 40,
-   "average": 29.8,
-   "longest": 66.0,
-   "within 30 minutes": 47.5,
-   "minutes until no car waits over 30": 142,
-   "run": "76d9d458"
+   "fleet": 375,
+   "average": 34.8,
+   "longest": 76.0,
+   "within 30 minutes": 45.0,
+   "minutes until no car waits over 30": 124,
+   "run": "a124b13d"
   },
   {
    "cars": 60,
-   "average": 53.6,
-   "longest": 108.0,
-   "within 30 minutes": 28.3,
-   "minutes until no car waits over 30": 192,
-   "run": "76d9d458"
+   "fleet": 375,
+   "average": 55.7,
+   "longest": 123.0,
+   "within 30 minutes": 35.0,
+   "minutes until no car waits over 30": 182,
+   "run": "a124b13d"
   }
  ],
  "meta": [
   {
    "label": "What it is",
-   "value": "Many cars at once in the full twin, with the fleet of this page: at 5 PM on a Wednesday the emptiest cars on the road are all called home in one minute."
+   "value": "Many cars at once in the full twin, with the largest fleet that it played this with (`fleet`): at 5 PM on a Wednesday the emptiest cars on the road are all called home in one minute."
   },
   {
    "label": "Lab table read at",
-   "value": "2026-12-31T12:12:08+00:00"
+   "value": "2027-01-02T06:52:55+00:00"
   }
  ]
 }

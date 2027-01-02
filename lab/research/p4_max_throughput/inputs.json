@@ -1,28 +1,28 @@
 {
- "read_at": "2026-12-31T12:12:09+00:00",
- "base": 450,
+ "read_at": "2027-01-02T06:52:55+00:00",
+ "base": 400,
  "rows": [
   {
    "input": "Miles a car drives in a day",
-   "value": "143 on a midweek day, about 180 on a Friday or a Saturday, 150 a day over the week. With the drives home it is 154 a day",
+   "value": "143 on a midweek day, about 180 on a Friday or a Saturday, 150 a day over the week. With the drives home it is 153 a day",
    "from": "More than 7 million miles a week on more than 7,000 Waymo cars, [December 2026](https://evxl.co/2026/12/23/waymo-2026-15-cities-7000-vehicles-925000-weekly-rides/)",
    "sure": "Published, but the division is ours. Cars in California drive about 208",
    "if": [
     {
      "is": "100 on a midweek day",
-     "fleet": 600
+     "fleet": 525
     },
     {
      "is": "125 on a midweek day",
-     "fleet": 500
+     "fleet": 475
     },
     {
      "is": "157 on a midweek day",
-     "fleet": 400
+     "fleet": 375
     },
     {
      "is": "172 on a midweek day",
-     "fleet": 375
+     "fleet": 350
     },
     {
      "is": "208 on a midweek day",
@@ -32,45 +32,45 @@
   },
   {
    "input": "The mix of cars",
-   "value": "copies of the live twin's 116 cars. With 450 cars: 41% Waymo (about half Ojai, half I-PACE), 27% Tesla (most of them Model Y), 27% Zoox, 5% Lucid Gravity",
+   "value": "copies of the live twin's 116 cars. With 400 cars: 38% Waymo (about half Ojai, half I-PACE), 30% Tesla (most of them Model Y), 26% Zoox, 6% Lucid Gravity",
    "from": "the twin",
    "sure": "No operator has this mix",
    "if": [
     {
      "is": "half Ojai, half I-PACE",
-     "fleet": 375
+     "fleet": 225
     },
     {
      "is": "all I-PACE",
-     "fleet": 200
+     "fleet": 175
     },
     {
-     "is": "all I-PACE, and called before a rush at 30% battery at most, not 20%",
-     "fleet": 300
+     "is": "all I-PACE, and called from 30% battery down before a rush, not from 20%",
+     "fleet": 275
     },
     {
      "is": "all I-PACE, charged to 90% at most",
-     "fleet": 325
+     "fleet": 275
     },
     {
      "is": "half Ojai, half I-PACE, the I-PACEs to 90%",
-     "fleet": 375
+     "fleet": 300
     },
     {
      "is": "all Ojai",
-     "fleet": 600
-    },
-    {
-     "is": "all Model Y",
-     "fleet": 350
-    },
-    {
-     "is": "all Zoox",
      "fleet": 525
     },
     {
-     "is": "all Cybercab, with the 48 kWh battery and about 0.24 kWh a mile in all",
+     "is": "all Model Y",
+     "fleet": 300
+    },
+    {
+     "is": "all Zoox",
      "fleet": 500
+    },
+    {
+     "is": "all Cybercab, with the 48 kWh battery and about 0.24 kWh a mile in all",
+     "fleet": 425
     }
    ]
   },
@@ -86,27 +86,27 @@
     },
     {
      "is": "80%",
-     "fleet": 600
+     "fleet": 550
     },
     {
      "is": "90% for the I-PACEs alone",
-     "fleet": 475
+     "fleet": 375
     }
    ]
   },
   {
    "input": "Minutes on a charger",
-   "value": "61 minutes on average, 28 to 101 for 90 of 100 (the full twin, 9 days), each model by its own curve",
+   "value": "61 minutes on average, 31 to 100 for 90 of 100 (the full twin, 9 days), each model by its own curve",
    "from": "the twin's own charging curves",
-   "sure": "The last 20% of an I-PACE, 52 minutes here, is the least sure: nobody has published a measurement, and finding R-20 reads the public models as about 2 hours. The top speeds of the Ojai (200 kW) and of the Zoox (100 kW) are assumptions. The two programs agree on the charge: from the plug-in on, 3,767 charges of 9 days of the full twin took 1.00 times the fast model's minutes for the same car, battery and air. With each charge 3% longer the fleet is 425 cars, the same",
+   "sure": "The last 20% of an I-PACE, 52 minutes here, is the least sure: nobody has published a measurement, and finding R-20 reads the public models as about 2 hours. The top speeds of the Ojai (200 kW) and of the Zoox (100 kW) are assumptions. The two programs agree on the charge: from the plug-in on, 3,270 charges of 9 days of the full twin took 1.00 times the fast model's minutes for the same car, battery and air. With each charge 3% longer the fleet is 400 cars, the same",
    "if": [
     {
      "is": "that last 20% in 74 minutes",
-     "fleet": 400
+     "fleet": 375
     },
     {
      "is": "in 2 hours, as finding R-20 has it",
-     "fleet": 375
+     "fleet": 275
     }
    ]
   },
@@ -118,11 +118,11 @@
    "if": [
     {
      "is": "4% less than a new one",
-     "fleet": 425
+     "fleet": 375
     },
     {
      "is": "10% less",
-     "fleet": 400
+     "fleet": 375
     }
    ]
   },
@@ -134,7 +134,7 @@
    "if": [
     {
      "is": "one tenth",
-     "fleet": 400
+     "fleet": 375
     }
    ]
   },
@@ -146,7 +146,7 @@
    "if": [
     {
      "is": "0.7 kW",
-     "fleet": 475
+     "fleet": 450
     },
     {
      "is": "1.5 kW",
@@ -154,7 +154,7 @@
     },
     {
      "is": "2 kW",
-     "fleet": 375
+     "fleet": 350
     }
    ]
   },
@@ -166,7 +166,7 @@
    "if": [
     {
      "is": "0.31 to move",
-     "fleet": 400
+     "fleet": 375
     },
     {
      "is": "0.35",
@@ -214,11 +214,11 @@
    "if": [
     {
      "is": "1 kW",
-     "fleet": 450
+     "fleet": 400
     },
     {
      "is": "1.5 kW",
-     "fleet": 425
+     "fleet": 400
     }
    ]
   },
@@ -230,7 +230,7 @@
    "if": [
     {
      "is": "0.5 kW, and a car that stands there until 90% is charged again",
-     "fleet": 425
+     "fleet": 375
     }
    ]
   },
@@ -242,7 +242,7 @@
    "if": [
     {
      "is": "a week in July",
-     "fleet": 400
+     "fleet": 375
     },
     {
      "is": "a week in January",
@@ -277,42 +277,67 @@
    "if": [
     {
      "is": "80% (each car then drives as many miles a day in fewer hours)",
-     "fleet": 425
+     "fleet": 400
     }
    ]
   },
   {
    "input": "The battery at which a car comes home to charge",
-   "value": "near 10%, except before a rush (next row). With 425 cars, 136 calls a day come near 11% (the fast model, a mild week)",
-   "from": "Chase, 2026-12-29",
-   "sure": "Chase's rule, as the lab reads it: near 5% at the gate, so a call near 10%",
-   "if": []
+   "value": "between 15 and 20%: at 15% at once, whatever the chargers do, and from 20% down only before a rush (next row). A car with a small battery in hard cold, or far out, comes earlier, so that it reaches the depot. With 400 cars, 200 calls a day come at 15% (the fast model, a mild week)",
+   "from": "Chase, 2026-12-31",
+   "sure": "Chase's standing rule. Each car owner may name another percentage: the depot then holds a number between these lines",
+   "if": [
+    {
+     "is": "between 20 and 25%",
+     "fleet": 375
+    },
+    {
+     "is": "between 25 and 30%",
+     "fleet": 375
+    },
+    {
+     "is": "between 30 and 35%",
+     "fleet": 375
+    },
+    {
+     "is": "between 40 and 45%, about where the live twin called until 2027-01-01",
+     "fleet": 350
+    },
+    {
+     "is": "near 10%, or early at 20% at most, the rule of these files until 2026-12-30",
+     "fleet": 450
+    },
+    {
+     "is": "between 15 and 20%, but a car at 15% works on until its charger is about to open",
+     "fleet": 450
+    }
+   ]
   },
   {
    "input": "Calls before a rush for the chargers",
-   "value": "at 20% battery or less, and only when the day's plan, which keeps 3 chargers free, moves the car's charge forward. With 425 cars that is 142 calls a day, at 18% in the middle, against 136 near 11% (the fast model, a mild week)",
-   "from": "a rule of these lab files",
-   "sure": "**Chase's to decide**: Chase also said that a car at 20 or 30% should still be out earning",
+   "value": "from 20% battery down, and only when the day's plan moves the car's charge forward. With 400 cars that is 72 calls a day, at 20% in the middle, against 200 at 15% (the fast model, a mild week)",
+   "from": "the upper end of Chase's 15 to 20%. That only a rush makes a call early is a rule of these lab files",
+   "sure": "The window is Chase's. The plan is ours: it looks 24 hours ahead",
    "if": [
     {
-     "is": "never",
-     "fleet": 300
+     "is": "never, and with no plan: each car comes at 15%",
+     "fleet": 250
     },
     {
-     "is": "at 15% or less",
+     "is": "from 20% down while a charger stands open for the car, with no plan",
+     "fleet": 275
+    },
+    {
+     "is": "at any hour, not only before a rush",
      "fleet": 400
     },
     {
-     "is": "at 25% or less",
-     "fleet": 450
-    },
-    {
-     "is": "at 35% or less",
+     "is": "from 25% down",
      "fleet": 425
     },
     {
-     "is": "at 25% or less, and up to an hour early whenever a charger is open",
-     "fleet": 450
+     "is": "from 30% down",
+     "fleet": 425
     }
    ]
   },
@@ -324,23 +349,23 @@
    "if": [
     {
      "is": "after 24 hours out, when a charger is free for it",
-     "fleet": 450
+     "fleet": 425
     }
    ]
   },
   {
    "input": "Dirty sensors",
-   "value": "a car comes home for a clean as soon as the dirt passes the twin's line, 0.35, or from 0.25 before a rush for the chargers. It charges on the same visit, and each visit cleans the sensors. With 425 cars that is 84 a day when due, at 46% battery in the middle, and 48 before a rush, at 44% (the fast model, a mild week)",
+   "value": "a car comes home for a clean as soon as the dirt passes the twin's line, 0.35, or from 0.25 before a rush for the chargers. It charges on the same visit, and each visit cleans the sensors. With 400 cars that is 82 a day when due, at 47% battery in the middle, and 41 before a rush, at 51% (the fast model, a mild week)",
    "from": "the twin's dirt rate and line. Here dirt dries half as fast as in the depot's own setting (`run_p4.sh`), also on a car that stands parked",
    "sure": "**To ask**: an assumption. A real robotaxi has its own washers and wipers",
    "if": [
     {
      "is": "no car comes home for that alone",
-     "fleet": 450
+     "fleet": 325
     },
     {
      "is": "a line of 0.50",
-     "fleet": 425
+     "fleet": 375
     },
     {
      "is": "dirt twice as fast",
@@ -348,14 +373,14 @@
     },
     {
      "is": "only when due, never early",
-     "fleet": 375
+     "fleet": 350
     },
     {
      "is": "dirt stays on a parked car",
-     "fleet": 450
+     "fleet": 425
     },
     {
-     "is": "such a car held in the city until the chargers have room, as OTTO-Q does today",
+     "is": "such a car held in the city until the chargers have room, as OTTO-Q did until 2027-01-01",
      "fleet": 275
     }
    ]
@@ -368,11 +393,11 @@
    "if": [
     {
      "is": "the twin's own rule",
-     "fleet": 125
+     "fleet": 150
     },
     {
      "is": "a tenth of it",
-     "fleet": 350
+     "fleet": 300
     }
    ]
   },
@@ -384,19 +409,19 @@
    "if": [
     {
      "is": "the engine's own order",
-     "fleet": 450
+     "fleet": 425
     }
    ]
   },
   {
    "input": "The drive home",
-   "value": "within 5 km. 24 minutes from the call to the gate on average, 8 to 49 for 90 of 100 (the full twin, 9 days), with the rider dropped off first",
+   "value": "within 5 km. 22 minutes from the call to the gate on average, 7 to 48 for 90 of 100 (the full twin, 9 days), with the rider dropped off first",
    "from": "an assumption",
    "sure": "The place of the depot decides it",
    "if": [
     {
      "is": "within 10 km",
-     "fleet": 425
+     "fleet": 400
     }
    ]
   },
@@ -408,18 +433,18 @@
    "if": [
     {
      "is": "none",
-     "fleet": 450
+     "fleet": 400
     },
     {
      "is": "30 of 100",
-     "fleet": 425
+     "fleet": 400
     }
    ]
   },
   {
    "input": "How well OTTO-Q knows the drive home",
    "value": "to the minute, but for those delays",
-   "from": "the lab's planner reads the very minutes that the drive will take, and then the delays come. In the full twin's days 82 of 100 drives took the planned minutes, and 18 took longer, by 23 minutes on average",
+   "from": "the lab's planner reads the very minutes that the drive will take, and then the delays come. In the full twin's days 81 of 100 drives took the planned minutes, and 19 took longer, by 23 minutes on average",
    "sure": "**To measure**: how far the arrival times that the cars report miss. An assumption, on the kind side",
    "if": [
     {
@@ -428,27 +453,27 @@
     },
     {
      "is": "the same, and a car keeps 7% for the gate, not 5%",
-     "fleet": 425
+     "fleet": 400
     },
     {
      "is": "by half, and a car keeps 10%",
-     "fleet": 325
+     "fleet": 375
     },
     {
      "is": "only the average drive is known, not where each car is, and a car keeps 8%",
-     "fleet": "none of the sizes played, 50 to 450, and none by much: 96.5 to 97.3% of the charges start in time"
+     "fleet": 400
     }
    ]
   },
   {
    "input": "Minutes to change cars at a charger",
    "value": "5.7: 2 to drive in and connect, the rest to finish, disconnect and leave",
-   "from": "the arm's own times. In 1,140 changes over 9 days of the full twin it was 5.2",
+   "from": "the arm's own times. In 640 changes over 9 days of the full twin it was 5.2",
    "sure": "Good for the twin, and on the careful side. No real depot is measured",
    "if": [
     {
      "is": "10",
-     "fleet": 425
+     "fleet": 375
     }
    ]
   },
@@ -460,11 +485,11 @@
    "if": [
     {
      "is": "none out for repair (3 of 100 charges still break off)",
-     "fleet": 475
+     "fleet": 450
     },
     {
      "is": "3 at a time",
-     "fleet": 400
+     "fleet": 375
     }
    ]
   },
@@ -476,11 +501,11 @@
    "if": [
     {
      "is": "a due wash calls the car home at that minute",
-     "fleet": 350
+     "fleet": 400
     },
     {
      "is": "... and the car may come ahead of time, while chargers and wash bays have room",
-     "fleet": 425
+     "fleet": 400
     },
     {
      "is": "10 minutes",
@@ -488,7 +513,7 @@
     },
     {
      "is": "every day",
-     "fleet": 450
+     "fleet": 425
     }
    ]
   },
@@ -500,31 +525,31 @@
    "if": [
     {
      "is": "10 of 100 by riders",
-     "fleet": 450
+     "fleet": 400
     },
     {
      "is": "no camera looks for dirt",
-     "fleet": 425
+     "fleet": 400
     }
    ]
   },
   {
    "input": "Faults, repairs and tires",
-   "value": "at 425 cars about 5.2 repairs of serious faults and 4.6 of small ones, 2.1 sets of tires and 10 upkeep jobs a day, by the calculation of the two bays. One open fault calls its car home. A lens is cleaned, a system restarted and a door looked at while the car charges, and the rest takes a service bay. A bay needs 3 minutes to change cars",
+   "value": "at 400 cars about 4.9 repairs of serious faults and 4.4 of small ones, 2 sets of tires and 10 upkeep jobs a day, by the calculation of the two bays. One open fault calls its car home. A lens is cleaned, a system restarted and a door looked at while the car charges, and the rest takes a service bay. A bay needs 3 minutes to change cars",
    "from": "one fault is enough: Chase, 2026-12-30. The rates and the job minutes are the engine's, and the sorting of its 22 codes is the lab's (`p4_codes.sql`). Upkeep once in 90 days is Chase's rule",
    "sure": "An assumption, with technicians and parts there day and night. **To ask**: the car maker's own list of codes",
    "if": [
     {
      "is": "what the chargers and the wash bays hold with twice the repairs",
-     "fleet": 425
+     "fleet": 400
     },
     {
      "is": "... when each message calls the car home too",
-     "fleet": 450
+     "fleet": 400
     },
     {
-     "is": "... when a car works on with one or two small codes, as in the live twin",
-     "fleet": 425
+     "is": "... when a car works on with one or two small codes, as in the live twin until 2027-01-01",
+     "fleet": 400
     },
     {
      "is": "the two bays alone, as they are",
@@ -532,7 +557,7 @@
     },
     {
      "is": "... a repair takes 90 minutes on average, not 75",
-     "fleet": 370
+     "fleet": 380
     },
     {
      "is": "... every job a tenth longer",
@@ -559,7 +584,7 @@
      "fleet": 190
     },
     {
-     "is": "... one or two small codes may stay open and the third takes a bay, as in the live twin",
+     "is": "... one or two small codes may stay open and the third takes a bay, as in the live twin until 2027-01-01",
      "fleet": 480
     },
     {
@@ -580,7 +605,7 @@
    "if": [
     {
      "is": "45 minutes at the charger",
-     "fleet": 425
+     "fleet": 375
     },
     {
      "is": "60 minutes at the charger",
@@ -588,7 +613,7 @@
     },
     {
      "is": "90 minutes at the charger",
-     "fleet": 275
+     "fleet": 250
     }
    ]
   },
@@ -611,20 +636,20 @@
     },
     {
      "is": "that, due washes that call a car home (planned), and dirt that stays on a parked car, all three",
-     "fleet": 425
+     "fleet": 400
     }
    ]
   },
   {
    "input": "Trips home",
-   "value": "1.16 a car a day (the full twin, 9 days). Over a mild week it is 1.04 (the fast model, 425 cars, 144 weeks)",
+   "value": "1.23 a car a day (the full twin, 9 days). Over a mild week it is 1.07 (the fast model, 400 cars, 144 weeks)",
    "from": "comes out of the days: miles, battery and services",
    "sure": "Counted in both programs",
    "if": []
   },
   {
    "input": "Power",
-   "value": "enough for every charger at full speed. The chargers draw at most 2.4 MW in a quarter hour with 450 cars",
+   "value": "enough for every charger at full speed. The chargers draw at most 2.4 MW in a quarter hour with 400 cars",
    "from": "the twin's site: 12.25 MW",
    "sure": "To confirm with the utility",
    "if": []
@@ -637,11 +662,11 @@
    "if": [
     {
      "is": "28 chargers",
-     "fleet": 425
+     "fleet": 375
     },
     {
      "is": "40 chargers",
-     "fleet": 600
+     "fleet": 575
     }
    ]
   }

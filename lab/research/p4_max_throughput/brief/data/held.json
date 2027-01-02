@@ -7,56 +7,41 @@
   },
   {
    "cars": 275,
-   "cases": 31,
+   "cases": 29,
    "of": 32
   },
   {
    "cars": 300,
-   "cases": 28,
-   "of": 32
-  },
-  {
-   "cars": 325,
    "cases": 25,
    "of": 32
   },
   {
+   "cars": 325,
+   "cases": 19,
+   "of": 32
+  },
+  {
    "cars": 350,
-   "cases": 17,
+   "cases": 15,
    "of": 32
   },
   {
    "cars": 375,
-   "cases": 13,
+   "cases": 10,
    "of": 32
   },
   {
    "cars": 400,
-   "cases": 6,
-   "of": 32
-  },
-  {
-   "cars": 425,
    "cases": 5,
    "of": 32
   },
   {
-   "cars": 450,
-   "cases": 2,
-   "of": 32
-  },
-  {
-   "cars": 475,
-   "cases": 2,
-   "of": 32
-  },
-  {
-   "cars": 500,
+   "cars": 425,
    "cases": 1,
    "of": 32
   },
   {
-   "cars": 525,
+   "cars": 450,
    "cases": 0,
    "of": 32
   }
@@ -68,7 +53,7 @@
   },
   {
    "label": "Lab table read at",
-   "value": "2026-12-31T12:12:08+00:00"
+   "value": "2027-01-02T06:52:55+00:00"
   }
  ]
 }

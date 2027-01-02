@@ -376,14 +376,16 @@ When information is missing:
           for a visit, as the table below says. "Error, messages" is read as error messages, which are faults. The car charges
           on that visit too. That charge is a top-off, and every table counts it apart from a return for a charge (Chase,
           2026-12-29).
-     **What it costs (fast model, `sweeps/all_weeks.json`):** one depot holds 375 cars in a mild week (664 of 672 Saturdays
-     pass, the weakest day), 375 in July (664 Saturdays) and 125 in January (643 Fridays, the weakest day there). 400 cars pass
-     on 626 of the 672 mild Saturdays, 93 in 100, and the mark is 95. "Near 10%, and early at 20% at most" held 450, 400 and
-     125. Five points of battery leave less room to pick the minute (40 minutes to 2 hours of a mild day in the lab, 14 to 27
-     minutes in the live twin's January), and a car that comes home fuller comes home more often.
-     **What the early calls are worth, in a mild week:** never early, 200 cars. The engine's simple rule, early while a charger
-     stands open, 250 (275 in July, 125 in January: `sweeps/simple.json`). The planner, which sees the rush before it comes,
-     375. The planner, with a car at 15% that may work on until its charger is about to open, 425 (`sweeps/limit.json`).
+     **What it costs (fast model, 672 weeks a size, `sweeps/all_weeks.json`):** one depot holds 400 cars in a mild week (662 of
+     672 Saturdays pass, the weakest day), 375 in July (667 Saturdays) and 125 in January (646 Saturdays). The mark is 95 in
+     100. In a mild week 425 cars stand on it: 641 of all 672 Saturdays pass, 317 of the 336 that judge a size. "Near 10%, and
+     early at 20% at most" held 450 there. Five points of battery leave less room to pick the minute (40 minutes to 2 hours of
+     a mild day in the lab, 14 to 27 minutes in the live twin's January), and a car that comes home fuller comes home more often.
+     **What the early calls are worth, in a mild week:** never early, 250 cars. The engine's simple rule, early while a charger
+     stands open, 275 (300 in July, 125 in January: `sweeps/simple.json`). The planner, which sees the rush before it comes,
+     400. The planner, with a car at 15% that may work on until its charger is about to open, 450 (`sweeps/limit.json`).
+     (Until the evening of 2026-12-31 this paragraph said 375, 375 and 125, and 200, 250 and 425. The fast model had let
+     cars that were ready to leave rest on empty chargers, and had sent the cars with the lowest numbers out first.)
      **The live twin does this since 2027-01-02, with the engine's simple rule:** `0897` has the owner's percentages in the
      owner's contract, the two numbers of the standing rule as dials (15 and 20 at the twin depot) and one function that
      every reader asks. Each of the twin's 116 cars keeps a reserve of 10% since then. It was 15 or 20%, and over those the
@@ -391,6 +393,48 @@ When information is missing:
      engine called a car at its own reserve plus a margin, which was 45% for 100 of the twin's cars and 40% for 16, and 50
      and 45% in a demo. In the demo of 2026-12-22 (run `50ff39ea`) that rung called 272 times, at 49.2% on average. In the
      night waves it called any car with less battery than it needs to leave, 80%.
+   - **ONE DEPOT SIZE FOR THE WHOLE YEAR — Chase, 2026-12-31, about 4:30 PM CT,** on hearing 375 cars in summer and 125 in
+     January: *"we won't be able to cut [robotaxi] availability between 375 to 125 special if you have annual contracts with
+     larger fleets or personal AV's that want them staged consistently month-to-month. Meaning we won't be able to tell
+     essentially 200 or more vehicles they can't use our depot between the summer and winter every year so we need to discuss
+     that."* So a capacity figure leads with the one size that a contract can name for every month. The sizes by season stand
+     behind it, as detail.
+     **The yardstick for that size is days a year that miss the standard,** because the winter is not one long problem. In
+     Nashville's weather about 17 days a year average under 0 C, and nearly all the misses fall on them. Fast model, 18
+     years of 365 days, 30 chargers (`sweeps/year.json`, `year_plan.json`, `year_plan_35.json`, `year_plan_40.json`):
+
+     | cars under contract all year | the rules as they are | with the plan for cold days | and 5 more chargers | and 10 more |
+     |---|---|---|---|---|
+     | 200 | 6.2 | 1.6 | not played | not played |
+     | 250 | 12.3 | 3.2 | not played | not played |
+     | 300 | 30.2 | 9.5 | 3.6 | 2.6 |
+     | 350 | 41.4 | 21.2 | 6.3 | 3.9 |
+     | 375 | 53.9 | 35.1 | 10.2 | 5.1 |
+
+     **The plan for cold days is PROPOSED. Chase was asked for it in the evening of 2026-12-31, and nothing in the engine has
+     it.** On a day that averages under 5 C (41 F), about 51 days a year:
+       1. OTTO-Q may call a car early from 40% battery, not from 20%. That is an exception to the standing rule above, so it
+          needs Chase's word.
+       2. A charge ends at 80%, not at 100%. How full a car charges is its owner's answer and never OTTO-Q's, and no charge
+          is cut short to raise throughput. So this is a term in the owner's contract, or that owner's cars do not get it.
+     It takes both: with 250 cars 4.8 days a year miss with the 80% alone, 8.3 with the early calls alone and 3.2 with both
+     (`sweeps/year_halves.json`). In force only under 2 C (36 F, about 27 days) 250 cars miss on 3.6 days and 300 on 16.9, and
+     under 10 C (50 F, about 107 days) on 3.2 and 7.4 (`sweeps/year_from.json`). On a cold day a car then comes home 1.9
+     times and not 1.5. Calling every car at the latest from 25 or 30% makes it worse: it moves the rush to the evening before.
+     **How sure:** with the unsure inputs off by what they may be off, all at once (32 sets, `range`'s own draw, and the
+     cabin's heat; `sweeps/year_sure.json`), and with the plan, 250 cars miss on 5.5 days a year in the middle set and on more than
+     19.5 in one set of ten, and 300 cars on 28.75 and 83.5. The heat in the cabin moves it most. So **250 is the size to sign for
+     until a real winter is measured**, and 300 is what the same depot holds if the inputs here are right. Chase has not
+     chosen a number.
+     **Personal cars that live at the depot** stand in the same message. Beside 250 robotaxis, with the plan, and charged at
+     night on a charger that no robotaxi needs, 25, 50 and 75 of them leave the robotaxis as they are: 2.8, 3.6 and 3.1 days a
+     year miss, and 3.2 without them (`sweeps/year_guests.json`). Of their charges 98 to 99 in 100 are done in the night they
+     are due. What runs out is parking. The depot has 131 places, and around 3 AM riders ask for few cars: on an average
+     night 121 of the 250 robotaxis stand in another lot, and 162 with 50 personal cars here (`sweeps/parking.json`). Open for
+     Chase: how these cars are staged, and where the robotaxis stand that they push out.
+     **The full twin played one freezing Saturday both ways** (0 C, 300 cars). With the rules as they are 41.7% of 554 charges
+     began within 30 minutes and the longest wait was 210 (run `79c0972d-1abf-4499-ba4c-0a851f521be5`). With the plan it was
+     99.8% of 820, and 41 minutes (run `b011e609-4633-45df-be5a-0daa53bc8c6e`).
    - **EVERY SIMILAR NEED, READ AGAINST THE SAME TWO RULES — 2026-12-30,** because Chase added: *"anything similar needs to be
      re-analyzed and confirmed as well. This goes for simulation and actual otto-twin testing."* "Chase" marks his own
      words. **"Proposed" marks a line that Chase has not confirmed: say so whenever you build on it.** The last column is the

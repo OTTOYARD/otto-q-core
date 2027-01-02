@@ -1,0 +1,95 @@
+{
+ "rows": [
+  {
+   "cars": 150,
+   "size for a contract": 250,
+   "days a year that miss": 2.5,
+   "with the plan for cold days": null,
+   "with the plan and 5 more chargers": null,
+   "with the plan and 10 more chargers": null,
+   "within 30 minutes on a day that misses": 89
+  },
+  {
+   "cars": 200,
+   "size for a contract": 250,
+   "days a year that miss": 6.2,
+   "with the plan for cold days": 1.6,
+   "with the plan and 5 more chargers": null,
+   "with the plan and 10 more chargers": null,
+   "within 30 minutes on a day that misses": 75
+  },
+  {
+   "cars": 250,
+   "size for a contract": 250,
+   "days a year that miss": 12.3,
+   "with the plan for cold days": 3.2,
+   "with the plan and 5 more chargers": null,
+   "with the plan and 10 more chargers": null,
+   "within 30 minutes on a day that misses": 69
+  },
+  {
+   "cars": 275,
+   "size for a contract": 250,
+   "days a year that miss": 20.3,
+   "with the plan for cold days": 5.3,
+   "with the plan and 5 more chargers": null,
+   "with the plan and 10 more chargers": null,
+   "within 30 minutes on a day that misses": 63
+  },
+  {
+   "cars": 300,
+   "size for a contract": 250,
+   "days a year that miss": 30.2,
+   "with the plan for cold days": 9.5,
+   "with the plan and 5 more chargers": 3.6,
+   "with the plan and 10 more chargers": 2.6,
+   "within 30 minutes on a day that misses": 60
+  },
+  {
+   "cars": 325,
+   "size for a contract": 250,
+   "days a year that miss": 35.9,
+   "with the plan for cold days": null,
+   "with the plan and 5 more chargers": null,
+   "with the plan and 10 more chargers": null,
+   "within 30 minutes on a day that misses": 56
+  },
+  {
+   "cars": 350,
+   "size for a contract": 250,
+   "days a year that miss": 41.4,
+   "with the plan for cold days": 21.2,
+   "with the plan and 5 more chargers": 6.3,
+   "with the plan and 10 more chargers": 3.9,
+   "within 30 minutes on a day that misses": 50
+  },
+  {
+   "cars": 375,
+   "size for a contract": 250,
+   "days a year that miss": 53.9,
+   "with the plan for cold days": 35.1,
+   "with the plan and 5 more chargers": 10.2,
+   "with the plan and 10 more chargers": 5.1,
+   "within 30 minutes on a day that misses": 46
+  },
+  {
+   "cars": 400,
+   "size for a contract": 250,
+   "days a year that miss": 76.2,
+   "with the plan for cold days": null,
+   "with the plan and 5 more chargers": null,
+   "with the plan and 10 more chargers": null,
+   "within 30 minutes on a day that misses": 41
+  }
+ ],
+ "meta": [
+  {
+   "label": "What it is",
+   "value": "One fleet all year, 18 Nashville years of 365 days in the fast model: on how many days a year it misses the standard, as the rules are, with a plan for cold days that is only proposed, and with that plan and more chargers."
+  },
+  {
+   "label": "Lab table read at",
+   "value": "2027-01-02T06:52:55+00:00"
+  }
+ ]
+}

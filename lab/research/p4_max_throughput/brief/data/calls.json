@@ -2,69 +2,69 @@
  "rows": [
   {
    "step": 1,
-   "how a car is called home": "Cars come in waves at night, as the software calls them today, but at 10% battery. Today it calls them at 40 to 45%",
+   "how a car is called home": "Cars come in waves at night, as the software called them until January 1, 2027, but at 15% battery. It called them at 40 to 45%",
    "rule of this page": "no",
    "cars": 150,
-   "days that met the standard": 1003,
+   "days that met the standard": 1007,
    "of days": 1008,
    "next size, fails": 175,
-   "days the next size met it": 538,
-   "days of the next size": 1008
+   "days the next size met it": 260,
+   "days of the next size": 336
   },
   {
    "step": 2,
-   "how a car is called home": "Each car comes home at 10% battery, and nothing looks at the chargers first",
+   "how a car is called home": "Each car comes home at 15% battery, and nothing looks at the chargers first",
    "rule of this page": "no",
    "cars": 250,
-   "days that met the standard": 1003,
-   "of days": 1008,
+   "days that met the standard": 2342,
+   "of days": 2352,
    "next size, fails": 275,
-   "days the next size met it": 998,
-   "days of the next size": 1008
+   "days the next size met it": 2325,
+   "days of the next size": 2352
   },
   {
    "step": 3,
-   "how a car is called home": "OTTO-Q calls each car near 10% battery, when a charger will be free for it",
+   "how a car is called home": "Each car comes home from 20% battery down while a charger stands open for it, and at 15% at the latest: the simple rule, on in the live twin since January 2, 2027",
    "rule of this page": "no",
-   "cars": 300,
-   "days that met the standard": 1000,
+   "cars": 275,
+   "days that met the standard": 1007,
    "of days": 1008,
-   "next size, fails": 325,
-   "days the next size met it": 996,
-   "days of the next size": 1008
+   "next size, fails": 300,
+   "days the next size met it": 2319,
+   "days of the next size": 2352
   },
   {
    "step": 4,
-   "how a car is called home": "Some cars also come early, at 20% battery or less, before the chargers fill up",
+   "how a car is called home": "OTTO-Q plans the chargers, and calls a car from 20% down before a rush for them, at 15% at the latest",
    "rule of this page": "yes",
-   "cars": 450,
-   "days that met the standard": 997,
-   "of days": 1008,
-   "next size, fails": 475,
-   "days the next size met it": 969,
-   "days of the next size": 1008
+   "cars": 400,
+   "days that met the standard": 4694,
+   "of days": 4704,
+   "next size, fails": 425,
+   "days the next size met it": 4669,
+   "days of the next size": 4704
   },
   {
    "step": 5,
-   "how a car is called home": "Cars also come up to an hour early when a charger is open, at 25% battery or less",
+   "how a car is called home": "The same, but a car at 15% works on until its charger is about to open",
    "rule of this page": "no",
    "cars": 450,
-   "days that met the standard": 1000,
-   "of days": 1008,
+   "days that met the standard": 2336,
+   "of days": 2352,
    "next size, fails": 475,
-   "days the next size met it": 985,
+   "days the next size met it": 975,
    "days of the next size": 1008
   },
   {
    "step": 6,
-   "how a car is called home": "The same, at 35% battery or less, with a check of each car once in 24 hours and calls at night",
+   "how a car is called home": "The rule until December 30, 2026: near 10% battery, and early, at 20% at most, before a rush",
    "rule of this page": "no",
    "cars": 450,
    "days that met the standard": 1005,
    "of days": 1008,
    "next size, fails": 475,
-   "days the next size met it": 994,
-   "days of the next size": 1008
+   "days the next size met it": 2309,
+   "days of the next size": 2352
   }
  ],
  "meta": [
@@ -74,7 +74,7 @@
   },
   {
    "label": "Lab table read at",
-   "value": "2026-12-31T12:12:08+00:00"
+   "value": "2027-01-02T06:52:55+00:00"
   }
  ]
 }

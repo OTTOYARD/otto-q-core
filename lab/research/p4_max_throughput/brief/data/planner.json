@@ -1,26 +1,59 @@
 {
  "rows": [
   {
-   "rule": "The planner of this page: each call home for a charge is an appointment with a free charger",
+   "rule": "The planner of this page: between 15 and 20% battery, early only before a rush for the chargers",
    "planner": "yes",
-   "cars": 450,
+   "cars": 375,
    "day": "Friday",
-   "average": 1.6,
-   "longest": 13.0,
+   "average": 1.4,
+   "longest": 14.0,
    "within 30 minutes": 100.0,
    "meets the standard": "yes",
-   "run": "03fa9600"
+   "run": "37eb6f9b"
   },
   {
-   "rule": "No planner: each car comes home near 10% battery, and nothing looks at the chargers first",
+   "rule": "No planner: each car comes home at 15% battery, and nothing looks at the chargers first",
    "planner": "no",
-   "cars": 450,
+   "cars": 375,
    "day": "Friday",
-   "average": 11.8,
-   "longest": 100.0,
-   "within 30 minutes": 88.2,
-   "meets the standard": "no",
-   "run": "ab689f59"
+   "average": 1.2,
+   "longest": 18.0,
+   "within 30 minutes": 100.0,
+   "meets the standard": "yes",
+   "run": "7f0eccb3"
+  },
+  {
+   "rule": "No planner: each car comes home at 15% battery, and nothing looks at the chargers first",
+   "planner": "no",
+   "cars": 375,
+   "day": "Friday",
+   "average": 0.5,
+   "longest": 14.0,
+   "within 30 minutes": 100.0,
+   "meets the standard": "yes",
+   "run": "9e12ed37"
+  },
+  {
+   "rule": "The planner of this page: between 15 and 20% battery, early only before a rush for the chargers",
+   "planner": "yes",
+   "cars": 375,
+   "day": "Saturday",
+   "average": 1.2,
+   "longest": 16.0,
+   "within 30 minutes": 100.0,
+   "meets the standard": "yes",
+   "run": "37eb6f9b"
+  },
+  {
+   "rule": "No planner: each car comes home at 15% battery, and nothing looks at the chargers first",
+   "planner": "no",
+   "cars": 375,
+   "day": "Saturday",
+   "average": 2.1,
+   "longest": 22.0,
+   "within 30 minutes": 100.0,
+   "meets the standard": "yes",
+   "run": "9e12ed37"
   }
  ],
  "meta": [
@@ -30,7 +63,7 @@
   },
   {
    "label": "Lab table read at",
-   "value": "2026-12-31T12:12:08+00:00"
+   "value": "2027-01-02T06:52:55+00:00"
   }
  ]
 }

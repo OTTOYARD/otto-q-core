@@ -24,7 +24,7 @@
 "day": "wednesday",
 "hour": 3,
 "within_30": 25,
-"within_10": 20
+"within_10": 25
 },
 {
 "fleet": 300,
@@ -38,7 +38,7 @@
 "day": "wednesday",
 "hour": 9,
 "within_30": 20,
-"within_10": 15
+"within_10": 10
 },
 {
 "fleet": 300,
@@ -58,7 +58,7 @@
 "fleet": 300,
 "day": "wednesday",
 "hour": 18,
-"within_30": 25,
+"within_30": 20,
 "within_10": 15
 },
 {
@@ -66,14 +66,14 @@
 "day": "wednesday",
 "hour": 21,
 "within_30": 20,
-"within_10": 10
+"within_10": 15
 },
 {
 "fleet": 300,
 "day": "saturday",
 "hour": 0,
-"within_30": 15,
-"within_10": 5
+"within_30": 10,
+"within_10": 0
 },
 {
 "fleet": 300,
@@ -93,8 +93,8 @@
 "fleet": 300,
 "day": "saturday",
 "hour": 9,
-"within_30": 15,
-"within_10": 5
+"within_30": 20,
+"within_10": 10
 },
 {
 "fleet": 300,
@@ -107,7 +107,7 @@
 "fleet": 300,
 "day": "saturday",
 "hour": 15,
-"within_30": 20,
+"within_30": 25,
 "within_10": 15
 },
 {
@@ -121,14 +121,126 @@
 "fleet": 300,
 "day": "saturday",
 "hour": 21,
+"within_30": 20,
+"within_10": 10
+},
+{
+"fleet": 350,
+"day": "wednesday",
+"hour": 0,
+"within_30": 20,
+"within_10": 15
+},
+{
+"fleet": 350,
+"day": "wednesday",
+"hour": 3,
+"within_30": 25,
+"within_10": 25
+},
+{
+"fleet": 350,
+"day": "wednesday",
+"hour": 6,
+"within_30": 25,
+"within_10": 20
+},
+{
+"fleet": 350,
+"day": "wednesday",
+"hour": 9,
+"within_30": 20,
+"within_10": 10
+},
+{
+"fleet": 350,
+"day": "wednesday",
+"hour": 12,
+"within_30": 20,
+"within_10": 10
+},
+{
+"fleet": 350,
+"day": "wednesday",
+"hour": 15,
+"within_30": 20,
+"within_10": 10
+},
+{
+"fleet": 350,
+"day": "wednesday",
+"hour": 18,
+"within_30": 20,
+"within_10": 10
+},
+{
+"fleet": 350,
+"day": "wednesday",
+"hour": 21,
+"within_30": 20,
+"within_10": 15
+},
+{
+"fleet": 350,
+"day": "saturday",
+"hour": 0,
 "within_30": 15,
+"within_10": 5
+},
+{
+"fleet": 350,
+"day": "saturday",
+"hour": 3,
+"within_30": 20,
+"within_10": 10
+},
+{
+"fleet": 350,
+"day": "saturday",
+"hour": 6,
+"within_30": 25,
+"within_10": 20
+},
+{
+"fleet": 350,
+"day": "saturday",
+"hour": 9,
+"within_30": 15,
+"within_10": 10
+},
+{
+"fleet": 350,
+"day": "saturday",
+"hour": 12,
+"within_30": 15,
+"within_10": 10
+},
+{
+"fleet": 350,
+"day": "saturday",
+"hour": 15,
+"within_30": 20,
+"within_10": 10
+},
+{
+"fleet": 350,
+"day": "saturday",
+"hour": 18,
+"within_30": 15,
+"within_10": 5
+},
+{
+"fleet": 350,
+"day": "saturday",
+"hour": 21,
+"within_30": 20,
 "within_10": 5
 },
 {
 "fleet": 400,
 "day": "wednesday",
 "hour": 0,
-"within_30": 20,
+"within_30": 15,
 "within_10": 10
 },
 {
@@ -136,216 +248,104 @@
 "day": "wednesday",
 "hour": 3,
 "within_30": 25,
-"within_10": 20
+"within_10": 25
 },
 {
 "fleet": 400,
 "day": "wednesday",
 "hour": 6,
-"within_30": 20,
-"within_10": 15
-},
-{
-"fleet": 400,
-"day": "wednesday",
-"hour": 9,
-"within_30": 15,
-"within_10": 5
-},
-{
-"fleet": 400,
-"day": "wednesday",
-"hour": 12,
-"within_30": 15,
-"within_10": 5
-},
-{
-"fleet": 400,
-"day": "wednesday",
-"hour": 15,
-"within_30": 15,
-"within_10": 5
-},
-{
-"fleet": 400,
-"day": "wednesday",
-"hour": 18,
-"within_30": 20,
-"within_10": 15
-},
-{
-"fleet": 400,
-"day": "wednesday",
-"hour": 21,
-"within_30": 20,
-"within_10": 10
-},
-{
-"fleet": 400,
-"day": "saturday",
-"hour": 0,
-"within_30": 10,
-"within_10": 0
-},
-{
-"fleet": 400,
-"day": "saturday",
-"hour": 3,
-"within_30": 20,
-"within_10": 10
-},
-{
-"fleet": 400,
-"day": "saturday",
-"hour": 6,
-"within_30": 20,
-"within_10": 15
-},
-{
-"fleet": 400,
-"day": "saturday",
-"hour": 9,
-"within_30": 10,
-"within_10": 0
-},
-{
-"fleet": 400,
-"day": "saturday",
-"hour": 12,
-"within_30": 15,
-"within_10": 5
-},
-{
-"fleet": 400,
-"day": "saturday",
-"hour": 15,
-"within_30": 10,
-"within_10": 0
-},
-{
-"fleet": 400,
-"day": "saturday",
-"hour": 18,
-"within_30": 10,
-"within_10": 0
-},
-{
-"fleet": 400,
-"day": "saturday",
-"hour": 21,
-"within_30": 15,
-"within_10": 0
-},
-{
-"fleet": 450,
-"day": "wednesday",
-"hour": 0,
-"within_30": 15,
-"within_10": 10
-},
-{
-"fleet": 450,
-"day": "wednesday",
-"hour": 3,
 "within_30": 25,
 "within_10": 20
 },
 {
-"fleet": 450,
-"day": "wednesday",
-"hour": 6,
-"within_30": 15,
-"within_10": 10
-},
-{
-"fleet": 450,
+"fleet": 400,
 "day": "wednesday",
 "hour": 9,
 "within_30": 15,
 "within_10": 5
 },
 {
-"fleet": 450,
+"fleet": 400,
 "day": "wednesday",
 "hour": 12,
-"within_30": 15,
-"within_10": 0
-},
-{
-"fleet": 450,
-"day": "wednesday",
-"hour": 15,
 "within_30": 15,
 "within_10": 5
 },
 {
-"fleet": 450,
+"fleet": 400,
+"day": "wednesday",
+"hour": 15,
+"within_30": 15,
+"within_10": 10
+},
+{
+"fleet": 400,
 "day": "wednesday",
 "hour": 18,
 "within_30": 20,
 "within_10": 10
 },
 {
-"fleet": 450,
+"fleet": 400,
 "day": "wednesday",
 "hour": 21,
-"within_30": 20,
+"within_30": 15,
 "within_10": 10
 },
 {
-"fleet": 450,
+"fleet": 400,
 "day": "saturday",
 "hour": 0,
 "within_30": 10,
 "within_10": 0
 },
 {
-"fleet": 450,
+"fleet": 400,
 "day": "saturday",
 "hour": 3,
-"within_30": 10,
-"within_10": 0
+"within_30": 20,
+"within_10": 5
 },
 {
-"fleet": 450,
+"fleet": 400,
 "day": "saturday",
 "hour": 6,
-"within_30": 15,
+"within_30": 20,
 "within_10": 10
 },
 {
-"fleet": 450,
+"fleet": 400,
 "day": "saturday",
 "hour": 9,
-"within_30": 10,
-"within_10": 0
+"within_30": 15,
+"within_10": 5
 },
 {
-"fleet": 450,
+"fleet": 400,
 "day": "saturday",
 "hour": 12,
-"within_30": 10,
-"within_10": 0
+"within_30": 20,
+"within_10": 10
 },
 {
-"fleet": 450,
+"fleet": 400,
 "day": "saturday",
 "hour": 15,
-"within_30": 10,
+"within_30": 15,
 "within_10": 0
 },
 {
-"fleet": 450,
+"fleet": 400,
 "day": "saturday",
 "hour": 18,
-"within_30": 5,
+"within_30": 10,
 "within_10": 0
 },
 {
-"fleet": 450,
+"fleet": 400,
 "day": "saturday",
 "hour": 21,
-"within_30": 10,
+"within_30": 15,
 "within_10": 0
 }
 ],
@@ -357,8 +357,8 @@
 "cars": 15,
 "days": 24,
 "called": 15.0,
-"wait_mean": 0.8,
-"within_10_pct": 96.4,
+"wait_mean": 0.6,
+"within_10_pct": 97.8,
 "within_30_pct": 100.0
 },
 {
@@ -369,8 +369,8 @@
 "days": 24,
 "called": 20.0,
 "wait_mean": 3.2,
-"within_10_pct": 87.3,
-"within_30_pct": 98.5
+"within_10_pct": 86.9,
+"within_30_pct": 98.8
 },
 {
 "fleet": 300,
@@ -379,9 +379,9 @@
 "cars": 25,
 "days": 24,
 "called": 25.0,
-"wait_mean": 7.7,
-"within_10_pct": 73.5,
-"within_30_pct": 89.8
+"wait_mean": 8.6,
+"within_10_pct": 67.2,
+"within_30_pct": 90.3
 },
 {
 "fleet": 300,
@@ -390,7 +390,7 @@
 "cars": 20,
 "days": 24,
 "called": 20.0,
-"wait_mean": 0.1,
+"wait_mean": 0.0,
 "within_10_pct": 100.0,
 "within_30_pct": 100.0
 },
@@ -401,476 +401,102 @@
 "cars": 25,
 "days": 24,
 "called": 25.0,
-"wait_mean": 1.9,
-"within_10_pct": 92.7,
-"within_30_pct": 99.0
-},
-{
-"fleet": 300,
-"day": "wednesday",
-"hour": 3,
-"cars": 30,
-"days": 24,
-"called": 30.0,
-"wait_mean": 7.1,
-"within_10_pct": 76.7,
-"within_30_pct": 89.6
-},
-{
-"fleet": 300,
-"day": "wednesday",
-"hour": 6,
-"cars": 20,
-"days": 24,
-"called": 20.0,
-"wait_mean": 1.0,
-"within_10_pct": 97.3,
-"within_30_pct": 97.9
-},
-{
-"fleet": 300,
-"day": "wednesday",
-"hour": 6,
-"cars": 25,
-"days": 24,
-"called": 25.0,
-"wait_mean": 2.7,
-"within_10_pct": 90.8,
-"within_30_pct": 95.8
-},
-{
-"fleet": 300,
-"day": "wednesday",
-"hour": 6,
-"cars": 30,
-"days": 24,
-"called": 30.0,
-"wait_mean": 7.1,
-"within_10_pct": 77.2,
-"within_30_pct": 89.6
-},
-{
-"fleet": 300,
-"day": "wednesday",
-"hour": 9,
-"cars": 15,
-"days": 24,
-"called": 15.0,
 "wait_mean": 0.6,
-"within_10_pct": 97.8,
-"within_30_pct": 99.7
+"within_10_pct": 98.0,
+"within_30_pct": 99.5
 },
 {
 "fleet": 300,
 "day": "wednesday",
-"hour": 9,
-"cars": 20,
-"days": 24,
-"called": 20.0,
-"wait_mean": 2.7,
-"within_10_pct": 87.5,
-"within_30_pct": 98.3
-},
-{
-"fleet": 300,
-"day": "wednesday",
-"hour": 9,
-"cars": 25,
-"days": 24,
-"called": 25.0,
-"wait_mean": 6.7,
-"within_10_pct": 76.5,
-"within_30_pct": 91.3
-},
-{
-"fleet": 300,
-"day": "wednesday",
-"hour": 12,
-"cars": 15,
-"days": 24,
-"called": 15.0,
-"wait_mean": 0.7,
-"within_10_pct": 97.8,
-"within_30_pct": 100.0
-},
-{
-"fleet": 300,
-"day": "wednesday",
-"hour": 12,
-"cars": 20,
-"days": 24,
-"called": 20.0,
-"wait_mean": 2.8,
-"within_10_pct": 87.7,
-"within_30_pct": 99.0
-},
-{
-"fleet": 300,
-"day": "wednesday",
-"hour": 12,
-"cars": 25,
-"days": 24,
-"called": 25.0,
-"wait_mean": 7.7,
-"within_10_pct": 72.7,
-"within_30_pct": 91.2
-},
-{
-"fleet": 300,
-"day": "wednesday",
-"hour": 15,
-"cars": 15,
-"days": 24,
-"called": 15.0,
-"wait_mean": 1.0,
-"within_10_pct": 96.7,
-"within_30_pct": 100.0
-},
-{
-"fleet": 300,
-"day": "wednesday",
-"hour": 15,
-"cars": 20,
-"days": 24,
-"called": 20.0,
-"wait_mean": 4.7,
-"within_10_pct": 80.0,
-"within_30_pct": 98.8
-},
-{
-"fleet": 300,
-"day": "wednesday",
-"hour": 15,
-"cars": 25,
-"days": 24,
-"called": 25.0,
-"wait_mean": 9.8,
-"within_10_pct": 63.7,
-"within_30_pct": 90.3
-},
-{
-"fleet": 300,
-"day": "wednesday",
-"hour": 18,
-"cars": 15,
-"days": 24,
-"called": 15.0,
-"wait_mean": 0.5,
-"within_10_pct": 99.2,
-"within_30_pct": 100.0
-},
-{
-"fleet": 300,
-"day": "wednesday",
-"hour": 18,
-"cars": 20,
-"days": 24,
-"called": 20.0,
-"wait_mean": 2.4,
-"within_10_pct": 90.4,
-"within_30_pct": 99.4
-},
-{
-"fleet": 300,
-"day": "wednesday",
-"hour": 18,
-"cars": 25,
-"days": 24,
-"called": 25.0,
-"wait_mean": 6.4,
-"within_10_pct": 74.3,
-"within_30_pct": 95.0
-},
-{
-"fleet": 300,
-"day": "wednesday",
-"hour": 18,
+"hour": 3,
 "cars": 30,
 "days": 24,
 "called": 30.0,
-"wait_mean": 11.4,
-"within_10_pct": 60.6,
-"within_30_pct": 84.7
-},
-{
-"fleet": 300,
-"day": "wednesday",
-"hour": 21,
-"cars": 10,
-"days": 24,
-"called": 10.0,
-"wait_mean": 0.1,
-"within_10_pct": 99.2,
-"within_30_pct": 100.0
-},
-{
-"fleet": 300,
-"day": "wednesday",
-"hour": 21,
-"cars": 15,
-"days": 24,
-"called": 15.0,
-"wait_mean": 1.2,
-"within_10_pct": 94.7,
-"within_30_pct": 99.7
-},
-{
-"fleet": 300,
-"day": "wednesday",
-"hour": 21,
-"cars": 20,
-"days": 24,
-"called": 20.0,
-"wait_mean": 4.3,
-"within_10_pct": 85.0,
-"within_30_pct": 95.4
-},
-{
-"fleet": 300,
-"day": "wednesday",
-"hour": 21,
-"cars": 25,
-"days": 24,
-"called": 25.0,
-"wait_mean": 9.7,
-"within_10_pct": 67.5,
-"within_30_pct": 85.2
-},
-{
-"fleet": 300,
-"day": "saturday",
-"hour": 0,
-"cars": 5,
-"days": 24,
-"called": 5.0,
-"wait_mean": 1.1,
-"within_10_pct": 97.5,
-"within_30_pct": 100.0
-},
-{
-"fleet": 300,
-"day": "saturday",
-"hour": 0,
-"cars": 10,
-"days": 24,
-"called": 10.0,
-"wait_mean": 3.3,
-"within_10_pct": 87.9,
-"within_30_pct": 100.0
-},
-{
-"fleet": 300,
-"day": "saturday",
-"hour": 0,
-"cars": 15,
-"days": 24,
-"called": 15.0,
-"wait_mean": 7.1,
-"within_10_pct": 71.7,
-"within_30_pct": 98.1
-},
-{
-"fleet": 300,
-"day": "saturday",
-"hour": 0,
-"cars": 20,
-"days": 24,
-"called": 20.0,
-"wait_mean": 12.5,
-"within_10_pct": 51.2,
-"within_30_pct": 85.8
-},
-{
-"fleet": 300,
-"day": "saturday",
-"hour": 3,
-"cars": 15,
-"days": 24,
-"called": 15.0,
-"wait_mean": 0.7,
-"within_10_pct": 97.5,
-"within_30_pct": 100.0
-},
-{
-"fleet": 300,
-"day": "saturday",
-"hour": 3,
-"cars": 20,
-"days": 24,
-"called": 20.0,
-"wait_mean": 3.4,
-"within_10_pct": 85.2,
-"within_30_pct": 99.2
-},
-{
-"fleet": 300,
-"day": "saturday",
-"hour": 3,
-"cars": 25,
-"days": 24,
-"called": 25.0,
-"wait_mean": 7.6,
-"within_10_pct": 70.7,
-"within_30_pct": 93.8
-},
-{
-"fleet": 300,
-"day": "saturday",
-"hour": 6,
-"cars": 20,
-"days": 24,
-"called": 20.0,
-"wait_mean": 0.4,
-"within_10_pct": 99.0,
-"within_30_pct": 99.2
-},
-{
-"fleet": 300,
-"day": "saturday",
-"hour": 6,
-"cars": 25,
-"days": 24,
-"called": 25.0,
-"wait_mean": 1.9,
-"within_10_pct": 93.7,
-"within_30_pct": 97.5
-},
-{
-"fleet": 300,
-"day": "saturday",
-"hour": 6,
-"cars": 30,
-"days": 24,
-"called": 30.0,
-"wait_mean": 6.5,
-"within_10_pct": 79.9,
-"within_30_pct": 88.9
-},
-{
-"fleet": 300,
-"day": "saturday",
-"hour": 9,
-"cars": 5,
-"days": 24,
-"called": 5.0,
-"wait_mean": 0.5,
-"within_10_pct": 99.2,
-"within_30_pct": 100.0
-},
-{
-"fleet": 300,
-"day": "saturday",
-"hour": 9,
-"cars": 10,
-"days": 24,
-"called": 10.0,
-"wait_mean": 1.8,
-"within_10_pct": 92.9,
-"within_30_pct": 100.0
-},
-{
-"fleet": 300,
-"day": "saturday",
-"hour": 9,
-"cars": 15,
-"days": 24,
-"called": 15.0,
 "wait_mean": 4.2,
-"within_10_pct": 83.3,
-"within_30_pct": 98.9
+"within_10_pct": 85.1,
+"within_30_pct": 94.6
 },
 {
 "fleet": 300,
-"day": "saturday",
-"hour": 9,
+"day": "wednesday",
+"hour": 6,
 "cars": 20,
 "days": 24,
 "called": 20.0,
-"wait_mean": 8.0,
-"within_10_pct": 71.2,
+"wait_mean": 0.2,
+"within_10_pct": 99.4,
+"within_30_pct": 100.0
+},
+{
+"fleet": 300,
+"day": "wednesday",
+"hour": 6,
+"cars": 25,
+"days": 24,
+"called": 25.0,
+"wait_mean": 1.5,
+"within_10_pct": 94.5,
+"within_30_pct": 98.7
+},
+{
+"fleet": 300,
+"day": "wednesday",
+"hour": 6,
+"cars": 30,
+"days": 24,
+"called": 30.0,
+"wait_mean": 5.5,
+"within_10_pct": 80.4,
 "within_30_pct": 92.1
 },
 {
 "fleet": 300,
-"day": "saturday",
-"hour": 12,
+"day": "wednesday",
+"hour": 9,
 "cars": 10,
 "days": 24,
 "called": 10.0,
-"wait_mean": 0.7,
-"within_10_pct": 97.5,
+"wait_mean": 0.4,
+"within_10_pct": 98.8,
 "within_30_pct": 100.0
 },
 {
 "fleet": 300,
-"day": "saturday",
-"hour": 12,
+"day": "wednesday",
+"hour": 9,
 "cars": 15,
 "days": 24,
 "called": 15.0,
-"wait_mean": 3.0,
-"within_10_pct": 86.4,
-"within_30_pct": 99.7
-},
-{
-"fleet": 300,
-"day": "saturday",
-"hour": 12,
-"cars": 20,
-"days": 24,
-"called": 20.0,
-"wait_mean": 7.0,
-"within_10_pct": 71.9,
-"within_30_pct": 95.4
-},
-{
-"fleet": 300,
-"day": "saturday",
-"hour": 12,
-"cars": 25,
-"days": 24,
-"called": 25.0,
-"wait_mean": 12.0,
-"within_10_pct": 56.2,
-"within_30_pct": 85.2
-},
-{
-"fleet": 300,
-"day": "saturday",
-"hour": 15,
-"cars": 15,
-"days": 24,
-"called": 15.0,
-"wait_mean": 0.8,
-"within_10_pct": 97.2,
+"wait_mean": 2.3,
+"within_10_pct": 90.6,
 "within_30_pct": 100.0
 },
 {
 "fleet": 300,
-"day": "saturday",
-"hour": 15,
+"day": "wednesday",
+"hour": 9,
 "cars": 20,
 "days": 24,
 "called": 20.0,
-"wait_mean": 2.7,
-"within_10_pct": 89.0,
-"within_30_pct": 99.8
+"wait_mean": 6.4,
+"within_10_pct": 74.8,
+"within_30_pct": 97.1
 },
 {
 "fleet": 300,
-"day": "saturday",
-"hour": 15,
+"day": "wednesday",
+"hour": 9,
 "cars": 25,
 "days": 24,
 "called": 25.0,
-"wait_mean": 7.6,
-"within_10_pct": 72.2,
-"within_30_pct": 92.2
+"wait_mean": 11.7,
+"within_10_pct": 56.8,
+"within_30_pct": 86.5
 },
 {
 "fleet": 300,
-"day": "saturday",
-"hour": 18,
+"day": "wednesday",
+"hour": 12,
 "cars": 15,
 "days": 24,
 "called": 15.0,
@@ -880,69 +506,1081 @@
 },
 {
 "fleet": 300,
-"day": "saturday",
+"day": "wednesday",
+"hour": 12,
+"cars": 20,
+"days": 24,
+"called": 20.0,
+"wait_mean": 4.7,
+"within_10_pct": 81.0,
+"within_30_pct": 98.3
+},
+{
+"fleet": 300,
+"day": "wednesday",
+"hour": 12,
+"cars": 25,
+"days": 24,
+"called": 25.0,
+"wait_mean": 9.6,
+"within_10_pct": 64.5,
+"within_30_pct": 88.2
+},
+{
+"fleet": 300,
+"day": "wednesday",
+"hour": 15,
+"cars": 15,
+"days": 24,
+"called": 15.0,
+"wait_mean": 0.7,
+"within_10_pct": 98.1,
+"within_30_pct": 100.0
+},
+{
+"fleet": 300,
+"day": "wednesday",
+"hour": 15,
+"cars": 20,
+"days": 24,
+"called": 20.0,
+"wait_mean": 3.7,
+"within_10_pct": 84.8,
+"within_30_pct": 99.2
+},
+{
+"fleet": 300,
+"day": "wednesday",
+"hour": 15,
+"cars": 25,
+"days": 24,
+"called": 25.0,
+"wait_mean": 8.6,
+"within_10_pct": 65.5,
+"within_30_pct": 92.3
+},
+{
+"fleet": 300,
+"day": "wednesday",
+"hour": 18,
+"cars": 15,
+"days": 24,
+"called": 15.0,
+"wait_mean": 0.4,
+"within_10_pct": 98.9,
+"within_30_pct": 100.0
+},
+{
+"fleet": 300,
+"day": "wednesday",
 "hour": 18,
 "cars": 20,
 "days": 24,
 "called": 20.0,
-"wait_mean": 4.2,
-"within_10_pct": 81.9,
+"wait_mean": 1.9,
+"within_10_pct": 91.5,
+"within_30_pct": 100.0
+},
+{
+"fleet": 300,
+"day": "wednesday",
+"hour": 18,
+"cars": 25,
+"days": 24,
+"called": 25.0,
+"wait_mean": 5.9,
+"within_10_pct": 78.0,
+"within_30_pct": 94.5
+},
+{
+"fleet": 300,
+"day": "wednesday",
+"hour": 21,
+"cars": 15,
+"days": 24,
+"called": 15.0,
+"wait_mean": 0.6,
+"within_10_pct": 97.2,
+"within_30_pct": 100.0
+},
+{
+"fleet": 300,
+"day": "wednesday",
+"hour": 21,
+"cars": 20,
+"days": 24,
+"called": 20.0,
+"wait_mean": 2.5,
+"within_10_pct": 89.4,
+"within_30_pct": 99.8
+},
+{
+"fleet": 300,
+"day": "wednesday",
+"hour": 21,
+"cars": 25,
+"days": 24,
+"called": 25.0,
+"wait_mean": 7.3,
+"within_10_pct": 72.0,
+"within_30_pct": 92.2
+},
+{
+"fleet": 300,
+"day": "saturday",
+"hour": 0,
+"cars": 5,
+"days": 24,
+"called": 5.0,
+"wait_mean": 1.8,
+"within_10_pct": 94.2,
+"within_30_pct": 100.0
+},
+{
+"fleet": 300,
+"day": "saturday",
+"hour": 0,
+"cars": 10,
+"days": 24,
+"called": 10.0,
+"wait_mean": 4.0,
+"within_10_pct": 85.4,
 "within_30_pct": 98.8
 },
 {
 "fleet": 300,
 "day": "saturday",
-"hour": 18,
-"cars": 25,
+"hour": 0,
+"cars": 15,
 "days": 24,
-"called": 25.0,
-"wait_mean": 9.4,
-"within_10_pct": 64.3,
-"within_30_pct": 90.5
+"called": 15.0,
+"wait_mean": 7.3,
+"within_10_pct": 70.6,
+"within_30_pct": 94.4
 },
 {
 "fleet": 300,
 "day": "saturday",
-"hour": 21,
-"cars": 5,
+"hour": 0,
+"cars": 20,
 "days": 24,
-"called": 5.0,
-"wait_mean": 0.7,
+"called": 20.0,
+"wait_mean": 13.5,
+"within_10_pct": 50.8,
+"within_30_pct": 83.3
+},
+{
+"fleet": 300,
+"day": "saturday",
+"hour": 3,
+"cars": 15,
+"days": 24,
+"called": 15.0,
+"wait_mean": 0.8,
+"within_10_pct": 98.3,
+"within_30_pct": 100.0
+},
+{
+"fleet": 300,
+"day": "saturday",
+"hour": 3,
+"cars": 20,
+"days": 24,
+"called": 20.0,
+"wait_mean": 3.5,
+"within_10_pct": 84.0,
+"within_30_pct": 99.8
+},
+{
+"fleet": 300,
+"day": "saturday",
+"hour": 3,
+"cars": 25,
+"days": 24,
+"called": 25.0,
+"wait_mean": 8.5,
+"within_10_pct": 66.0,
+"within_30_pct": 93.5
+},
+{
+"fleet": 300,
+"day": "saturday",
+"hour": 6,
+"cars": 20,
+"days": 24,
+"called": 20.0,
+"wait_mean": 0.3,
+"within_10_pct": 99.0,
+"within_30_pct": 99.8
+},
+{
+"fleet": 300,
+"day": "saturday",
+"hour": 6,
+"cars": 25,
+"days": 24,
+"called": 25.0,
+"wait_mean": 2.6,
+"within_10_pct": 90.0,
+"within_30_pct": 99.0
+},
+{
+"fleet": 300,
+"day": "saturday",
+"hour": 6,
+"cars": 30,
+"days": 24,
+"called": 30.0,
+"wait_mean": 7.8,
+"within_10_pct": 72.2,
+"within_30_pct": 88.6
+},
+{
+"fleet": 300,
+"day": "saturday",
+"hour": 9,
+"cars": 10,
+"days": 24,
+"called": 10.0,
+"wait_mean": 0.8,
+"within_10_pct": 96.7,
+"within_30_pct": 100.0
+},
+{
+"fleet": 300,
+"day": "saturday",
+"hour": 9,
+"cars": 15,
+"days": 24,
+"called": 15.0,
+"wait_mean": 2.7,
+"within_10_pct": 90.0,
+"within_30_pct": 98.6
+},
+{
+"fleet": 300,
+"day": "saturday",
+"hour": 9,
+"cars": 20,
+"days": 24,
+"called": 20.0,
+"wait_mean": 5.9,
+"within_10_pct": 77.5,
+"within_30_pct": 95.2
+},
+{
+"fleet": 300,
+"day": "saturday",
+"hour": 9,
+"cars": 25,
+"days": 24,
+"called": 25.0,
+"wait_mean": 10.9,
+"within_10_pct": 62.3,
+"within_30_pct": 84.8
+},
+{
+"fleet": 300,
+"day": "saturday",
+"hour": 12,
+"cars": 10,
+"days": 24,
+"called": 10.0,
+"wait_mean": 0.0,
+"within_10_pct": 100.0,
+"within_30_pct": 100.0
+},
+{
+"fleet": 300,
+"day": "saturday",
+"hour": 12,
+"cars": 15,
+"days": 24,
+"called": 15.0,
+"wait_mean": 1.5,
+"within_10_pct": 94.7,
+"within_30_pct": 100.0
+},
+{
+"fleet": 300,
+"day": "saturday",
+"hour": 12,
+"cars": 20,
+"days": 24,
+"called": 20.0,
+"wait_mean": 5.1,
+"within_10_pct": 78.3,
+"within_30_pct": 97.9
+},
+{
+"fleet": 300,
+"day": "saturday",
+"hour": 12,
+"cars": 25,
+"days": 24,
+"called": 25.0,
+"wait_mean": 10.3,
+"within_10_pct": 61.0,
+"within_30_pct": 89.2
+},
+{
+"fleet": 300,
+"day": "saturday",
+"hour": 15,
+"cars": 15,
+"days": 24,
+"called": 15.0,
+"wait_mean": 0.1,
+"within_10_pct": 99.7,
+"within_30_pct": 100.0
+},
+{
+"fleet": 300,
+"day": "saturday",
+"hour": 15,
+"cars": 20,
+"days": 24,
+"called": 20.0,
+"wait_mean": 1.6,
+"within_10_pct": 93.8,
+"within_30_pct": 99.2
+},
+{
+"fleet": 300,
+"day": "saturday",
+"hour": 15,
+"cars": 25,
+"days": 24,
+"called": 25.0,
+"wait_mean": 5.7,
+"within_10_pct": 78.2,
+"within_30_pct": 95.8
+},
+{
+"fleet": 300,
+"day": "saturday",
+"hour": 15,
+"cars": 30,
+"days": 24,
+"called": 30.0,
+"wait_mean": 10.6,
+"within_10_pct": 63.1,
+"within_30_pct": 85.6
+},
+{
+"fleet": 300,
+"day": "saturday",
+"hour": 18,
+"cars": 15,
+"days": 24,
+"called": 15.0,
+"wait_mean": 1.1,
 "within_10_pct": 95.8,
 "within_30_pct": 100.0
 },
 {
 "fleet": 300,
 "day": "saturday",
+"hour": 18,
+"cars": 20,
+"days": 24,
+"called": 20.0,
+"wait_mean": 4.3,
+"within_10_pct": 81.9,
+"within_30_pct": 99.2
+},
+{
+"fleet": 300,
+"day": "saturday",
+"hour": 18,
+"cars": 25,
+"days": 24,
+"called": 25.0,
+"wait_mean": 8.9,
+"within_10_pct": 64.0,
+"within_30_pct": 91.3
+},
+{
+"fleet": 300,
+"day": "saturday",
 "hour": 21,
 "cars": 10,
 "days": 24,
 "called": 10.0,
-"wait_mean": 1.7,
-"within_10_pct": 92.5,
+"wait_mean": 1.2,
+"within_10_pct": 95.0,
+"within_30_pct": 100.0
+},
+{
+"fleet": 300,
+"day": "saturday",
+"hour": 21,
+"cars": 15,
+"days": 24,
+"called": 15.0,
+"wait_mean": 3.4,
+"within_10_pct": 87.5,
 "within_30_pct": 99.2
 },
 {
 "fleet": 300,
 "day": "saturday",
 "hour": 21,
-"cars": 15,
+"cars": 20,
 "days": 24,
-"called": 15.0,
-"wait_mean": 3.1,
-"within_10_pct": 88.1,
-"within_30_pct": 98.3
+"called": 20.0,
+"wait_mean": 7.9,
+"within_10_pct": 65.4,
+"within_30_pct": 98.1
 },
 {
 "fleet": 300,
 "day": "saturday",
 "hour": 21,
+"cars": 25,
+"days": 24,
+"called": 25.0,
+"wait_mean": 12.9,
+"within_10_pct": 52.2,
+"within_30_pct": 86.3
+},
+{
+"fleet": 350,
+"day": "wednesday",
+"hour": 0,
+"cars": 15,
+"days": 24,
+"called": 15.0,
+"wait_mean": 0.7,
+"within_10_pct": 97.5,
+"within_30_pct": 100.0
+},
+{
+"fleet": 350,
+"day": "wednesday",
+"hour": 0,
 "cars": 20,
 "days": 24,
 "called": 20.0,
-"wait_mean": 5.7,
-"within_10_pct": 79.4,
+"wait_mean": 4.9,
+"within_10_pct": 80.2,
+"within_30_pct": 97.3
+},
+{
+"fleet": 350,
+"day": "wednesday",
+"hour": 0,
+"cars": 25,
+"days": 24,
+"called": 25.0,
+"wait_mean": 10.1,
+"within_10_pct": 64.8,
+"within_30_pct": 86.3
+},
+{
+"fleet": 350,
+"day": "wednesday",
+"hour": 3,
+"cars": 20,
+"days": 24,
+"called": 20.0,
+"wait_mean": 0.0,
+"within_10_pct": 100.0,
+"within_30_pct": 100.0
+},
+{
+"fleet": 350,
+"day": "wednesday",
+"hour": 3,
+"cars": 25,
+"days": 24,
+"called": 25.0,
+"wait_mean": 0.9,
+"within_10_pct": 96.8,
+"within_30_pct": 99.3
+},
+{
+"fleet": 350,
+"day": "wednesday",
+"hour": 3,
+"cars": 30,
+"days": 24,
+"called": 30.0,
+"wait_mean": 5.1,
+"within_10_pct": 81.5,
+"within_30_pct": 94.0
+},
+{
+"fleet": 350,
+"day": "wednesday",
+"hour": 6,
+"cars": 20,
+"days": 24,
+"called": 20.0,
+"wait_mean": 0.3,
+"within_10_pct": 98.8,
+"within_30_pct": 100.0
+},
+{
+"fleet": 350,
+"day": "wednesday",
+"hour": 6,
+"cars": 25,
+"days": 24,
+"called": 25.0,
+"wait_mean": 2.6,
+"within_10_pct": 90.0,
+"within_30_pct": 97.0
+},
+{
+"fleet": 350,
+"day": "wednesday",
+"hour": 6,
+"cars": 30,
+"days": 24,
+"called": 30.0,
+"wait_mean": 7.1,
+"within_10_pct": 77.1,
+"within_30_pct": 88.2
+},
+{
+"fleet": 350,
+"day": "wednesday",
+"hour": 9,
+"cars": 10,
+"days": 24,
+"called": 10.0,
+"wait_mean": 0.9,
+"within_10_pct": 95.4,
+"within_30_pct": 99.6
+},
+{
+"fleet": 350,
+"day": "wednesday",
+"hour": 9,
+"cars": 15,
+"days": 24,
+"called": 15.0,
+"wait_mean": 2.7,
+"within_10_pct": 88.6,
+"within_30_pct": 98.6
+},
+{
+"fleet": 350,
+"day": "wednesday",
+"hour": 9,
+"cars": 20,
+"days": 24,
+"called": 20.0,
+"wait_mean": 6.6,
+"within_10_pct": 73.1,
+"within_30_pct": 96.5
+},
+{
+"fleet": 350,
+"day": "wednesday",
+"hour": 9,
+"cars": 25,
+"days": 24,
+"called": 25.0,
+"wait_mean": 12.2,
+"within_10_pct": 57.8,
+"within_30_pct": 84.0
+},
+{
+"fleet": 350,
+"day": "wednesday",
+"hour": 12,
+"cars": 10,
+"days": 24,
+"called": 10.0,
+"wait_mean": 0.7,
+"within_10_pct": 97.9,
+"within_30_pct": 100.0
+},
+{
+"fleet": 350,
+"day": "wednesday",
+"hour": 12,
+"cars": 15,
+"days": 24,
+"called": 15.0,
+"wait_mean": 2.9,
+"within_10_pct": 87.2,
+"within_30_pct": 100.0
+},
+{
+"fleet": 350,
+"day": "wednesday",
+"hour": 12,
+"cars": 20,
+"days": 24,
+"called": 20.0,
+"wait_mean": 6.7,
+"within_10_pct": 73.1,
+"within_30_pct": 96.5
+},
+{
+"fleet": 350,
+"day": "wednesday",
+"hour": 12,
+"cars": 25,
+"days": 24,
+"called": 25.0,
+"wait_mean": 12.6,
+"within_10_pct": 53.2,
+"within_30_pct": 85.7
+},
+{
+"fleet": 350,
+"day": "wednesday",
+"hour": 15,
+"cars": 10,
+"days": 24,
+"called": 10.0,
+"wait_mean": 0.7,
+"within_10_pct": 96.2,
+"within_30_pct": 100.0
+},
+{
+"fleet": 350,
+"day": "wednesday",
+"hour": 15,
+"cars": 15,
+"days": 24,
+"called": 15.0,
+"wait_mean": 2.1,
+"within_10_pct": 91.9,
+"within_30_pct": 99.2
+},
+{
+"fleet": 350,
+"day": "wednesday",
+"hour": 15,
+"cars": 20,
+"days": 24,
+"called": 20.0,
+"wait_mean": 5.9,
+"within_10_pct": 75.6,
+"within_30_pct": 95.4
+},
+{
+"fleet": 350,
+"day": "wednesday",
+"hour": 15,
+"cars": 25,
+"days": 24,
+"called": 25.0,
+"wait_mean": 10.5,
+"within_10_pct": 62.7,
+"within_30_pct": 89.8
+},
+{
+"fleet": 350,
+"day": "wednesday",
+"hour": 18,
+"cars": 10,
+"days": 24,
+"called": 10.0,
+"wait_mean": 0.5,
+"within_10_pct": 99.2,
+"within_30_pct": 100.0
+},
+{
+"fleet": 350,
+"day": "wednesday",
+"hour": 18,
+"cars": 15,
+"days": 24,
+"called": 15.0,
+"wait_mean": 1.5,
+"within_10_pct": 94.2,
+"within_30_pct": 100.0
+},
+{
+"fleet": 350,
+"day": "wednesday",
+"hour": 18,
+"cars": 20,
+"days": 24,
+"called": 20.0,
+"wait_mean": 4.9,
+"within_10_pct": 79.2,
+"within_30_pct": 97.1
+},
+{
+"fleet": 350,
+"day": "wednesday",
+"hour": 18,
+"cars": 25,
+"days": 24,
+"called": 25.0,
+"wait_mean": 9.7,
+"within_10_pct": 64.5,
+"within_30_pct": 89.0
+},
+{
+"fleet": 350,
+"day": "wednesday",
+"hour": 21,
+"cars": 15,
+"days": 24,
+"called": 15.0,
+"wait_mean": 1.5,
+"within_10_pct": 96.1,
+"within_30_pct": 99.2
+},
+{
+"fleet": 350,
+"day": "wednesday",
+"hour": 21,
+"cars": 20,
+"days": 24,
+"called": 20.0,
+"wait_mean": 5.4,
+"within_10_pct": 76.9,
+"within_30_pct": 97.1
+},
+{
+"fleet": 350,
+"day": "wednesday",
+"hour": 21,
+"cars": 25,
+"days": 24,
+"called": 25.0,
+"wait_mean": 11.0,
+"within_10_pct": 60.2,
+"within_30_pct": 86.8
+},
+{
+"fleet": 350,
+"day": "saturday",
+"hour": 0,
+"cars": 5,
+"days": 24,
+"called": 5.0,
+"wait_mean": 1.2,
+"within_10_pct": 95.8,
+"within_30_pct": 100.0
+},
+{
+"fleet": 350,
+"day": "saturday",
+"hour": 0,
+"cars": 10,
+"days": 24,
+"called": 10.0,
+"wait_mean": 3.5,
+"within_10_pct": 87.1,
+"within_30_pct": 100.0
+},
+{
+"fleet": 350,
+"day": "saturday",
+"hour": 0,
+"cars": 15,
+"days": 24,
+"called": 15.0,
+"wait_mean": 7.7,
+"within_10_pct": 65.6,
+"within_30_pct": 99.2
+},
+{
+"fleet": 350,
+"day": "saturday",
+"hour": 0,
+"cars": 20,
+"days": 24,
+"called": 20.0,
+"wait_mean": 13.1,
+"within_10_pct": 46.7,
+"within_30_pct": 87.9
+},
+{
+"fleet": 350,
+"day": "saturday",
+"hour": 3,
+"cars": 10,
+"days": 24,
+"called": 10.0,
+"wait_mean": 0.1,
+"within_10_pct": 100.0,
+"within_30_pct": 100.0
+},
+{
+"fleet": 350,
+"day": "saturday",
+"hour": 3,
+"cars": 15,
+"days": 24,
+"called": 15.0,
+"wait_mean": 1.3,
+"within_10_pct": 93.6,
+"within_30_pct": 99.7
+},
+{
+"fleet": 350,
+"day": "saturday",
+"hour": 3,
+"cars": 20,
+"days": 24,
+"called": 20.0,
+"wait_mean": 4.1,
+"within_10_pct": 83.8,
+"within_30_pct": 98.8
+},
+{
+"fleet": 350,
+"day": "saturday",
+"hour": 3,
+"cars": 25,
+"days": 24,
+"called": 25.0,
+"wait_mean": 9.0,
+"within_10_pct": 65.0,
+"within_30_pct": 92.8
+},
+{
+"fleet": 350,
+"day": "saturday",
+"hour": 6,
+"cars": 20,
+"days": 24,
+"called": 20.0,
+"wait_mean": 1.1,
+"within_10_pct": 95.6,
+"within_30_pct": 100.0
+},
+{
+"fleet": 350,
+"day": "saturday",
+"hour": 6,
+"cars": 25,
+"days": 24,
+"called": 25.0,
+"wait_mean": 4.8,
+"within_10_pct": 80.3,
+"within_30_pct": 96.7
+},
+{
+"fleet": 350,
+"day": "saturday",
+"hour": 6,
+"cars": 30,
+"days": 24,
+"called": 30.0,
+"wait_mean": 10.2,
+"within_10_pct": 65.7,
+"within_30_pct": 85.7
+},
+{
+"fleet": 350,
+"day": "saturday",
+"hour": 9,
+"cars": 10,
+"days": 24,
+"called": 10.0,
+"wait_mean": 0.7,
+"within_10_pct": 98.3,
+"within_30_pct": 100.0
+},
+{
+"fleet": 350,
+"day": "saturday",
+"hour": 9,
+"cars": 15,
+"days": 24,
+"called": 15.0,
+"wait_mean": 2.9,
+"within_10_pct": 86.9,
+"within_30_pct": 99.2
+},
+{
+"fleet": 350,
+"day": "saturday",
+"hour": 9,
+"cars": 20,
+"days": 24,
+"called": 20.0,
+"wait_mean": 7.5,
+"within_10_pct": 70.2,
 "within_30_pct": 94.8
+},
+{
+"fleet": 350,
+"day": "saturday",
+"hour": 12,
+"cars": 10,
+"days": 24,
+"called": 10.0,
+"wait_mean": 0.9,
+"within_10_pct": 96.7,
+"within_30_pct": 100.0
+},
+{
+"fleet": 350,
+"day": "saturday",
+"hour": 12,
+"cars": 15,
+"days": 24,
+"called": 15.0,
+"wait_mean": 3.4,
+"within_10_pct": 85.0,
+"within_30_pct": 100.0
+},
+{
+"fleet": 350,
+"day": "saturday",
+"hour": 12,
+"cars": 20,
+"days": 24,
+"called": 20.0,
+"wait_mean": 7.7,
+"within_10_pct": 67.5,
+"within_30_pct": 94.6
+},
+{
+"fleet": 350,
+"day": "saturday",
+"hour": 15,
+"cars": 10,
+"days": 24,
+"called": 10.0,
+"wait_mean": 0.2,
+"within_10_pct": 99.2,
+"within_30_pct": 100.0
+},
+{
+"fleet": 350,
+"day": "saturday",
+"hour": 15,
+"cars": 15,
+"days": 24,
+"called": 15.0,
+"wait_mean": 1.4,
+"within_10_pct": 94.4,
+"within_30_pct": 99.2
+},
+{
+"fleet": 350,
+"day": "saturday",
+"hour": 15,
+"cars": 20,
+"days": 24,
+"called": 20.0,
+"wait_mean": 5.5,
+"within_10_pct": 77.7,
+"within_30_pct": 96.7
+},
+{
+"fleet": 350,
+"day": "saturday",
+"hour": 15,
+"cars": 25,
+"days": 24,
+"called": 25.0,
+"wait_mean": 10.4,
+"within_10_pct": 62.7,
+"within_30_pct": 87.0
+},
+{
+"fleet": 350,
+"day": "saturday",
+"hour": 18,
+"cars": 5,
+"days": 24,
+"called": 5.0,
+"wait_mean": 1.1,
+"within_10_pct": 97.5,
+"within_30_pct": 100.0
+},
+{
+"fleet": 350,
+"day": "saturday",
+"hour": 18,
+"cars": 10,
+"days": 24,
+"called": 10.0,
+"wait_mean": 2.6,
+"within_10_pct": 90.8,
+"within_30_pct": 99.6
+},
+{
+"fleet": 350,
+"day": "saturday",
+"hour": 18,
+"cars": 15,
+"days": 24,
+"called": 15.0,
+"wait_mean": 6.1,
+"within_10_pct": 75.0,
+"within_30_pct": 96.4
+},
+{
+"fleet": 350,
+"day": "saturday",
+"hour": 18,
+"cars": 20,
+"days": 24,
+"called": 20.0,
+"wait_mean": 10.8,
+"within_10_pct": 58.3,
+"within_30_pct": 90.2
+},
+{
+"fleet": 350,
+"day": "saturday",
+"hour": 21,
+"cars": 5,
+"days": 24,
+"called": 5.0,
+"wait_mean": 0.9,
+"within_10_pct": 95.0,
+"within_30_pct": 100.0
+},
+{
+"fleet": 350,
+"day": "saturday",
+"hour": 21,
+"cars": 10,
+"days": 24,
+"called": 10.0,
+"wait_mean": 2.1,
+"within_10_pct": 91.7,
+"within_30_pct": 100.0
+},
+{
+"fleet": 350,
+"day": "saturday",
+"hour": 21,
+"cars": 15,
+"days": 24,
+"called": 15.0,
+"wait_mean": 4.6,
+"within_10_pct": 80.0,
+"within_30_pct": 99.4
+},
+{
+"fleet": 350,
+"day": "saturday",
+"hour": 21,
+"cars": 20,
+"days": 24,
+"called": 20.0,
+"wait_mean": 9.5,
+"within_10_pct": 60.2,
+"within_30_pct": 95.8
+},
+{
+"fleet": 350,
+"day": "saturday",
+"hour": 21,
+"cars": 25,
+"days": 24,
+"called": 25.0,
+"wait_mean": 14.9,
+"within_10_pct": 45.5,
+"within_30_pct": 83.0
 },
 {
 "fleet": 400,
@@ -951,8 +1589,8 @@
 "cars": 10,
 "days": 24,
 "called": 10.0,
-"wait_mean": 0.3,
-"within_10_pct": 99.6,
+"wait_mean": 0.8,
+"within_10_pct": 97.1,
 "within_30_pct": 100.0
 },
 {
@@ -962,9 +1600,9 @@
 "cars": 15,
 "days": 24,
 "called": 15.0,
-"wait_mean": 1.7,
-"within_10_pct": 93.9,
-"within_30_pct": 99.7
+"wait_mean": 3.1,
+"within_10_pct": 87.2,
+"within_30_pct": 98.9
 },
 {
 "fleet": 400,
@@ -973,20 +1611,9 @@
 "cars": 20,
 "days": 24,
 "called": 20.0,
-"wait_mean": 5.8,
-"within_10_pct": 76.9,
-"within_30_pct": 97.1
-},
-{
-"fleet": 400,
-"day": "wednesday",
-"hour": 0,
-"cars": 25,
-"days": 24,
-"called": 25.0,
-"wait_mean": 11.5,
-"within_10_pct": 60.0,
-"within_30_pct": 85.2
+"wait_mean": 7.7,
+"within_10_pct": 70.0,
+"within_30_pct": 94.6
 },
 {
 "fleet": 400,
@@ -995,8 +1622,8 @@
 "cars": 20,
 "days": 24,
 "called": 20.0,
-"wait_mean": 0.2,
-"within_10_pct": 99.2,
+"wait_mean": 0.0,
+"within_10_pct": 100.0,
 "within_30_pct": 100.0
 },
 {
@@ -1006,9 +1633,9 @@
 "cars": 25,
 "days": 24,
 "called": 25.0,
-"wait_mean": 2.2,
-"within_10_pct": 90.8,
-"within_30_pct": 98.5
+"wait_mean": 1.1,
+"within_10_pct": 95.8,
+"within_30_pct": 99.0
 },
 {
 "fleet": 400,
@@ -1017,20 +1644,9 @@
 "cars": 30,
 "days": 24,
 "called": 30.0,
-"wait_mean": 6.8,
-"within_10_pct": 77.5,
-"within_30_pct": 91.0
-},
-{
-"fleet": 400,
-"day": "wednesday",
-"hour": 6,
-"cars": 15,
-"days": 24,
-"called": 15.0,
-"wait_mean": 0.2,
-"within_10_pct": 99.2,
-"within_30_pct": 100.0
+"wait_mean": 4.3,
+"within_10_pct": 85.3,
+"within_30_pct": 93.6
 },
 {
 "fleet": 400,
@@ -1039,9 +1655,9 @@
 "cars": 20,
 "days": 24,
 "called": 20.0,
-"wait_mean": 1.4,
-"within_10_pct": 94.4,
-"within_30_pct": 99.0
+"wait_mean": 0.6,
+"within_10_pct": 98.3,
+"within_30_pct": 100.0
 },
 {
 "fleet": 400,
@@ -1050,9 +1666,20 @@
 "cars": 25,
 "days": 24,
 "called": 25.0,
-"wait_mean": 5.0,
-"within_10_pct": 82.3,
-"within_30_pct": 93.2
+"wait_mean": 3.7,
+"within_10_pct": 86.8,
+"within_30_pct": 95.5
+},
+{
+"fleet": 400,
+"day": "wednesday",
+"hour": 6,
+"cars": 30,
+"days": 24,
+"called": 30.0,
+"wait_mean": 8.8,
+"within_10_pct": 71.5,
+"within_30_pct": 85.8
 },
 {
 "fleet": 400,
@@ -1061,64 +1688,64 @@
 "cars": 5,
 "days": 24,
 "called": 5.0,
-"wait_mean": 0.3,
-"within_10_pct": 99.2,
-"within_30_pct": 100.0
-},
-{
-"fleet": 400,
-"day": "wednesday",
-"hour": 9,
-"cars": 10,
-"days": 24,
-"called": 10.0,
-"wait_mean": 2.0,
-"within_10_pct": 91.7,
-"within_30_pct": 100.0
-},
-{
-"fleet": 400,
-"day": "wednesday",
-"hour": 9,
-"cars": 15,
-"days": 24,
-"called": 15.0,
-"wait_mean": 5.6,
-"within_10_pct": 76.7,
-"within_30_pct": 96.9
-},
-{
-"fleet": 400,
-"day": "wednesday",
-"hour": 9,
-"cars": 20,
-"days": 24,
-"called": 20.0,
-"wait_mean": 10.5,
-"within_10_pct": 59.8,
-"within_30_pct": 89.6
-},
-{
-"fleet": 400,
-"day": "wednesday",
-"hour": 12,
-"cars": 5,
-"days": 24,
-"called": 5.0,
-"wait_mean": 0.6,
+"wait_mean": 1.0,
 "within_10_pct": 97.5,
 "within_30_pct": 100.0
 },
 {
 "fleet": 400,
 "day": "wednesday",
+"hour": 9,
+"cars": 10,
+"days": 24,
+"called": 10.0,
+"wait_mean": 3.3,
+"within_10_pct": 85.8,
+"within_30_pct": 100.0
+},
+{
+"fleet": 400,
+"day": "wednesday",
+"hour": 9,
+"cars": 15,
+"days": 24,
+"called": 15.0,
+"wait_mean": 6.9,
+"within_10_pct": 70.0,
+"within_30_pct": 98.3
+},
+{
+"fleet": 400,
+"day": "wednesday",
+"hour": 9,
+"cars": 20,
+"days": 24,
+"called": 20.0,
+"wait_mean": 12.7,
+"within_10_pct": 52.5,
+"within_30_pct": 86.0
+},
+{
+"fleet": 400,
+"day": "wednesday",
+"hour": 12,
+"cars": 5,
+"days": 24,
+"called": 5.0,
+"wait_mean": 0.5,
+"within_10_pct": 98.3,
+"within_30_pct": 100.0
+},
+{
+"fleet": 400,
+"day": "wednesday",
 "hour": 12,
 "cars": 10,
 "days": 24,
 "called": 10.0,
-"wait_mean": 2.1,
+"wait_mean": 2.3,
 "within_10_pct": 92.5,
-"within_30_pct": 98.8
+"within_30_pct": 100.0
 },
 {
 "fleet": 400,
@@ -1127,9 +1754,9 @@
 "cars": 15,
 "days": 24,
 "called": 15.0,
-"wait_mean": 5.2,
-"within_10_pct": 78.9,
-"within_30_pct": 97.8
+"wait_mean": 5.5,
+"within_10_pct": 76.7,
+"within_30_pct": 99.4
 },
 {
 "fleet": 400,
@@ -1138,20 +1765,9 @@
 "cars": 20,
 "days": 24,
 "called": 20.0,
-"wait_mean": 10.2,
-"within_10_pct": 59.2,
-"within_30_pct": 92.3
-},
-{
-"fleet": 400,
-"day": "wednesday",
-"hour": 15,
-"cars": 5,
-"days": 24,
-"called": 5.0,
-"wait_mean": 0.6,
-"within_10_pct": 100.0,
-"within_30_pct": 100.0
+"wait_mean": 10.8,
+"within_10_pct": 56.5,
+"within_30_pct": 93.1
 },
 {
 "fleet": 400,
@@ -1160,8 +1776,8 @@
 "cars": 10,
 "days": 24,
 "called": 10.0,
-"wait_mean": 1.8,
-"within_10_pct": 93.8,
+"wait_mean": 1.7,
+"within_10_pct": 95.0,
 "within_30_pct": 100.0
 },
 {
@@ -1171,9 +1787,9 @@
 "cars": 15,
 "days": 24,
 "called": 15.0,
-"wait_mean": 4.9,
-"within_10_pct": 77.5,
-"within_30_pct": 100.0
+"wait_mean": 5.5,
+"within_10_pct": 75.0,
+"within_30_pct": 99.2
 },
 {
 "fleet": 400,
@@ -1183,8 +1799,19 @@
 "days": 24,
 "called": 20.0,
 "wait_mean": 10.3,
-"within_10_pct": 56.2,
-"within_30_pct": 92.1
+"within_10_pct": 58.5,
+"within_30_pct": 94.6
+},
+{
+"fleet": 400,
+"day": "wednesday",
+"hour": 18,
+"cars": 10,
+"days": 24,
+"called": 10.0,
+"wait_mean": 1.4,
+"within_10_pct": 97.1,
+"within_30_pct": 100.0
 },
 {
 "fleet": 400,
@@ -1193,8 +1820,8 @@
 "cars": 15,
 "days": 24,
 "called": 15.0,
-"wait_mean": 1.2,
-"within_10_pct": 95.6,
+"wait_mean": 4.5,
+"within_10_pct": 81.9,
 "within_30_pct": 100.0
 },
 {
@@ -1204,9 +1831,9 @@
 "cars": 20,
 "days": 24,
 "called": 20.0,
-"wait_mean": 4.0,
-"within_10_pct": 83.3,
-"within_30_pct": 98.8
+"wait_mean": 9.0,
+"within_10_pct": 62.9,
+"within_30_pct": 97.1
 },
 {
 "fleet": 400,
@@ -1215,9 +1842,9 @@
 "cars": 25,
 "days": 24,
 "called": 25.0,
-"wait_mean": 9.2,
-"within_10_pct": 66.0,
-"within_30_pct": 91.7
+"wait_mean": 14.4,
+"within_10_pct": 49.2,
+"within_30_pct": 82.8
 },
 {
 "fleet": 400,
@@ -1226,8 +1853,8 @@
 "cars": 10,
 "days": 24,
 "called": 10.0,
-"wait_mean": 1.0,
-"within_10_pct": 96.7,
+"wait_mean": 1.6,
+"within_10_pct": 95.0,
 "within_30_pct": 100.0
 },
 {
@@ -1237,9 +1864,9 @@
 "cars": 15,
 "days": 24,
 "called": 15.0,
-"wait_mean": 2.5,
-"within_10_pct": 88.9,
-"within_30_pct": 100.0
+"wait_mean": 4.1,
+"within_10_pct": 84.2,
+"within_30_pct": 96.9
 },
 {
 "fleet": 400,
@@ -1248,20 +1875,9 @@
 "cars": 20,
 "days": 24,
 "called": 20.0,
-"wait_mean": 7.2,
+"wait_mean": 8.2,
 "within_10_pct": 71.9,
-"within_30_pct": 96.7
-},
-{
-"fleet": 400,
-"day": "wednesday",
-"hour": 21,
-"cars": 25,
-"days": 24,
-"called": 25.0,
-"wait_mean": 12.3,
-"within_10_pct": 57.0,
-"within_30_pct": 84.5
+"within_30_pct": 91.9
 },
 {
 "fleet": 400,
@@ -1270,8 +1886,8 @@
 "cars": 5,
 "days": 24,
 "called": 5.0,
-"wait_mean": 5.5,
-"within_10_pct": 77.5,
+"wait_mean": 4.0,
+"within_10_pct": 85.8,
 "within_30_pct": 100.0
 },
 {
@@ -1281,9 +1897,9 @@
 "cars": 10,
 "days": 24,
 "called": 10.0,
-"wait_mean": 10.4,
-"within_10_pct": 51.7,
-"within_30_pct": 97.9
+"wait_mean": 8.5,
+"within_10_pct": 61.2,
+"within_30_pct": 99.6
 },
 {
 "fleet": 400,
@@ -1292,9 +1908,9 @@
 "cars": 15,
 "days": 24,
 "called": 15.0,
-"wait_mean": 15.4,
-"within_10_pct": 39.7,
-"within_30_pct": 86.9
+"wait_mean": 14.5,
+"within_10_pct": 39.4,
+"within_30_pct": 90.8
 },
 {
 "fleet": 400,
@@ -1303,9 +1919,20 @@
 "cars": 20,
 "days": 24,
 "called": 20.0,
-"wait_mean": 21.7,
-"within_10_pct": 28.8,
-"within_30_pct": 69.4
+"wait_mean": 20.4,
+"within_10_pct": 30.4,
+"within_30_pct": 72.1
+},
+{
+"fleet": 400,
+"day": "saturday",
+"hour": 3,
+"cars": 5,
+"days": 24,
+"called": 5.0,
+"wait_mean": 0.6,
+"within_10_pct": 98.3,
+"within_30_pct": 100.0
 },
 {
 "fleet": 400,
@@ -1314,150 +1941,150 @@
 "cars": 10,
 "days": 24,
 "called": 10.0,
-"wait_mean": 1.0,
+"wait_mean": 1.1,
+"within_10_pct": 93.8,
+"within_30_pct": 100.0
+},
+{
+"fleet": 400,
+"day": "saturday",
+"hour": 3,
+"cars": 15,
+"days": 24,
+"called": 15.0,
+"wait_mean": 2.7,
+"within_10_pct": 90.6,
+"within_30_pct": 98.3
+},
+{
+"fleet": 400,
+"day": "saturday",
+"hour": 3,
+"cars": 20,
+"days": 24,
+"called": 20.0,
+"wait_mean": 6.1,
+"within_10_pct": 76.5,
+"within_30_pct": 95.4
+},
+{
+"fleet": 400,
+"day": "saturday",
+"hour": 3,
+"cars": 25,
+"days": 24,
+"called": 25.0,
+"wait_mean": 11.4,
+"within_10_pct": 58.2,
+"within_30_pct": 88.0
+},
+{
+"fleet": 400,
+"day": "saturday",
+"hour": 6,
+"cars": 10,
+"days": 24,
+"called": 10.0,
+"wait_mean": 0.3,
+"within_10_pct": 99.2,
+"within_30_pct": 100.0
+},
+{
+"fleet": 400,
+"day": "saturday",
+"hour": 6,
+"cars": 15,
+"days": 24,
+"called": 15.0,
+"wait_mean": 2.4,
+"within_10_pct": 91.7,
+"within_30_pct": 99.7
+},
+{
+"fleet": 400,
+"day": "saturday",
+"hour": 6,
+"cars": 20,
+"days": 24,
+"called": 20.0,
+"wait_mean": 6.2,
+"within_10_pct": 74.0,
+"within_30_pct": 95.6
+},
+{
+"fleet": 400,
+"day": "saturday",
+"hour": 6,
+"cars": 25,
+"days": 24,
+"called": 25.0,
+"wait_mean": 10.9,
+"within_10_pct": 57.8,
+"within_30_pct": 88.2
+},
+{
+"fleet": 400,
+"day": "saturday",
+"hour": 9,
+"cars": 5,
+"days": 24,
+"called": 5.0,
+"wait_mean": 0.7,
+"within_10_pct": 97.5,
+"within_30_pct": 100.0
+},
+{
+"fleet": 400,
+"day": "saturday",
+"hour": 9,
+"cars": 10,
+"days": 24,
+"called": 10.0,
+"wait_mean": 2.1,
+"within_10_pct": 91.2,
+"within_30_pct": 100.0
+},
+{
+"fleet": 400,
+"day": "saturday",
+"hour": 9,
+"cars": 15,
+"days": 24,
+"called": 15.0,
+"wait_mean": 5.3,
+"within_10_pct": 76.4,
+"within_30_pct": 98.6
+},
+{
+"fleet": 400,
+"day": "saturday",
+"hour": 9,
+"cars": 20,
+"days": 24,
+"called": 20.0,
+"wait_mean": 10.4,
+"within_10_pct": 58.5,
+"within_30_pct": 91.0
+},
+{
+"fleet": 400,
+"day": "saturday",
+"hour": 12,
+"cars": 10,
+"days": 24,
+"called": 10.0,
+"wait_mean": 1.5,
 "within_10_pct": 97.1,
 "within_30_pct": 100.0
 },
 {
 "fleet": 400,
 "day": "saturday",
-"hour": 3,
-"cars": 15,
-"days": 24,
-"called": 15.0,
-"wait_mean": 3.3,
-"within_10_pct": 86.4,
-"within_30_pct": 99.4
-},
-{
-"fleet": 400,
-"day": "saturday",
-"hour": 3,
-"cars": 20,
-"days": 24,
-"called": 20.0,
-"wait_mean": 8.5,
-"within_10_pct": 64.0,
-"within_30_pct": 95.8
-},
-{
-"fleet": 400,
-"day": "saturday",
-"hour": 3,
-"cars": 25,
-"days": 24,
-"called": 25.0,
-"wait_mean": 13.5,
-"within_10_pct": 51.2,
-"within_30_pct": 83.3
-},
-{
-"fleet": 400,
-"day": "saturday",
-"hour": 6,
-"cars": 15,
-"days": 24,
-"called": 15.0,
-"wait_mean": 1.2,
-"within_10_pct": 95.0,
-"within_30_pct": 100.0
-},
-{
-"fleet": 400,
-"day": "saturday",
-"hour": 6,
-"cars": 20,
-"days": 24,
-"called": 20.0,
-"wait_mean": 3.9,
-"within_10_pct": 84.0,
-"within_30_pct": 98.1
-},
-{
-"fleet": 400,
-"day": "saturday",
-"hour": 6,
-"cars": 25,
-"days": 24,
-"called": 25.0,
-"wait_mean": 9.0,
-"within_10_pct": 68.7,
-"within_30_pct": 87.8
-},
-{
-"fleet": 400,
-"day": "saturday",
-"hour": 9,
-"cars": 5,
-"days": 24,
-"called": 5.0,
-"wait_mean": 2.6,
-"within_10_pct": 91.7,
-"within_30_pct": 100.0
-},
-{
-"fleet": 400,
-"day": "saturday",
-"hour": 9,
-"cars": 10,
-"days": 24,
-"called": 10.0,
-"wait_mean": 6.8,
-"within_10_pct": 69.2,
-"within_30_pct": 98.8
-},
-{
-"fleet": 400,
-"day": "saturday",
-"hour": 9,
-"cars": 15,
-"days": 24,
-"called": 15.0,
-"wait_mean": 11.7,
-"within_10_pct": 55.8,
-"within_30_pct": 90.8
-},
-{
-"fleet": 400,
-"day": "saturday",
-"hour": 9,
-"cars": 20,
-"days": 24,
-"called": 20.0,
-"wait_mean": 16.8,
-"within_10_pct": 44.4,
-"within_30_pct": 75.6
-},
-{
-"fleet": 400,
-"day": "saturday",
-"hour": 12,
-"cars": 5,
-"days": 24,
-"called": 5.0,
-"wait_mean": 0.6,
-"within_10_pct": 100.0,
-"within_30_pct": 100.0
-},
-{
-"fleet": 400,
-"day": "saturday",
-"hour": 12,
-"cars": 10,
-"days": 24,
-"called": 10.0,
-"wait_mean": 2.0,
-"within_10_pct": 94.2,
-"within_30_pct": 100.0
-},
-{
-"fleet": 400,
-"day": "saturday",
 "hour": 12,
 "cars": 15,
 "days": 24,
 "called": 15.0,
-"wait_mean": 4.8,
+"wait_mean": 4.6,
 "within_10_pct": 80.8,
 "within_30_pct": 99.7
 },
@@ -1468,9 +2095,20 @@
 "cars": 20,
 "days": 24,
 "called": 20.0,
-"wait_mean": 9.2,
-"within_10_pct": 63.8,
-"within_30_pct": 94.6
+"wait_mean": 8.9,
+"within_10_pct": 62.1,
+"within_30_pct": 97.1
+},
+{
+"fleet": 400,
+"day": "saturday",
+"hour": 12,
+"cars": 25,
+"days": 24,
+"called": 25.0,
+"wait_mean": 14.5,
+"within_10_pct": 45.8,
+"within_30_pct": 83.7
 },
 {
 "fleet": 400,
@@ -1479,9 +2117,9 @@
 "cars": 5,
 "days": 24,
 "called": 5.0,
-"wait_mean": 3.6,
-"within_10_pct": 85.8,
-"within_30_pct": 99.2
+"wait_mean": 2.0,
+"within_10_pct": 93.3,
+"within_30_pct": 100.0
 },
 {
 "fleet": 400,
@@ -1490,9 +2128,9 @@
 "cars": 10,
 "days": 24,
 "called": 10.0,
-"wait_mean": 6.4,
-"within_10_pct": 74.2,
-"within_30_pct": 96.7
+"wait_mean": 3.6,
+"within_10_pct": 85.0,
+"within_30_pct": 100.0
 },
 {
 "fleet": 400,
@@ -1501,9 +2139,9 @@
 "cars": 15,
 "days": 24,
 "called": 15.0,
-"wait_mean": 10.0,
-"within_10_pct": 60.0,
-"within_30_pct": 91.9
+"wait_mean": 6.6,
+"within_10_pct": 72.2,
+"within_30_pct": 96.9
 },
 {
 "fleet": 400,
@@ -1512,9 +2150,9 @@
 "cars": 20,
 "days": 24,
 "called": 20.0,
-"wait_mean": 14.7,
-"within_10_pct": 46.0,
-"within_30_pct": 84.2
+"wait_mean": 11.2,
+"within_10_pct": 55.2,
+"within_30_pct": 91.5
 },
 {
 "fleet": 400,
@@ -1523,8 +2161,8 @@
 "cars": 5,
 "days": 24,
 "called": 5.0,
-"wait_mean": 4.0,
-"within_10_pct": 82.5,
+"wait_mean": 4.5,
+"within_10_pct": 85.0,
 "within_30_pct": 100.0
 },
 {
@@ -1535,8 +2173,8 @@
 "days": 24,
 "called": 10.0,
 "wait_mean": 8.3,
-"within_10_pct": 65.4,
-"within_30_pct": 97.1
+"within_10_pct": 64.6,
+"within_30_pct": 97.5
 },
 {
 "fleet": 400,
@@ -1545,9 +2183,9 @@
 "cars": 15,
 "days": 24,
 "called": 15.0,
-"wait_mean": 13.8,
-"within_10_pct": 48.9,
-"within_30_pct": 86.9
+"wait_mean": 12.4,
+"within_10_pct": 47.2,
+"within_30_pct": 92.8
 },
 {
 "fleet": 400,
@@ -1556,9 +2194,9 @@
 "cars": 20,
 "days": 24,
 "called": 20.0,
-"wait_mean": 19.5,
-"within_10_pct": 36.2,
-"within_30_pct": 70.8
+"wait_mean": 19.1,
+"within_10_pct": 30.8,
+"within_30_pct": 78.5
 },
 {
 "fleet": 400,
@@ -1567,8 +2205,8 @@
 "cars": 5,
 "days": 24,
 "called": 5.0,
-"wait_mean": 2.9,
-"within_10_pct": 92.5,
+"wait_mean": 3.7,
+"within_10_pct": 87.5,
 "within_30_pct": 100.0
 },
 {
@@ -1579,690 +2217,30 @@
 "days": 24,
 "called": 10.0,
 "wait_mean": 6.4,
-"within_10_pct": 75.8,
-"within_30_pct": 98.8
+"within_10_pct": 74.2,
+"within_30_pct": 100.0
 },
 {
 "fleet": 400,
 "day": "saturday",
 "hour": 21,
-"cars": 15,
-"days": 24,
-"called": 15.0,
-"wait_mean": 10.2,
-"within_10_pct": 59.2,
-"within_30_pct": 95.6
-},
-{
-"fleet": 400,
-"day": "saturday",
-"hour": 21,
-"cars": 20,
-"days": 24,
-"called": 20.0,
-"wait_mean": 15.0,
-"within_10_pct": 42.5,
-"within_30_pct": 90.2
-},
-{
-"fleet": 450,
-"day": "wednesday",
-"hour": 0,
-"cars": 10,
-"days": 24,
-"called": 10.0,
-"wait_mean": 0.8,
-"within_10_pct": 97.9,
-"within_30_pct": 100.0
-},
-{
-"fleet": 450,
-"day": "wednesday",
-"hour": 0,
-"cars": 15,
-"days": 24,
-"called": 15.0,
-"wait_mean": 3.3,
-"within_10_pct": 86.9,
-"within_30_pct": 98.3
-},
-{
-"fleet": 450,
-"day": "wednesday",
-"hour": 0,
-"cars": 20,
-"days": 24,
-"called": 20.0,
-"wait_mean": 7.7,
-"within_10_pct": 71.5,
-"within_30_pct": 93.1
-},
-{
-"fleet": 450,
-"day": "wednesday",
-"hour": 3,
-"cars": 20,
-"days": 24,
-"called": 20.0,
-"wait_mean": 0.4,
-"within_10_pct": 98.8,
-"within_30_pct": 100.0
-},
-{
-"fleet": 450,
-"day": "wednesday",
-"hour": 3,
-"cars": 25,
-"days": 24,
-"called": 25.0,
-"wait_mean": 2.9,
-"within_10_pct": 91.2,
-"within_30_pct": 97.2
-},
-{
-"fleet": 450,
-"day": "wednesday",
-"hour": 3,
-"cars": 30,
-"days": 24,
-"called": 30.0,
-"wait_mean": 8.4,
-"within_10_pct": 73.3,
-"within_30_pct": 86.0
-},
-{
-"fleet": 450,
-"day": "wednesday",
-"hour": 6,
-"cars": 10,
-"days": 24,
-"called": 10.0,
-"wait_mean": 1.1,
-"within_10_pct": 95.4,
-"within_30_pct": 99.6
-},
-{
-"fleet": 450,
-"day": "wednesday",
-"hour": 6,
-"cars": 15,
-"days": 24,
-"called": 15.0,
-"wait_mean": 3.2,
-"within_10_pct": 87.2,
-"within_30_pct": 97.5
-},
-{
-"fleet": 450,
-"day": "wednesday",
-"hour": 6,
-"cars": 20,
-"days": 24,
-"called": 20.0,
-"wait_mean": 6.9,
-"within_10_pct": 75.6,
-"within_30_pct": 91.5
-},
-{
-"fleet": 450,
-"day": "wednesday",
-"hour": 9,
-"cars": 5,
-"days": 24,
-"called": 5.0,
-"wait_mean": 2.0,
-"within_10_pct": 96.7,
-"within_30_pct": 100.0
-},
-{
-"fleet": 450,
-"day": "wednesday",
-"hour": 9,
-"cars": 10,
-"days": 24,
-"called": 10.0,
-"wait_mean": 5.1,
-"within_10_pct": 78.3,
-"within_30_pct": 100.0
-},
-{
-"fleet": 450,
-"day": "wednesday",
-"hour": 9,
-"cars": 15,
-"days": 24,
-"called": 15.0,
-"wait_mean": 9.6,
-"within_10_pct": 58.1,
-"within_30_pct": 96.9
-},
-{
-"fleet": 450,
-"day": "wednesday",
-"hour": 9,
-"cars": 20,
-"days": 24,
-"called": 20.0,
-"wait_mean": 15.0,
-"within_10_pct": 43.5,
-"within_30_pct": 86.0
-},
-{
-"fleet": 450,
-"day": "wednesday",
-"hour": 12,
-"cars": 5,
-"days": 24,
-"called": 5.0,
-"wait_mean": 2.7,
-"within_10_pct": 90.8,
-"within_30_pct": 100.0
-},
-{
-"fleet": 450,
-"day": "wednesday",
-"hour": 12,
-"cars": 10,
-"days": 24,
-"called": 10.0,
-"wait_mean": 5.9,
-"within_10_pct": 72.5,
-"within_30_pct": 100.0
-},
-{
-"fleet": 450,
-"day": "wednesday",
-"hour": 12,
 "cars": 15,
 "days": 24,
 "called": 15.0,
 "wait_mean": 10.9,
-"within_10_pct": 51.4,
-"within_30_pct": 96.1
+"within_10_pct": 53.9,
+"within_30_pct": 95.3
 },
 {
-"fleet": 450,
-"day": "wednesday",
-"hour": 12,
-"cars": 20,
-"days": 24,
-"called": 20.0,
-"wait_mean": 15.4,
-"within_10_pct": 41.9,
-"within_30_pct": 83.1
-},
-{
-"fleet": 450,
-"day": "wednesday",
-"hour": 15,
-"cars": 5,
-"days": 24,
-"called": 5.0,
-"wait_mean": 0.8,
-"within_10_pct": 98.3,
-"within_30_pct": 100.0
-},
-{
-"fleet": 450,
-"day": "wednesday",
-"hour": 15,
-"cars": 10,
-"days": 24,
-"called": 10.0,
-"wait_mean": 3.1,
-"within_10_pct": 88.3,
-"within_30_pct": 99.6
-},
-{
-"fleet": 450,
-"day": "wednesday",
-"hour": 15,
-"cars": 15,
-"days": 24,
-"called": 15.0,
-"wait_mean": 7.6,
-"within_10_pct": 66.1,
-"within_30_pct": 98.1
-},
-{
-"fleet": 450,
-"day": "wednesday",
-"hour": 15,
-"cars": 20,
-"days": 24,
-"called": 20.0,
-"wait_mean": 12.8,
-"within_10_pct": 49.2,
-"within_30_pct": 90.8
-},
-{
-"fleet": 450,
-"day": "wednesday",
-"hour": 18,
-"cars": 10,
-"days": 24,
-"called": 10.0,
-"wait_mean": 1.0,
-"within_10_pct": 96.2,
-"within_30_pct": 99.2
-},
-{
-"fleet": 450,
-"day": "wednesday",
-"hour": 18,
-"cars": 15,
-"days": 24,
-"called": 15.0,
-"wait_mean": 2.9,
-"within_10_pct": 88.9,
-"within_30_pct": 99.2
-},
-{
-"fleet": 450,
-"day": "wednesday",
-"hour": 18,
-"cars": 20,
-"days": 24,
-"called": 20.0,
-"wait_mean": 7.4,
-"within_10_pct": 70.8,
-"within_30_pct": 95.2
-},
-{
-"fleet": 450,
-"day": "wednesday",
-"hour": 18,
-"cars": 25,
-"days": 24,
-"called": 25.0,
-"wait_mean": 12.5,
-"within_10_pct": 56.7,
-"within_30_pct": 84.3
-},
-{
-"fleet": 450,
-"day": "wednesday",
-"hour": 21,
-"cars": 10,
-"days": 24,
-"called": 10.0,
-"wait_mean": 0.8,
-"within_10_pct": 98.8,
-"within_30_pct": 100.0
-},
-{
-"fleet": 450,
-"day": "wednesday",
-"hour": 21,
-"cars": 15,
-"days": 24,
-"called": 15.0,
-"wait_mean": 4.3,
-"within_10_pct": 81.4,
-"within_30_pct": 99.7
-},
-{
-"fleet": 450,
-"day": "wednesday",
+"fleet": 400,
+"day": "saturday",
 "hour": 21,
 "cars": 20,
 "days": 24,
 "called": 20.0,
-"wait_mean": 8.6,
-"within_10_pct": 65.2,
-"within_30_pct": 95.8
-},
-{
-"fleet": 450,
-"day": "wednesday",
-"hour": 21,
-"cars": 25,
-"days": 24,
-"called": 25.0,
-"wait_mean": 14.8,
-"within_10_pct": 48.8,
-"within_30_pct": 80.8
-},
-{
-"fleet": 450,
-"day": "saturday",
-"hour": 0,
-"cars": 5,
-"days": 24,
-"called": 5.0,
-"wait_mean": 9.0,
-"within_10_pct": 55.0,
-"within_30_pct": 100.0
-},
-{
-"fleet": 450,
-"day": "saturday",
-"hour": 0,
-"cars": 10,
-"days": 24,
-"called": 10.0,
-"wait_mean": 14.5,
-"within_10_pct": 32.9,
-"within_30_pct": 95.8
-},
-{
-"fleet": 450,
-"day": "saturday",
-"hour": 0,
-"cars": 15,
-"days": 24,
-"called": 15.0,
-"wait_mean": 19.8,
-"within_10_pct": 22.2,
-"within_30_pct": 80.6
-},
-{
-"fleet": 450,
-"day": "saturday",
-"hour": 0,
-"cars": 20,
-"days": 24,
-"called": 20.0,
-"wait_mean": 25.3,
-"within_10_pct": 16.7,
-"within_30_pct": 64.4
-},
-{
-"fleet": 450,
-"day": "saturday",
-"hour": 3,
-"cars": 5,
-"days": 24,
-"called": 5.0,
-"wait_mean": 3.6,
-"within_10_pct": 86.7,
-"within_30_pct": 100.0
-},
-{
-"fleet": 450,
-"day": "saturday",
-"hour": 3,
-"cars": 10,
-"days": 24,
-"called": 10.0,
-"wait_mean": 6.2,
-"within_10_pct": 74.2,
-"within_30_pct": 98.8
-},
-{
-"fleet": 450,
-"day": "saturday",
-"hour": 3,
-"cars": 15,
-"days": 24,
-"called": 15.0,
-"wait_mean": 10.1,
-"within_10_pct": 57.8,
-"within_30_pct": 93.3
-},
-{
-"fleet": 450,
-"day": "saturday",
-"hour": 3,
-"cars": 20,
-"days": 24,
-"called": 20.0,
-"wait_mean": 14.8,
-"within_10_pct": 46.7,
+"wait_mean": 15.9,
+"within_10_pct": 37.3,
 "within_30_pct": 86.0
-},
-{
-"fleet": 450,
-"day": "saturday",
-"hour": 6,
-"cars": 10,
-"days": 24,
-"called": 10.0,
-"wait_mean": 1.0,
-"within_10_pct": 96.2,
-"within_30_pct": 98.8
-},
-{
-"fleet": 450,
-"day": "saturday",
-"hour": 6,
-"cars": 15,
-"days": 24,
-"called": 15.0,
-"wait_mean": 2.3,
-"within_10_pct": 90.8,
-"within_30_pct": 98.1
-},
-{
-"fleet": 450,
-"day": "saturday",
-"hour": 6,
-"cars": 20,
-"days": 24,
-"called": 20.0,
-"wait_mean": 5.6,
-"within_10_pct": 79.4,
-"within_30_pct": 93.8
-},
-{
-"fleet": 450,
-"day": "saturday",
-"hour": 9,
-"cars": 5,
-"days": 24,
-"called": 5.0,
-"wait_mean": 4.2,
-"within_10_pct": 81.7,
-"within_30_pct": 99.2
-},
-{
-"fleet": 450,
-"day": "saturday",
-"hour": 9,
-"cars": 10,
-"days": 24,
-"called": 10.0,
-"wait_mean": 7.7,
-"within_10_pct": 66.7,
-"within_30_pct": 97.5
-},
-{
-"fleet": 450,
-"day": "saturday",
-"hour": 9,
-"cars": 15,
-"days": 24,
-"called": 15.0,
-"wait_mean": 12.3,
-"within_10_pct": 51.7,
-"within_30_pct": 88.9
-},
-{
-"fleet": 450,
-"day": "saturday",
-"hour": 9,
-"cars": 20,
-"days": 24,
-"called": 20.0,
-"wait_mean": 18.6,
-"within_10_pct": 37.1,
-"within_30_pct": 74.0
-},
-{
-"fleet": 450,
-"day": "saturday",
-"hour": 12,
-"cars": 5,
-"days": 24,
-"called": 5.0,
-"wait_mean": 5.5,
-"within_10_pct": 72.5,
-"within_30_pct": 100.0
-},
-{
-"fleet": 450,
-"day": "saturday",
-"hour": 12,
-"cars": 10,
-"days": 24,
-"called": 10.0,
-"wait_mean": 8.7,
-"within_10_pct": 60.0,
-"within_30_pct": 98.8
-},
-{
-"fleet": 450,
-"day": "saturday",
-"hour": 12,
-"cars": 15,
-"days": 24,
-"called": 15.0,
-"wait_mean": 13.5,
-"within_10_pct": 43.6,
-"within_30_pct": 90.8
-},
-{
-"fleet": 450,
-"day": "saturday",
-"hour": 12,
-"cars": 20,
-"days": 24,
-"called": 20.0,
-"wait_mean": 18.9,
-"within_10_pct": 31.7,
-"within_30_pct": 76.0
-},
-{
-"fleet": 450,
-"day": "saturday",
-"hour": 15,
-"cars": 5,
-"days": 24,
-"called": 5.0,
-"wait_mean": 8.2,
-"within_10_pct": 64.2,
-"within_30_pct": 100.0
-},
-{
-"fleet": 450,
-"day": "saturday",
-"hour": 15,
-"cars": 10,
-"days": 24,
-"called": 10.0,
-"wait_mean": 13.2,
-"within_10_pct": 40.8,
-"within_30_pct": 97.5
-},
-{
-"fleet": 450,
-"day": "saturday",
-"hour": 15,
-"cars": 15,
-"days": 24,
-"called": 15.0,
-"wait_mean": 18.3,
-"within_10_pct": 27.8,
-"within_30_pct": 83.1
-},
-{
-"fleet": 450,
-"day": "saturday",
-"hour": 15,
-"cars": 20,
-"days": 24,
-"called": 20.0,
-"wait_mean": 23.4,
-"within_10_pct": 21.7,
-"within_30_pct": 67.1
-},
-{
-"fleet": 450,
-"day": "saturday",
-"hour": 18,
-"cars": 5,
-"days": 24,
-"called": 5.0,
-"wait_mean": 8.0,
-"within_10_pct": 64.2,
-"within_30_pct": 100.0
-},
-{
-"fleet": 450,
-"day": "saturday",
-"hour": 18,
-"cars": 10,
-"days": 24,
-"called": 10.0,
-"wait_mean": 13.6,
-"within_10_pct": 42.9,
-"within_30_pct": 92.9
-},
-{
-"fleet": 450,
-"day": "saturday",
-"hour": 18,
-"cars": 15,
-"days": 24,
-"called": 15.0,
-"wait_mean": 19.4,
-"within_10_pct": 30.8,
-"within_30_pct": 80.8
-},
-{
-"fleet": 450,
-"day": "saturday",
-"hour": 18,
-"cars": 20,
-"days": 24,
-"called": 20.0,
-"wait_mean": 25.3,
-"within_10_pct": 21.9,
-"within_30_pct": 62.1
-},
-{
-"fleet": 450,
-"day": "saturday",
-"hour": 21,
-"cars": 5,
-"days": 24,
-"called": 5.0,
-"wait_mean": 7.2,
-"within_10_pct": 73.3,
-"within_30_pct": 100.0
-},
-{
-"fleet": 450,
-"day": "saturday",
-"hour": 21,
-"cars": 10,
-"days": 24,
-"called": 10.0,
-"wait_mean": 12.0,
-"within_10_pct": 44.6,
-"within_30_pct": 99.6
-},
-{
-"fleet": 450,
-"day": "saturday",
-"hour": 21,
-"cars": 15,
-"days": 24,
-"called": 15.0,
-"wait_mean": 16.9,
-"within_10_pct": 28.3,
-"within_30_pct": 88.1
-},
-{
-"fleet": 450,
-"day": "saturday",
-"hour": 21,
-"cars": 20,
-"days": 24,
-"called": 20.0,
-"wait_mean": 22.4,
-"within_10_pct": 19.8,
-"within_30_pct": 72.3
 }
 ]
 }

@@ -34,15 +34,14 @@
 --      lab_ahead_slack_min (60) minutes before its latest minute. In the fast model of rules 6, 24 days a size, days that pass at 5 and 30 minutes, then at 15 and 60:
 --      July 600 cars 1 in 16, then 24 in 24; January 450 1 in 24, then 24 in 24; Saturday 550 (at 15 and 30) 22, then 24. The average wait goes from 3 to 5 minutes.
 --      Until rules 8 that hour counted for every car, with a rush ahead or not, so nearly every car came home at about 17% battery and none waited for its
---      10%. From rules 9 it counts only for a car that the plan had to move forward (lab_ahead_rush_only 1). Fast model, 144 mild weeks: 450 cars by the old
---      way (25% battery at most), 450 cars by this one, 300 cars if no car is ever called early, 375 cars if none is for its sensors. At 450 cars 123 calls a
---      day are for a low battery, at 11% on average, and 167 for a rush ahead, at 17%.
---      Rules 12, the window of 15 to 20%: the look-ahead has five points of battery to move a charge in, about an hour of driving, and not ten. So it may
---      use all of them (lab_ahead_slack_min 240) and plans on every post (lab_ahead_spare_posts 0). Fast model, 400 cars, 144 mild weeks: 137 Saturdays hold
---      with these two and 126 with 60 minutes and 3 posts. On all 672 mild weeks 375 cars hold, and 425 where a car at 15% works on until its post is about
---      to open (lab_return_by_waits 1).
---      The Wednesday and the two weekends of rules 12 were played before the last IF of this file was written: a car that crossed 15% between two plans was
---      called with the next plan, a minute later, and at 14.9% on average.
+--      line. From rules 9 it counts only for a car that the plan had to move forward (lab_ahead_rush_only 1). Fast model, mild weeks, rules 12: 400 cars by
+--      this rule, 400 cars too if a car may come from 20% down at any hour, with more visits and longer waits, 250 cars if each car comes at 15% and nothing
+--      plans the posts, 275 cars by the engine's simple rule (migration 0897 alone), 350 cars if none comes early for its sensors, 450 cars if a car at 15%
+--      works on until its post is about to open. At 400 cars 200 calls a day are for a low battery, at 15% on average, and 71 for a rush ahead, at 20%.
+--      With the window of 15 to 20% the look-ahead has five points of battery to move a charge in, about an hour of driving, and not ten. So under rules 12
+--      it may use all of them (lab_ahead_slack_min 240) and plans on every post (lab_ahead_spare_posts 0).
+--      The Wednesday and the two weekends with 375 cars were played before the last IF of this file was written: a car that crossed 15% between two plans
+--      was called with the next plan, a minute later, and at 14.9% on average.
 -- Calls for a fault, a rider's report, lost contact, a due service or sensors that are due stay the engine's own. The engine's
 -- battery line and wash wave no longer call anybody; nor does its night wave in a run with the dial overnight_recall_enabled = 0.
 -- Its critical-battery call stays as a net under this one, and so does its fixed timer, at 48 hours (timer_backstop_min = 2880).
