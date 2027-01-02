@@ -265,7 +265,7 @@
 
 <!-- >>> BEGIN GENERATED INDEX — do not edit by hand; run scripts/gen-migration-index.py -->
 
-## Index, 0134–0898 — GENERATED, not a log
+## Index, 0134–0907 — GENERATED, not a log
 
 The rows above this marker are hand-written narrative. They run to 0133 (2026-08-31) and then
 resume for 0216, 0217, 0218, 0223, 0224, 0225, 0226, 0227, 0228, 0229, 0230, 0231, 0335, 0431, 0432, 0433, 0434, 0435, 0436, 0437, 0438, 0439, 0440, 0442, 0443, 0444, 0445, 0446, 0447, 0448, 0449, 0450, 0559, 0560, 0561, 0564, 0565, 0566, 0567, 0568, 0569, 0570, 0571, 0572, 0573, 0574, 0575, 0576, 0577, 0578, 0579, 0580, 0581, 0582, 0590, 0591, 0592, 0593, 0600, 0601, 0603, 0604, 0605, 0606, 0607, 0608, 0609, 0610, 0611, 0612, 0613, 0614, 0615, 0616, 0617, 0618, 0619, 0620, 0621, 0622, 0623, 0624, 0625, 0626, 0627, 0628, 0629, 0630, 0631, 0632, 0633, 0634, 0635, 0636, 0637, 0638, 0639, 0640, 0641, 0642, 0643, 0644, 0647, 0648, 0649, 0650, 0651, 0652, 0653, 0654, 0655, 0656, 0657, 0658, 0659, 0690, 0691, 0692, 0693, 0694, 0695, 0696, 0698, 0699, 0701, 0714, 0720, 0738, 0749, 0755, 0759, 0760, 0761, 0762, 0763, 0764, 0765, 0766, 0767, 0768, 0769, 0780, 0781, 0782, 0783, 0784, 0785, 0791, 0792, 0793, 0794, 0795, 0796, 0797, 0798, 0799, 0800, 0801, 0802, 0803, 0804, 0805, 0806, 0807, 0808, 0809, 0814, 0815, 0871, 0872, 0873, 0874, 0875, 0876, 0877, 0878, 0879, 0880, 0881, 0882, 0883, 0884, 0885, 0886, 0887, 0888, 0889, 0890, 0891, 0892, 0893, 0894, 0895, 0896, 0897, 0898 — which are indexed below as well as logged above; the log row is
@@ -990,7 +990,16 @@ no `supabase_migrations` row for the file — see task G18 and Section E of
 | [0896](db/migrations/0896_the_rule_that_no_car_goes_out_with_an_open_fault_stands_in_the_register.sql) | `20270102055521` | yes — ledger | **Chase's rule that no car works with an open fault gets its line in the register of rules that the shield asks |
 | [0897](db/migrations/0897_a_car_comes_home_to_charge_between_15_and_20_percent.sql) | `20270102055533` | yes — ledger | **The return percentage: a car comes home for a charge between 15 and 20% battery, or at the percentage that its |
 | [0898](db/migrations/0898_a_run_opens_on_a_fleet_that_has_been_at_work.sql) | `20270102055550` | yes — ledger | **A run of the twin opens on a fleet that has been at work: batteries from full down to the level of the call |
+| [0899](db/migrations/0899_riders_ask_by_the_hour_and_the_day_of_the_week.sql) | `PENDING` | no — pending | **Riders ask for cars by the hour and by the day of the week, as they were measured to. Behind a switch, which is |
+| [0900](db/migrations/0900_a_car_on_the_road_drives_when_a_rider_asks.sql) | `PENDING` | no — pending | **A car of the twin that is out drives when riders ask for it, at the pace and with the power of a real robotaxi, |
+| [0901](db/migrations/0901_a_battery_is_cooled_while_it_fast_charges.sql) | `PENDING` | no — pending | **A car cools its battery while it fast-charges, so warm air no longer slows its charge as it does in the twin |
+| [0902](db/migrations/0902_power_flows_when_the_car_is_connected.sql) | `PENDING` | no — pending | **A charge begins to give power when the car has driven in and is connected, and not in the minute it is sent to |
+| [0903](db/migrations/0903_a_car_can_be_late_on_its_way_home.sql) | `PENDING` | no — pending | **A car that OTTO-Q has called can meet a jam on its drive home and be late, as the twin's trips already can |
+| [0904](db/migrations/0904_a_start_with_many_cars_gets_the_time_it_needs.sql) | `PENDING` | no — pending | **A start of a run with many cars may take 55 seconds, and not 20. No switch: it is a limit.** |
+| [0905](db/migrations/0905_simulated_cars_for_a_bigger_demo_are_added_and_put_away_by_one_call.sql) | `PENDING` | no — pending | **A demo with hundreds of cars: one call adds simulated cars to the twin depot and puts them away again. Nobody |
+| [0906](db/migrations/0906_every_repair_gets_its_own_signature.sql) | `PENDING` | no — pending | **Every repair gets a technician's signature of its own, a no undoes only the repair it is about, and a car stays |
+| [0907](db/migrations/0907_a_run_opens_on_a_depot_that_has_been_at_work.sql) | `PENDING` | no — pending | **A run opens on a depot that has been at work: no more cars in it than it has places, and no more of them with |
 
-706 migrations indexed.
+715 migrations indexed.
 
 <!-- <<< END GENERATED INDEX -->

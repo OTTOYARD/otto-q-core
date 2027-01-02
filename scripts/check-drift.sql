@@ -937,7 +937,16 @@ repo_manifest(version, name, file) AS (
     ('20270102055500'::text, '0895_a_car_with_a_battery_or_power_fault_is_repaired_before_it_charges'::text, '0895_a_car_with_a_battery_or_power_fault_is_repaired_before_it_charges.sql'::text),
     ('20270102055521'::text, '0896_the_rule_that_no_car_goes_out_with_an_open_fault_stands_in_the_register'::text, '0896_the_rule_that_no_car_goes_out_with_an_open_fault_stands_in_the_register.sql'::text),
     ('20270102055533'::text, '0897_a_car_comes_home_to_charge_between_15_and_20_percent'::text, '0897_a_car_comes_home_to_charge_between_15_and_20_percent.sql'::text),
-    ('20270102055550'::text, '0898_a_run_opens_on_a_fleet_that_has_been_at_work'::text, '0898_a_run_opens_on_a_fleet_that_has_been_at_work.sql'::text)
+    ('20270102055550'::text, '0898_a_run_opens_on_a_fleet_that_has_been_at_work'::text, '0898_a_run_opens_on_a_fleet_that_has_been_at_work.sql'::text),
+    ('PENDING'::text, '0899_riders_ask_by_the_hour_and_the_day_of_the_week'::text, '0899_riders_ask_by_the_hour_and_the_day_of_the_week.sql'::text),
+    ('PENDING'::text, '0900_a_car_on_the_road_drives_when_a_rider_asks'::text, '0900_a_car_on_the_road_drives_when_a_rider_asks.sql'::text),
+    ('PENDING'::text, '0901_a_battery_is_cooled_while_it_fast_charges'::text, '0901_a_battery_is_cooled_while_it_fast_charges.sql'::text),
+    ('PENDING'::text, '0902_power_flows_when_the_car_is_connected'::text, '0902_power_flows_when_the_car_is_connected.sql'::text),
+    ('PENDING'::text, '0903_a_car_can_be_late_on_its_way_home'::text, '0903_a_car_can_be_late_on_its_way_home.sql'::text),
+    ('PENDING'::text, '0904_a_start_with_many_cars_gets_the_time_it_needs'::text, '0904_a_start_with_many_cars_gets_the_time_it_needs.sql'::text),
+    ('PENDING'::text, '0905_simulated_cars_for_a_bigger_demo_are_added_and_put_away_by_one_call'::text, '0905_simulated_cars_for_a_bigger_demo_are_added_and_put_away_by_one_call.sql'::text),
+    ('PENDING'::text, '0906_every_repair_gets_its_own_signature'::text, '0906_every_repair_gets_its_own_signature.sql'::text),
+    ('PENDING'::text, '0907_a_run_opens_on_a_depot_that_has_been_at_work'::text, '0907_a_run_opens_on_a_depot_that_has_been_at_work.sql'::text)
 -- <<< END GENERATED MANIFEST
 ),
 
