@@ -1,4 +1,4 @@
--- migration-version: PENDING
+-- migration-version: 20270102055445
 -- migration-name:    0894_the_charge_line_is_first_come_first_served
 --
 -- 0894  **The line for a charger is first come, first served. A PROPOSAL: it changes the order that rule 14 names, so
@@ -63,6 +63,13 @@
 --   public.ottoq_street_waits(uuid,uuid); DELETE FROM public.ottoq_policy_params WHERE param_key IN
 --   ('charge_line_first_come'); DELETE FROM public.ottoq_policy_param_catalog WHERE param_key IN
 --   ('charge_line_first_come'); DELETE FROM public.ottoq_cert_lineage WHERE name LIKE '0894_%'.
+--
+-- APPLIED 2027-01-02 at 05:54:45 UTC (11:54 PM CT on 2027-01-01), ledger 20270102055445, through apply_migration, on the first send.
+--   The database fetched the text itself from commit 2490c35 (sha256 1fa61f45653a8724c36db3cd684931ae618425765f5306a3a3af3d3ee4ea9fef,
+--   24256 bytes) and ran it whole, less its own BEGIN and COMMIT, because the call is the transaction
+--   (scripts/load_committed.py). The ledger row holds that call. Only the version above and this note came afterwards.
+--   The self-test passed on run 64da9e95-b9a4-4fc5-af41-79bc8ddc8c15 and was rolled back.
+--   Every switch of the step was off until 05:57 UTC, when the twelve of the first step were set at the twin depot.
 
 BEGIN;
 SET LOCAL lock_timeout = '5s';

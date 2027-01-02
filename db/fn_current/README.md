@@ -1,5 +1,16 @@
 # `db/fn_current/` — a point-in-time capture, not a live mirror
 
+**CAPTURED AGAIN 2027-01-02, after migration `0898`: all 36 live functions in this directory match the catalog.** The md5s were
+read from `gxdrcyphqjzjsuhxuqtg` at 06:15 UTC and every body written here has the one of its function. 34 files were
+replaced, one is new (`public.ottoq_recall_naive_threshold_v1`, the ladder that calls a car home), and two bodies were right
+already. `public.ottoq_evaluate_return_need.before_0206.sql` is history and says so: see the last section. All that follows is the
+record of the two measurements before, as they were written. **It is still a capture with a date:** the next migration that
+changes one of these functions makes its file old. For current behaviour, read the catalog.
+
+---
+
+*The 2026-09-09 record:*
+
 **RE-MEASURED against `gxdrcyphqjzjsuhxuqtg` 2026-09-09 14:15 UTC: 7 of 35 files
 match the catalog. 28 are stale. No file captures a function the catalog lacks.**
 
@@ -137,13 +148,10 @@ These describe the engine as it stood at the capture date — for most, 2026-08-
 |---|---|---|
 | `public.ottoq_demo_metronome` | `30fb5ae4…` | `—…` |
 
-## One that is stale in a way worth reading
+## One that is kept because it is history
 
-`public.ottoq_evaluate_return_need` is stale for a reason no refresh should erase. Migration 0206
-copied that body out to `public.ottoq_recall_naive_threshold_v1` — the C9 rung ladder — and left a
-dispatcher behind under the old name. So the body in that file is still **byte-exact for the live
-ladder**: rename `ottoq_recall_naive_threshold_v1` back and it md5s to `0c463ada` exactly, and the
-name occurs once in the definition, so the rename is the whole difference. It is a correct record of
-the ladder filed under a name that now belongs to the wrapper. Its header says so, and
-`recall/RECALL.md` carries the same warning, because `recall/recall_decision.py` called it "the live
-`public.ottoq_evaluate_return_need`" for two migrations after it stopped being that.
+Migration 0206 copied the rung ladder out of `public.ottoq_evaluate_return_need` to `public.ottoq_recall_naive_threshold_v1`
+and left a dispatcher behind under the old name. Until 2027-01-02 the file of that old name held the ladder, a correct record
+filed under a name that belonged to the wrapper. It is now `public.ottoq_evaluate_return_need.before_0206.sql`, body md5
+`0c463ada…`, and the two live functions have a file each. This section used to say that the old body was byte-exact for the live
+ladder. That ended with migration `0313`.

@@ -1,4 +1,4 @@
--- migration-version: PENDING
+-- migration-version: 20270102055533
 -- migration-name:    0897_a_car_comes_home_to_charge_between_15_and_20_percent
 --
 -- 0897  **The return percentage: a car comes home for a charge between 15 and 20% battery, or at the percentage that its
@@ -120,6 +120,14 @@
 --   public.ottoq_chargers_to_spare(uuid,uuid); DELETE FROM public.ottoq_policy_params WHERE param_key IN
 --   ('return_latest_pct', 'return_earliest_pct'); DELETE FROM public.ottoq_policy_param_catalog WHERE param_key IN
 --   ('return_latest_pct', 'return_earliest_pct'); DELETE FROM public.ottoq_cert_lineage WHERE name LIKE '0897_%'.
+--
+-- APPLIED 2027-01-02 at 05:55:33 UTC (11:55 PM CT on 2027-01-01), ledger 20270102055533, through apply_migration, on the first send.
+--   The database fetched the text itself from commit 2490c35 (sha256 cc3b04b7901ec81deb01fcd828b33e4c12678fabf3a6bd0f8c5a84066e600809,
+--   59893 bytes) and ran it whole, less its own BEGIN and COMMIT, because the call is the transaction
+--   (scripts/load_committed.py). The ledger row holds that call. Only the version above and this note came afterwards.
+--   The self-test passed on run 64da9e95-b9a4-4fc5-af41-79bc8ddc8c15 and was rolled back.
+--   Its second part, the planner's (number 4, parked), was not tried: that run had fewer than 14 cars out near the depot.
+--   Every switch of the step was off until 05:57 UTC, when the twelve of the first step were set at the twin depot.
 
 BEGIN;
 SET LOCAL lock_timeout = '5s';

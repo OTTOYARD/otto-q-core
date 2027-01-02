@@ -1,6 +1,6 @@
--- VERIFIED AGAINST THE LIVE CATALOG 2026-09-09: body md5 == live md5 (30fb5ae4f76ed2f083be333624926bc6)
--- md5 at capture: 30fb5ae4f76ed2f083be333624926bc6
--- re-measured 2026-09-09 14:15 UTC against gxdrcyphqjzjsuhxuqtg
+-- VERIFIED AGAINST THE LIVE CATALOG 2027-01-02: body md5 == live md5 (eaba8b2ba55bee8a67ce77a1591529da)
+-- md5 at capture: eaba8b2ba55bee8a67ce77a1591529da
+-- captured 2027-01-02 after migration 0898. Live reads move on: SELECT pg_get_functiondef('public.ottoq_demo_metronome'::regproc);
 CREATE OR REPLACE PROCEDURE public.ottoq_demo_metronome(IN p_budget_s integer DEFAULT 50)
  LANGUAGE plpgsql
 AS $procedure$
@@ -33,7 +33,17 @@ BEGIN
       WHERE status = 'running'
         AND COALESCE(run_by,'') NOT IN ('production_live','cert_harness')
     ) INTO v_any;
-    EXIT WHEN NOT v_any;
+    -- 0849: A RUN STARTED BETWEEN TWO FIRINGS GETS ITS FIRST TICK WITHIN A SECOND. With nothing live this returned at
+    -- once, so a new run waited for the next minute's firing (11 s on 368e1472, up to 60). With metronome_idle_poll at 1
+    -- (global) it looks again every half second until its budget is spent, committing before each sleep, so an idle
+    -- metronome holds no snapshot and no lock.
+    IF NOT v_any THEN
+      EXIT WHEN COALESCE(ottoq_policy_get(NULL::uuid, 'metronome_idle_poll', 0), 0) < 1
+             OR EXTRACT(EPOCH FROM (clock_timestamp() - v_start)) > p_budget_s;
+      COMMIT;
+      PERFORM pg_sleep(0.5);
+      CONTINUE;
+    END IF;
 
     FOR v_run IN
       SELECT sim_run_id,
@@ -99,6 +109,16 @@ BEGIN
       CONTINUE WHEN v_run.next_tick_due_at IS NOT NULL AND clock_timestamp() < v_run.next_tick_due_at;
 
       v_tick_t0 := clock_timestamp();
+      -- 0654: with twin_operator_door on, the twin's operators answer OTTO-Q's directives in their own transaction,
+      -- before the world moves: acks no longer happen inside OTTO-Q's.
+      IF ottoq_policy_get(v_run.sim_run_id, 'twin_operator_door', 0) >= 1 THEN
+        BEGIN
+          PERFORM set_config('lock_timeout', '8000', true);
+          PERFORM twin.ottoq_twin_operator_step(v_run.sim_run_id);
+        EXCEPTION WHEN OTHERS THEN RAISE WARNING 'metronome operators % failed: %', v_run.sim_run_id, SQLERRM;
+          PERFORM public.ottoq_record_tick_failure(v_run.sim_run_id, 'operators', SQLERRM, SQLSTATE); END;
+        COMMIT;
+      END IF;
       v_advanced := NULL;
       BEGIN
         PERFORM set_config('lock_timeout', '8000', true);

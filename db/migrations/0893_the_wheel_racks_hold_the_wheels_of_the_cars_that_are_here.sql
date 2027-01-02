@@ -1,4 +1,4 @@
--- migration-version: PENDING
+-- migration-version: 20270102055432
 -- migration-name:    0893_the_wheel_racks_hold_the_wheels_of_the_cars_that_are_here
 --
 -- 0893  **The racks at the service bays hold the new wheels of cars that are at the depot or on their way, and a set
@@ -51,6 +51,13 @@
 --   param_key IN ('wheel_racks_hold_present_cars', 'wheel_set_roll_min'); DELETE FROM public.ottoq_policy_param_catalog
 --   WHERE param_key IN ('wheel_racks_hold_present_cars', 'wheel_set_roll_min'); DELETE FROM public.ottoq_cert_lineage
 --   WHERE name LIKE '0893_%'.
+--
+-- APPLIED 2027-01-02 at 05:54:32 UTC (11:54 PM CT on 2027-01-01), ledger 20270102055432, through apply_migration, on the first send.
+--   The database fetched the text itself from commit 2490c35 (sha256 8a40c4fd16d11871fb900dd6a00521c14402a6a5f19fc32dc028acfc371dc9a7,
+--   28391 bytes) and ran it whole, less its own BEGIN and COMMIT, because the call is the transaction
+--   (scripts/load_committed.py). The ledger row holds that call. Only the version above and this note came afterwards.
+--   The self-test passed on run 64da9e95-b9a4-4fc5-af41-79bc8ddc8c15 and was rolled back.
+--   Every switch of the step was off until 05:57 UTC, when the twelve of the first step were set at the twin depot.
 
 BEGIN;
 SET LOCAL lock_timeout = '5s';

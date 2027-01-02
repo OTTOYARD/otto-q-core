@@ -1,4 +1,4 @@
--- migration-version: PENDING
+-- migration-version: 20270102053846
 -- migration-name:    0883_the_yard_never_holds_more_cars_than_it_has_places
 --
 -- 0883  **When the yard is full, a car that is finished and free to go leaves, also when no rider asks for one. Behind a
@@ -59,6 +59,13 @@
 --   public.ottoq_yard_room(uuid); DELETE FROM public.ottoq_policy_params WHERE param_key IN
 --   ('yard_holds_only_its_places', 'yard_swap_stalls'); DELETE FROM public.ottoq_policy_param_catalog WHERE param_key IN
 --   ('yard_holds_only_its_places', 'yard_swap_stalls'); DELETE FROM public.ottoq_cert_lineage WHERE name LIKE '0883_%'.
+--
+-- APPLIED 2027-01-02 at 05:38:46 UTC (11:38 PM CT on 2027-01-01), ledger 20270102053846, through apply_migration, on the first send.
+--   The database fetched the text itself from commit 61e210c (sha256 eabf753b204e79f84a174a093185c69e8f05e1ec4d1a9afe67e5a5e65e05ddd0,
+--   22319 bytes) and ran it whole, less its own BEGIN and COMMIT, because the call is the transaction
+--   (scripts/load_committed.py). The ledger row holds that call. Only the version above and this note came afterwards.
+--   The self-test passed on run 64da9e95-b9a4-4fc5-af41-79bc8ddc8c15 and was rolled back.
+--   Every switch of the step was off until 05:57 UTC, when the twelve of the first step were set at the twin depot.
 
 BEGIN;
 SET LOCAL lock_timeout = '5s';

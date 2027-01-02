@@ -1,4 +1,4 @@
--- migration-version: PENDING
+-- migration-version: 20270102055247
 -- migration-name:    0886_a_car_comes_home_by_appointment
 --
 -- 0886  **OTTO-Q can call a car home for the minute a charging post opens. It is a fourth way to decide a call, parked:
@@ -96,6 +96,16 @@
 --   'call_plan_change_after_min', 'call_plan_burn_kw', 'call_plan_speed_kmh', 'call_plan_standby_kw',
 --   'call_plan_ahead_h', 'call_plan_ahead_spare_posts', 'call_plan_ahead_slack_min', 'call_plan_ahead_max_pct',
 --   'call_plan_sensor_from'); DELETE FROM public.ottoq_cert_lineage WHERE name LIKE '0886_%'.
+--
+-- APPLIED 2027-01-02 at 05:52:47 UTC (11:52 PM CT on 2027-01-01), ledger 20270102055247, through apply_migration, on the second send.
+--   The database fetched the text itself from commit 2490c35 (sha256 cd84f7d2be5f62e96767eb9203a58e75682bd363a970466514233f2f668341aa,
+--   73198 bytes) and ran it whole, less its own BEGIN and COMMIT, because the call is the transaction
+--   (scripts/load_committed.py). The ledger row holds that call. Only the version above and this note came afterwards.
+--   The first send, from commit 61e210c, was refused by its own self-test and left nothing behind: the test had moved
+--   each car's departure after it had looked for the nearest car, which then stood 25 minutes away and was rightly
+--   called. The test was mended in commit 2490c35, the engine's part was not touched.
+--   The self-test passed on run 50ff39ea-1851-487d-a9a3-cac9cb7912a2 and was rolled back.
+--   Every switch of the step was off until 05:57 UTC, when the twelve of the first step were set at the twin depot.
 
 BEGIN;
 SET LOCAL lock_timeout = '5s';

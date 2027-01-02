@@ -1,4 +1,4 @@
--- migration-version: PENDING
+-- migration-version: 20270102055304
 -- migration-name:    0887_a_wash_goes_by_the_cars_own_clock_on_a_visit_it_makes_anyway
 --
 -- 0887  **A scheduled wash goes by the car's own last wash, at any hour, on a visit the car makes anyway. Behind a
@@ -49,6 +49,13 @@
 --   ('wash_by_car_clock', 'wash_by_car_clock_ratio', 'wash_by_car_clock_line_max'); DELETE FROM
 --   public.ottoq_policy_param_catalog WHERE param_key IN ('wash_by_car_clock', 'wash_by_car_clock_ratio',
 --   'wash_by_car_clock_line_max'); DELETE FROM public.ottoq_cert_lineage WHERE name LIKE '0887_%'.
+--
+-- APPLIED 2027-01-02 at 05:53:04 UTC (11:53 PM CT on 2027-01-01), ledger 20270102055304, through apply_migration, on the first send.
+--   The database fetched the text itself from commit 2490c35 (sha256 9dbda2d90fe9c9a36a569f69e2e4681caf98847e669b84bc4b2566add88d07a9,
+--   17442 bytes) and ran it whole, less its own BEGIN and COMMIT, because the call is the transaction
+--   (scripts/load_committed.py). The ledger row holds that call. Only the version above and this note came afterwards.
+--   The self-test passed on run 64da9e95-b9a4-4fc5-af41-79bc8ddc8c15 and was rolled back.
+--   Every switch of the step was off until 05:57 UTC, when the twelve of the first step were set at the twin depot.
 
 BEGIN;
 SET LOCAL lock_timeout = '5s';

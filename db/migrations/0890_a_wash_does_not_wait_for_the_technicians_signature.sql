@@ -1,4 +1,4 @@
--- migration-version: PENDING
+-- migration-version: 20270102055343
 -- migration-name:    0890_a_wash_does_not_wait_for_the_technicians_signature
 --
 -- 0890  **A repaired car that only waits for the technician's signature goes on with its wash or its deep clean. Behind a
@@ -50,6 +50,13 @@
 --   public.ottoq_waits_only_for_the_sign_off(uuid,uuid); DELETE FROM public.ottoq_policy_params WHERE param_key IN
 --   ('work_goes_on_before_the_sign_off'); DELETE FROM public.ottoq_policy_param_catalog WHERE param_key IN
 --   ('work_goes_on_before_the_sign_off'); DELETE FROM public.ottoq_cert_lineage WHERE name LIKE '0890_%'.
+--
+-- APPLIED 2027-01-02 at 05:53:43 UTC (11:53 PM CT on 2027-01-01), ledger 20270102055343, through apply_migration, on the first send.
+--   The database fetched the text itself from commit 2490c35 (sha256 b01378670cc832290c2c3769051e7178906a343a7c98b51f363317fc33b4c9ae,
+--   15081 bytes) and ran it whole, less its own BEGIN and COMMIT, because the call is the transaction
+--   (scripts/load_committed.py). The ledger row holds that call. Only the version above and this note came afterwards.
+--   The self-test passed on run 64da9e95-b9a4-4fc5-af41-79bc8ddc8c15 and was rolled back.
+--   Every switch of the step was off until 05:57 UTC, when the twelve of the first step were set at the twin depot.
 
 BEGIN;
 SET LOCAL lock_timeout = '5s';

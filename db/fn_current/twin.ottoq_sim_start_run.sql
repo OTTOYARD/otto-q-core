@@ -1,9 +1,6 @@
--- STALE: this body is NOT what the catalog holds.
---   file body md5: a8454174d97ad2466320c22ed341f8ae
---   live      md5: 96c44f492b007a8e22efe8a41c2088ad
--- md5 at capture: a8454174d97ad2466320c22ed341f8ae
--- re-measured 2026-09-09 14:15 UTC against gxdrcyphqjzjsuhxuqtg.
--- Read the catalog, not this file: SELECT pg_get_functiondef('twin.ottoq_sim_start_run'::regproc);
+-- VERIFIED AGAINST THE LIVE CATALOG 2027-01-02: body md5 == live md5 (2990aa7dd79f0089d3ae5c7428240412)
+-- md5 at capture: 2990aa7dd79f0089d3ae5c7428240412
+-- captured 2027-01-02 after migration 0898. Live reads move on: SELECT pg_get_functiondef('twin.ottoq_sim_start_run'::regproc);
 CREATE OR REPLACE FUNCTION twin.ottoq_sim_start_run(p_scenario_code text, p_sim_clock_start timestamp with time zone DEFAULT NULL::timestamp with time zone, p_time_scale numeric DEFAULT NULL::numeric, p_random_seed bigint DEFAULT NULL::bigint, p_run_by text DEFAULT 'otto_twin'::text)
  RETURNS uuid
  LANGUAGE plpgsql
@@ -37,7 +34,7 @@ BEGIN
        AND COALESCE(run_by, '') NOT IN ('production_live', 'cert_harness')
      ORDER BY started_at DESC LIMIT 1;
     IF v_active_id IS NOT NULL THEN
-      RAISE EXCEPTION 'OTTOQ_RUN_ALREADY_ACTIVE: run % (started by %) is still moving this depot. The world is shared, so a second run would fight it for every vehicle. Watch the live run instead, or stop it first.', v_active_id, COALESCE(v_active_by,'unknown') USING ERRCODE = 'P0001';
+      RAISE EXCEPTION 'OTTOQ_RUN_ALREADY_ACTIVE: run % (started by %) is still moving THIS WORLD -- not just this depot. vehicles and stalls are global and unscoped, so ANY running non-certification run blocks a new start on ANY depot, and a second mover would advance the same rows from a different clock. Lift it deliberately with the allow_concurrent_runs dial if that is really what you want. Watch the live run instead, or stop it first.', v_active_id, COALESCE(v_active_by,'unknown') USING ERRCODE = 'P0001';
     END IF;
   END IF;
 
@@ -56,11 +53,42 @@ BEGIN
     v_time_scale, v_scenario.tick_interval_seconds, v_scenario.depot_id, v_seed, 'running', p_run_by
   );
 
+  -- 0092: pin this transaction's event tagging to the run just created; the row is
+  -- not yet visible to the lookup path a trigger would use mid-transaction.
+  PERFORM set_config('ottoq.sim_run_id', v_run_id::text, true);
+
+  -- 0107: THE RUN DRAWS ITS OWN WORLD. vehicle_need_profile is persistent state
+  -- every run mutates (last_wash_at et al.); without a per-run redraw each run
+  -- inherits the previous run's clocks (pair 11: one arm washed a vehicle the
+  -- other did not). Deterministic per seed; runs BEFORE the fingerprint stamp
+  -- so the stamp covers the drawn state.
+  BEGIN
+    PERFORM public.ottoq_run_boot_draw(v_run_id);
+  EXCEPTION WHEN OTHERS THEN RAISE WARNING 'run boot draw failed: %', SQLERRM;
+  END;
+
+  -- 0093: fingerprint the PRE-run world (before the cold-start prime mutates it),
+  -- so any two runs can prove they started equal instead of assuming it.
+  BEGIN
+    UPDATE ottoq_sim_runs
+       SET payload = COALESCE(payload,'{}'::jsonb)
+           || jsonb_build_object('world_fingerprint',
+                ottoq.ottoq_world_fingerprint(v_scenario.depot_id))
+     WHERE sim_run_id = v_run_id;
+  EXCEPTION WHEN OTHERS THEN RAISE WARNING 'world fingerprint failed: %', SQLERRM;
+  END;
+
   -- COLD START. A torn-down world is all-offline, and nothing in the demo tick
   -- path deploys an offline vehicle, so without this the run can never move.
   -- Guarded on the whole fleet being parked: if anything is already deployed,
   -- this run is joining a world in motion and must not disturb it.
-  SELECT count(*) INTO v_deployed FROM vehicles WHERE current_state = 'deployed'::vehicle_state;
+  /* 0177: only THIS depot. Counting every vehicle in the table let one
+     depot's traffic decide whether another depot's run cold-starts, and
+     a run that skips its cold start begins all-parked in a world the
+     tick path cannot move. Same class as 0145/0053/0054. */
+  SELECT count(*) INTO v_deployed FROM vehicles
+   WHERE current_state = 'deployed'::vehicle_state
+     AND home_depot_id = v_scenario.depot_id;
   IF v_deployed = 0 THEN
     v_primed := twin.ottoq_sim_prime_deployment(
       v_run_id, v_clock_start,
@@ -80,6 +108,33 @@ BEGIN
     p_severity      := 'info',
     p_ingest_source := 'twin', p_data_source := 'twin', p_sim_run_id := v_run_id
   );
+  -- 0323: ARM THE AGENTIC LAYER ON THE WAY IN. Across 1,147 runs nothing
+  -- that started a run had ever done this, so every run booted with the
+  -- proposer door shut and the UI could never show the agentic half
+  -- working. Arming is part of STARTING now, at every door, so a run is
+  -- armed because it was started and not because somebody remembered.
+  --
+  -- THE cert_harness TEST IS NOT OPTIONAL. Arming sets
+  -- proposer_frame_facts=1, which changes what the decision frame carries
+  -- (0265) -- the frame every canon was measured against. The arming
+  -- routine refuses such a run by RAISING, so an unguarded call would
+  -- abort the creation of every certification arm.
+  IF COALESCE(p_run_by, '') <> 'cert_harness' THEN
+    BEGIN
+      PERFORM public.ottoq_agentic_arm(v_run_id, 'auto:' || COALESCE(p_run_by, 'unknown'));
+      UPDATE public.ottoq_sim_runs SET payload = COALESCE(payload, '{}'::jsonb)
+             || jsonb_build_object('agentic_arm', jsonb_build_object('ok', true))
+       WHERE sim_run_id = v_run_id;
+    EXCEPTION WHEN OTHERS THEN
+      -- Receipt, never silence, and never a failed start: a run that could
+      -- not be armed is still a valid run, and the reason is on the row.
+      UPDATE public.ottoq_sim_runs SET payload = COALESCE(payload, '{}'::jsonb)
+             || jsonb_build_object('agentic_arm',
+                  jsonb_build_object('ok', false, 'error', SQLERRM))
+       WHERE sim_run_id = v_run_id;
+    END;
+  END IF;
+
   RETURN v_run_id;
 END;
 $function$

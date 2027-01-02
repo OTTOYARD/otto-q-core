@@ -1,5 +1,5 @@
 -- first_step_check.sql : did Chase's rules of 2026-12-30 and 2026-12-31 hold in the newest run of the twin depot? One row a question, with what the answer should be.
--- For the demo run after "The first step that is ready" (TO_PRODUCTION.md), once the draft files 0871 to 0898 are in and their switches are on. It only reads. Another run: put its id into the first line of WITH.
+-- For the demo run after "The first step" (TO_PRODUCTION.md), once the files 0871 to 0898 are in and their switches are on. It only reads. Another run: put its id into the first line of WITH.
 -- psql -d DB -f first_step_check.sql, or the Supabase SQL editor.
 -- The first row says how long the day was and what ended it, and how the 12 switches, the cars' reserves and the two lines of the register stand, now and not when the run was played. With no_car_works_with_an_open_fault off nobody writes the list
 -- of open codes, so the questions on faults then find none, and that says nothing.

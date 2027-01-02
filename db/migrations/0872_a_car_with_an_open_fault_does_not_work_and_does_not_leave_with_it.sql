@@ -1,4 +1,4 @@
--- migration-version: PENDING
+-- migration-version: 20270102053611
 -- migration-name:    0872_a_car_with_an_open_fault_does_not_work_and_does_not_leave_with_it
 --
 -- 0872  **No car works with an open fault, and none leaves the depot with one. The first fault calls its car home at
@@ -146,6 +146,13 @@
 --   public.ottoq_open_codes, public.ottoq_dtc_response; DELETE FROM public.ottoq_policy_params WHERE param_key IN
 --   ('no_car_works_with_an_open_fault'); DELETE FROM public.ottoq_policy_param_catalog WHERE param_key IN
 --   ('no_car_works_with_an_open_fault'); DELETE FROM public.ottoq_cert_lineage WHERE name LIKE '0872_%'.
+--
+-- APPLIED 2027-01-02 at 05:36:11 UTC (11:36 PM CT on 2027-01-01), ledger 20270102053611, through apply_migration, on the first send.
+--   The database fetched the text itself from commit 61e210c (sha256 82b89c6bd78033c18506c4f72bcf21174e0c84afc19f9fa74011a4725faeb278,
+--   66967 bytes) and ran it whole, less its own BEGIN and COMMIT, because the call is the transaction
+--   (scripts/load_committed.py). The ledger row holds that call. Only the version above and this note came afterwards.
+--   The self-test passed on run 64da9e95-b9a4-4fc5-af41-79bc8ddc8c15 and was rolled back.
+--   Every switch of the step was off until 05:57 UTC, when the twelve of the first step were set at the twin depot.
 
 BEGIN;
 SET LOCAL lock_timeout = '5s';

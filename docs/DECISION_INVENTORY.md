@@ -250,23 +250,33 @@ from an external feed — explicitly *not* derivable from the statistical foreca
 fixed thresholds, top-down, first hit wins. **Eleven rungs.** `is_deferrable`
 says whether the work side may refuse; `lead_ticks` is how far ahead it asks.
 
-| rung | trigger | urgency | deferrable | lead |
-|---|---|---|---|---|
-| 0 | `critical_reserve` | critical | no | 0 |
-| 1 | `fault_safety_critical` | critical | no | 0 |
-| 2 | `fault_major` | urgent | no | 1 |
-| 3 | `low_soc_reserve` | urgent | no | 1 |
-| 4 | `rider_flag_cleaning` | urgent | no | 0 |
-| 4 | `service_interval_due` | routine | **yes** | 2 |
-| 5 | `sensor_soil` | routine | **yes** | 1 |
-| 6 | `overnight_prestage` | scheduled | **yes** | 1 |
-| 7 | `wash_cadence` | routine | **yes** | 2 |
-| 8 | `comms_stale` | urgent | no | 0 |
-| 9 | `timer_backstop` | anomaly | no | 0 |
-| 10 | *(no recall)* | none | — | — |
+The table is the ladder with its dials as the twin depot has them since 2027-01-02 (`0871` to `0898`,
+CLAUDE.md rule 9). Where a dial changed a rung, the last column says which and what the rung does without it.
+One call home does not come from the ladder: the twin's dispatcher recalls surplus cars at night while
+`overnight_recall_enabled` is 1. It is 0 at the twin depot since the same day.
+
+| rung | trigger | urgency | deferrable | lead | the dial, and the rung without it |
+|---|---|---|---|---|---|
+| 0 | `critical_reserve` | critical | no | 0 | |
+| 1 | `fault_safety_critical` | critical | no | 0 | |
+| 2 | `fault_major`, or `fault_at_post` when the charging post can put it right | urgent | no | 0 | `no_car_works_with_an_open_fault`: one open fault is enough. Without it a major one, or three codes of any kind, lead 1 |
+| 3 | `low_soc_reserve` | urgent | no | 1 | `return_latest_pct`, `return_earliest_pct`: at 15% at once, from 20% down while a charger stands open for the car, or at the owner's own percentage. Without them the reserve and `reserve_margin_pct` |
+| 4 | `rider_flag_cleaning` | urgent | no | 0 | `camera_flag_daily_pct`: a mess that the cabin camera shows counts too |
+| 5 | `sensor_soil` | urgent | no | 0 | `recall_sensor_due_at_once`. Without it the routine rung below |
+| 8 | `comms_stale` | urgent | no | 0 | |
+| 9 | `timer_backstop` | anomaly | no | 0 | |
+| | *behind the contention gate:* | | | | |
+| 4 | `service_interval_due` | routine | **yes** | 2 | |
+| 5 | `sensor_soil` | routine | **yes** | 1 | not reached with `recall_sensor_due_at_once` |
+| 6 | `overnight_prestage` | scheduled | **yes** | 1 | with `return_latest_pct` a low battery calls nobody here, with `scheduled_wash_waits_for_a_visit` no wash day |
+| 7 | `wash_cadence` | routine | **yes** | 2 | `scheduled_wash_waits_for_a_visit`: dirt alone, no wash day |
+| 10 | *(no recall)* | none | — | — | |
 
 A second implementation, `fixed_window_dummy` (`impl_id=2`, PARKED), exists only
 to prove the swap: selecting it is a policy write, **zero call sites change**.
+`interval_scheduled_v1` (3) is retired. `appointment_v1` (4, PARKED, `0886`) is the planner: the same ladder, but the
+battery calls nobody by itself. A car is called when its drive home ends at the minute a charger opens for it, and ahead
+of a rush for the chargers.
 
 The work side may refuse a deferrable recall with one of five reason codes —
 `mission_overrun`, `passenger_onboard`, `safety_hold`, `operator_override`,
@@ -341,7 +351,8 @@ does not currently have, with what it would take.
 2. **No outbound command lifecycle.** Commands are written; there is no lease,
    ack, retry, TTL or dead-letter. A command that is never acted on is
    indistinguishable from one that was. Tracked as **G8**.
-3. **The recall ladder has no cost model and no forecast input.** It reads SoC,
+3. **The recall ladder has no cost model and no forecast input.** (The planner, `appointment_v1`, has a forecast of
+   the chargers and of the riders. It is in the database since 2027-01-02, parked.) The ladder reads SoC,
    faults, comms age and cadence timers — it does not read the site forecast it
    is handed, or price windows, or predicted congestion. The 2.7 interface takes
    `site: SiteForecast`; `naive_threshold_v1` largely does not use it. That is

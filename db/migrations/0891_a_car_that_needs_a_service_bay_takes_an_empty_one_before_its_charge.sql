@@ -1,4 +1,4 @@
--- migration-version: PENDING
+-- migration-version: 20270102055354
 -- migration-name:    0891_a_car_that_needs_a_service_bay_takes_an_empty_one_before_its_charge
 --
 -- 0891  **A car that comes home with work for a service bay takes an empty bay first and charges afterwards. Behind a
@@ -72,6 +72,13 @@
 --   public.ottoq_takes_empty_service_bay_first(uuid,uuid,uuid,timestamptz); DELETE FROM public.ottoq_policy_params WHERE
 --   param_key IN ('service_bay_before_charge'); DELETE FROM public.ottoq_policy_param_catalog WHERE param_key IN
 --   ('service_bay_before_charge'); DELETE FROM public.ottoq_cert_lineage WHERE name LIKE '0891_%'.
+--
+-- APPLIED 2027-01-02 at 05:53:54 UTC (11:53 PM CT on 2027-01-01), ledger 20270102055354, through apply_migration, on the first send.
+--   The database fetched the text itself from commit 2490c35 (sha256 480e1eb04b6c9e3442bd8410ce6d7427f3afedc85f10caaeefcc9332b128f9c1,
+--   31149 bytes) and ran it whole, less its own BEGIN and COMMIT, because the call is the transaction
+--   (scripts/load_committed.py). The ledger row holds that call. Only the version above and this note came afterwards.
+--   The self-test passed on run 64da9e95-b9a4-4fc5-af41-79bc8ddc8c15 and was rolled back.
+--   Every switch of the step was off until 05:57 UTC, when the twelve of the first step were set at the twin depot.
 
 BEGIN;
 SET LOCAL lock_timeout = '5s';

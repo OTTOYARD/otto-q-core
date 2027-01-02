@@ -78,7 +78,7 @@
    "input": "How full a car is charged",
    "value": "100%",
    "from": "Chase, 2026-09-27",
-   "sure": "His to set. Owners' contracts allow 80 to 100%. Jaguar asks for 90% at most on the I-PACE of 2020 and 2021 until its recall is repaired ([NHTSA 26V-067](https://static.nhtsa.gov/odi/rcl/2026/RCAK-26V067-3237.pdf), February 2026)",
+   "sure": "Chase's to set. Owners' contracts allow 80 to 100%. Jaguar asks for 90% at most on the I-PACE of 2020 and 2021 until its recall is repaired ([NHTSA 26V-067](https://static.nhtsa.gov/odi/rcl/2026/RCAK-26V067-3237.pdf), February 2026)",
    "if": [
     {
      "is": "90%",
@@ -285,14 +285,14 @@
    "input": "The battery at which a car comes home to charge",
    "value": "near 10%, except before a rush (next row). With 425 cars, 136 calls a day come near 11% (the fast model, a mild week)",
    "from": "Chase, 2026-12-29",
-   "sure": "His rule, as the lab reads it: near 5% at the gate, so a call near 10%",
+   "sure": "Chase's rule, as the lab reads it: near 5% at the gate, so a call near 10%",
    "if": []
   },
   {
    "input": "Calls before a rush for the chargers",
    "value": "at 20% battery or less, and only when the day's plan, which keeps 3 chargers free, moves the car's charge forward. With 425 cars that is 142 calls a day, at 18% in the middle, against 136 near 11% (the fast model, a mild week)",
    "from": "a rule of these lab files",
-   "sure": "**Chase's to decide**: he also said that a car at 20 or 30% should still be out earning",
+   "sure": "**Chase's to decide**: Chase also said that a car at 20 or 30% should still be out earning",
    "if": [
     {
      "is": "never",

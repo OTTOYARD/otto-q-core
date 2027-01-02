@@ -1,4 +1,4 @@
--- first_step_off.sql : the way back from first_step_on.sql. The twin depot then plays today's engine again, all of it or nothing ("The first step that is ready", TO_PRODUCTION.md).
+-- first_step_off.sql : the way back from first_step_on.sql. The twin depot then plays today's engine again, all of it or nothing ("The first step", TO_PRODUCTION.md).
 -- Between two runs. Put the name of the person who decides it into the line "who" first. The files 0871 to 0898 stay in: with every switch off they change nothing.
 DO $back$
 DECLARE

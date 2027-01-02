@@ -1,4 +1,4 @@
--- migration-version: PENDING
+-- migration-version: 20270102053738
 -- migration-name:    0878_a_car_stays_in_a_service_bay_as_long_as_its_work_takes
 --
 -- 0878  **A car stays in a service bay until the work it came in for can be done, and no bay is held for a car that is
@@ -64,6 +64,13 @@
 --   WHERE param_key IN ('service_bay_stay_by_work', 'service_bay_changeover_min'); DELETE FROM
 --   public.ottoq_policy_param_catalog WHERE param_key IN ('service_bay_stay_by_work', 'service_bay_changeover_min');
 --   DELETE FROM public.ottoq_cert_lineage WHERE name LIKE '0878_%'.
+--
+-- APPLIED 2027-01-02 at 05:37:38 UTC (11:37 PM CT on 2027-01-01), ledger 20270102053738, through apply_migration, on the first send.
+--   The database fetched the text itself from commit 61e210c (sha256 13d8babd9c8cc56d48c8e282c2af599870516c8f98946500685cd6e3a9cc5d61,
+--   34008 bytes) and ran it whole, less its own BEGIN and COMMIT, because the call is the transaction
+--   (scripts/load_committed.py). The ledger row holds that call. Only the version above and this note came afterwards.
+--   The self-test passed on run 64da9e95-b9a4-4fc5-af41-79bc8ddc8c15 and was rolled back.
+--   Every switch of the step was off until 05:57 UTC, when the twelve of the first step were set at the twin depot.
 
 BEGIN;
 SET LOCAL lock_timeout = '5s';

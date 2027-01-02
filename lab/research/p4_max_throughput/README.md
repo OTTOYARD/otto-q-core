@@ -250,7 +250,7 @@ one pass. Checked by playing one copy twice, with and without it. The engine is 
 | file | what |
 |---|---|
 | `run_p4.sh` | one day or one weekend in the engine. `RULES` in it is the number of the files' rules; a day under an older number does not count |
-| `p4_*.sql`, `ridehail_v1.sql` | the lab files above. Their headers hold the sources. The files 0871 to 0896 in `db/migrations/` are the same rules written for OTTO-Q itself, and each changes nothing until a person turns its switch (`TO_PRODUCTION.md`) |
+| `p4_*.sql`, `ridehail_v1.sql` | the lab files above. Their headers hold the sources. The files 0871 to 0898 in `db/migrations/` are the same rules written for OTTO-Q itself, in the live database since 2027-01-02, and each changes nothing until a person turns its switch (`TO_PRODUCTION.md`) |
 | `whatif_*.sql` | one input changed (`--what-if`, `--target`) |
 | `settle.py`, `engine_start.py`, `starts/` | the fleet handed to the engine at 6 PM, and the engine's fleet handed back at 6 AM |
 | `score_day.py`, `scores.jsonl` | a finished day, scored. `rules` in a row says which rules it was played under |
@@ -266,7 +266,7 @@ one pass. Checked by playing one copy twice, with and without it. The engine is 
 | `continue_day.py`, `surge_now.sql`, `surge_read.py`, `surge.jsonl` | many cars at once in the full twin |
 | `transformer_out.sql`, `outage.jsonl` | the day that lost a transformer, and the same day without the failure |
 | `battery_day.sql` | a test day with many battery and power faults, and the I-PACEs held to 90% charge as Jaguar's recall of 2026 asks. No size is read from it |
-| `first_step_check.sql` | for the live twin: whether the rules of 2026-12-30 and 2026-12-31 held in a run, twelve questions with what each answer should be (`TO_PRODUCTION.md`, "The first step that is ready"). It only reads |
+| `first_step_check.sql` | for the live twin: whether the rules of 2026-12-30 and 2026-12-31 held in a run, twelve questions with what each answer should be (`TO_PRODUCTION.md`, "The first step"). It only reads |
 | `first_step_on.sql`, `first_step_off.sql` | for the live twin: turn those rules on, all of them or none, and the way back |
 | `record_day.py` | every minute of a day, for the cockpit's recorded-day page |
 | `jobs_*.txt`, `results.jsonl` | the days as queued, and one row a run from the harness |

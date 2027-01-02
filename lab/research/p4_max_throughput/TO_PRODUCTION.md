@@ -2,17 +2,17 @@
 
 **Under way, 2026-12-31.** Chase set the return percentage that day: a car comes home for a charge between 15 and 20% battery (row 17). The sizes for it are measured (`sweeps/all_weeks.json`, `sweeps/limit.json`, `sweeps/simple.json`): 375 cars in a mild week, 375 in July, 125 in January. A figure that is marked "measured under the rule until 2026-12-30, and being measured again" still has the rule from before, "near 10%, and early at 20% at most".
 
-**Nothing on this page is applied. Each part needs Chase's go-ahead.** The capacity in `capacity.md` is what the depot does with OTTO-Q as the lab files make
+**The first step is live.** Files 0871 to 0898 are in the live database since 2027-01-02, and the rules of 2026-12-30 and 2026-12-31 are on for the twin depot's 116 cars since 05:57 UTC that day, on Chase's go-ahead. **Nothing else on this page is applied, and each further part needs Chase's go-ahead.** The capacity in `capacity.md` is what the depot does with OTTO-Q as the lab files make
 it. Production's OTTO-Q does not do these things yet, so production would not reach that number today.
 
 ## 1. What OTTO-Q needs
 
-In this order: first what breaks a house rule or misleads a reader today, then what makes the number. **All of it but the intervals of the upkeep (row 11) is written as draft migrations,
-`db/migrations/0871` to `0897`, and each file changes nothing until a person turns its dial**, so it can be switched on, measured and switched off again. The dials stand at 0, with three exceptions: 0886 waits for
-`recall_implementation_id` to go from 1 to 4, 0892 for `service_step_batch` to go from 40 to 140, and 0896 is a line in the register of rules with status draft. They are applied nowhere but on copies of the lab's database.
+In this order: first what breaks a house rule or misleads a reader today, then what makes the number. **All of it but the intervals of the upkeep (row 11) is written as migrations,
+`db/migrations/0871` to `0898`, and each file changes nothing until a person turns its dial**, so it can be switched on, measured and switched off again. They were applied on 2027-01-02, and the dials of the first step (below) are on. All the others are off. The dials stand at 0, with three exceptions: 0886 waits for
+`recall_implementation_id` to go from 1 to 4, 0892 for `service_step_batch` to go from 40 to 140, and 0896 is a line in the register of rules with status draft.
 The second column names the files.
 
-| # | draft | change | where in the engine | lab file | what it needs from outside |
+| # | file | change | where in the engine | lab file | what it needs from outside |
 |---|---|---|---|---|---|
 | 1 | 0871 | The wait for a charger is timed from the gate, not from the call | `public.ottoq_kpi_charge_wait`, `ottoq_twin_kpi_board`, `ottoq_visit_outcomes` and what reads them: all use `ottoq_visit_needs.arrived_at`, stamped at the call | `score_day.py` shows how | nothing. Reporting only |
 | 2 | 0872, 0873 | A car called home for a fault gets the fault repaired. **So does a car whose trouble code comes on the drive home**: it goes on the visit, and the check at the door reads the faults that are open (rule 9). A car in a collision that can still drive comes home and is repaired. **One that has to be towed still gets nothing**: the engine puts it in the yard with no visit and no repair, sometimes with no stall, and there it stays (`1abf7859`, Saturday 9:27 AM, run 8b5e7104). Say where such a car should go, and what takes its place | `twin.ottoq_sim_observe_asset`, `public.ottoq_card_work_owed`; new: `lab.after_collision` | `p4_codes.sql` (the collision's repair), `p4_traps.sql` | nothing |
@@ -34,9 +34,13 @@ The second column names the files.
 
 Changes 8, 9 and 17 make most of the number, and the last column of 9 is the answer to "what must a partner connect": four readings, how dirty the sensors are, and one permission. Changes 4 and 11 keep the two service bays from being what limits it.
 
-### The first step that is ready: Chase's rules of 2026-12-30 and 2026-12-31
+### The first step: Chase's rules of 2026-12-30 and 2026-12-31, live since 2027-01-02
 
-All 28 files go in together and in order, because each one checks the text that the one before it left. With every switch off they play today's day (the pull request has the count of rows). Then these go on at the twin depot, each in the name of the person
+**What was done, all times UTC on 2027-01-02.** From 05:35 to 05:55 the 28 files went in one after the other, each fetched by the live database itself and run only when its size and sha256 were those of the committed file (0871 to 0885 from commit `61e210c2`, 0886 to 0898 from `2490c356`). File 0886 was refused on its first send by its own self-test, and nothing of it stayed. The test was at fault and not the engine: it looked for the nearest car by that car's own departure, then gave every car a new departure, and a car's place in the city goes with its departure. So the "nearest" car stood 25 minutes away, and the planner was right to call it. The test now looks after it has moved the departures. On copies of that very state the new text passed 24 of 24 variations and the old one failed 12 of 12. Then the rest of the files were first played in one dry run on the live database that ended in a rollback, and went in.
+
+At 05:56 all 28 self-tests had run in the live database itself, and its functions were those of the tested copy (980 of 981 in `public`, all 90 in `ottoq`, all 113 in `twin`; the one that differs looks up a signing key, and the lab replaces it on purpose). At 05:57 `first_step_on.sql` switched on the twelve dials and the two lines of the register and set the reserve of all 116 cars to 10% (before: 16 cars at 15%, 100 cars at 20%). At 06:00 the demo below began, run `417411b2-03b3-423a-896b-cdba0cef2a62`: a Normal Day on a January day, 8 AM to 5 PM, at 3x speed.
+
+The step as it was prepared and rehearsed: all 28 files go in together and in order, because each one checks the text that the one before it left. With every switch off they play today's day (the pull request has the count of rows). Then these go on at the twin depot, each in the name of the person
 who decides it, and a demo run is looked at:
 
 | switch | file | what it does | whose word |
@@ -60,7 +64,7 @@ SELECT public.ottoq_set_playback('the run', 'live', 3);
 SELECT public.ottoq_policy_set('run', 'the run', 'demo_max_real_minutes', 240, 'the name of the person who decides');
 ```
 
-**The third line is needed.** The metronome ends a live demo after `demo_max_real_minutes`, 60 by default. The scenario of the Busy Day lifts that to 240, the one of the Normal Day does not, and at 3x speed one real hour is three hours of the day: it would stop at 11 AM instead of 5 PM. The row holds for that run alone. The whole day takes three real hours. (A Normal Day started in the cockpit has no such line and stops at 11 AM.)
+**The third line is needed**, and a rehearsal through the live database's own player showed it. The metronome ends a live demo after `demo_max_real_minutes`, 60 by default. The scenario of the Busy Day lifts that to 240, the one of the Normal Day does not, and at 3x speed one real hour is three hours of the day: it would stop at 11 AM instead of 5 PM. The row holds for that run alone. The whole day takes three real hours. (A Normal Day started in the cockpit has no such line and stops at 11 AM.)
 
 **Four things to know before the return percentage goes live.** (1) File 0897 locks the owners' contracts for readers too while it is applied, up to 20 seconds: apply it in a quiet minute and start no run meanwhile. (2) A demo sends out only cars with 80% battery or more, and starts 30 in 100 of
 them as already driving home with a full battery and no reason. So for its first hours hardly any car is near 20%, and then many are at once. `boot_working_fleet` = 1 (0898) cures that. (3) Play the **Normal Day**, not the Busy Day that the start dialog offers first. The Busy Day is a stress setting: each car loses 30
@@ -114,7 +118,9 @@ The third line is a thing of its own. Today's engine calls a car with a fault ho
 
 **The copy has the live database's shape.** Compared on 2027-01-02, reading only: the settings and rights of all 1,137 functions, 252 triggers, 8,651 columns, 921 indexes, 217 policies, 54 register lines, the 120 dials of the twin depot and of the whole database, and the services' table are the same. Three of 1,222 constraints and three of 96 views differ in brackets and column labels, which a dump writes in its own way. The function bodies were compared before: five differ, and no file here names one of them.
 
-**How the 28 files go in unedited.** Together they are about 700 kilobytes, too much to paste by hand without a slip. `scripts/load_committed.py` writes what the live database needs to fetch each committed file itself, pinned to one commit, and to run it only when its size and its sha256 are those of the committed file (`tests/test_load_committed.py`: a text that was cut or changed runs nothing, and the engine after 28 loads is the engine that `psql` makes). Whether the live database reaches GitHub is not tried: the first request is a write, and it waits for the go-ahead. The way without it is `scripts/editor_paste.py`.
+**How the 28 files go in unedited.** Together they are about 700 kilobytes, too much to paste by hand without a slip. `scripts/load_committed.py` writes what the live database needs to fetch each committed file itself, pinned to one commit, and to run it only when its size and its sha256 are those of the committed file (`tests/test_load_committed.py`: a text that was cut or changed runs nothing, and the engine after 28 loads is the engine that `psql` makes). The live database does reach GitHub: on 2027-01-02 every file arrived whole at the first request. Without that, `scripts/editor_paste.py` is the way.
+
+**A rehearsal of everything, in one go (2027-01-02, before the load).** On one more copy of the live state the 28 files went in through the same loader, `first_step_on.sql` ran, and the demo was played by `ottoq_demo_metronome` itself, as in the live database, and not by the lab's own loop (run `cc1166bd-d7f9-4d0c-83ff-0bf93abe41d7`). It played 53 minutes of the day in 161 ticks, about 21 a real minute at 3x speed, and no half of a beat failed, also not at 8x. An hour after its start it still ran with the row of 240 minutes. When that row was taken away it ended at the next beat, with "live-mode real-time ceiling 60.0 real-min reached". The day that the live twin plays, January 2, was also played whole on a copy in the same night (run `02ca996a-2ff6-404c-9c05-79a028b5b401`, 9 hours, 2,097 ticks, no failed half): `first_step_check.sql` has the right answer to all twelve questions.
 
 **Tried on lab copies of today's engine (2026-12-31).** The same 116 cars from the same Friday evening, played four times: as the engine is today (run `5d7ae604-358b-4531-804d-4a005b0c324c`), then with the two rules of 2026-12-30, with the repair at once on top, and with the return percentage on top of that, which is the whole list above (run `2fd0b888-5bba-4bef-8847-2e9d09f3f67d`, played three times from one start):
 

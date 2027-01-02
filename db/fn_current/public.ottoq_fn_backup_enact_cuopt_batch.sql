@@ -1,10 +1,7 @@
--- STALE: this body is NOT what the catalog holds.
---   file body md5: 6c5969d0c3935015f4a5643e13806ff6
---   live      md5: 32fca2146e141c259bf82fb3bf313983
--- md5 at capture: 6c5969d0c3935015f4a5643e13806ff6
--- re-measured 2026-09-09 14:15 UTC against gxdrcyphqjzjsuhxuqtg.
--- Read the catalog, not this file: SELECT pg_get_functiondef('public.ottoq_fn_backup_enact_cuopt_batch'::regproc);
-CREATE OR REPLACE FUNCTION public.ottoq_enact_cuopt_batch(p_sim_run_id uuid, p_depot_id uuid, p_clock timestamp with time zone, p_tick bigint, p_snapshot_id uuid DEFAULT NULL::uuid)
+-- VERIFIED AGAINST THE LIVE CATALOG 2027-01-02: body md5 == live md5 (32fca2146e141c259bf82fb3bf313983)
+-- md5 at capture: 32fca2146e141c259bf82fb3bf313983
+-- captured 2027-01-02 after migration 0898. Live reads move on: SELECT pg_get_functiondef('public.ottoq_fn_backup_enact_cuopt_batch'::regproc);
+CREATE OR REPLACE FUNCTION public.ottoq_fn_backup_enact_cuopt_batch(p_sim_run_id uuid, p_depot_id uuid, p_clock timestamp with time zone, p_tick bigint, p_snapshot_id uuid DEFAULT NULL::uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -163,7 +160,11 @@ BEGIN
       p_sim_run_id, p_tick, p_clock, p_depot_id, p_snapshot_id,
       'stall_assignment', 'stall_assignment',
       'vehicle', v_proposal.vehicle_id, v_ctx,
-      v_proposal.proposal, v_proposal.proposal, v_proposal.proposal,
+      v_proposal.proposal,
+      -- 0090: the enacted row names its action. The command emitted below is
+      -- 'begin_charge'; the proposal jsonb stays the proposer's untouched words.
+      v_proposal.proposal || jsonb_build_object('verb','begin_charge'),
+      v_proposal.proposal,
       'enacted', 0, 0
     );
 

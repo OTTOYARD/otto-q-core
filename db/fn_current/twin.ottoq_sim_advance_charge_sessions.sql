@@ -1,9 +1,6 @@
--- STALE: this body is NOT what the catalog holds.
---   file body md5: 977001ed0a44238b41a8e51e4dd00495
---   live      md5: 81856e3d0d87ef96f16ee9c0b667f245
--- md5 at capture: 977001ed0a44238b41a8e51e4dd00495
--- re-measured 2026-09-09 14:15 UTC against gxdrcyphqjzjsuhxuqtg.
--- Read the catalog, not this file: SELECT pg_get_functiondef('twin.ottoq_sim_advance_charge_sessions'::regproc);
+-- VERIFIED AGAINST THE LIVE CATALOG 2027-01-02: body md5 == live md5 (eaf37b0e56f614d045e3f1e4aa9e597d)
+-- md5 at capture: eaf37b0e56f614d045e3f1e4aa9e597d
+-- captured 2027-01-02 after migration 0898. Live reads move on: SELECT pg_get_functiondef('twin.ottoq_sim_advance_charge_sessions'::regproc);
 CREATE OR REPLACE FUNCTION twin.ottoq_sim_advance_charge_sessions(p_sim_run_id uuid, p_sim_clock_now timestamp with time zone)
  RETURNS TABLE(out_session_id uuid, out_action text, out_new_soc numeric, out_charge_rate_kw numeric)
  LANGUAGE plpgsql
@@ -25,6 +22,8 @@ DECLARE
   v_fault_card    JSONB;
   v_last_update   TIMESTAMPTZ;
   v_seed          BIGINT;
+  v_share_on      BOOLEAN := false;            -- 0726
+  v_share         JSONB := '{}'::jsonb;        -- 0726
 BEGIN
   v_seed := abs(hashtextextended(COALESCE((SELECT random_seed::text FROM ottoq_sim_runs WHERE sim_run_id = p_sim_run_id), '42'), 42));
 
@@ -71,6 +70,29 @@ BEGIN
    WHERE c.charger_id IN (SELECT ocpp_charger_id FROM stalls WHERE id IN (SELECT stall_id FROM closed))
      AND c.station_state = 'Occupied';
 
+  -- 0726: A SHARED DC POWER POOL, WHEN THE TEST DAY BUILDS ONE (dial dc_power_sharing, default 0). The cabinets of a
+  -- shared-cabinet site divide their power between the cars on them; the doctrine above is unchanged by it, because a
+  -- share is the hardware's limit, never a decision about a car, and a shared charge still runs to its target. Off, this
+  -- reads one dial and nothing else changes.
+  v_share_on := COALESCE(public.ottoq_policy_get(p_sim_run_id, 'dc_power_sharing', 0), 0) >= 1;
+  IF v_share_on THEN
+    BEGIN
+      v_share := twin.ottoq_sim_dc_pool_plan(p_sim_run_id, p_sim_clock_now, v_seed);
+      IF COALESCE((v_share->>'binds')::boolean, false) THEN
+        PERFORM ottoq_record_event(
+          p_actor_type:='ottoq_engine', p_actor_id:='twin_dc_pool',
+          p_event_type:='twin.dc_pool_shared', p_entity_type:='depot',
+          p_entity_id:=(SELECT r.depot_id FROM ottoq_sim_runs r WHERE r.sim_run_id = p_sim_run_id),
+          p_payload:=v_share - 'shares',
+          p_severity:='info', p_ingest_source:='twin', p_data_source:='twin', p_sim_run_id:=p_sim_run_id);
+      END IF;
+      v_share := COALESCE(v_share->'shares', '{}'::jsonb);
+    EXCEPTION WHEN OTHERS THEN
+      RAISE WARNING '0726 dc pool plan: % %', SQLSTATE, SQLERRM;
+      v_share := '{}'::jsonb;
+    END;
+  END IF;
+
   FOR v_session IN
     SELECT s.*, st.ocpp_charger_id, st.stall_type
       FROM ocpp_sessions s
@@ -83,6 +105,7 @@ BEGIN
        -- this run never touched, and advanced them against a clock that could be
        -- days away from their own.
        AND s.sim_run_id IS NOT DISTINCT FROM p_sim_run_id
+     ORDER BY s.vehicle_id   -- 0050: run-stable cursor order (fleet/stall identity, never heap order)
   LOOP
     SELECT v.current_soc, v.battery_capacity_kwh, v.inlet_max_kw, v.fleet_operator_id,
            v.target_soc, (v.config->>'battery_soh_pct')::NUMERIC AS soh, v.display_name,
@@ -97,10 +120,10 @@ BEGIN
     IF v_elapsed_min <= 0 THEN CONTINUE; END IF;
     v_elapsed_min := LEAST(v_elapsed_min, 90);
 
-    v_target_soc := LEAST(COALESCE(v_vehicle.target_soc, public.ottoq_default_target_soc()), public.ottoq_target_soc_cap(v_session.stall_type::TEXT, v_session.started_at));
+    v_target_soc := LEAST(COALESCE(v_vehicle.target_soc, public.ottoq_default_target_soc()), public.ottoq_target_soc_cap(v_session.stall_type::TEXT, v_session.started_at, p_sim_run_id));
     v_ambient_temp := COALESCE(v_session.ambient_temp_c, 22);
     v_battery_temp := v_ambient_temp + 5
-      + ottoq_sim_seeded_random(v_seed, 'btemp:' || v_session.id::text) * 8
+      + ottoq_sim_seeded_random(v_seed, 'btemp:' || v_session.vehicle_id::text || ':' || twin.ottoq_sim_clock_salt(p_sim_run_id, v_session.started_at)) * 8
       + LEAST(15, EXTRACT(EPOCH FROM (p_sim_clock_now - v_session.started_at)) / 600.0 * 5);
 
     v_rate_kw := ottoq_sim_compute_charge_rate(
@@ -108,12 +131,16 @@ BEGIN
       p_ambient_temp_c := v_ambient_temp, p_charger_max_kw := v_charger.max_kw,
       p_vehicle_max_kw := v_vehicle.inlet_max_kw, p_battery_capacity_kwh := v_vehicle.battery_capacity_kwh,
       p_battery_soh_pct := COALESCE(v_vehicle.soh, 95), p_noise_seed := v_seed,
-      p_noise_salt := v_session.id::text || ':' || p_sim_clock_now::text);
+      p_noise_salt := v_session.vehicle_id::text || ':' || twin.ottoq_sim_clock_salt(p_sim_run_id, v_session.started_at) || ':' || twin.ottoq_sim_clock_salt(p_sim_run_id, p_sim_clock_now));
 
     -- charge_time variability only (calibrated platform curve); NO energy throttle.
     v_rate_kw := v_rate_kw / GREATEST(0.2, ottoq_profile_rate_mult(p_sim_run_id, 'charge_time'));
     -- per-vehicle charge-curve scalar (condition card drawn at run boot)
     v_rate_kw := v_rate_kw * COALESCE(v_vehicle.curve_scalar, 1.0);
+    -- 0726: under a shared DC pool a fast charge draws no more than its share this tick; its target is unchanged
+    IF v_share_on AND v_session.stall_type::text = 'dcfc' AND v_share ? v_session.id::text THEN
+      v_rate_kw := LEAST(v_rate_kw, (v_share->>v_session.id::text)::numeric);
+    END IF;
 
     v_kwh_delta := v_rate_kw * (v_elapsed_min / 60.0);
 
@@ -180,14 +207,15 @@ BEGIN
        AND v_new_soc < v_target_soc - 0.5 THEN
       v_fault_mode := v_fault_card->>'fault_mode';
 
+      -- 0694 (G412): the reading before the fault, as an OCPP 2.0.1 station sends it; the warning rides in customData
       PERFORM ottoq_sim_emit_ocpp(v_session.id, v_session.ocpp_charger_id, v_session.vehicle_id,
-        p_sim_run_id, p_sim_clock_now, 'cs_to_csms', 'MeterValues', jsonb_build_object(
-          'connectorId', 1, 'transactionId', v_session.transaction_id,
-          'sampledValue', jsonb_build_array(
-            jsonb_build_object('value', v_rate_kw, 'measurand', 'Power.Active.Import', 'unit', 'kW'),
-            jsonb_build_object('value', v_new_soc, 'measurand', 'SoC', 'unit', 'Percent'),
-            jsonb_build_object('value', v_battery_temp, 'measurand', 'Temperature', 'unit', 'Celsius', 'location', 'battery')),
-          'fault_imminent', TRUE, 'timestamp', p_sim_clock_now));
+        p_sim_run_id, p_sim_clock_now, 'cs_to_csms', 'TransactionEvent', twin.ottoq_ocpp201_tx_event(
+          'Updated', 'MeterValuePeriodic', twin.ottoq_ocpp201_next_seq(v_session.id), v_session.transaction_id,
+          p_sim_clock_now, 'Charging',
+          twin.ottoq_ocpp201_samples(ARRAY[
+            twin.ottoq_ocpp201_sample('Power.Active.Import', v_rate_kw, 'kW'),
+            twin.ottoq_ocpp201_sample('SoC', v_new_soc, 'Percent')]),
+          jsonb_build_object('battery_temp_c', v_battery_temp, 'fault_imminent', true)));
 
       UPDATE vehicles SET current_soc = ROUND(v_new_soc::numeric, 1),
                           current_soc_updated_at = p_sim_clock_now, current_soc_source = 'oem_telemetry'
@@ -206,15 +234,20 @@ BEGIN
       out_new_soc := v_new_soc; out_charge_rate_kw := v_rate_kw; RETURN NEXT; CONTINUE;
     END IF;
 
+    -- 0694 (G412): each tick's reading as an OCPP 2.0.1 station sends it, TransactionEvent Updated with the power, the
+    -- car's charge, the tick's energy and the register; the battery's temperature (2.0.1 has no such measurand) rides
+    -- in customData
     PERFORM ottoq_sim_emit_ocpp(v_session.id, v_session.ocpp_charger_id, v_session.vehicle_id,
-      p_sim_run_id, p_sim_clock_now, 'cs_to_csms', 'MeterValues', jsonb_build_object(
-        'connectorId', 1, 'transactionId', v_session.transaction_id,
-        'sampledValue', jsonb_build_array(
-          jsonb_build_object('value', v_rate_kw, 'measurand', 'Power.Active.Import', 'unit', 'kW'),
-          jsonb_build_object('value', v_new_soc, 'measurand', 'SoC', 'unit', 'Percent'),
-          jsonb_build_object('value', v_kwh_delta, 'measurand', 'Energy.Active.Import.Interval', 'unit', 'kWh'),
-          jsonb_build_object('value', v_battery_temp, 'measurand', 'Temperature', 'unit', 'Celsius', 'location', 'battery')),
-        'timestamp', p_sim_clock_now));
+      p_sim_run_id, p_sim_clock_now, 'cs_to_csms', 'TransactionEvent', twin.ottoq_ocpp201_tx_event(
+        'Updated', 'MeterValuePeriodic', twin.ottoq_ocpp201_next_seq(v_session.id), v_session.transaction_id,
+        p_sim_clock_now, 'Charging',
+        twin.ottoq_ocpp201_samples(ARRAY[
+          twin.ottoq_ocpp201_sample('Power.Active.Import', v_rate_kw, 'kW'),
+          twin.ottoq_ocpp201_sample('SoC', v_new_soc, 'Percent'),
+          twin.ottoq_ocpp201_sample('Energy.Active.Import.Interval', v_kwh_delta, 'kWh'),
+          twin.ottoq_ocpp201_sample('Energy.Active.Import.Register',
+                                    COALESCE(v_session.energy_delivered_kwh, 0) + v_kwh_delta, 'kWh')]),
+        jsonb_build_object('battery_temp_c', v_battery_temp)));
 
     UPDATE vehicles SET current_soc = ROUND(v_new_soc::numeric, 1),
            current_soc_updated_at = p_sim_clock_now, current_soc_source = 'oem_telemetry'

@@ -1,4 +1,4 @@
--- migration-version: PENDING
+-- migration-version: 20270102053552
 -- migration-name:    0871_a_wait_for_a_charger_is_timed_from_the_gate_and_not_from_the_call_home
 --
 -- 0871  **A car's wait for a charger, and its minutes from door to door, are timed from its arrival at the gate, not from
@@ -60,6 +60,13 @@
 --   public.ottoq_visit_gate_times(uuid); DELETE FROM public.ottoq_policy_params WHERE param_key IN
 --   ('waits_timed_from_the_gate'); DELETE FROM public.ottoq_policy_param_catalog WHERE param_key IN
 --   ('waits_timed_from_the_gate'); DELETE FROM public.ottoq_cert_lineage WHERE name LIKE '0871_%'.
+--
+-- APPLIED 2027-01-02 at 05:35:52 UTC (11:35 PM CT on 2027-01-01), ledger 20270102053552, through apply_migration, on the first send.
+--   The database fetched the text itself from commit 61e210c (sha256 1a53aed92301f80a48841d3d0ffc71094454681faba8ed9d34675316eea75f69,
+--   22150 bytes) and ran it whole, less its own BEGIN and COMMIT, because the call is the transaction
+--   (scripts/load_committed.py). The ledger row holds that call. Only the version above and this note came afterwards.
+--   The self-test passed on run 64da9e95-b9a4-4fc5-af41-79bc8ddc8c15 and was rolled back.
+--   Every switch of the step was off until 05:57 UTC, when the twelve of the first step were set at the twin depot.
 
 BEGIN;
 SET LOCAL lock_timeout = '5s';

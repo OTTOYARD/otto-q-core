@@ -1,4 +1,4 @@
--- migration-version: PENDING
+-- migration-version: 20270102053816
 -- migration-name:    0881_a_parking_stall_held_for_a_car_that_is_elsewhere_is_given_back
 --
 -- 0881  **A parking stall that is held for a car which is not there is given back, and a car without a stall is parked in
@@ -46,6 +46,13 @@
 --   EXECUTE each `definition` in ottoq_schema_snapshots WHERE label = '0881_pre'; DELETE FROM public.ottoq_policy_params
 --   WHERE param_key IN ('parking_matches_the_yard'); DELETE FROM public.ottoq_policy_param_catalog WHERE param_key IN
 --   ('parking_matches_the_yard'); DELETE FROM public.ottoq_cert_lineage WHERE name LIKE '0881_%'.
+--
+-- APPLIED 2027-01-02 at 05:38:16 UTC (11:38 PM CT on 2027-01-01), ledger 20270102053816, through apply_migration, on the first send.
+--   The database fetched the text itself from commit 61e210c (sha256 e3da51cb7a6a96c02a45d0609f4fadf59010c329b372b84f5b774a6316b6b1e4,
+--   16221 bytes) and ran it whole, less its own BEGIN and COMMIT, because the call is the transaction
+--   (scripts/load_committed.py). The ledger row holds that call. Only the version above and this note came afterwards.
+--   The self-test passed on run 64da9e95-b9a4-4fc5-af41-79bc8ddc8c15 and was rolled back.
+--   Every switch of the step was off until 05:57 UTC, when the twelve of the first step were set at the twin depot.
 
 BEGIN;
 SET LOCAL lock_timeout = '5s';

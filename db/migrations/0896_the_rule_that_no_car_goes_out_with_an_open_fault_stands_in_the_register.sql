@@ -1,4 +1,4 @@
--- migration-version: PENDING
+-- migration-version: 20270102055521
 -- migration-name:    0896_the_rule_that_no_car_goes_out_with_an_open_fault_stands_in_the_register
 --
 -- 0896  **Chase's rule that no car works with an open fault gets its line in the register of rules that the shield asks
@@ -57,6 +57,13 @@
 --   it has been asked, its evaluations name it); DROP FUNCTION
 --   public.ottoq_eval_hw_008_no_open_fault_on_the_road(text,uuid,jsonb,jsonb); DELETE FROM public.ottoq_cert_lineage
 --   WHERE name LIKE '0896_%'.
+--
+-- APPLIED 2027-01-02 at 05:55:21 UTC (11:55 PM CT on 2027-01-01), ledger 20270102055521, through apply_migration, on the first send.
+--   The database fetched the text itself from commit 2490c35 (sha256 2ecb125b2c6f34557c5bab62cc476e42121e67895e5253eb77808ee9c183eec0,
+--   16187 bytes) and ran it whole, less its own BEGIN and COMMIT, because the call is the transaction
+--   (scripts/load_committed.py). The ledger row holds that call. Only the version above and this note came afterwards.
+--   The self-test passed on run 64da9e95-b9a4-4fc5-af41-79bc8ddc8c15 and was rolled back.
+--   Every switch of the step was off until 05:57 UTC, when the twelve of the first step were set at the twin depot.
 
 BEGIN;
 SET LOCAL lock_timeout = '5s';

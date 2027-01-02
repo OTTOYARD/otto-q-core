@@ -1,4 +1,4 @@
--- migration-version: PENDING
+-- migration-version: 20270102055329
 -- migration-name:    0889_upkeep_goes_into_an_empty_service_bay_when_no_car_would_wait_for_it
 --
 -- 0889  **Planned upkeep that is nearly due is done in an empty service bay while the car stands finished, and one visit
@@ -61,6 +61,13 @@
 --   WHERE table_name IN ('ottoq_upkeep_turns'); DROP TABLE public.ottoq_upkeep_turns; DELETE FROM
 --   public.ottoq_policy_params WHERE param_key IN ('upkeep_by_timetable'); DELETE FROM public.ottoq_policy_param_catalog
 --   WHERE param_key IN ('upkeep_by_timetable'); DELETE FROM public.ottoq_cert_lineage WHERE name LIKE '0889_%'.
+--
+-- APPLIED 2027-01-02 at 05:53:29 UTC (11:53 PM CT on 2027-01-01), ledger 20270102055329, through apply_migration, on the first send.
+--   The database fetched the text itself from commit 2490c35 (sha256 5241712928f7c582533321355d4e4d5557d01bb32f045953c906d70e84befd10,
+--   38683 bytes) and ran it whole, less its own BEGIN and COMMIT, because the call is the transaction
+--   (scripts/load_committed.py). The ledger row holds that call. Only the version above and this note came afterwards.
+--   The self-test passed on run 64da9e95-b9a4-4fc5-af41-79bc8ddc8c15 and was rolled back.
+--   Every switch of the step was off until 05:57 UTC, when the twelve of the first step were set at the twin depot.
 
 BEGIN;
 SET LOCAL lock_timeout = '5s';

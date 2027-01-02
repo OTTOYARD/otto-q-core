@@ -1,4 +1,4 @@
--- migration-version: PENDING
+-- migration-version: 20270102053917
 -- migration-name:    0885_a_car_whose_sensors_are_due_is_called_in_that_tick
 --
 -- 0885  **A car whose sensors are over the line is called home in that minute, however busy the chargers are. Behind a
@@ -42,6 +42,13 @@
 --   public.ottoq_policy_params WHERE param_key IN ('recall_sensor_due_at_once'); DELETE FROM
 --   public.ottoq_policy_param_catalog WHERE param_key IN ('recall_sensor_due_at_once'); DELETE FROM
 --   public.ottoq_cert_lineage WHERE name LIKE '0885_%'.
+--
+-- APPLIED 2027-01-02 at 05:39:17 UTC (11:39 PM CT on 2027-01-01), ledger 20270102053917, through apply_migration, on the first send.
+--   The database fetched the text itself from commit 61e210c (sha256 54f03d22172ddbb3760cd63aa6e81a41664ff28a4a44e317dd11921c333b05ce,
+--   12128 bytes) and ran it whole, less its own BEGIN and COMMIT, because the call is the transaction
+--   (scripts/load_committed.py). The ledger row holds that call. Only the version above and this note came afterwards.
+--   The self-test passed on run 64da9e95-b9a4-4fc5-af41-79bc8ddc8c15 and was rolled back.
+--   Every switch of the step was off until 05:57 UTC, when the twelve of the first step were set at the twin depot.
 
 BEGIN;
 SET LOCAL lock_timeout = '5s';

@@ -1,4 +1,4 @@
--- migration-version: PENDING
+-- migration-version: 20270102053722
 -- migration-name:    0877_a_car_driving_home_is_not_counted_as_out_with_riders
 --
 -- 0877  **The dispatcher counts only cars that are out with riders, not cars that are already driving home. Behind a
@@ -37,6 +37,13 @@
 --   public.ottoq_policy_params WHERE param_key IN ('dispatch_counts_only_cars_out'); DELETE FROM
 --   public.ottoq_policy_param_catalog WHERE param_key IN ('dispatch_counts_only_cars_out'); DELETE FROM
 --   public.ottoq_cert_lineage WHERE name LIKE '0877_%'.
+--
+-- APPLIED 2027-01-02 at 05:37:22 UTC (11:37 PM CT on 2027-01-01), ledger 20270102053722, through apply_migration, on the first send.
+--   The database fetched the text itself from commit 61e210c (sha256 d1c853d6e078df684642ceaed70128476089abebec8e96bd3f117526e833db40,
+--   12293 bytes) and ran it whole, less its own BEGIN and COMMIT, because the call is the transaction
+--   (scripts/load_committed.py). The ledger row holds that call. Only the version above and this note came afterwards.
+--   The self-test passed on run 64da9e95-b9a4-4fc5-af41-79bc8ddc8c15 and was rolled back.
+--   Every switch of the step was off until 05:57 UTC, when the twelve of the first step were set at the twin depot.
 
 BEGIN;
 SET LOCAL lock_timeout = '5s';

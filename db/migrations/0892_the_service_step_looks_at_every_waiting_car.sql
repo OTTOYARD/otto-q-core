@@ -1,4 +1,4 @@
--- migration-version: PENDING
+-- migration-version: 20270102055416
 -- migration-name:    0892_the_service_step_looks_at_every_waiting_car
 --
 -- 0892  **How many waiting cars the service step looks at in one tick becomes a setting. It stays at 40.**
@@ -38,6 +38,13 @@
 --   EXECUTE each `definition` in ottoq_schema_snapshots WHERE label = '0892_pre'; DELETE FROM public.ottoq_policy_params
 --   WHERE param_key IN ('service_step_batch'); DELETE FROM public.ottoq_policy_param_catalog WHERE param_key IN
 --   ('service_step_batch'); DELETE FROM public.ottoq_cert_lineage WHERE name LIKE '0892_%'.
+--
+-- APPLIED 2027-01-02 at 05:54:16 UTC (11:54 PM CT on 2027-01-01), ledger 20270102055416, through apply_migration, on the first send.
+--   The database fetched the text itself from commit 2490c35 (sha256 16013c407339c3a1932f071ab2dda524822b5ad859a0f82795abfd82689ee959,
+--   18745 bytes) and ran it whole, less its own BEGIN and COMMIT, because the call is the transaction
+--   (scripts/load_committed.py). The ledger row holds that call. Only the version above and this note came afterwards.
+--   The self-test passed on run 64da9e95-b9a4-4fc5-af41-79bc8ddc8c15 and was rolled back.
+--   Every switch of the step was off until 05:57 UTC, when the twelve of the first step were set at the twin depot.
 
 BEGIN;
 SET LOCAL lock_timeout = '5s';

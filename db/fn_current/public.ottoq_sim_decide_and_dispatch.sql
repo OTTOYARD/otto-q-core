@@ -1,9 +1,6 @@
--- STALE: this body is NOT what the catalog holds.
---   file body md5: 72e5e6adfa4c4774d37bbaadea4822d0
---   live      md5: 171edecec29d44e524c501cf0643670d
--- md5 at capture: 72e5e6adfa4c4774d37bbaadea4822d0
--- re-measured 2026-09-09 14:15 UTC against gxdrcyphqjzjsuhxuqtg.
--- Read the catalog, not this file: SELECT pg_get_functiondef('public.ottoq_sim_decide_and_dispatch'::regproc);
+-- VERIFIED AGAINST THE LIVE CATALOG 2027-01-02: body md5 == live md5 (fd057ea4eb67b545e6c35b2bc560272d)
+-- md5 at capture: fd057ea4eb67b545e6c35b2bc560272d
+-- captured 2027-01-02 after migration 0898. Live reads move on: SELECT pg_get_functiondef('public.ottoq_sim_decide_and_dispatch'::regproc);
 CREATE OR REPLACE FUNCTION public.ottoq_sim_decide_and_dispatch(p_sim_run_id uuid)
  RETURNS TABLE(out_dispatched integer, out_charge_assigned integer)
  LANGUAGE plpgsql
@@ -15,14 +12,89 @@ DECLARE
   v_decide ottoq_decide_tick_result;
   v_is_benchmark boolean; v_redeployed int := 0;
   v_tick_minutes numeric; v_k text;
-  v_fire_hb timestamptz; v_hb_window int;
+  v_fire_hb timestamptz; v_hb_window int; v_seat int; /* 0261 */
 BEGIN
   SELECT * INTO v_run FROM ottoq_sim_runs WHERE sim_run_id=p_sim_run_id;
   IF NOT FOUND THEN out_dispatched:=0; out_charge_assigned:=0; RETURN NEXT; RETURN; END IF;
+  -- ════════════════════════════════════════════════════════════════════════
+  -- 0582 (G303): A RUN THAT HAS ENDED DISPATCHES NO CAR. On a run's last tick
+  -- the world step writes status 'completed', and ottoq_sim_runs_close_needs
+  -- supersedes every open visit before this runs, so the departure test found
+  -- nothing open and passed cars with work unfinished (night 2, arm 25: a car
+  -- left mid software update). These are the trigger's own statuses: once a
+  -- run's needs are closed, nothing is decided or dispatched against them.
+  -- ════════════════════════════════════════════════════════════════════════
+  IF v_run.status IN ('completed', 'failed', 'aborted') THEN
+    out_dispatched:=0; out_charge_assigned:=0; RETURN NEXT; RETURN;
+  END IF;
   v_tick_minutes := COALESCE((v_run.payload->>'tick_minutes_actual')::numeric,
                              (v_run.tick_interval_seconds::numeric * v_run.time_scale) / 60.0);
 
   SELECT EXISTS (SELECT 1 FROM depots d WHERE d.id = v_run.depot_id AND d.slug LIKE 'benchmark%') INTO v_is_benchmark;
+
+  -- ════════════════════════════════════════════════════════════════════════
+  -- 0367 (G82): THE RESERVATION RECLAIMER, ON THE PATH THAT ACTUALLY RUNS.
+  -- 0360 wired this into ottoq_sim_advance_tick. ottoq_demo_metronome -- the
+  -- live engine, cron job 12 -- calls ottoq_sim_advance_tick_world and
+  -- ottoq_sim_decide_and_dispatch DIRECTLY and never calls advance_tick, so the
+  -- reclaimer had never run on a metronome-driven run. Measured before this
+  -- migration: 38 release-eligible reservations standing on the twin depot,
+  -- unchanged across a tick boundary, some 45 sim-minutes past expiry.
+  -- It runs HERE, above the policy branch, so every arm of an A/B gets the same
+  -- world: reservation hygiene is part of the problem definition, not the policy
+  -- (the C5 / 0146 argument about the L1 shield, applied to the calendar).
+  -- Never allowed to abort the tick: the function returns ok:false rather than
+  -- raising, and this handler is the second line of that same defence.
+  -- ════════════════════════════════════════════════════════════════════════
+  BEGIN
+    PERFORM public.ottoq_release_unusable_reservations(
+              p_sim_run_id, v_run.sim_clock_current, v_run.depot_id);
+  EXCEPTION WHEN OTHERS THEN
+    RAISE WARNING '0367 release_unusable_reservations: % %', SQLSTATE, SQLERRM;
+  END;
+
+  -- ════════════════════════════════════════════════════════════════════════
+  -- 0370 (G85): COUNT THE CALENDAR CLAIMS PHYSICAL REALITY HAS ALREADY
+  -- OVERRULED. MEASURED ONLY -- this detector changes no assignment.
+  -- CLAUDE.md rule 6 says space_conflict_ledger "records every calendar claim
+  -- overruled by physical reality". It records the ones discovered AT ASSIGNMENT
+  -- TIME (assignment_refused_occupied, 25 rows on run 5b37ee46) and one
+  -- displacement. It did not record a claim that is ALREADY contradicted while it
+  -- stands: 59 live perimeter_hold bookings named a staging stall a DIFFERENT
+  -- vehicle was sitting in, 0 of them present in the ledger by booking id.
+  -- Per 2.9a's blind-spot promotion doctrine this lands MEASURED first. Acting on
+  -- it -- rebooking the holder before it travels -- is an assignment change and
+  -- is deliberately not in this migration.
+  -- ════════════════════════════════════════════════════════════════════════
+  BEGIN
+    PERFORM ottoq.ottoq_detect_contradicted_claims(
+              p_sim_run_id, v_run.depot_id, v_run.sim_clock_current);
+  EXCEPTION WHEN OTHERS THEN
+    RAISE WARNING '0370 detect_contradicted_claims: % %', SQLSTATE, SQLERRM;
+  END;
+
+  -- ════════════════════════════════════════════════════════════════════════
+  -- 0374 (G89): RECORD THE INSTANTS THE SITE'S *TOTAL* LOAD CROSSED ITS
+  -- DECLARED CAP. MEASURED ONLY -- this detector changes no assignment.
+  -- EN.001.grid_capacity_ceiling is the one rule naming service_max_kw, and its
+  -- load term is twin.ottoq_sim_compute_charger_load_kw = SUM(ocpp_sessions
+  -- power) and nothing else. So on run 5b37ee46 the site metered 2,738.8 kW
+  -- against a 2,500 kW contract -- EV 1,691.8 (under its own 1,800 nameplate)
+  -- + BESS CHARGING at 968 + 79 base -- and every rule that judged a piece of it
+  -- passed, correctly, because no rule takes the sum as its subject.
+  -- It runs HERE, above the policy branch, for 0367's reason: what the world IS
+  -- belongs to the problem definition, so every A/B arm reads it identically.
+  -- Widening EN.001's meter would change the feasible set and is deliberately
+  -- NOT in this file -- and the remedy is probably to defer the battery rather
+  -- than refuse a vehicle, which is Chase's call to make on this evidence.
+  -- ════════════════════════════════════════════════════════════════════════
+  BEGIN
+    PERFORM ottoq.ottoq_detect_site_power_excursion(
+              p_sim_run_id, v_run.depot_id, v_run.sim_clock_current);
+  EXCEPTION WHEN OTHERS THEN
+    RAISE WARNING '0374 detect_site_power_excursion: % %', SQLSTATE, SQLERRM;
+  END;
+
 
   IF v_run.policy IS NULL OR v_run.policy = 'otto_q' THEN
     BEGIN
@@ -42,6 +114,22 @@ BEGIN
       PERFORM ottoq.ottoq_close_satisfied_charge_needs(p_sim_run_id, v_run.sim_clock_current);
     EXCEPTION WHEN OTHERS THEN RAISE WARNING 'close satisfied charge needs: %', SQLERRM;
     END;
+    -- 0486 (G219): AN UNMET NEED IS AN OPEN NEED, AND IT IS READ AGAIN EVERY TICK.
+    -- A visit is derived once, at the recall, from the SoC the car had then, and the car keeps driving. A car
+    -- still coming in or waiting whose SoC is now below its visit target, with no charge planned, gets the charge
+    -- the deriver would give it now. Never allowed to abort the tick.
+    BEGIN
+      PERFORM ottoq.ottoq_reassess_charge_needs(p_sim_run_id, v_run.sim_clock_current);
+    EXCEPTION WHEN OTHERS THEN RAISE WARNING 'reassess charge needs: %', SQLERRM;
+    END;
+    /* 0261: THE PROPOSER SEAT. Seat 0 -- the default, and every run that has ever
+       existed -- is the block below, untouched. A non-zero seat is set run-scoped
+       by ottoq_ab_pair only (CHECK ottoq_policy_params_proposer_seat_run_scoped);
+       it replaces OTTO-Q's proposers with ONE baseline proposer and leaves the
+       disposer -- ottoq_decide_tick, the shield, the calendar -- exactly as it is.
+       The policy is what proposes; the kernel disposes. */
+    v_seat := COALESCE(public.ottoq_policy_get(p_sim_run_id, 'proposer_seat', 0), 0)::int;
+    IF v_seat = 0 THEN
     BEGIN
       PERFORM ottoq_reoptimize_reservation_book(p_sim_run_id, v_run.sim_clock_current);
     EXCEPTION WHEN OTHERS THEN RAISE WARNING 'reservation reopt: %', SQLERRM;
@@ -89,6 +177,10 @@ BEGIN
 
     PERFORM ottoq_l2_optimize_assignments(p_sim_run_id, v_run.depot_id, v_run.sim_clock_current);
     BEGIN PERFORM ottoq_service_priority_propose(p_sim_run_id); EXCEPTION WHEN OTHERS THEN NULL; END;
+    ELSE
+      BEGIN PERFORM public.ottoq_l2_propose_seat(p_sim_run_id, v_run.depot_id, v_run.sim_clock_current, v_seat);
+      EXCEPTION WHEN OTHERS THEN RAISE WARNING 'proposer seat % failed: %', v_seat, SQLERRM; END;
+    END IF;
   END IF;
   v_decide := CASE v_run.policy
     WHEN 'greedy' THEN ottoq_greedy_tick(p_sim_run_id)
@@ -119,9 +211,11 @@ BEGIN
   EXCEPTION WHEN OTHERS THEN RAISE WARNING 'stranded deploy sweep: %', SQLERRM;
   END;
 
-  IF COALESCE(v_run.run_by,'') <> 'benchmark'
+  IF COALESCE(v_run.run_by,'') NOT IN ('benchmark', 'cert_harness')  -- 0105: cert runs quiesce the LLM proposer
      AND NOT v_is_benchmark
      AND v_run.policy IS NOT DISTINCT FROM 'otto_q'
+     AND ottoq_policy_get(p_sim_run_id, 'orchestrator_agent_enabled', 1) > 0  -- 0112: deterministic-only sessions quiesce the agent
+     AND ottoq_policy_get(p_sim_run_id, 'agent_solver_chain_enabled', 0) < 1  -- 0332: chain fire beats own the agent entrance
      AND ( (COALESCE(v_run.tick_count,0) % 3) = 0
            OR ottoq_orchestrator_trigger(v_run.depot_id) ) THEN
     BEGIN

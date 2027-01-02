@@ -1,9 +1,6 @@
--- STALE: this body is NOT what the catalog holds.
---   file body md5: 531b8f5dbd029888bd8e1276203af120
---   live      md5: 76b25476bbf1d7fc52c5a2848fbae27c
--- md5 at capture: 531b8f5dbd029888bd8e1276203af120
--- re-measured 2026-09-09 14:15 UTC against gxdrcyphqjzjsuhxuqtg.
--- Read the catalog, not this file: SELECT pg_get_functiondef('twin.ottoq_sim_bay_fault_handler'::regproc);
+-- VERIFIED AGAINST THE LIVE CATALOG 2027-01-02: body md5 == live md5 (76b25476bbf1d7fc52c5a2848fbae27c)
+-- md5 at capture: 76b25476bbf1d7fc52c5a2848fbae27c
+-- captured 2027-01-02 after migration 0898. Live reads move on: SELECT pg_get_functiondef('twin.ottoq_sim_bay_fault_handler'::regproc);
 CREATE OR REPLACE FUNCTION twin.ottoq_sim_bay_fault_handler(p_depot_id uuid, p_sim_clock timestamp with time zone, p_sim_run_id uuid DEFAULT NULL::uuid)
  RETURNS integer
  LANGUAGE plpgsql
@@ -23,7 +20,7 @@ BEGIN
   -- genuinely out of service. Set bay_fault_rate_per_tick > 0 to exercise resilience.
   v_rate   := GREATEST(0, COALESCE(ottoq_policy_get(p_sim_run_id, 'bay_fault_rate_per_tick', 0), 0));
   v_outage := GREATEST(1, COALESCE(ottoq_policy_get(p_sim_run_id, 'bay_fault_outage_min', 45), 45));
-  v_seed   := abs(hashtextextended(p_depot_id::text || p_sim_clock::text || 'bayflt', 23));
+  v_seed   := abs(hashtextextended(p_depot_id::text || twin.ottoq_sim_clock_salt(p_sim_run_id, p_sim_clock) || 'bayflt', 23));
 
   -- ───── (0) REPAIR: a faulted bay comes back; capacity can never be lost permanently ─────
   UPDATE stalls s
@@ -49,6 +46,7 @@ BEGIN
          AND (SELECT COUNT(*) FROM stalls s2
                WHERE s2.depot_id = s.depot_id AND s2.stall_type = s.stall_type
                  AND s2.status NOT IN ('maintenance','closed')) > 1
+     ORDER BY s.id   -- 0050: run-stable cursor order (fleet/stall identity, never heap order)
     LOOP
       IF ottoq_sim_seeded_random(v_seed, 'inj:'||v_rec.id::text) < v_rate THEN
         UPDATE stalls
@@ -77,6 +75,7 @@ BEGIN
       LEFT JOIN stalls st ON st.id = v.current_stall_id
      WHERE v.home_depot_id = p_depot_id AND v.category = 'autonomous'
        AND v.current_state IN ('in_wash_bay','in_detail_bay','in_service_bay')
+     ORDER BY v.id   -- 0050: run-stable cursor order (fleet/stall identity, never heap order)
   LOOP
     v_ends      := v_rec.ends_at;
     v_remaining := CASE WHEN v_ends IS NULL THEN NULL

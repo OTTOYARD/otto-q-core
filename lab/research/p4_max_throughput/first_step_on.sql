@@ -1,4 +1,4 @@
--- first_step_on.sql : turns Chase's rules of 2026-12-30 and 2026-12-31 on at the twin depot, all of them or none ("The first step that is ready", TO_PRODUCTION.md).
+-- first_step_on.sql : turns Chase's rules of 2026-12-30 and 2026-12-31 on at the twin depot, all of them or none ("The first step", TO_PRODUCTION.md).
 -- After the files 0871 to 0898, and between two runs. Put the name of the person who decides it into the line "who" first. The way back is first_step_off.sql.
 -- A setter answers {"ok": false} and raises nothing, so each answer is read here, and a part that was not done takes back the whole call.
 DO $step$

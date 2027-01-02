@@ -1,9 +1,6 @@
--- STALE: this body is NOT what the catalog holds.
---   file body md5: d7246f7b7274c9cd607e127d6ba86253
---   live      md5: 31067dec1b2c2052064a0edb8b6f9342
--- md5 at capture: d7246f7b7274c9cd607e127d6ba86253
--- re-measured 2026-09-09 14:15 UTC against gxdrcyphqjzjsuhxuqtg.
--- Read the catalog, not this file: SELECT pg_get_functiondef('twin.ottoq_sim_advance_weather_and_solar'::regproc);
+-- VERIFIED AGAINST THE LIVE CATALOG 2027-01-02: body md5 == live md5 (53fe49298cb0a9dbe7218e52b1eed35e)
+-- md5 at capture: 53fe49298cb0a9dbe7218e52b1eed35e
+-- captured 2027-01-02 after migration 0898. Live reads move on: SELECT pg_get_functiondef('twin.ottoq_sim_advance_weather_and_solar'::regproc);
 CREATE OR REPLACE FUNCTION twin.ottoq_sim_advance_weather_and_solar(p_depot_id uuid, p_sim_run_id uuid, p_sim_clock_now timestamp with time zone)
  RETURNS uuid
  LANGUAGE plpgsql
@@ -39,6 +36,7 @@ DECLARE
   v_canopy_poa       NUMERIC;
   v_cell_temp        NUMERIC;
   v_new_soiling      NUMERIC;
+  v_prev_soiling     NUMERIC;
   v_dc_kw            NUMERIC;
   v_ac_kw            NUMERIC;
   v_clipped          BOOLEAN;
@@ -53,7 +51,7 @@ BEGIN
     v_lat := 36.1397; v_lng := -86.7728;
   END IF;
 
-  v_seed        := abs(hashtextextended(p_depot_id::text || p_sim_clock_now::text || 'wx', 17));
+  v_seed        := abs(hashtextextended(p_depot_id::text || twin.ottoq_sim_clock_salt(p_sim_run_id, p_sim_clock_now) || 'wx', 17));
   v_salt        := to_char(p_sim_clock_now, 'YYYYMMDD-HH24MISS');
   v_hour_of_day := EXTRACT(HOUR FROM p_sim_clock_now AT TIME ZONE 'America/Chicago')::int;
 
@@ -130,11 +128,28 @@ BEGIN
   v_ambient_c := v_ambient_c
                + COALESCE((ottoq_feed_plan('ambient_temp_c')->'monthly'
                    ->to_char(p_sim_clock_now AT TIME ZONE 'America/Chicago', 'MM')->>'diurnal_half_c')::numeric, 5.0)
-                 * SIN(RADIANS(15.0 * (v_hour_of_day - 14)));   -- peak ~2 PM
+                 * COS(RADIANS(15.0 * (v_hour_of_day - 14)));   -- peak 2 PM, trough 2 AM (0436: was SIN, which peaked at 8 PM)
 
-  -- A.8: shape ambient through the profile (uses calibrated mean 23.24 for
-  -- variance widening; honors shift/floor/ceiling from heat_wave/winter_storm).
-  v_ambient_c := ottoq_apply_profile(p_sim_run_id, 'ambient_temp_c', v_ambient_c);
+  /* A.8, as 0449 (G180) re-centred it: shape ambient through the run's profile around this month's normal for
+     this hour (the feed plan's mean_c plus the diurnal term above), not the all-year calibration mean (17.5 C),
+     which pushed every September hour up by 0.4 x (T - 17.5) under busy_day's spread 1.4. Then hold the value
+     inside the month's record, unless the profile declares its own ambient knobs: a deliberate heat or cold
+     scenario keeps its shift/floor/ceiling; variance widening alone never makes a day the record lacks. */
+  DECLARE
+    v_mo_t   jsonb := ottoq_feed_plan('ambient_temp_c') -> 'monthly'
+                        -> to_char(p_sim_clock_now AT TIME ZONE 'America/Chicago', 'MM');
+    v_clim_c numeric;
+    v_amb_kn jsonb;
+  BEGIN
+    v_clim_c := (v_mo_t ->> 'mean_c')::numeric
+              + COALESCE((v_mo_t ->> 'diurnal_half_c')::numeric, 5.0) * COS(RADIANS(15.0 * (v_hour_of_day - 14)));
+    v_ambient_c := ottoq_apply_profile(p_sim_run_id, 'ambient_temp_c', v_ambient_c, v_clim_c);
+    SELECT knobs -> 'ambient_temp_c' INTO v_amb_kn FROM ottoq_variability_profiles WHERE sim_run_id = p_sim_run_id;
+    IF v_mo_t IS NOT NULL AND COALESCE(v_amb_kn, '{}'::jsonb) = '{}'::jsonb THEN
+      v_ambient_c := LEAST(GREATEST(v_ambient_c, (v_mo_t ->> 'record_lo')::numeric),
+                           (v_mo_t ->> 'record_hi')::numeric);
+    END IF;
+  END;
 
   v_wind_kmh := COALESCE(
     ottoq_twin_deal(p_sim_run_id, 'wind_speed_kmh', 'global', p_sim_clock_now, (p_sim_clock_now::date - DATE '2020-01-01'), 0),
@@ -152,9 +167,11 @@ BEGIN
   -- Get prev precip state
   SELECT precip_state INTO v_prev_precip
     FROM ottoq_weather_snapshots
-   WHERE depot_id = p_depot_id
+   WHERE COALESCE(sim_run_id, '00000000-0000-0000-0000-000000000000'::uuid)
+       = COALESCE(p_sim_run_id, '00000000-0000-0000-0000-000000000000'::uuid)  /* 0134 */
+     AND depot_id = p_depot_id
      AND sim_clock_at < p_sim_clock_now
-   ORDER BY sim_clock_at DESC LIMIT 1;
+   ORDER BY sim_clock_at DESC, snapshot_id DESC LIMIT 1;
   v_prev_precip := COALESCE(v_prev_precip, 'dry');
 
   SELECT * INTO v_precip_state, v_precip_mm
@@ -224,11 +241,13 @@ BEGIN
   FOR v_canopy IN SELECT * FROM ottoq_canopy_state WHERE depot_id = p_depot_id LOOP
 
     -- Soiling: drifts down ~0.05% per hour on dry days, resets toward 1.0 after rain
+    -- 0479 (G214): this run's own soiling, never the depot row another run left behind
+    v_prev_soiling := twin.ottoq_sim_canopy_soiling(p_sim_run_id, p_depot_id, v_canopy.canopy_code, p_sim_clock_now);
     IF v_precip_mm >= 1.0 THEN
-      v_new_soiling := LEAST(1.00, v_canopy.current_soiling + 0.03);
+      v_new_soiling := LEAST(1.00, v_prev_soiling + 0.03);
     ELSE
       v_new_soiling := GREATEST(0.85,
-        v_canopy.current_soiling - 0.0005 * (1 + ottoq_sim_seeded_random(v_seed, 'so:' || v_canopy.canopy_code)));
+        v_prev_soiling - 0.0005 * (1 + ottoq_sim_seeded_random(v_seed, 'so:' || v_canopy.canopy_code)));
     END IF;
     -- A.10: solar_soiling knob — shape the soiling derate (mean 1.0 = clean), clamp valid range
     v_new_soiling := GREATEST(0.40, LEAST(1.00,
