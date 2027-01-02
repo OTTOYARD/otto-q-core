@@ -6,6 +6,7 @@
    "early calls from, %": 40.0,
    "charge stops at, %": 80.0,
    "days a year in force": 51,
+   "early calls begin": "the evening before",
    "freezing days a year": 17,
    "years": 18
   }
@@ -13,11 +14,11 @@
  "meta": [
   {
    "label": "What it is",
-   "value": "The plan for cold days: below which average of the day it is in force, from which battery a car may be called early, where a charge stops, and on how many days of an average Nashville year that is."
+   "value": "The plan for cold days: below which average of the day it is in force, from which battery a car may be called early, where a charge stops, and on how many days of an average Nashville year that is. The early calls begin twelve hours before such a day, at 6 PM."
   },
   {
    "label": "Lab table read at",
-   "value": "2027-01-02T06:52:55+00:00"
+   "value": "2027-01-02T09:07:09+00:00"
   }
  ]
 }

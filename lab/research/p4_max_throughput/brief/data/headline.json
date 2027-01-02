@@ -47,6 +47,10 @@
    "washes over 30 minutes": 0,
    "longest wash wait": 10.0,
    "bay jobs over 30 minutes": 5,
+   "bay jobs": 59,
+   "bay jobs of all mild days": 130,
+   "of them over 30 minutes": 9,
+   "mild days": 13,
    "longest bay wait": 66.0,
    "battery at an early call": 19.6,
    "battery at the other calls": 15.0,
@@ -59,11 +63,11 @@
  "meta": [
   {
    "label": "What it is",
-   "value": "The largest fleet that met the standard in a mild week, each day of the week at least 95 times in 100, and what the depot did on a Saturday with it, in the full twin (runs d5c75533, 2eb37e8d). The highest power and the busiest hour at the gate are of all 6 days played with it, also the one that missed the standard. The waits and the calls are of the 6 days in the usual air of the season. The fast model's figures are the average day of 672 weeks."
+   "value": "The largest fleet that met the standard in a mild week, each day of the week at least 95 times in 100, and what the depot did on a Saturday with it, in the full twin (runs d5c75533, 2eb37e8d). The highest power and the busiest hour at the gate are of all 6 days played with it, also the one that missed the standard. The waits and the calls are of the 6 days in the usual air of the season. The jobs for a service bay are those that come by themselves, not the planned upkeep. The fast model's figures are the average day of 672 weeks."
   },
   {
    "label": "Lab table read at",
-   "value": "2027-01-02T06:52:55+00:00"
+   "value": "2027-01-02T09:07:09+00:00"
   }
  ]
 }

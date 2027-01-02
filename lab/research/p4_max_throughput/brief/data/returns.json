@@ -131,7 +131,7 @@
    "average wait": 1.6
   },
   {
-   "a car comes home for a charge": "At exactly 15%, never earlier",
+   "a car comes home for a charge": "At exactly 15%, never earlier for a charge",
    "at the latest": 15,
    "from": 15,
    "works on": "no",
@@ -144,7 +144,11 @@
    "average wait": 0.5
   },
   {
-   "a car comes home for a charge": "At exactly 20%, never earlier",
+   "a car comes home for a charge": "At exactly 20%, never earlier for a charge",
+   "misses by a little from": 300,
+   "to": 375,
+   "Saturdays of 100, least": 91,
+   "Saturdays of 100, most": 94,
    "at the latest": 20,
    "from": 20,
    "works on": "no",
@@ -157,7 +161,7 @@
    "average wait": 0.1
   },
   {
-   "a car comes home for a charge": "At exactly 30%, never earlier",
+   "a car comes home for a charge": "At exactly 30%, never earlier for a charge",
    "at the latest": 30,
    "from": 30,
    "works on": "no",
@@ -177,7 +181,7 @@
   },
   {
    "label": "Lab table read at",
-   "value": "2027-01-02T06:52:55+00:00"
+   "value": "2027-01-02T09:07:09+00:00"
   }
  ]
 }

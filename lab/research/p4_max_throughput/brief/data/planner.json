@@ -9,7 +9,9 @@
    "longest": 14.0,
    "within 30 minutes": 100.0,
    "meets the standard": "yes",
-   "run": "37eb6f9b"
+   "run": "37eb6f9b",
+   "weeks of the fast model": 336,
+   "such days that met it there": 336
   },
   {
    "rule": "No planner: each car comes home at 15% battery, and nothing looks at the chargers first",
@@ -20,7 +22,9 @@
    "longest": 18.0,
    "within 30 minutes": 100.0,
    "meets the standard": "yes",
-   "run": "7f0eccb3"
+   "run": "7f0eccb3",
+   "weeks of the fast model": 336,
+   "such days that met it there": 310
   },
   {
    "rule": "No planner: each car comes home at 15% battery, and nothing looks at the chargers first",
@@ -31,7 +35,9 @@
    "longest": 14.0,
    "within 30 minutes": 100.0,
    "meets the standard": "yes",
-   "run": "9e12ed37"
+   "run": "9e12ed37",
+   "weeks of the fast model": 336,
+   "such days that met it there": 310
   },
   {
    "rule": "The planner of this page: between 15 and 20% battery, early only before a rush for the chargers",
@@ -42,7 +48,9 @@
    "longest": 16.0,
    "within 30 minutes": 100.0,
    "meets the standard": "yes",
-   "run": "37eb6f9b"
+   "run": "37eb6f9b",
+   "weeks of the fast model": 336,
+   "such days that met it there": 336
   },
   {
    "rule": "No planner: each car comes home at 15% battery, and nothing looks at the chargers first",
@@ -53,17 +61,19 @@
    "longest": 22.0,
    "within 30 minutes": 100.0,
    "meets the standard": "yes",
-   "run": "9e12ed37"
+   "run": "9e12ed37",
+   "weeks of the fast model": 336,
+   "such days that met it there": 218
   }
  ],
  "meta": [
   {
    "label": "What it is",
-   "value": "The same depot, cars and day under other rules for calling a car home. One simulated day a row, in the full twin."
+   "value": "The same depot, cars and day under other rules for calling a car home. One simulated day a row, in the full twin. Beside it stands on how many of such days of many weeks the same fleet met the standard under the same rule, in the fast model."
   },
   {
    "label": "Lab table read at",
-   "value": "2027-01-02T06:52:55+00:00"
+   "value": "2027-01-02T09:07:09+00:00"
   }
  ]
 }

@@ -5,7 +5,10 @@
    "same verdict": 59,
    "days by these rules": 23,
    "same verdict by these rules": 22,
-   "failed in the full twin only": 4
+   "failed in the full twin only": 4,
+   "failed in the full twin": 15,
+   "of them failed in both": 11,
+   "failed in the full twin by these rules": 1
   }
  ],
  "meta": [
@@ -15,7 +18,7 @@
   },
   {
    "label": "Lab table read at",
-   "value": "2027-01-02T06:52:55+00:00"
+   "value": "2027-01-02T09:07:09+00:00"
   }
  ]
 }

@@ -18,7 +18,7 @@
   },
   {
    "no": 5,
-   "assumption": "A car that only needs a charge comes home between 15 and 20% battery. At 15% OTTO-Q calls it at once. From 20% down OTTO-Q calls it early if the chargers will be full later. With 400 cars that is 3 in 10 over a week, and 3 in 10 on a Friday or Saturday. The live software has this part since January 2, 2027. It is not switched on."
+   "assumption": "A car that only needs a charge comes home between 15 and 20% battery. At 15% OTTO-Q calls it at once. From 20% down OTTO-Q calls it early if the chargers will be full later. With 400 cars that is 26 of 100 such calls over a week, and 35 of 100 on a Friday or Saturday. The live software has this part since January 2, 2027. It is not switched on."
   },
   {
    "no": 6,
@@ -94,7 +94,7 @@
   },
   {
    "no": 24,
-   "assumption": "A charger gives up to 350 kW. The site has power for every charger at full speed, and the chargers lose no energy."
+   "assumption": "A charger gives up to 350 kW. The site has power for every charger at full speed, and the chargers lose no energy. With a tenth lost, a mild week holds 375 cars."
   },
   {
    "no": 25,
@@ -146,7 +146,7 @@
   },
   {
    "no": 37,
-   "assumption": "A car that leaves can take a rider at once. The minutes of the drive back to the riders do not count. With 11 to 12 minutes for it after each visit, and no delays, the most is 425 cars."
+   "assumption": "A car that leaves can take a rider at once. The minutes of the drive back to the riders do not count. With 11 to 12 minutes for it after each visit, and no delays, 400 cars still hold, and 425 stand right on the mark (320 of 336 Saturdays)."
   },
   {
    "no": 38,
@@ -160,7 +160,7 @@
   },
   {
    "label": "Lab table read at",
-   "value": "2027-01-02T06:52:55+00:00"
+   "value": "2027-01-02T09:07:09+00:00"
   }
  ]
 }

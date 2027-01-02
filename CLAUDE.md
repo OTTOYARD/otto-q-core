@@ -399,9 +399,10 @@ When information is missing:
      essentially 200 or more vehicles they can't use our depot between the summer and winter every year so we need to discuss
      that."* So a capacity figure leads with the one size that a contract can name for every month. The sizes by season stand
      behind it, as detail.
-     **The yardstick for that size is days a year that miss the standard,** because the winter is not one long problem. In
-     Nashville's weather about 17 days a year average under 0 C, and nearly all the misses fall on them. Fast model, 18
-     years of 365 days, 30 chargers (`sweeps/year.json`, `year_plan.json`, `year_plan_35.json`, `year_plan_40.json`):
+     **The yardstick for that size is days a year that miss the standard,** because the winter is not one long problem. With
+     250 cars, 220 of the 222 misses in 18 years fall on days that average under 5 C (41 F). Nashville has about 51 such days
+     a year, and 17 of them average under 0 C. A larger fleet also misses on milder days. Fast model, 18 years of 365 days,
+     30 chargers (`sweeps/year.json`, `year_plan.json`, `year_plan_35.json`, `year_plan_40.json`):
 
      | cars under contract all year | the rules as they are | with the plan for cold days | and 5 more chargers | and 10 more |
      |---|---|---|---|---|
@@ -411,6 +412,10 @@ When information is missing:
      | 350 | 41.4 | 21.2 | 6.3 | 3.9 |
      | 375 | 53.9 | 35.1 | 10.2 | 5.1 |
 
+     **What the average of a year hides, and every page that names the 250 says it.** January by itself: with 250 cars the
+     standard holds on 78% of its days, and on 94% with the plan for cold days. And each day of the week by itself, the test
+     that the sizes by season have to pass (95 in 100): by that test the size for the year is 200 cars as the rules are, and
+     250 and 275 pass it with the plan. In the table all days of the year count together.
      **The plan for cold days is PROPOSED. Chase was asked for it in the evening of 2026-12-31, and nothing in the engine has
      it.** On a day that averages under 5 C (41 F), about 51 days a year:
        1. OTTO-Q may call a car early from 40% battery, not from 20%. That is an exception to the standing rule above, so it
@@ -423,7 +428,8 @@ When information is missing:
      times and not 1.5. Calling every car at the latest from 25 or 30% makes it worse: it moves the rush to the evening before.
      **How sure:** with the unsure inputs off by what they may be off, all at once (32 sets, `range`'s own draw, and the
      cabin's heat; `sweeps/year_sure.json`), and with the plan, 250 cars miss on 5.5 days a year in the middle set and on more than
-     19.5 in one set of ten, and 300 cars on 28.75 and 83.5. The heat in the cabin moves it most. So **250 is the size to sign for
+     19.5 in one set of ten, and 300 cars on 28.75 and 83.5. Without the plan 250 cars miss on 21 days in the middle set and on
+     more than 40 in one of ten. The heat in the cabin moves it most. So **250 is the size to sign for
      until a real winter is measured**, and 300 is what the same depot holds if the inputs here are right. Chase has not
      chosen a number.
      **Personal cars that live at the depot** stand in the same message. Beside 250 robotaxis, with the plan, and charged at
@@ -436,8 +442,8 @@ When information is missing:
      began within 30 minutes and the longest wait was 210 (run `79c0972d-1abf-4499-ba4c-0a851f521be5`). With the plan it was
      99.8% of 820, and 41 minutes (run `b011e609-4633-45df-be5a-0daa53bc8c6e`).
    - **EVERY SIMILAR NEED, READ AGAINST THE SAME TWO RULES — 2026-12-30,** because Chase added: *"anything similar needs to be
-     re-analyzed and confirmed as well. This goes for simulation and actual otto-twin testing."* "Chase" marks his own
-     words. **"Proposed" marks a line that Chase has not confirmed: say so whenever you build on it.** The last column is the
+     re-analyzed and confirmed as well. This goes for simulation and actual otto-twin testing."* "Chase" marks Chase's
+     own words. **"Proposed" marks a line that Chase has not confirmed: say so whenever you build on it.** The last column is the
      live engine at the twin depot since 2027-01-02, and in brackets what it did before.
 
      | What OTTO-Q knows | What the car does | Whose word | The live engine today |

@@ -7,7 +7,9 @@
    "charges a night": 11,
    "charged the same night, of 100": 99.3,
    "robotaxis in another lot at night": 138,
+   "at most": 158,
    "without personal cars": 121,
+   "without personal cars, at most": 140,
    "places": 131
   },
   {
@@ -17,28 +19,32 @@
    "charges a night": 22,
    "charged the same night, of 100": 98.9,
    "robotaxis in another lot at night": 162,
+   "at most": 183,
    "without personal cars": 121,
+   "without personal cars, at most": 140,
    "places": 131
   },
   {
    "personal cars": 75,
    "robotaxis": 250,
    "days a year that miss": 3.1,
-   "charges a night": 32,
+   "charges a night": 33,
    "charged the same night, of 100": 98.2,
    "robotaxis in another lot at night": 187,
+   "at most": 209,
    "without personal cars": 121,
+   "without personal cars, at most": 140,
    "places": 131
   }
  ],
  "meta": [
   {
    "label": "What it is",
-   "value": "Personal cars that live at the depot beside the robotaxis, each with its own parking place and a charge at night on a charger that no robotaxi needs: the days a year on which the robotaxis miss the standard, with the plan for cold days, and how many robotaxis find no place at the depot at night and stand in another lot."
+   "value": "Personal cars that live at the depot beside the robotaxis, each with its own parking place and a charge at night on a charger that no robotaxi needs: the days a year on which the robotaxis miss the standard, with the plan for cold days, and how many robotaxis find no place at the depot at night and stand in another lot, on an average night and at most."
   },
   {
    "label": "Lab table read at",
-   "value": "2027-01-02T06:52:55+00:00"
+   "value": "2027-01-02T09:07:09+00:00"
   }
  ]
 }

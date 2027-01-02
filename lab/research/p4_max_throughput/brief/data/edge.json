@@ -7,7 +7,10 @@
    "weeks drawn in two later checks": 336,
    "times it met the standard": 672,
    "of 100": 100.0,
-   "one in": null
+   "one in": null,
+   "weeks that judge a size near the mark": 336,
+   "times it met it there": 336,
+   "needed there": 320
   },
   {
    "cars": 400,
@@ -22,7 +25,10 @@
    "within 30 minutes on a day it missed, least": 83.5,
    "within 30 minutes on a day it missed, most": 92.7,
    "longest wait on a day it missed, least": 47,
-   "longest wait on a day it missed, most": 81
+   "longest wait on a day it missed, most": 81,
+   "weeks that judge a size near the mark": 336,
+   "times it met it there": 330,
+   "needed there": 320
   },
   {
    "cars": 425,
@@ -37,17 +43,20 @@
    "within 30 minutes on a day it missed, least": 76.4,
    "within 30 minutes on a day it missed, most": 94.8,
    "longest wait on a day it missed, least": 43,
-   "longest wait on a day it missed, most": 143
+   "longest wait on a day it missed, most": 143,
+   "weeks that judge a size near the mark": 336,
+   "times it met it there": 317,
+   "needed there": 320
   }
  ],
  "meta": [
   {
    "label": "What it is",
-   "value": "How near the mark the sizes at the edge stand: all 672 mild weeks that were drawn to judge them in the fast model, 336 of them in two later checks inside this project. Saturday is the hardest day of the week. `one in`: one such day in so many missed the standard. A day it missed and not for late charges is one on which a car ran out of battery. The standard asks for 95 of 100."
+   "value": "How near the mark the sizes at the edge stand: all 672 mild weeks that were drawn to judge them in the fast model, 336 of them in two later checks inside this project. Saturday is the hardest day of the week. `one in`: one such day in so many missed the standard. A day it missed and not for late charges is one on which a car ran out of battery. The standard asks for 95 of 100. A size right on that mark has to reach it on the first 336 weeks too, those that judge a size near the mark in the other tables."
   },
   {
    "label": "Lab table read at",
-   "value": "2027-01-02T06:52:55+00:00"
+   "value": "2027-01-02T09:07:09+00:00"
   }
  ]
 }

@@ -119,6 +119,10 @@ def planning_by_day(b) -> str:
     rest = min(n for d in way.values() for k, n in d.items() if k not in ("friday", "saturday"))
     return (f"\nPlanning tells on Fridays and Saturdays. Of the same {b['weeks']} weeks with {b['fleet']} cars, {says('planner')} meet the standard with it. With the simple rule {says('simple')} do, and with neither {says('never early')}. "
             f"On the other five days of the week each way meets it at least {rest} times in {b['weeks']}. So one Friday that passes without planning proves nothing against it.\n")
+SMALL = (             # one input off by a little, by itself: sweep.py's file and arm, and the words for the reader of the table
+    ("miles", "157 miles a car a day on a midweek day", "a car drives 157 miles on a midweek day, not 143"),
+    ("inputs", "0.31 kWh a mile to move, not 0.28", "a car uses 0.31 kWh to move one mile, not 0.28"),
+    ("inputs", "one tenth of the energy lost in charging, not 0", "a tenth of the energy is lost in charging"))
 # What every day here stands on, for the reader of the table (the cockpit draws these as they are: short, plain sentences). Where each comes from:
 # README.md, "What the number stands on".
 ASSUMES = [
@@ -143,7 +147,7 @@ ASSUMES = [
     "To heat or cool a car takes 0.5 kW. Each degree Celsius below 17 °C or above 27 °C takes 0.15 kW more.",
     "A robot connects the charger and cleans the cabin at the charger. The robots do not break down.",
     "A car is washed about every third day, on a visit that it makes anyway. A wash takes 6.5 minutes. If a wash comes due while the car is out, the car gets it on its next visit. That time does not count as a wait. {due}",
-    "A charger gives up to 350 kW. The site has power for every charger at full speed, and the chargers lose no energy.",
+    "A charger gives up to 350 kW. The site has power for every charger at full speed, and the chargers lose no energy. {lost}",
     "Each charger breaks down about once in 2 days. So 1 or 2 of the 30 are out at a time. Half of the repairs take less than 1 hour, and 1 in 20 takes more than 7 hours.",
     "At night riders need few cars, and most cars park away from the depot. The depot has places for 131 cars.",
     "In the fast model each day has its own weather. The full twin's days that count for a size are dry, with the average air of their season.",
@@ -430,6 +434,11 @@ def over_a_year(doc: dict) -> str:
 WEEK_A_YEAR = 7      # days a year that a size for the whole year may miss the standard: about one in fifty. Proposed, and not chosen by Chase
 
 
+def of_100(x: dict) -> float:
+    """The percent of its days that hold, from the two counts: whoever rounds it then rounds it once."""
+    return round(100 * x["days_hold"] / x["days"], 2)
+
+
 def all_year(counts: list) -> dict | None:
     """One fleet for the whole year (Chase, 2026-12-31: a contract runs all year): on how many days a year each size misses the standard, as the rules are and with the plan for cold days, which is proposed."""
     got = {n: json.load(open(p)) for n in ("year", "year_plan", "year_from", "year_halves", "year_plan_35", "year_plan_40", "year_sure", "year_measured_heat", "year_plan_measured_heat", "year_guests", "year_guests_hard", "parking") if os.path.exists(p := os.path.join(HERE, "sweeps", n + ".json"))}
@@ -438,21 +447,25 @@ def all_year(counts: list) -> dict | None:
     now, plan, rules = got["year"], got["year_plan"], got["year_plan"]["rules"]
     of = lambda d: {x["fleet"]: x for x in d["rows"]} if d else {}
     short = lambda x: x and {"missed": x["days_missed_a_year"], "days_pct": x["days_hold_pct"], "within": x["within_30_pct"], "longest_run": x["longest_bad_run_days"], "flat_a_year": round(x["flat"] / now["years"], 1),
-                             "on_a_missed_day": x["missed"] and {"within": x["missed"]["within_30_pct"], "avg": round(x["missed"]["wait_mean"], 1)}, "under_5": {"visits": x["days_under_5"]["visits_a_car"], "riders": x["days_under_5"]["riders_pct"], "within": x["days_under_5"]["within_30_pct"]}}
-    doc = {"years": now["years"], "chargers": 30, "days_a_year_under": now["days_a_year_under"], "plan": {"under_c": rules["cold_from"], "early_from_pct": rules["cold_ahead"], "charge_to_pct": rules["cold_target"], "days_a_year": now["days_a_year_under"][f"{rules['cold_from']:g}"], "agreed": False}, "mark_days": WEEK_A_YEAR,
+                             "misses": x["days"] - x["days_hold"], "misses_under_5": x["days_under_5"]["days"] - x["days_under_5"]["days_hold"], "january": {"days_pct": of_100(x["month"]["1"]), "missed": round((x["month"]["1"]["days"] - x["month"]["1"]["days_hold"]) / now["years"], 1)},
+                             "months_pct": {m: of_100(v) for m, v in x["month"].items()}, "weekdays_pct": {d: v["days_hold_pct"] for d, v in x["week"].items()}, "riders_under_97_a_year": round(x["days_riders_under_97_pct"] * x["days"] / 100 / now["years"], 1),
+                             "of_them_held": round((x["days_riders_under_97_pct"] * x["days"] - (x["missed"]["days_riders_under_97_pct"] * x["missed"]["days"] if x["missed"] else 0)) / 100 / now["years"], 1),
+                             "on_a_missed_day": x["missed"] and {"within": x["missed"]["within_30_pct"], "avg": round(x["missed"]["wait_mean"], 1), "longest": round(x["missed"]["longest"]), "longest_of_all": round(x["missed"]["longest_any_day"])}, "under_5": {"visits": x["days_under_5"]["visits_a_car"], "riders": x["days_under_5"]["riders_pct"], "within": x["days_under_5"]["within_30_pct"]}}
+    doc = {"years": now["years"], "chargers": 30, "days_a_year_under": now["days_a_year_under"], "plan": {"under_c": rules["cold_from"], "early_from_pct": rules["cold_ahead"], "charge_to_pct": rules["cold_target"], "days_a_year": now["days_a_year_under"][f"{rules['cold_from']:g}"], "agreed": False, "from_the_evening_before": True}, "mark_days": WEEK_A_YEAR,
            "rows": [{"fleet": n, "as_it_is": short(of(now).get(n)), "with_plan": short(of(plan).get(n)), **{f"with_plan_{c}": short(of(got.get(f"year_plan_{c}")).get(n)) for c in (35, 40)},
                      "measured_heat": {"as_it_is": short(of(got.get("year_measured_heat")).get(n)), "with_plan": short(of(got.get("year_plan_measured_heat")).get(n))}} for n in sorted({*of(now), *of(plan)})]}
     for key, name in (("year_from", "by_cut_off"), ("year_halves", "halves")):
         if key in got:
             doc[name] = [{"what": k, "fleet": x["fleet"], **short(x)} for k, v in got[key].items() for x in v["rows"]]
     if "year_sure" in got:
-        doc["sure"] = {"sets": len(got["year_sure"]["sets"]), "rows": [{k: x[k] for k in ("way", "fleet", "least", "middle", "mean", "one_in_ten_over", "most")} | {"at_most_the_mark": sum(d <= WEEK_A_YEAR for d in x["days_missed"]), "moves": dict(list(x["moves"].items())[:3])} for x in got["year_sure"]["rows"]]}
+        doc["sure"] = {"sets": len(got["year_sure"]["sets"]), "rows": [{k: x[k] for k in ("way", "fleet", "least", "middle", "mean", "one_in_ten_over", "most")} | {"at_most_the_mark": sum(d <= WEEK_A_YEAR for d in x["days_missed"]), "holds_95_of_100": sum(d <= 0.05 * 365 for d in x["days_missed"]), "moves": dict(list(x["moves"].items())[:3])} for x in got["year_sure"]["rows"]]}
         doc["size"] = max((x["fleet"] for x in doc["sure"]["rows"] if x["way"].startswith("with") and x["middle"] <= WEEK_A_YEAR), default=None)
     away = {(x["fleet"], x["guests"]): x for x in got["parking"]["rows"]} if "parking" in got else {}          # robotaxis that find no place at night, for they stand in another lot
     if (doc.get("size"), 0) in away:
-        doc["parking"] = {"places": got["parking"]["places"], **{k: away[doc["size"], 0][k] for k in ("most_a_night", "one_night_in_20_over", "most")}}
+        doc["parking"] = {"places": got["parking"]["places"], **{k: away[doc["size"], 0][k] for k in ("most_a_night", "one_night_in_20_over", "most")}, "nights": away[doc["size"], 0]["nights"],
+                          "by_fleet": {str(n): {k: x[k] for k in ("most_a_night", "one_night_in_20_over", "most")} for (n, g), x in away.items() if not g}}
     if "year_guests" in got:         # personal cars that live at the depot beside them
-        doc["personal"] = {"fleet": got["year_guests"]["fleet"], "rows": [{"cars": x["guests"]["cars"], **short(x), **{k: x["guests"][k] for k in ("charges_a_night", "same_night_pct", "most_nights_late", "post_hours_a_night")}, "parked_away": away.get((got["year_guests"]["fleet"], round(x["guests"]["cars"])), {}).get("most_a_night")} for x in got["year_guests"]["rows"]]}
+        doc["personal"] = {"fleet": got["year_guests"]["fleet"], "rows": [{"cars": x["guests"]["cars"], **short(x), **{k: x["guests"][k] for k in ("charges_a_night", "same_night_pct", "most_nights_late", "post_hours_a_night")}, **{k: away.get((got["year_guests"]["fleet"], round(x["guests"]["cars"])), {}).get(v) for k, v in (("parked_away", "most_a_night"), ("parked_away_most", "most"))}} for x in got["year_guests"]["rows"]]}
         if "year_guests_hard" in got:      # every one of them driven further and plugged in every night
             h = got["year_guests_hard"]
             doc["personal"]["harder"] = {"miles_a_day": round(h["rules"]["guest_kwh"] * 39 / 14 / 5) * 5, "rows": [{"cars": x["guests"]["cars"], "missed": x["days_missed_a_year"], "charges_a_night": x["guests"]["charges_a_night"], "same_night_pct": x["guests"]["same_night_pct"]} for x in h["rows"]]}
@@ -462,17 +475,48 @@ def all_year(counts: list) -> dict | None:
     return doc
 
 
+def cold_days(y: dict) -> str:
+    """On which days one fleet all year misses the standard: the cold ones, and for the larger fleets not only those."""
+    at = {x["fleet"]: x["as_it_is"] for x in y["rows"] if x["as_it_is"]}; n = y.get("size"); a, big = at.get(n), at.get(max(at))
+    if not a or not a["misses"]:
+        return ""
+    return (f"With {n} cars {a['misses_under_5']} of the {a['misses']} misses in {y['years']} years fall on days that average under 5 °C, about {y['days_a_year_under']['5']:.0f} days a year ({y['days_a_year_under']['0']:.0f} of them under 0 °C). "
+            + (f"Larger fleets also miss on milder days: {max(at)} cars do on {big['misses'] - big['misses_under_5']:,} of their {big['misses']:,}. " if max(at) != n else ""))
+
+
+def where_they_fall(y: dict) -> str:
+    """What the average of a year hides: January, a day that misses, and the stricter test of the sizes by season."""
+    row = next((x for x in y["rows"] if x["fleet"] == y.get("size")), None)
+    if not row or not row["as_it_is"] or not row["with_plan"] or not row["as_it_is"]["on_a_missed_day"]:
+        return ""
+    a, b, n = row["as_it_is"], row["with_plan"], y["size"]; name = lambda m: datetime(2026, int(m), 1).strftime("%B"); under = {m: v for m, v in a["months_pct"].items() if v < 95 and m != "1"}
+    low = lambda x: min(x["weekdays_pct"].values()); strict = lambda k: max((x["fleet"] for x in y["rows"] if x[k] and low(x[k]) >= 95), default=None); of = lambda k: next(x for x in y["rows"] if x["fleet"] == strict(k))[k]; d = a["on_a_missed_day"]
+    return (f"\n**January is the month to speak about.** With {n} cars {a['january']['missed']:g} of the {a['missed']:g} days are January days: that month by itself holds on {a['january']['days_pct']:.1f}% of its days, and with the plan on {b['january']['days_pct']:.1f}%. "
+            + (", ".join(f"{name(m)} holds on {v:.1f}%" for m, v in under.items()) + f", and each other month on {min(v for m, v in a['months_pct'].items() if m not in under and m != '1'):.1f}% or more. " if under else "")
+            + f"On a day that misses, {d['within']:.0f} in 100 charges still start within 30 minutes, and the longest wait is {d['longest']} minutes on average ({d['longest_of_all']} at most). About {a['flat_a_year']:.0f} cars a year run flat, {b['flat_a_year']:g} with the plan. Up to {a['longest_run']} missed days come in a row, {b['longest_run']} with the plan.\n"
+            + f"\n**Two yardsticks.** Here all days of the year count together. The sizes by season ask for more: each day of the week by itself at least 95 times in 100. With {n} cars {a['days_pct']:g}% of all days hold, but of the Saturdays alone {a['weekdays_pct']['saturday']:g}% and of the Sundays {a['weekdays_pct']['sunday']:g}%. "
+            + (f"By the stricter test the size for the year is {strict('as_it_is')} cars as the rules are (weakest day {low(of('as_it_is')):g}%) and {strict('with_plan')} with the plan ({low(of('with_plan')):g}%)" + (f", and {n} pass it with the plan too ({low(b):g}%)" if strict("with_plan") != n and low(b) >= 95 else "") + ".\n" if strict("as_it_is") and strict("with_plan") else "")
+            + f"\nOn very cold days the cars could not give riders 97 in 100 of their hours even with a charger for each, and the mark is then 97 in 100 of what they could give. With {n} cars riders get less than 97 in 100 on {a['riders_under_97_a_year']:g} days a year, and {a['of_them_held']:g} of those count as held. With the plan it is {b['riders_under_97_a_year']:g} days, and {b['of_them_held']:g} of those count as held.\n")
+
+
+def as_it_is(y: dict) -> str:
+    """The same draws without the plan, which nobody has agreed to."""
+    x = next((x for x in y["sure"]["rows"] if not x["way"].startswith("with") and x["fleet"] == y.get("size")), None); w = next((x for x in y["sure"]["rows"] if x["way"].startswith("with") and x["fleet"] == y.get("size")), None)
+    return (f"\nWithout the plan {x['fleet']} cars miss {x['middle']:g} days a year in the middle of the same sets, and more than {x['one_in_ten_over']:g} in one set of ten. They hold on 95 of 100 days of the year in {x['holds_95_of_100']} of the {y['sure']['sets']} sets, and with the plan in {w['holds_95_of_100']}.\n" if x and w else "")
+
+
 def all_year_text(doc: dict) -> str:
     y, held = doc.get("all_year"), {d["kind"]: d["largest"] or d["holds_in_the_fast_model"] for d in doc["days"]}
     if not y:
         return ""
     f, p = lambda x: f"{x['missed']:.1f}" if x else "", y["plan"]
     low = min((n, k) for k, n in held.items() if n)
-    s = (f"\n## One size for the whole year\n\nA contract runs all year, so one fleet has to be looked after in every month (Chase, 2026-12-31). The sizes by season further down do not give that number: in {low[1].split()[0]} the largest fleet that holds on every day of the week is {low[0]}. "
-         f"But the winter is not one long problem. About {y['days_a_year_under']['0']:.0f} days a year average under 0 °C here, and nearly all the misses fall on them. So the question for a contract is on how many days a year one fixed fleet misses the standard. {y['years']} Nashville years of 365 days in the fast model:\n\n"
+    s = (f"\n## One size for the whole year\n\nA contract runs all year, so one fleet has to do for every month, January included (Chase, 2026-12-31). The sizes by season further down do not give that number: in {low[1].split()[0]} the largest fleet that holds on every day of the week is {low[0]}. "
+         f"But the winter is not one long problem. {cold_days(y)}So the question for a contract is on how many days a year one fixed fleet misses the standard. {y['years']} Nashville years of 365 days in the fast model:\n\n"
          "| cars, all year | days a year that miss, the rules as they are | with the plan for cold days | and 5 more chargers | and 10 more |\n|---|---|---|---|---|\n"
          + "".join(f"| {'**' + str(x['fleet']) + '**' if x['fleet'] == y.get('size') else x['fleet']} | {f(x['as_it_is'])} | {f(x['with_plan'])} | {f(x['with_plan_35'])} | {f(x['with_plan_40'])} |\n" for x in y["rows"]))
-    s += (f"\n**The plan for cold days is proposed. It is not agreed, and nothing in the engine has it.** It is in force on days that average under {p['under_c']:g} °C ({p['under_c'] * 1.8 + 32:.0f} °F), about {p['days_a_year']:.0f} a year, and from noon of the day before. "
+    s += where_they_fall(y)
+    s += (f"\n**The plan for cold days is proposed. It is not agreed, and nothing in the engine has it.** It is in force on days that average under {p['under_c']:g} °C ({p['under_c'] * 1.8 + 32:.0f} °F), about {p['days_a_year']:.0f} a year, and its early calls begin in the evening before. "
           f"OTTO-Q may then call a car early from {p['early_from_pct']:g}% battery, not from {BASE['ahead_max_pct']:g}%: an exception to the standing rule, so it needs Chase's word. And a charge ends at {p['charge_to_pct']:g}%, not at 100%: how full a car charges is its owner's answer, so this is a term in each owner's contract, or that owner's cars do not get it.\n")
     if y.get("halves"):
         by = {(x["what"].split()[0], x["fleet"]): x for x in y["halves"]}; n = y.get("size") or 250
@@ -482,6 +526,7 @@ def all_year_text(doc: dict) -> str:
         z = {x["fleet"]: x for x in y["sure"]["rows"] if x["way"].startswith("with")}
         s += (f"\n**How sure.** Some inputs are not measured here: miles a day, charging minutes, dirt, and above all the heat in the cabin. With all of them off at once by what they may be off ({y['sure']['sets']} sets, two years each), and with the plan:\n\n| cars, all year | days a year that miss, middle of the sets | one set in ten more than | the most | sets with {y['mark_days']} days or fewer |\n|---|---|---|---|---|\n"
               + "".join(f"| {'**' + str(n) + '**' if n == y.get('size') else n} | {x['middle']:g} | {x['one_in_ten_over']:g} | {x['most']:g} | {x['at_most_the_mark']} of {y['sure']['sets']} |\n" for n, x in z.items())
+              + as_it_is(y)
               + (f"\nSo **{y['size']} cars is the size to sign for until a real winter is measured**: it misses about a week a year or less in the middle case. More cars come on top from month to month in the warm part of the year. Chase has not chosen a number.\n" if y.get("size") else ""))
     if y.get("twin"):
         a, b = y["twin"]["as_it_is"], y["twin"]["with_plan"]
@@ -503,7 +548,7 @@ def all_year_text(doc: dict) -> str:
             s += f"\nAnd a harder case, each of them driven {h['miles_a_day']} miles a day and plugged in every night: " + "; ".join(f"with {x['cars']:.0f} of them the robotaxis miss {x['missed']:.1f} days a year, and {x['same_night_pct']:.1f}% of the {x['charges_a_night']:.0f} charges a night are done in that night" for x in h["rows"]) + ".\n"
         if y.get("parking"):
             k = y["parking"]
-            s += (f"\n**The chargers carry them. The parking is the limit.** The depot has {k['places']} places. Around 3 AM riders ask for few cars, so of {y['size']} robotaxis {k['most_a_night']} stand in another lot on an average night, and more than {k['one_night_in_20_over']} on one night in 20 (`sweeps/parking.json`). "
+            s += (f"\n**The chargers carry them. The parking is the limit.** The depot has {k['places']} places. Around 3 AM riders ask for few cars, so of {y['size']} robotaxis {k['most_a_night']} stand in another lot on an average night, more than {k['one_night_in_20_over']} on one night in 20 and {k['most']} at most (`sweeps/parking.json`). That last number is the one to rent for. "
                   f"A personal car that lives here takes its place for good, and nearly one robotaxi more stands elsewhere for each.\n")
     return s
 
@@ -647,7 +692,7 @@ def main() -> None:
             x = next(v for k, v in arms.items() if k.startswith(no + " "))
             rows = sorted(x["rows"], key=lambda r: r["fleet"])
             at, past = next((r for r in rows if r["fleet"] == x["holds"]), None), next((r for r in rows if r["fleet"] > (x["holds"] or 0)), None)
-            doc["planning"]["steps"].append({"what": what, "largest": x["holds"], "days": at["days"] if at else max(r["days"] for r in rows), "days_pass": at and at["days_hold"], "within": at and at["within_30_pct"],
+            doc["planning"]["steps"].append({"what": what, "way": {"2": "never early", "3": "simple", THE_RULE: "planner"}.get(no), "largest": x["holds"], "days": at["days"] if at else max(r["days"] for r in rows), "days_pass": at and at["days_hold"], "within": at and at["within_30_pct"],
                                              "next": past and {"fleet": past["fleet"], "days": past["days"], "days_pass": past["days_hold"], "within": past["within_30_pct"]}})
         rule = next(step for (no, _), step in zip(CALLS, doc["planning"]["steps"]) if no == THE_RULE)         # the rule of this table has the most weeks of all: those of the first test
         got = {x["fleet"]: x for x in next(d for d in out if d["kind"] == ORDER[0])["chance"]}
@@ -661,12 +706,13 @@ def main() -> None:
             two = json.load(open(path))["rows"]; rows = [x for x in two if x["fleet"] == best]      # the file may hold a second size beside the rule's
             if not rows or len({x["weeks"] for x in rows}) != 1:
                 raise SystemExit(f"sweeps/unplanned.json is about {sorted({x['fleet'] for x in two})} cars, and the table holds {best}")
-            doc["planning"]["by_day"] = {"fleet": best, "weeks": rows[0]["weeks"], "rows": [{"way": x["way"], "days_pass_pct": x["days_hold_pct"], "avg": x["wait_mean"], "days_pass": {k: v["days_hold"] for k, v in x["week"].items()}} for x in rows]}
+            ways = lambda xs: {"weeks": xs[0]["weeks"], "rows": [{"way": x["way"], "days_pass_pct": x["days_hold_pct"], "avg": x["wait_mean"], "days_pass": {k: v["days_hold"] for k, v in x["week"].items()}} for x in xs]}
+            doc["planning"]["by_day"] = {"fleet": best, **ways(rows), "other_fleets": [{"fleet": n, **ways([x for x in two if x["fleet"] == n])} for n in sorted({x["fleet"] for x in two} - {best})]}      # a day of the full twin with such a fleet says little beside these weeks
     held = {d["kind"]: d["largest"] for d in out}
     if held.get("mild week"):
         doc["week"] = {"largest": held["mild week"], "kinds": ["mild week"]}         # one fleet, every day of a mild week
     doc["year"] = {"days": year["rows"][0]["days"], "years": year["years"], "sizes": [{"fleet": x["fleet"], "days_pct": x["days_hold_pct"], "within": x["within_30_pct"], "avg": x["wait_mean"], "longest_bad_run_days": x["longest_bad_run_days"], "flat_a_year": round(x["flat"] / year["years"], 1), "weekdays_pct": {k: v["days_hold_pct"] for k, v in x["week"].items()},
-                                                                                    "months_pct": {m: v["days_hold_pct"] for m, v in x["month"].items()}, "months_within": {m: v["within_30_pct"] for m, v in x["month"].items()}} for x in year["rows"]]}
+                                                                                    "months_pct": {m: of_100(v) for m, v in x["month"].items()}, "months_within": {m: v["within_30_pct"] for m, v in x["month"].items()}} for x in year["rows"]]}
     doc["all_year"] = all_year(list(newest.values()))
     path = os.path.join(HERE, "sweeps", "year_measured_heat.json")
     if os.path.exists(path):         # cold is what limits a fleet over a year, and the engine's cabin heat is a formula: the same days with the heat measured on two standing cars
@@ -713,6 +759,10 @@ def main() -> None:
                     said_ = next((d["largest"] or d["holds_in_the_fast_model"] for d in out if d["kind"] == kind_), None)
                     if best != said_:
                         raise SystemExit(f"sweeps/returns.json: {best} cars hold in a {kind_} with a return between {low} and {high}%, and the table holds {said_}")
+            if low == high and doc.get("week"):      # one exact battery: where every larger size up to the rule's own misses by a little, the page says so, or a smaller number than in July looks like a slip
+                near = {x["fleet"]: 100 * x["week"]["saturday"]["days_hold"] / x["week"]["saturday"]["days"] for x in r["rows"] if (x["latest"], x["earliest"], x["also"], x["season"]) == (low, high, "", "mild") and not x["holds"] and x["fleet"] < doc["week"]["largest"]}
+                if near and min(near.values()) > 90:
+                    line["just_misses"] = {"kind": ORDER[0], "day": "saturday", "least": min(near), "most": max(near), "from_100": round(min(near.values())), "to_100": round(max(near.values()))}
             doc["returns"]["rows"].append(line)
     path = os.path.join(HERE, "sweeps", "inputs.json")
     if os.path.exists(path):         # dirty sensors: the rule, and what it stands on
@@ -737,6 +787,12 @@ def main() -> None:
             print("LOOK: the size to promise, the size to plan with and the largest size are not in this order", doc["promise"], doc["plan_with"], doc["week"]["largest"])
     else:
         print("LOOK: sweeps/cases.json is not there, so there is no size to promise")
+    path = os.path.join(HERE, "sweeps", "mix.json")
+    if os.path.exists(path):         # the kinds of car: another fleet than the live twin's holds another number
+        arms = json.load(open(path)); alone = sorted(v["holds"] for k, v in arms.items() if k in ("all Ojai", "all Model Y", "all Zoox") or k.startswith("all Cybercab"))
+        doc["kinds_of_car"] = {"kind": ORDER[0], "rows": [{"what": "each car is one model with 85 kWh that charges at up to 104 kW", "largest": arms["all I-PACE"]["holds"]},
+                                                         {"what": "half of the cars are that model, and half have 93 kWh and charge at up to 200 kW", "largest": arms["half Ojai, half I-PACE (Waymo)"]["holds"]},
+                                                         {"what": "each car is one other model of the fleet", "least": alone[0], "largest": alone[-1]}]}
     doc["money"] = {"low": FARE[0], "high": FARE[1], "unit": "dollars for an hour that a car works", "from": "one operator's public figures of 2025, before any cost"}
     path = os.path.join(HERE, "sweeps", "wear.json")
     if os.path.exists(path):         # batteries that hold less than new ones
@@ -765,7 +821,7 @@ def main() -> None:
             names = [*dict.fromkeys(x["what"] for x in doc["edge"]["rows"]), "each battery holds 4% less than a new one"]
             say[next(k for k in names if k.startswith("each car its own"))] = say.pop("own_speed")
             checks = [{"if": say.get(k, k), "largest": v} for k, v in zip(names, top) if k in say or k == names[-1]]          # the arm "as it is" and the quicker change of cars are no errors on the hard side
-            single = [x for x in checks if x["if"] != "both of these together"]
+            single = [x for x in checks if x["if"] != "both of these together"] + [{"if": words, "largest": json.load(open(os.path.join(HERE, "sweeps", g + ".json")))[arm]["holds"]} for g, arm, words in SMALL]
             n = min([doc["week"]["largest"], *(x["largest"] for x in single)])
             doc["margin"] = {"fleet": n, "also_if": [x["if"] for x in single if x["largest"] == n < doc["week"]["largest"]], "checks": checks}      # the size that one of these errors is enough to lower it to, and which ones do
             if not n:
@@ -826,7 +882,7 @@ def main() -> None:
     near, ahead = (q["why"].get(k, [0])[0] if q else 0 for k in ("battery", "ahead of a rush"))
     ends = [x["why"] for d in out if d["kind"] == ORDER[0] for x in d["levels"] if q and not x["arm"] and x["fleet"] == q["fleet"] and x["day"] in ("Friday", "Saturday")]
     busy = [sum(w.get(k, {}).get("visits", 0) for w in ends) for k in ("low_soc_reserve", "ahead_of_rush")]
-    early = (f"With {q['fleet']} cars that is {round(10 * ahead / (ahead + near))} in 10 over a week" + (f", and {round(10 * busy[1] / sum(busy))} in 10 on a Friday or Saturday" if sum(busy) else "") + ". ") if near + ahead else ""
+    early = (f"With {q['fleet']} cars that is {round(100 * ahead / (ahead + near))} of 100 such calls over a week" + (f", and {round(100 * busy[1] / sum(busy))} of 100 on a Friday or Saturday" if sum(busy) else "") + ". ") if near + ahead else ""
     if near + ahead:
         doc["early_calls"] = {"fleet": q["fleet"], "week_pct": round(100 * ahead / (ahead + near)), "weekend_pct": round(100 * busy[1] / sum(busy)) if sum(busy) else None}
     put = {"{early}": early, "{miles}": str(q["miles_a_car"]) if q else "a few more", "{energy}": f"A car then uses {q['kwh_a_car'] / q['miles_a_car']:.2f} kWh a mile in all, with its computer and its cabin." if q else ""}
@@ -834,7 +890,12 @@ def main() -> None:
         doc["assumes"] = [x.replace(k, v).strip() for x in doc["assumes"]]
     way = next((x for x in (doc.get("easy") or {}).get("rows", []) if x["what"].startswith("a car drives to the riders first")), None)
     said = f"With 11 to 12 minutes for it after each visit, and no delays, the most is {way['largest']} cars." if way and way["largest"] else ""
-    doc["assumes"] = [x.replace(" {back}", " " + said if said else "") for x in doc["assumes"]]
+    top = next((x for x in (way or {"sizes": []})["sizes"] if x["fleet"] == way["largest"]), None); under = [x["fleet"] for x in (way or {"sizes": []})["sizes"] if x["pass"] and x["fleet"] < way["largest"]]
+    if top and under and top["weakest"][1] <= math.ceil(0.95 * top["weeks"]):          # right on the mark: the size below it is the one to name
+        said = f"With 11 to 12 minutes for it after each visit, and no delays, {max(under)} cars still hold, and {way['largest']} stand right on the mark ({top['weakest'][1]} of {top['weeks']} {top['weakest'][0].capitalize()}s)."
+    path = os.path.join(HERE, "sweeps", "inputs.json")
+    lost = (json.load(open(path)).get("one tenth of the energy lost in charging, not 0") or {}).get("holds") if os.path.exists(path) else None
+    doc["assumes"] = [x.replace(" {back}", " " + said if said else "").replace(" {lost}", f" With a tenth lost, a mild week holds {lost} cars." if lost else "") for x in doc["assumes"]]
     path = os.path.join(HERE, "input_sheet.json")
     if os.path.exists(path):         # the drive home, as the full twin's days had it: it comes before the 30 minutes
         home = json.load(open(path))["minutes_from_the_call_to_the_gate"]

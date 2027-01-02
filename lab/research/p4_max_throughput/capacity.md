@@ -17,7 +17,7 @@ One fleet works every day of the week, so a size holds in a season when it passe
 
 ## One size for the whole year
 
-A contract runs all year, so one fleet has to be looked after in every month (Chase, 2026-12-31). The sizes by season further down do not give that number: in January the largest fleet that holds on every day of the week is 125. But the winter is not one long problem. About 17 days a year average under 0 °C here, and nearly all the misses fall on them. So the question for a contract is on how many days a year one fixed fleet misses the standard. 18 Nashville years of 365 days in the fast model:
+A contract runs all year, so one fleet has to do for every month, January included (Chase, 2026-12-31). The sizes by season further down do not give that number: in January the largest fleet that holds on every day of the week is 125. But the winter is not one long problem. With 250 cars 220 of the 222 misses in 18 years fall on days that average under 5 °C, about 51 days a year (17 of them under 0 °C). Larger fleets also miss on milder days: 400 cars do on 535 of their 1,372. So the question for a contract is on how many days a year one fixed fleet misses the standard. 18 Nashville years of 365 days in the fast model:
 
 | cars, all year | days a year that miss, the rules as they are | with the plan for cold days | and 5 more chargers | and 10 more |
 |---|---|---|---|---|
@@ -31,7 +31,13 @@ A contract runs all year, so one fleet has to be looked after in every month (Ch
 | 375 | 53.9 | 35.1 | 10.2 | 5.1 |
 | 400 | 76.2 |  |  |  |
 
-**The plan for cold days is proposed. It is not agreed, and nothing in the engine has it.** It is in force on days that average under 5 °C (41 °F), about 51 a year, and from noon of the day before. OTTO-Q may then call a car early from 40% battery, not from 20%: an exception to the standing rule, so it needs Chase's word. And a charge ends at 80%, not at 100%: how full a car charges is its owner's answer, so this is a term in each owner's contract, or that owner's cars do not get it.
+**January is the month to speak about.** With 250 cars 6.7 of the 12.3 days are January days: that month by itself holds on 78.5% of its days, and with the plan on 93.5%. February holds on 91.1%, December holds on 92.1%, and each other month on 98.6% or more. On a day that misses, 69 in 100 charges still start within 30 minutes, and the longest wait is 186 minutes on average (606 at most). About 8 cars a year run flat, 4.5 with the plan. Up to 8 missed days come in a row, 4 with the plan.
+
+**Two yardsticks.** Here all days of the year count together. The sizes by season ask for more: each day of the week by itself at least 95 times in 100. With 250 cars 96.6% of all days hold, but of the Saturdays alone 93.4% and of the Sundays 94.7%. By the stricter test the size for the year is 200 cars as the rules are (weakest day 97.4%) and 275 with the plan (97%), and 250 pass it with the plan too (98.4%).
+
+On very cold days the cars could not give riders 97 in 100 of their hours even with a charger for each, and the mark is then 97 in 100 of what they could give. With 250 cars riders get less than 97 in 100 on 6.2 days a year, and 0.9 of those count as held. With the plan it is 8.4 days, and 6.7 of those count as held.
+
+**The plan for cold days is proposed. It is not agreed, and nothing in the engine has it.** It is in force on days that average under 5 °C (41 °F), about 51 a year, and its early calls begin in the evening before. OTTO-Q may then call a car early from 40% battery, not from 20%: an exception to the standing rule, so it needs Chase's word. And a charge ends at 80%, not at 100%: how full a car charges is its owner's answer, so this is a term in each owner's contract, or that owner's cars do not get it.
 The 80% does more than the early calls. With 250 cars 8.3 days a year miss with the early calls alone and 4.8 with the 80% alone.
 
 **How sure.** Some inputs are not measured here: miles a day, charging minutes, dirt, and above all the heat in the cabin. With all of them off at once by what they may be off (32 sets, two years each), and with the plan:
@@ -40,6 +46,8 @@ The 80% does more than the early calls. With 250 cars 8.3 days a year miss with 
 |---|---|---|---|---|
 | **250** | 5.5 | 19.5 | 37 | 20 of 32 |
 | 300 | 28.75 | 83.5 | 190 | 0 of 32 |
+
+Without the plan 250 cars miss 21 days a year in the middle of the same sets, and more than 40 in one set of ten. They hold on 95 of 100 days of the year in 11 of the 32 sets, and with the plan in 28.
 
 So **250 cars is the size to sign for until a real winter is measured**: it misses about a week a year or less in the middle case. More cars come on top from month to month in the warm part of the year. Chase has not chosen a number.
 
@@ -56,7 +64,7 @@ So **250 cars is the size to sign for until a real winter is measured**: it miss
 
 And a harder case, each of them driven 50 miles a day and plugged in every night: with 50 of them the robotaxis miss 3.4 days a year, and 97.8% of the 54 charges a night are done in that night; with 75 of them the robotaxis miss 2.6 days a year, and 96.4% of the 81 charges a night are done in that night.
 
-**The chargers carry them. The parking is the limit.** The depot has 131 places. Around 3 AM riders ask for few cars, so of 250 robotaxis 121 stand in another lot on an average night, and more than 135 on one night in 20 (`sweeps/parking.json`). A personal car that lives here takes its place for good, and nearly one robotaxi more stands elsewhere for each.
+**The chargers carry them. The parking is the limit.** The depot has 131 places. Around 3 AM riders ask for few cars, so of 250 robotaxis 121 stand in another lot on an average night, more than 135 on one night in 20 and 140 at most (`sweeps/parking.json`). That last number is the one to rent for. A personal car that lives here takes its place for good, and nearly one robotaxi more stands elsewhere for each.
 
 ## The largest fleet, by season
 
@@ -219,7 +227,7 @@ By month, the share of days that hold:
 | 300 | 64.0% | 75.6% | 91.8% | 99.6% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 99.5% | 92.6% | 77.1% |
 | 325 | 58.4% | 72.2% | 90.5% | 99.6% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 99.6% | 89.1% | 71.7% |
 | 350 | 55.4% | 68.7% | 86.7% | 99.3% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 99.3% | 86.7% | 67.0% |
-| 375 | 49.1% | 57.7% | 81.5% | 97.0% | 99.6% | 99.8% | 99.8% | 100.0% | 100.0% | 98.6% | 80.7% | 57.3% |
+| 375 | 49.1% | 57.7% | 81.5% | 97.0% | 99.6% | 99.8% | 99.8% | 100.0% | 100.0% | 98.6% | 80.7% | 57.4% |
 | 400 | 36.6% | 45.0% | 68.5% | 93.0% | 99.3% | 99.6% | 98.4% | 98.2% | 99.6% | 96.1% | 69.1% | 44.3% |
 
 ## The rule with one part of it changed
@@ -684,7 +692,7 @@ The same day of the full twin twice, with and without the failure.
 - At the busiest hour of a midweek day, riders ask for 90% of the fleet. The hours follow a month of real trips in Chicago.
 - On Friday and Saturday evenings riders ask for more cars than there are. What they ask above 90% of the fleet does not count.
 - The fleet has the live twin's mix of cars. No operator has this exact mix. The top charging speed of 2 car models is an assumption.
-- A car that only needs a charge comes home between 15 and 20% battery. At 15% OTTO-Q calls it at once. From 20% down OTTO-Q calls it early if the chargers will be full later. With 400 cars that is 3 in 10 over a week, and 3 in 10 on a Friday or Saturday. The live software has this part since January 2, 2027. It is not switched on.
+- A car that only needs a charge comes home between 15 and 20% battery. At 15% OTTO-Q calls it at once. From 20% down OTTO-Q calls it early if the chargers will be full later. With 400 cars that is 26 of 100 such calls over a week, and 35 of 100 on a Friday or Saturday. The live software has this part since January 2, 2027. It is not switched on.
 - Each car owner can choose another percentage. In these days no owner has.
 - A car also comes home when its sensors are dirty, when a rider or the cabin camera reports a mess, or with a fault. That can be at any battery, and the car charges on the same visit.
 - The twin calls a car for a sensor clean at 35% dirt. Before a rush for the chargers, a car can come at 25% dirt. With 400 cars that is about 124 visits a day. So each car comes for a clean about once in 3 days. Each visit cleans the sensors.
@@ -703,7 +711,7 @@ The same day of the full twin twice, with and without the failure.
 - To heat or cool a car takes 0.5 kW. Each degree Celsius below 17 °C or above 27 °C takes 0.15 kW more.
 - A robot connects the charger and cleans the cabin at the charger. The robots do not break down.
 - A car is washed about every third day, on a visit that it makes anyway. A wash takes 6.5 minutes. If a wash comes due while the car is out, the car gets it on its next visit. That time does not count as a wait. Counted from the minute it falls due, 51 of 100 washes start within 30 minutes.
-- A charger gives up to 350 kW. The site has power for every charger at full speed, and the chargers lose no energy.
+- A charger gives up to 350 kW. The site has power for every charger at full speed, and the chargers lose no energy. With a tenth lost, a mild week holds 375 cars.
 - Each charger breaks down about once in 2 days. So 1 or 2 of the 30 are out at a time. Half of the repairs take less than 1 hour, and 1 in 20 takes more than 7 hours.
 - At night riders need few cars, and most cars park away from the depot. The depot has places for 131 cars.
 - In the fast model each day has its own weather. The full twin's days that count for a size are dry, with the average air of their season.
@@ -716,5 +724,5 @@ The same day of the full twin twice, with and without the failure.
 - A repair takes 30 to 119 minutes, and 8 of 100 are done twice. A calibration takes 60 minutes and maintenance 40. 1 car in 5 also gets new brakes then, for 90 minutes more. A service bay needs 3 minutes to change cars.
 - Technicians and parts are there day and night.
 - The time for a car to send its driving data is not in these days.
-- A car that leaves can take a rider at once. The minutes of the drive back to the riders do not count. With 11 to 12 minutes for it after each visit, and no delays, the most is 425 cars.
+- A car that leaves can take a rider at once. The minutes of the drive back to the riders do not count. With 11 to 12 minutes for it after each visit, and no delays, 400 cars still hold, and 425 stand right on the mark (320 of 336 Saturdays).
 - Cars never block one another inside the depot, and there is no line at the gate itself.

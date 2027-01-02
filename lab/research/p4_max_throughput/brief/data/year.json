@@ -3,43 +3,43 @@
   {
    "cars": 150,
    "days of 100": 99.3,
-   "January days of 100": 95.5,
+   "January days of 100": 95.52,
    "within 30 minutes": 99.86
   },
   {
    "cars": 200,
    "days of 100": 98.3,
-   "January days of 100": 88.5,
+   "January days of 100": 88.53,
    "within 30 minutes": 99.29
   },
   {
    "cars": 250,
    "days of 100": 96.6,
-   "January days of 100": 78.5,
+   "January days of 100": 78.49,
    "within 30 minutes": 98.36
   },
   {
    "cars": 275,
    "days of 100": 94.4,
-   "January days of 100": 71.3,
+   "January days of 100": 71.33,
    "within 30 minutes": 97.02
   },
   {
    "cars": 300,
    "days of 100": 91.7,
-   "January days of 100": 64.0,
+   "January days of 100": 63.98,
    "within 30 minutes": 95.39
   },
   {
    "cars": 325,
    "days of 100": 90.2,
-   "January days of 100": 58.4,
+   "January days of 100": 58.42,
    "within 30 minutes": 94.11
   },
   {
    "cars": 350,
    "days of 100": 88.7,
-   "January days of 100": 55.4,
+   "January days of 100": 55.38,
    "within 30 minutes": 92.71
   },
   {
@@ -51,7 +51,7 @@
   {
    "cars": 400,
    "days of 100": 79.1,
-   "January days of 100": 36.6,
+   "January days of 100": 36.56,
    "within 30 minutes": 85.46
   }
  ],
@@ -62,7 +62,7 @@
   },
   {
    "label": "Lab table read at",
-   "value": "2027-01-02T06:52:55+00:00"
+   "value": "2027-01-02T09:07:09+00:00"
   }
  ]
 }

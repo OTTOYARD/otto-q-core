@@ -3,62 +3,62 @@
   {
    "month": "January",
    "cars": 400,
-   "days of 100": 36.6
+   "days of 100": 36.56
   },
   {
    "month": "February",
    "cars": 400,
-   "days of 100": 45.0
+   "days of 100": 45.04
   },
   {
    "month": "March",
    "cars": 400,
-   "days of 100": 68.5
+   "days of 100": 68.46
   },
   {
    "month": "April",
    "cars": 400,
-   "days of 100": 93.0
+   "days of 100": 92.96
   },
   {
    "month": "May",
    "cars": 400,
-   "days of 100": 99.3
+   "days of 100": 99.28
   },
   {
    "month": "June",
    "cars": 400,
-   "days of 100": 99.6
+   "days of 100": 99.63
   },
   {
    "month": "July",
    "cars": 400,
-   "days of 100": 98.4
+   "days of 100": 98.39
   },
   {
    "month": "August",
    "cars": 400,
-   "days of 100": 98.2
+   "days of 100": 98.21
   },
   {
    "month": "September",
    "cars": 400,
-   "days of 100": 99.6
+   "days of 100": 99.63
   },
   {
    "month": "October",
    "cars": 400,
-   "days of 100": 96.1
+   "days of 100": 96.06
   },
   {
    "month": "November",
    "cars": 400,
-   "days of 100": 69.1
+   "days of 100": 69.07
   },
   {
    "month": "December",
    "cars": 400,
-   "days of 100": 44.3
+   "days of 100": 44.27
   }
  ],
  "meta": [
@@ -68,7 +68,7 @@
   },
   {
    "label": "Lab table read at",
-   "value": "2027-01-02T06:52:55+00:00"
+   "value": "2027-01-02T09:07:09+00:00"
   }
  ]
 }

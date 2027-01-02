@@ -2,9 +2,10 @@
  "rows": [
   {
    "what": "Places to park away from the depot, at night",
-   "value": 258,
+   "value": 269,
+   "average": 228,
    "unit": "cars",
-   "note": "The depot has places for 131 cars. At 3 AM riders need few cars, so the rest park elsewhere."
+   "note": "The depot has places for 131 cars. At 3 AM riders need few cars, so the rest park elsewhere: 228 on an average night, and this many at most."
   },
   {
    "what": "Places to park away from the depot, by day",
@@ -34,11 +35,11 @@
  "meta": [
   {
    "label": "What it is",
-   "value": "What a depot needs around it for 400 cars: the most of the 6 days that the full twin played with them. The people are an assumption."
+   "value": "What a depot needs around it for 400 cars: the most of the 6 days that the full twin played with them, and for the parking at night the most of 168 nights of the fast model. The people are an assumption."
   },
   {
    "label": "Lab table read at",
-   "value": "2027-01-02T06:52:55+00:00"
+   "value": "2027-01-02T09:07:09+00:00"
   }
  ]
 }

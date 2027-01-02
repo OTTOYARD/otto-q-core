@@ -38,6 +38,27 @@ Changes 8, 9 and 17 make most of the number, and the last column of 9 is the ans
 
 At 05:56 all 28 self-tests had run in the live database itself, and its functions were those of the tested copy (980 of 981 in `public`, all 90 in `ottoq`, all 113 in `twin`; the one that differs looks up a signing key, and the lab replaces it on purpose). At 05:57 `first_step_on.sql` switched on the twelve dials and the two lines of the register and set the reserve of all 116 cars to 10% (before: 16 cars at 15%, 100 cars at 20%). At 06:00 the demo below began, run `417411b2-03b3-423a-896b-cdba0cef2a62`: a Normal Day on a January day, 8 AM to 5 PM, at 3x speed.
 
+**The demo day: all twelve answers are right.** It ended by itself at 09:02, 545 simulated minutes and 2,216 ticks after its start, when the governor found it past its ceiling of 540. No half of a tick failed. The server's log of those three hours holds one error, a mistyped read-only query of ours (06:01:13). `first_step_check.sql` and the figures at 09:05, beside the practice day of the same date on a copy (another draw of the same kind of day, so the counts differ by chance):
+
+| the question | should be | the live day | the practice day, run `02ca996a-2ff6-404c-9c05-79a028b5b401` |
+|---|---|---|---|
+| faults on the road, and the longest time to the call home | about 5 a day, 1 or 2 minutes | 3, less than a minute | 2, less than a minute |
+| departures with a fault open, and after a repair that nobody signed | 0, 0 | 0, 0 | 0, 0 |
+| from the gate to the service bay, longest | a few minutes | 1 minute | 1 minute |
+| charges begun with a battery or power fault open | 0 | 0 | 0 |
+| calls home for a wash day alone | 0 | 0 | 0 |
+| calls home within 5 minutes of leaving | few | 2 | 2 |
+| `HW.007` asked and refused, `HW.008` asked and refused | none refused | 338 and 0, 148 and 0 | 294 and 0, 129 and 0 |
+| calls home for a charge alone, and the battery at the call | 15 to 20% | 109, 19.9 to 20.0% | 79, 19.9 to 20.0% |
+| halves of a tick that failed, codes that stand in no list | 0, 0 | 0, 0 | 0, 0 |
+| calls home and trips | | 136, 239 | 117, 220 |
+| car-hours out | | 865 of 1,054 | 877 of 1,044 |
+| charges | | 169, 62.9 kWh each, from 30.5% | 146, 59.6 kWh each, from 34.7% |
+| charges begun within 30 minutes of the gate | 95 of 100 | 130 of 133 | 111 of 113 |
+| chargers at work at one time | 30 at most | up to 27 | up to 22 |
+
+The three late charges (36, 90 and 95 minutes) were the three cars with a fault. Each stood in a service bay a minute after the gate, was repaired first and charged then, and a technician had signed when it left. The other 130 began within 1.3 minutes. One car was called at 20.9% and not at 20, because it was 51 minutes from home. One car had a collision at 9:38 AM and stood still for the rest of the day, as such a car always has in the twin (`collision_gets_its_repair`, 0873, is proposed and off).
+
 The step as it was prepared and rehearsed: all 28 files go in together and in order, because each one checks the text that the one before it left. With every switch off they play today's day (the pull request has the count of rows). Then these go on at the twin depot, each in the name of the person
 who decides it, and a demo run is looked at:
 

@@ -6,12 +6,12 @@ INSERT INTO public.ottoq_research_findings
 VALUES
   ('p4-capacity-curve', 'P4', 'P4.1', 'measurement', 'measured',
    'In simulation, one standard depot looks after 250 robotaxis all year round, and up to 400 in a mild week (weekends in the full twin): 95 in 100 charges start within 30 minutes',
-   'Simulated days: production''s engine with its planner on (the full twin), and a fast model for whole weeks. 30 fast chargers, 3 wash bays, 2 service bays. A day holds when at least 95 of 100 charges and washes start within 30 minutes of when the car is at the depot and free for them (the drive home comes before that; a wash that falls due on the road waits for the next visit), riders get at least 97% of the car-hours they ask for (up to 90% of the fleet; in the cold, 97% of what the same cars would give with a charger each), and no car runs flat. A fleet holds when each day of the week does so 95 times in 100. One fleet for the whole year, as a contract needs it: 250 cars miss on 12 days a year as the rules are, and on 3 with a plan for freezing days, proposed and not agreed (18 years, fast model). In a mild week 400 cars hold: 4,694 of 4,704 days in the fast model, and 6 days in the full twin with 99.97% of charges within 30 minutes, 1.5 minutes on average, 72 at most. 425 cars do not. Over all 672 weeks played for it 400 cars hold on 98.5 of 100 Saturdays, the hardest day. 425 hold on 95.4: too near the mark to count. With the minutes of the drive back to the riders counted, the most is 425. It is 375 too if each battery holds 4% less than a new one. With 15 unmeasured inputs off at once in mild weather, 325 cars hold in 19 of 32 cases, and 275 in 29. A week in July: 375 cars in the fast model, and a Saturday in the full twin. A week in January: 125 cars in the fast model, and a Saturday in the full twin. Kept all year, 400 cars would hold on 79.1% of the days. A car that only needs a charge comes home between 15 and 20% battery: 3 in 10 of them early, before a rush, the others at 15%. With calls at 15% only it is 250 cars. The two service bays reach their limit at about 470 cars, on a Saturday alone at 420 (calculated). The live twin has had this planner since 2027-01-02, switched off, and would not reach this number today. OTTO-Q has never run a real depot.',
+   'Simulated days: production''s engine with its planner on (the full twin), and a fast model for whole weeks. 30 fast chargers, 3 wash bays, 2 service bays. A day holds when at least 95 of 100 charges and washes start within 30 minutes of when the car is at the depot and free for them (the drive home comes before that; a wash that falls due on the road waits for the next visit), riders get at least 97% of the car-hours they ask for (up to 90% of the fleet; in the cold, 97% of what the same cars would give with a charger each), and no car runs flat. A fleet holds when each day of the week does so 95 times in 100. One fleet for the whole year, as a contract needs it: 250 cars miss on 12 days a year as the rules are, and on 3 with a plan for cold days, proposed and not agreed (18 years, fast model). In a mild week 400 cars hold: 4,694 of 4,704 days in the fast model, and 6 days in the full twin with 99.97% of charges within 30 minutes, 1.5 minutes on average, 72 at most. 425 cars do not. Over all 672 weeks played for it 400 cars hold on 98.5 of 100 Saturdays, the hardest day. 425 hold on 95.4: too near the mark to count. With the minutes of the drive back to the riders counted, the most is 425. It is 375 too if each battery holds 4% less than a new one. With 15 unmeasured inputs off at once in mild weather, 325 cars hold in 19 of 32 cases, and 275 in 29. A week in July: 375 cars in the fast model, and a Saturday in the full twin. A week in January: 125 cars in the fast model, and a Saturday in the full twin. Kept all year, 400 cars would hold on 79.1% of the days. A car that only needs a charge comes home between 15 and 20% battery: 3 in 10 of them early, before a rush, the others at 15%. With calls at 15% only it is 250 cars. The two service bays reach their limit at about 470 cars, on a Saturday alone at 420 (calculated). The live twin has had this planner since 2027-01-02, switched off, and would not reach this number today. OTTO-Q has never run a real depot.',
    '{
  "capacity": {
   "v": 5,
   "rules": 12.0,
-  "read_at": "2027-01-02T06:52:55+00:00",
+  "read_at": "2027-01-02T09:07:09+00:00",
   "standard_min": 30,
   "pass_pct": 95.0,
   "riders_pct": 97,
@@ -10123,7 +10123,7 @@ VALUES
    "At the busiest hour of a midweek day, riders ask for 90% of the fleet. The hours follow a month of real trips in Chicago.",
    "On Friday and Saturday evenings riders ask for more cars than there are. What they ask above 90% of the fleet does not count.",
    "The fleet has the live twin''s mix of cars. No operator has this exact mix. The top charging speed of 2 car models is an assumption.",
-   "A car that only needs a charge comes home between 15 and 20% battery. At 15% OTTO-Q calls it at once. From 20% down OTTO-Q calls it early if the chargers will be full later. With 400 cars that is 3 in 10 over a week, and 3 in 10 on a Friday or Saturday. The live software has this part since January 2, 2027. It is not switched on.",
+   "A car that only needs a charge comes home between 15 and 20% battery. At 15% OTTO-Q calls it at once. From 20% down OTTO-Q calls it early if the chargers will be full later. With 400 cars that is 26 of 100 such calls over a week, and 35 of 100 on a Friday or Saturday. The live software has this part since January 2, 2027. It is not switched on.",
    "Each car owner can choose another percentage. In these days no owner has.",
    "A car also comes home when its sensors are dirty, when a rider or the cabin camera reports a mess, or with a fault. That can be at any battery, and the car charges on the same visit.",
    "The twin calls a car for a sensor clean at 35% dirt. Before a rush for the chargers, a car can come at 25% dirt. With 400 cars that is about 124 visits a day. So each car comes for a clean about once in 3 days. Each visit cleans the sensors.",
@@ -10142,7 +10142,7 @@ VALUES
    "To heat or cool a car takes 0.5 kW. Each degree Celsius below 17 °C or above 27 °C takes 0.15 kW more.",
    "A robot connects the charger and cleans the cabin at the charger. The robots do not break down.",
    "A car is washed about every third day, on a visit that it makes anyway. A wash takes 6.5 minutes. If a wash comes due while the car is out, the car gets it on its next visit. That time does not count as a wait. Counted from the minute it falls due, 51 of 100 washes start within 30 minutes.",
-   "A charger gives up to 350 kW. The site has power for every charger at full speed, and the chargers lose no energy.",
+   "A charger gives up to 350 kW. The site has power for every charger at full speed, and the chargers lose no energy. With a tenth lost, a mild week holds 375 cars.",
    "Each charger breaks down about once in 2 days. So 1 or 2 of the 30 are out at a time. Half of the repairs take less than 1 hour, and 1 in 20 takes more than 7 hours.",
    "At night riders need few cars, and most cars park away from the depot. The depot has places for 131 cars.",
    "In the fast model each day has its own weather. The full twin''s days that count for a size are dry, with the average air of their season.",
@@ -10155,7 +10155,7 @@ VALUES
    "A repair takes 30 to 119 minutes, and 8 of 100 are done twice. A calibration takes 60 minutes and maintenance 40. 1 car in 5 also gets new brakes then, for 90 minutes more. A service bay needs 3 minutes to change cars.",
    "Technicians and parts are there day and night.",
    "The time for a car to send its driving data is not in these days.",
-   "A car that leaves can take a rider at once. The minutes of the drive back to the riders do not count. With 11 to 12 minutes for it after each visit, and no delays, the most is 425 cars.",
+   "A car that leaves can take a rider at once. The minutes of the drive back to the riders do not count. With 11 to 12 minutes for it after each visit, and no delays, 400 cars still hold, and 425 stand right on the mark (320 of 336 Saturdays).",
    "Cars never block one another inside the depot, and there is no line at the gate itself."
   ],
   "codes": {
@@ -10941,6 +10941,7 @@ VALUES
    "steps": [
     {
      "what": "Cars come in waves at night, as the software called them until 2027-01-01, but at 15% battery. It called them at 40 to 45%",
+     "way": null,
      "largest": 150,
      "days": 1008,
      "days_pass": 1007,
@@ -10954,6 +10955,7 @@ VALUES
     },
     {
      "what": "Each car comes home at 15% battery, and nothing looks at the chargers first",
+     "way": "never early",
      "largest": 250,
      "days": 2352,
      "days_pass": 2342,
@@ -10967,6 +10969,7 @@ VALUES
     },
     {
      "what": "Each car comes home from 20% battery down while a charger stands open for it, and at 15% at the latest: the simple rule, on in the live twin since 2027-01-02",
+     "way": "simple",
      "largest": 275,
      "days": 1008,
      "days_pass": 1007,
@@ -10980,6 +10983,7 @@ VALUES
     },
     {
      "what": "OTTO-Q plans the chargers, and calls a car from 20% down before a rush for them, at 15% at the latest: the rule of this table",
+     "way": "planner",
      "largest": 400,
      "days": 4704,
      "days_pass": 4694,
@@ -10993,6 +10997,7 @@ VALUES
     },
     {
      "what": "The same, but a car at 15% works on until its charger is about to open",
+     "way": null,
      "largest": 450,
      "days": 2352,
      "days_pass": 2336,
@@ -11006,6 +11011,7 @@ VALUES
     },
     {
      "what": "The rule until 2026-12-30: near 10% battery, and early, at 20% at most, before a rush",
+     "way": null,
      "largest": 450,
      "days": 1008,
      "days_pass": 1005,
@@ -11064,6 +11070,56 @@ VALUES
        "sunday": 334
       }
      }
+    ],
+    "other_fleets": [
+     {
+      "fleet": 375,
+      "weeks": 336,
+      "rows": [
+       {
+        "way": "planner",
+        "days_pass_pct": 100.0,
+        "avg": 0.23,
+        "days_pass": {
+         "monday": 336,
+         "tuesday": 336,
+         "wednesday": 336,
+         "thursday": 336,
+         "friday": 336,
+         "saturday": 336,
+         "sunday": 336
+        }
+       },
+       {
+        "way": "simple",
+        "days_pass_pct": 96.4,
+        "avg": 0.7,
+        "days_pass": {
+         "monday": 336,
+         "tuesday": 336,
+         "wednesday": 336,
+         "thursday": 335,
+         "friday": 326,
+         "saturday": 262,
+         "sunday": 336
+        }
+       },
+       {
+        "way": "never early",
+        "days_pass_pct": 93.8,
+        "avg": 1.61,
+        "days_pass": {
+         "monday": 336,
+         "tuesday": 335,
+         "wednesday": 335,
+         "thursday": 335,
+         "friday": 310,
+         "saturday": 218,
+         "sunday": 336
+        }
+       }
+      ]
+     }
     ]
    }
   },
@@ -11094,8 +11150,8 @@ VALUES
       "sunday": 99.4
      },
      "months_pct": {
-      "1": 95.5,
-      "2": 97.2,
+      "1": 95.52,
+      "2": 97.22,
       "3": 100.0,
       "4": 100.0,
       "5": 100.0,
@@ -11105,7 +11161,7 @@ VALUES
       "9": 100.0,
       "10": 100.0,
       "11": 100.0,
-      "12": 98.9
+      "12": 98.92
      },
      "months_within": {
       "1": 99.09,
@@ -11139,9 +11195,9 @@ VALUES
       "sunday": 97.4
      },
      "months_pct": {
-      "1": 88.5,
-      "2": 95.0,
-      "3": 99.6,
+      "1": 88.53,
+      "2": 95.04,
+      "3": 99.64,
       "4": 100.0,
       "5": 100.0,
       "6": 100.0,
@@ -11150,7 +11206,7 @@ VALUES
       "9": 100.0,
       "10": 100.0,
       "11": 100.0,
-      "12": 96.2
+      "12": 96.24
      },
      "months_within": {
       "1": 95.88,
@@ -11184,9 +11240,9 @@ VALUES
       "sunday": 94.7
      },
      "months_pct": {
-      "1": 78.5,
-      "2": 91.1,
-      "3": 98.6,
+      "1": 78.49,
+      "2": 91.07,
+      "3": 98.57,
       "4": 100.0,
       "5": 100.0,
       "6": 100.0,
@@ -11194,8 +11250,8 @@ VALUES
       "8": 100.0,
       "9": 100.0,
       "10": 100.0,
-      "11": 99.1,
-      "12": 92.1
+      "11": 99.07,
+      "12": 92.11
      },
      "months_within": {
       "1": 90.85,
@@ -11231,9 +11287,9 @@ VALUES
       "sunday": 90.7
      },
      "months_pct": {
-      "1": 71.3,
-      "2": 83.7,
-      "3": 96.8,
+      "1": 71.33,
+      "2": 83.73,
+      "3": 96.77,
       "4": 100.0,
       "5": 100.0,
       "6": 100.0,
@@ -11241,8 +11297,8 @@ VALUES
       "8": 100.0,
       "9": 100.0,
       "10": 100.0,
-      "11": 95.9,
-      "12": 85.1
+      "11": 95.93,
+      "12": 85.13
      },
      "months_within": {
       "1": 85.06,
@@ -11276,18 +11332,18 @@ VALUES
       "sunday": 87.7
      },
      "months_pct": {
-      "1": 64.0,
+      "1": 63.98,
       "2": 75.6,
-      "3": 91.8,
-      "4": 99.6,
+      "3": 91.76,
+      "4": 99.63,
       "5": 100.0,
       "6": 100.0,
       "7": 100.0,
       "8": 100.0,
       "9": 100.0,
-      "10": 99.5,
-      "11": 92.6,
-      "12": 77.1
+      "10": 99.46,
+      "11": 92.59,
+      "12": 77.06
      },
      "months_within": {
       "1": 78.52,
@@ -11323,18 +11379,18 @@ VALUES
       "sunday": 86.1
      },
      "months_pct": {
-      "1": 58.4,
-      "2": 72.2,
+      "1": 58.42,
+      "2": 72.22,
       "3": 90.5,
-      "4": 99.6,
+      "4": 99.63,
       "5": 100.0,
       "6": 100.0,
       "7": 100.0,
       "8": 100.0,
       "9": 100.0,
-      "10": 99.6,
-      "11": 89.1,
-      "12": 71.7
+      "10": 99.64,
+      "11": 89.07,
+      "12": 71.68
      },
      "months_within": {
       "1": 74.1,
@@ -11368,18 +11424,18 @@ VALUES
       "sunday": 83.8
      },
      "months_pct": {
-      "1": 55.4,
-      "2": 68.7,
-      "3": 86.7,
-      "4": 99.3,
+      "1": 55.38,
+      "2": 68.65,
+      "3": 86.74,
+      "4": 99.26,
       "5": 100.0,
       "6": 100.0,
       "7": 100.0,
       "8": 100.0,
       "9": 100.0,
-      "10": 99.3,
-      "11": 86.7,
-      "12": 67.0
+      "10": 99.28,
+      "11": 86.67,
+      "12": 67.03
      },
      "months_within": {
       "1": 68.8,
@@ -11416,17 +11472,17 @@ VALUES
      },
      "months_pct": {
       "1": 49.1,
-      "2": 57.7,
-      "3": 81.5,
-      "4": 97.0,
-      "5": 99.6,
-      "6": 99.8,
-      "7": 99.8,
+      "2": 57.74,
+      "3": 81.54,
+      "4": 97.04,
+      "5": 99.64,
+      "6": 99.81,
+      "7": 99.82,
       "8": 100.0,
       "9": 100.0,
-      "10": 98.6,
-      "11": 80.7,
-      "12": 57.3
+      "10": 98.57,
+      "11": 80.74,
+      "12": 57.35
      },
      "months_within": {
       "1": 61.6,
@@ -11462,18 +11518,18 @@ VALUES
       "sunday": 74.4
      },
      "months_pct": {
-      "1": 36.6,
-      "2": 45.0,
-      "3": 68.5,
-      "4": 93.0,
-      "5": 99.3,
-      "6": 99.6,
-      "7": 98.4,
-      "8": 98.2,
-      "9": 99.6,
-      "10": 96.1,
-      "11": 69.1,
-      "12": 44.3
+      "1": 36.56,
+      "2": 45.04,
+      "3": 68.46,
+      "4": 92.96,
+      "5": 99.28,
+      "6": 99.63,
+      "7": 98.39,
+      "8": 98.21,
+      "9": 99.63,
+      "10": 96.06,
+      "11": 69.07,
+      "12": 44.27
      },
      "months_within": {
       "1": 51.34,
@@ -11507,7 +11563,8 @@ VALUES
     "early_from_pct": 40.0,
     "charge_to_pct": 80.0,
     "days_a_year": 51.3,
-    "agreed": false
+    "agreed": false,
+    "from_the_evening_before": true
    },
    "mark_days": 7,
    "rows": [
@@ -11519,9 +11576,42 @@ VALUES
       "within": 99.86,
       "longest_run": 4,
       "flat_a_year": 1.8,
+      "misses": 45,
+      "misses_under_5": 45,
+      "january": {
+       "days_pct": 95.52,
+       "missed": 1.4
+      },
+      "months_pct": {
+       "1": 95.52,
+       "2": 97.22,
+       "3": 100.0,
+       "4": 100.0,
+       "5": 100.0,
+       "6": 100.0,
+       "7": 100.0,
+       "8": 100.0,
+       "9": 100.0,
+       "10": 100.0,
+       "11": 100.0,
+       "12": 98.92
+      },
+      "weekdays_pct": {
+       "monday": 99.7,
+       "tuesday": 99.4,
+       "wednesday": 99.3,
+       "thursday": 99.4,
+       "friday": 99.1,
+       "saturday": 99.0,
+       "sunday": 99.4
+      },
+      "riders_under_97_a_year": 10.2,
+      "of_them_held": 9.1,
       "on_a_missed_day": {
        "within": 88.64,
-       "avg": 9.7
+       "avg": 9.7,
+       "longest": 71,
+       "longest_of_all": 208
       },
       "under_5": {
        "visits": 1.51,
@@ -11545,9 +11635,42 @@ VALUES
       "within": 99.29,
       "longest_run": 5,
       "flat_a_year": 6.2,
+      "misses": 112,
+      "misses_under_5": 110,
+      "january": {
+       "days_pct": 88.53,
+       "missed": 3.6
+      },
+      "months_pct": {
+       "1": 88.53,
+       "2": 95.04,
+       "3": 99.64,
+       "4": 100.0,
+       "5": 100.0,
+       "6": 100.0,
+       "7": 100.0,
+       "8": 100.0,
+       "9": 100.0,
+       "10": 100.0,
+       "11": 100.0,
+       "12": 96.24
+      },
+      "weekdays_pct": {
+       "monday": 98.7,
+       "tuesday": 98.5,
+       "wednesday": 98.5,
+       "thursday": 99.1,
+       "friday": 98.2,
+       "saturday": 97.5,
+       "sunday": 97.4
+      },
+      "riders_under_97_a_year": 10.9,
+      "of_them_held": 8.1,
       "on_a_missed_day": {
        "within": 74.99,
-       "avg": 30.0
+       "avg": 30.0,
+       "longest": 147,
+       "longest_of_all": 429
       },
       "under_5": {
        "visits": 1.51,
@@ -11561,9 +11684,42 @@ VALUES
       "within": 99.91,
       "longest_run": 2,
       "flat_a_year": 1.8,
+      "misses": 28,
+      "misses_under_5": 27,
+      "january": {
+       "days_pct": 97.49,
+       "missed": 0.8
+      },
+      "months_pct": {
+       "1": 97.49,
+       "2": 98.81,
+       "3": 99.82,
+       "4": 100.0,
+       "5": 100.0,
+       "6": 100.0,
+       "7": 100.0,
+       "8": 100.0,
+       "9": 100.0,
+       "10": 100.0,
+       "11": 99.63,
+       "12": 99.1
+      },
+      "weekdays_pct": {
+       "monday": 99.7,
+       "tuesday": 99.8,
+       "wednesday": 99.6,
+       "thursday": 99.7,
+       "friday": 99.4,
+       "saturday": 99.1,
+       "sunday": 99.8
+      },
+      "riders_under_97_a_year": 9.1,
+      "of_them_held": 8.2,
       "on_a_missed_day": {
        "within": 91.6,
-       "avg": 9.1
+       "avg": 9.1,
+       "longest": 65,
+       "longest_of_all": 215
       },
       "under_5": {
        "visits": 1.96,
@@ -11586,9 +11742,42 @@ VALUES
       "within": 98.36,
       "longest_run": 8,
       "flat_a_year": 8.3,
+      "misses": 222,
+      "misses_under_5": 220,
+      "january": {
+       "days_pct": 78.49,
+       "missed": 6.7
+      },
+      "months_pct": {
+       "1": 78.49,
+       "2": 91.07,
+       "3": 98.57,
+       "4": 100.0,
+       "5": 100.0,
+       "6": 100.0,
+       "7": 100.0,
+       "8": 100.0,
+       "9": 100.0,
+       "10": 100.0,
+       "11": 99.07,
+       "12": 92.11
+      },
+      "weekdays_pct": {
+       "monday": 98.2,
+       "tuesday": 98.2,
+       "wednesday": 98.1,
+       "thursday": 98.0,
+       "friday": 95.8,
+       "saturday": 93.4,
+       "sunday": 94.7
+      },
+      "riders_under_97_a_year": 6.2,
+      "of_them_held": 0.9,
       "on_a_missed_day": {
        "within": 68.53,
-       "avg": 43.8
+       "avg": 43.8,
+       "longest": 186,
+       "longest_of_all": 606
       },
       "under_5": {
        "visits": 1.46,
@@ -11602,9 +11791,42 @@ VALUES
       "within": 99.67,
       "longest_run": 4,
       "flat_a_year": 4.5,
+      "misses": 58,
+      "misses_under_5": 58,
+      "january": {
+       "days_pct": 93.55,
+       "missed": 2.0
+      },
+      "months_pct": {
+       "1": 93.55,
+       "2": 97.22,
+       "3": 99.82,
+       "4": 100.0,
+       "5": 100.0,
+       "6": 100.0,
+       "7": 100.0,
+       "8": 100.0,
+       "9": 100.0,
+       "10": 100.0,
+       "11": 100.0,
+       "12": 98.75
+      },
+      "weekdays_pct": {
+       "monday": 99.6,
+       "tuesday": 99.4,
+       "wednesday": 99.4,
+       "thursday": 99.3,
+       "friday": 98.9,
+       "saturday": 98.4,
+       "sunday": 98.9
+      },
+      "riders_under_97_a_year": 8.4,
+      "of_them_held": 6.7,
       "on_a_missed_day": {
        "within": 83.97,
-       "avg": 18.6
+       "avg": 18.6,
+       "longest": 124,
+       "longest_of_all": 347
       },
       "under_5": {
        "visits": 1.9,
@@ -11621,9 +11843,42 @@ VALUES
        "within": 99.48,
        "longest_run": 5,
        "flat_a_year": 0.8,
+       "misses": 83,
+       "misses_under_5": 82,
+       "january": {
+        "days_pct": 91.94,
+        "missed": 2.5
+       },
+       "months_pct": {
+        "1": 91.94,
+        "2": 96.23,
+        "3": 99.46,
+        "4": 100.0,
+        "5": 100.0,
+        "6": 100.0,
+        "7": 100.0,
+        "8": 100.0,
+        "9": 100.0,
+        "10": 100.0,
+        "11": 99.44,
+        "12": 97.67
+       },
+       "weekdays_pct": {
+        "monday": 99.5,
+        "tuesday": 99.5,
+        "wednesday": 99.4,
+        "thursday": 99.4,
+        "friday": 98.7,
+        "saturday": 97.0,
+        "sunday": 97.8
+       },
+       "riders_under_97_a_year": 2.6,
+       "of_them_held": 0.6,
        "on_a_missed_day": {
         "within": 73.2,
-        "avg": 33.4
+        "avg": 33.4,
+        "longest": 168,
+        "longest_of_all": 427
        },
        "under_5": {
         "visits": 1.31,
@@ -11637,9 +11892,42 @@ VALUES
        "within": 99.93,
        "longest_run": 2,
        "flat_a_year": 0.7,
+       "misses": 16,
+       "misses_under_5": 16,
+       "january": {
+        "days_pct": 98.21,
+        "missed": 0.6
+       },
+       "months_pct": {
+        "1": 98.21,
+        "2": 99.21,
+        "3": 100.0,
+        "4": 100.0,
+        "5": 100.0,
+        "6": 100.0,
+        "7": 100.0,
+        "8": 100.0,
+        "9": 100.0,
+        "10": 100.0,
+        "11": 100.0,
+        "12": 99.64
+       },
+       "weekdays_pct": {
+        "monday": 100.0,
+        "tuesday": 99.9,
+        "wednesday": 99.7,
+        "thursday": 99.9,
+        "friday": 99.8,
+        "saturday": 99.3,
+        "sunday": 99.8
+       },
+       "riders_under_97_a_year": 3.7,
+       "of_them_held": 3.2,
        "on_a_missed_day": {
         "within": 87.33,
-        "avg": 14.9
+        "avg": 14.9,
+        "longest": 109,
+        "longest_of_all": 227
        },
        "under_5": {
         "visits": 1.65,
@@ -11657,9 +11945,42 @@ VALUES
       "within": 97.02,
       "longest_run": 13,
       "flat_a_year": 9.8,
+      "misses": 365,
+      "misses_under_5": 348,
+      "january": {
+       "days_pct": 71.33,
+       "missed": 8.9
+      },
+      "months_pct": {
+       "1": 71.33,
+       "2": 83.73,
+       "3": 96.77,
+       "4": 100.0,
+       "5": 100.0,
+       "6": 100.0,
+       "7": 100.0,
+       "8": 100.0,
+       "9": 100.0,
+       "10": 100.0,
+       "11": 95.93,
+       "12": 85.13
+      },
+      "weekdays_pct": {
+       "monday": 97.3,
+       "tuesday": 97.4,
+       "wednesday": 97.4,
+       "thursday": 96.8,
+       "friday": 93.8,
+       "saturday": 87.6,
+       "sunday": 90.7
+      },
+      "riders_under_97_a_year": 7.3,
+      "of_them_held": 0.0,
       "on_a_missed_day": {
        "within": 63.08,
-       "avg": 56.8
+       "avg": 56.8,
+       "longest": 208,
+       "longest_of_all": 627
       },
       "under_5": {
        "visits": 1.5,
@@ -11673,9 +11994,42 @@ VALUES
       "within": 99.35,
       "longest_run": 6,
       "flat_a_year": 6.9,
+      "misses": 95,
+      "misses_under_5": 89,
+      "january": {
+       "days_pct": 91.4,
+       "missed": 2.7
+      },
+      "months_pct": {
+       "1": 91.4,
+       "2": 95.63,
+       "3": 99.46,
+       "4": 100.0,
+       "5": 100.0,
+       "6": 100.0,
+       "7": 100.0,
+       "8": 100.0,
+       "9": 100.0,
+       "10": 100.0,
+       "11": 99.81,
+       "12": 96.24
+      },
+      "weekdays_pct": {
+       "monday": 99.4,
+       "tuesday": 99.3,
+       "wednesday": 98.8,
+       "thursday": 99.0,
+       "friday": 98.0,
+       "saturday": 97.0,
+       "sunday": 98.4
+      },
+      "riders_under_97_a_year": 9.1,
+      "of_them_held": 6.4,
       "on_a_missed_day": {
        "within": 79.18,
-       "avg": 25.1
+       "avg": 25.1,
+       "longest": 144,
+       "longest_of_all": 348
       },
       "under_5": {
        "visits": 1.97,
@@ -11698,9 +12052,42 @@ VALUES
       "within": 95.39,
       "longest_run": 22,
       "flat_a_year": 11.9,
+      "misses": 543,
+      "misses_under_5": 480,
+      "january": {
+       "days_pct": 63.98,
+       "missed": 11.2
+      },
+      "months_pct": {
+       "1": 63.98,
+       "2": 75.6,
+       "3": 91.76,
+       "4": 99.63,
+       "5": 100.0,
+       "6": 100.0,
+       "7": 100.0,
+       "8": 100.0,
+       "9": 100.0,
+       "10": 99.46,
+       "11": 92.59,
+       "12": 77.06
+      },
+      "weekdays_pct": {
+       "monday": 96.1,
+       "tuesday": 96.7,
+       "wednesday": 96.0,
+       "thursday": 94.6,
+       "friday": 90.6,
+       "saturday": 80.3,
+       "sunday": 87.7
+      },
+      "riders_under_97_a_year": 9.1,
+      "of_them_held": 0.1,
       "on_a_missed_day": {
        "within": 59.73,
-       "avg": 68.4
+       "avg": 68.4,
+       "longest": 215,
+       "longest_of_all": 722
       },
       "under_5": {
        "visits": 1.49,
@@ -11714,9 +12101,42 @@ VALUES
       "within": 98.78,
       "longest_run": 6,
       "flat_a_year": 10.2,
+      "misses": 171,
+      "misses_under_5": 135,
+      "january": {
+       "days_pct": 86.92,
+       "missed": 4.1
+      },
+      "months_pct": {
+       "1": 86.92,
+       "2": 93.25,
+       "3": 98.21,
+       "4": 99.81,
+       "5": 100.0,
+       "6": 100.0,
+       "7": 100.0,
+       "8": 100.0,
+       "9": 100.0,
+       "10": 99.1,
+       "11": 97.96,
+       "12": 93.37
+      },
+      "weekdays_pct": {
+       "monday": 99.3,
+       "tuesday": 98.6,
+       "wednesday": 98.9,
+       "thursday": 98.5,
+       "friday": 97.1,
+       "saturday": 92.5,
+       "sunday": 96.8
+      },
+      "riders_under_97_a_year": 11.7,
+      "of_them_held": 7.4,
       "on_a_missed_day": {
        "within": 75.82,
-       "avg": 30.4
+       "avg": 30.4,
+       "longest": 150,
+       "longest_of_all": 408
       },
       "under_5": {
        "visits": 2.0,
@@ -11730,9 +12150,42 @@ VALUES
       "within": 99.54,
       "longest_run": 4,
       "flat_a_year": 6.5,
+      "misses": 65,
+      "misses_under_5": 65,
+      "january": {
+       "days_pct": 93.19,
+       "missed": 2.1
+      },
+      "months_pct": {
+       "1": 93.19,
+       "2": 96.63,
+       "3": 100.0,
+       "4": 100.0,
+       "5": 100.0,
+       "6": 100.0,
+       "7": 100.0,
+       "8": 100.0,
+       "9": 100.0,
+       "10": 100.0,
+       "11": 100.0,
+       "12": 98.21
+      },
+      "weekdays_pct": {
+       "monday": 99.7,
+       "tuesday": 99.1,
+       "wednesday": 99.3,
+       "thursday": 99.4,
+       "friday": 98.7,
+       "saturday": 98.2,
+       "sunday": 98.7
+      },
+      "riders_under_97_a_year": 9.9,
+      "of_them_held": 7.8,
       "on_a_missed_day": {
        "within": 80.38,
-       "avg": 22.7
+       "avg": 22.7,
+       "longest": 145,
+       "longest_of_all": 351
       },
       "under_5": {
        "visits": 1.96,
@@ -11746,9 +12199,42 @@ VALUES
       "within": 99.83,
       "longest_run": 4,
       "flat_a_year": 4.6,
+      "misses": 46,
+      "misses_under_5": 45,
+      "january": {
+       "days_pct": 95.16,
+       "missed": 1.5
+      },
+      "months_pct": {
+       "1": 95.16,
+       "2": 98.02,
+       "3": 100.0,
+       "4": 99.81,
+       "5": 100.0,
+       "6": 100.0,
+       "7": 100.0,
+       "8": 100.0,
+       "9": 100.0,
+       "10": 100.0,
+       "11": 100.0,
+       "12": 98.57
+      },
+      "weekdays_pct": {
+       "monday": 99.9,
+       "tuesday": 99.9,
+       "wednesday": 99.0,
+       "thursday": 99.7,
+       "friday": 98.7,
+       "saturday": 98.6,
+       "sunday": 99.3
+      },
+      "riders_under_97_a_year": 8.8,
+      "of_them_held": 7.1,
       "on_a_missed_day": {
        "within": 89.76,
-       "avg": 11.4
+       "avg": 11.4,
+       "longest": 101,
+       "longest_of_all": 297
       },
       "under_5": {
        "visits": 1.93,
@@ -11763,9 +12249,42 @@ VALUES
        "within": 97.92,
        "longest_run": 8,
        "flat_a_year": 1.3,
+       "misses": 288,
+       "misses_under_5": 270,
+       "january": {
+        "days_pct": 77.42,
+        "missed": 7.0
+       },
+       "months_pct": {
+        "1": 77.42,
+        "2": 88.1,
+        "3": 97.31,
+        "4": 100.0,
+        "5": 100.0,
+        "6": 100.0,
+        "7": 100.0,
+        "8": 100.0,
+        "9": 100.0,
+        "10": 100.0,
+        "11": 96.3,
+        "12": 87.99
+       },
+       "weekdays_pct": {
+        "monday": 98.4,
+        "tuesday": 98.7,
+        "wednesday": 98.3,
+        "thursday": 97.6,
+        "friday": 95.6,
+        "saturday": 86.8,
+        "sunday": 93.8
+       },
+       "riders_under_97_a_year": 4.0,
+       "of_them_held": 0.2,
        "on_a_missed_day": {
         "within": 65.92,
-        "avg": 50.0
+        "avg": 50.0,
+        "longest": 178,
+        "longest_of_all": 617
        },
        "under_5": {
         "visits": 1.35,
@@ -11779,9 +12298,42 @@ VALUES
        "within": 99.66,
        "longest_run": 4,
        "flat_a_year": 1.7,
+       "misses": 58,
+       "misses_under_5": 54,
+       "january": {
+        "days_pct": 94.27,
+        "missed": 1.8
+       },
+       "months_pct": {
+        "1": 94.27,
+        "2": 97.82,
+        "3": 99.64,
+        "4": 100.0,
+        "5": 100.0,
+        "6": 100.0,
+        "7": 100.0,
+        "8": 100.0,
+        "9": 100.0,
+        "10": 100.0,
+        "11": 99.44,
+        "12": 98.21
+       },
+       "weekdays_pct": {
+        "monday": 99.9,
+        "tuesday": 99.4,
+        "wednesday": 99.3,
+        "thursday": 99.5,
+        "friday": 98.8,
+        "saturday": 98.3,
+        "sunday": 98.7
+       },
+       "riders_under_97_a_year": 6.2,
+       "of_them_held": 4.7,
        "on_a_missed_day": {
         "within": 81.18,
-        "avg": 23.2
+        "avg": 23.2,
+        "longest": 149,
+        "longest_of_all": 352
        },
        "under_5": {
         "visits": 1.74,
@@ -11799,9 +12351,42 @@ VALUES
       "within": 94.11,
       "longest_run": 27,
       "flat_a_year": 12.7,
+      "misses": 646,
+      "misses_under_5": 536,
+      "january": {
+       "days_pct": 58.42,
+       "missed": 12.9
+      },
+      "months_pct": {
+       "1": 58.42,
+       "2": 72.22,
+       "3": 90.5,
+       "4": 99.63,
+       "5": 100.0,
+       "6": 100.0,
+       "7": 100.0,
+       "8": 100.0,
+       "9": 100.0,
+       "10": 99.64,
+       "11": 89.07,
+       "12": 71.68
+      },
+      "weekdays_pct": {
+       "monday": 95.3,
+       "tuesday": 95.9,
+       "wednesday": 95.6,
+       "thursday": 93.7,
+       "friday": 88.0,
+       "saturday": 76.4,
+       "sunday": 86.1
+      },
+      "riders_under_97_a_year": 10.6,
+      "of_them_held": 0.0,
       "on_a_missed_day": {
        "within": 55.53,
-       "avg": 80.9
+       "avg": 80.9,
+       "longest": 235,
+       "longest_of_all": 786
       },
       "under_5": {
        "visits": 1.46,
@@ -11825,9 +12410,42 @@ VALUES
       "within": 92.71,
       "longest_run": 20,
       "flat_a_year": 9.1,
+      "misses": 745,
+      "misses_under_5": 584,
+      "january": {
+       "days_pct": 55.38,
+       "missed": 13.8
+      },
+      "months_pct": {
+       "1": 55.38,
+       "2": 68.65,
+       "3": 86.74,
+       "4": 99.26,
+       "5": 100.0,
+       "6": 100.0,
+       "7": 100.0,
+       "8": 100.0,
+       "9": 100.0,
+       "10": 99.28,
+       "11": 86.67,
+       "12": 67.03
+      },
+      "weekdays_pct": {
+       "monday": 94.4,
+       "tuesday": 95.3,
+       "wednesday": 94.6,
+       "thursday": 92.8,
+       "friday": 84.6,
+       "saturday": 75.0,
+       "sunday": 83.8
+      },
+      "riders_under_97_a_year": 14.2,
+      "of_them_held": -0.2,
       "on_a_missed_day": {
        "within": 50.44,
-       "avg": 97.7
+       "avg": 97.7,
+       "longest": 251,
+       "longest_of_all": 853
       },
       "under_5": {
        "visits": 1.41,
@@ -11841,9 +12459,42 @@ VALUES
       "within": 97.22,
       "longest_run": 9,
       "flat_a_year": 11.1,
+      "misses": 381,
+      "misses_under_5": 227,
+      "january": {
+       "days_pct": 75.27,
+       "missed": 7.7
+      },
+      "months_pct": {
+       "1": 75.27,
+       "2": 86.11,
+       "3": 93.01,
+       "4": 98.89,
+       "5": 99.82,
+       "6": 100.0,
+       "7": 100.0,
+       "8": 100.0,
+       "9": 100.0,
+       "10": 99.64,
+       "11": 92.78,
+       "12": 84.59
+      },
+      "weekdays_pct": {
+       "monday": 98.3,
+       "tuesday": 98.1,
+       "wednesday": 97.4,
+       "thursday": 97.6,
+       "friday": 91.7,
+       "saturday": 82.6,
+       "sunday": 93.6
+      },
+      "riders_under_97_a_year": 12.4,
+      "of_them_held": 4.7,
       "on_a_missed_day": {
        "within": 70.75,
-       "avg": 40.7
+       "avg": 40.7,
+       "longest": 163,
+       "longest_of_all": 562
       },
       "under_5": {
        "visits": 1.94,
@@ -11857,9 +12508,42 @@ VALUES
       "within": 99.06,
       "longest_run": 6,
       "flat_a_year": 8.8,
+      "misses": 113,
+      "misses_under_5": 111,
+      "january": {
+       "days_pct": 89.43,
+       "missed": 3.3
+      },
+      "months_pct": {
+       "1": 89.43,
+       "2": 94.84,
+       "3": 99.28,
+       "4": 100.0,
+       "5": 100.0,
+       "6": 100.0,
+       "7": 100.0,
+       "8": 100.0,
+       "9": 100.0,
+       "10": 100.0,
+       "11": 99.44,
+       "12": 96.24
+      },
+      "weekdays_pct": {
+       "monday": 98.8,
+       "tuesday": 98.8,
+       "wednesday": 99.0,
+       "thursday": 98.9,
+       "friday": 97.8,
+       "saturday": 96.4,
+       "sunday": 98.2
+      },
+      "riders_under_97_a_year": 8.8,
+      "of_them_held": 5.2,
       "on_a_missed_day": {
        "within": 73.96,
-       "avg": 34.5
+       "avg": 34.5,
+       "longest": 171,
+       "longest_of_all": 407
       },
       "under_5": {
        "visits": 1.92,
@@ -11873,9 +12557,42 @@ VALUES
       "within": 99.6,
       "longest_run": 4,
       "flat_a_year": 5.9,
+      "misses": 71,
+      "misses_under_5": 70,
+      "january": {
+       "days_pct": 93.01,
+       "missed": 2.2
+      },
+      "months_pct": {
+       "1": 93.01,
+       "2": 96.43,
+       "3": 99.46,
+       "4": 100.0,
+       "5": 100.0,
+       "6": 100.0,
+       "7": 100.0,
+       "8": 100.0,
+       "9": 100.0,
+       "10": 100.0,
+       "11": 100.0,
+       "12": 98.03
+      },
+      "weekdays_pct": {
+       "monday": 99.5,
+       "tuesday": 99.5,
+       "wednesday": 99.1,
+       "thursday": 99.1,
+       "friday": 98.5,
+       "saturday": 98.0,
+       "sunday": 98.7
+      },
+      "riders_under_97_a_year": 7.7,
+      "of_them_held": 5.6,
       "on_a_missed_day": {
        "within": 83.14,
-       "avg": 20.1
+       "avg": 20.1,
+       "longest": 136,
+       "longest_of_all": 341
       },
       "under_5": {
        "visits": 1.89,
@@ -11890,9 +12607,42 @@ VALUES
        "within": 96.55,
        "longest_run": 10,
        "flat_a_year": 1.1,
+       "misses": 405,
+       "misses_under_5": 372,
+       "january": {
+        "days_pct": 70.07,
+        "missed": 9.3
+       },
+       "months_pct": {
+        "1": 70.07,
+        "2": 81.75,
+        "3": 95.52,
+        "4": 100.0,
+        "5": 100.0,
+        "6": 100.0,
+        "7": 100.0,
+        "8": 100.0,
+        "9": 100.0,
+        "10": 99.82,
+        "11": 93.7,
+        "12": 84.59
+       },
+       "weekdays_pct": {
+        "monday": 97.7,
+        "tuesday": 97.5,
+        "wednesday": 97.5,
+        "thursday": 96.6,
+        "friday": 92.7,
+        "saturday": 83.9,
+        "sunday": 90.8
+       },
+       "riders_under_97_a_year": 6.6,
+       "of_them_held": 0.2,
        "on_a_missed_day": {
         "within": 57.4,
-        "avg": 75.3
+        "avg": 75.3,
+        "longest": 208,
+        "longest_of_all": 764
        },
        "under_5": {
         "visits": 1.31,
@@ -11906,9 +12656,42 @@ VALUES
        "within": 99.1,
        "longest_run": 5,
        "flat_a_year": 1.3,
+       "misses": 134,
+       "misses_under_5": 100,
+       "january": {
+        "days_pct": 89.07,
+        "missed": 3.4
+       },
+       "months_pct": {
+        "1": 89.07,
+        "2": 95.04,
+        "3": 98.03,
+        "4": 100.0,
+        "5": 100.0,
+        "6": 100.0,
+        "7": 100.0,
+        "8": 100.0,
+        "9": 100.0,
+        "10": 100.0,
+        "11": 98.52,
+        "12": 94.8
+       },
+       "weekdays_pct": {
+        "monday": 99.3,
+        "tuesday": 99.3,
+        "wednesday": 99.0,
+        "thursday": 99.0,
+        "friday": 97.6,
+        "saturday": 93.4,
+        "sunday": 98.1
+       },
+       "riders_under_97_a_year": 6.6,
+       "of_them_held": 3.6,
        "on_a_missed_day": {
         "within": 75.05,
-        "avg": 34.1
+        "avg": 34.1,
+        "longest": 163,
+        "longest_of_all": 501
        },
        "under_5": {
         "visits": 1.71,
@@ -11926,9 +12709,42 @@ VALUES
       "within": 90.21,
       "longest_run": 28,
       "flat_a_year": 10.0,
+      "misses": 970,
+      "misses_under_5": 675,
+      "january": {
+       "days_pct": 49.1,
+       "missed": 15.8
+      },
+      "months_pct": {
+       "1": 49.1,
+       "2": 57.74,
+       "3": 81.54,
+       "4": 97.04,
+       "5": 99.64,
+       "6": 99.81,
+       "7": 99.82,
+       "8": 100.0,
+       "9": 100.0,
+       "10": 98.57,
+       "11": 80.74,
+       "12": 57.35
+      },
+      "weekdays_pct": {
+       "monday": 92.2,
+       "tuesday": 93.1,
+       "wednesday": 92.4,
+       "thursday": 90.9,
+       "friday": 79.0,
+       "saturday": 69.8,
+       "sunday": 79.2
+      },
+      "riders_under_97_a_year": 19.7,
+      "of_them_held": -0.1,
       "on_a_missed_day": {
        "within": 46.42,
-       "avg": 113.3
+       "avg": 113.3,
+       "longest": 266,
+       "longest_of_all": 931
       },
       "under_5": {
        "visits": 1.39,
@@ -11942,9 +12758,42 @@ VALUES
       "within": 95.47,
       "longest_run": 13,
       "flat_a_year": 14.6,
+      "misses": 631,
+      "misses_under_5": 324,
+      "january": {
+       "days_pct": 65.41,
+       "missed": 10.7
+      },
+      "months_pct": {
+       "1": 65.41,
+       "2": 73.61,
+       "3": 86.92,
+       "4": 97.59,
+       "5": 99.82,
+       "6": 100.0,
+       "7": 100.0,
+       "8": 100.0,
+       "9": 100.0,
+       "10": 98.75,
+       "11": 86.48,
+       "12": 75.27
+      },
+      "weekdays_pct": {
+       "monday": 97.5,
+       "tuesday": 95.9,
+       "wednesday": 95.5,
+       "thursday": 94.9,
+       "friday": 84.9,
+       "saturday": 75.1,
+       "sunday": 88.8
+      },
+      "riders_under_97_a_year": 10.2,
+      "of_them_held": 1.8,
       "on_a_missed_day": {
        "within": 68.77,
-       "avg": 43.8
+       "avg": 43.8,
+       "longest": 163,
+       "longest_of_all": 590
       },
       "under_5": {
        "visits": 1.95,
@@ -11958,9 +12807,42 @@ VALUES
       "within": 98.56,
       "longest_run": 6,
       "flat_a_year": 14.6,
+      "misses": 184,
+      "misses_under_5": 158,
+      "january": {
+       "days_pct": 84.05,
+       "missed": 4.9
+      },
+      "months_pct": {
+       "1": 84.05,
+       "2": 92.86,
+       "3": 97.85,
+       "4": 100.0,
+       "5": 100.0,
+       "6": 100.0,
+       "7": 100.0,
+       "8": 100.0,
+       "9": 100.0,
+       "10": 100.0,
+       "11": 98.89,
+       "12": 92.65
+      },
+      "weekdays_pct": {
+       "monday": 98.8,
+       "tuesday": 98.5,
+       "wednesday": 98.7,
+       "thursday": 98.1,
+       "friday": 96.4,
+       "saturday": 92.5,
+       "sunday": 97.3
+      },
+      "riders_under_97_a_year": 10.6,
+      "of_them_held": 5.2,
       "on_a_missed_day": {
        "within": 73.51,
-       "avg": 35.7
+       "avg": 35.7,
+       "longest": 169,
+       "longest_of_all": 459
       },
       "under_5": {
        "visits": 1.96,
@@ -11974,9 +12856,42 @@ VALUES
       "within": 99.42,
       "longest_run": 4,
       "flat_a_year": 9.6,
+      "misses": 91,
+      "misses_under_5": 87,
+      "january": {
+       "days_pct": 91.94,
+       "missed": 2.5
+      },
+      "months_pct": {
+       "1": 91.94,
+       "2": 95.83,
+       "3": 99.46,
+       "4": 100.0,
+       "5": 100.0,
+       "6": 100.0,
+       "7": 100.0,
+       "8": 100.0,
+       "9": 100.0,
+       "10": 100.0,
+       "11": 99.44,
+       "12": 96.59
+      },
+      "weekdays_pct": {
+       "monday": 99.4,
+       "tuesday": 99.0,
+       "wednesday": 98.9,
+       "thursday": 98.9,
+       "friday": 98.1,
+       "saturday": 97.6,
+       "sunday": 98.3
+      },
+      "riders_under_97_a_year": 8.0,
+      "of_them_held": 5.5,
       "on_a_missed_day": {
        "within": 80.54,
-       "avg": 25.0
+       "avg": 25.0,
+       "longest": 148,
+       "longest_of_all": 362
       },
       "under_5": {
        "visits": 1.93,
@@ -11991,9 +12906,42 @@ VALUES
        "within": 94.87,
        "longest_run": 19,
        "flat_a_year": 1.7,
+       "misses": 568,
+       "misses_under_5": 495,
+       "january": {
+        "days_pct": 62.72,
+        "missed": 11.6
+       },
+       "months_pct": {
+        "1": 62.72,
+        "2": 75.0,
+        "3": 91.76,
+        "4": 99.63,
+        "5": 100.0,
+        "6": 100.0,
+        "7": 100.0,
+        "8": 100.0,
+        "9": 100.0,
+        "10": 99.64,
+        "11": 91.11,
+        "12": 75.63
+       },
+       "weekdays_pct": {
+        "monday": 96.0,
+        "tuesday": 96.3,
+        "wednesday": 96.2,
+        "thursday": 94.9,
+        "friday": 89.0,
+        "saturday": 78.7,
+        "sunday": 88.4
+       },
+       "riders_under_97_a_year": 9.5,
+       "of_them_held": -0.1,
        "on_a_missed_day": {
         "within": 52.91,
-        "avg": 86.9
+        "avg": 86.9,
+        "longest": 220,
+        "longest_of_all": 825
        },
        "under_5": {
         "visits": 1.31,
@@ -12007,9 +12955,42 @@ VALUES
        "within": 98.45,
        "longest_run": 6,
        "flat_a_year": 2.3,
+       "misses": 244,
+       "misses_under_5": 145,
+       "january": {
+        "days_pct": 83.87,
+        "missed": 5.0
+       },
+       "months_pct": {
+        "1": 83.87,
+        "2": 90.08,
+        "3": 95.7,
+        "4": 100.0,
+        "5": 99.82,
+        "6": 100.0,
+        "7": 100.0,
+        "8": 100.0,
+        "9": 100.0,
+        "10": 99.82,
+        "11": 95.37,
+        "12": 90.5
+       },
+       "weekdays_pct": {
+        "monday": 99.0,
+        "tuesday": 98.3,
+        "wednesday": 98.3,
+        "thursday": 98.0,
+        "friday": 95.6,
+        "saturday": 88.4,
+        "sunday": 96.5
+       },
+       "riders_under_97_a_year": 4.0,
+       "of_them_held": 1.5,
        "on_a_missed_day": {
         "within": 73.64,
-        "avg": 36.0
+        "avg": 36.0,
+        "longest": 152,
+        "longest_of_all": 528
        },
        "under_5": {
         "visits": 1.74,
@@ -12027,9 +13008,42 @@ VALUES
       "within": 85.46,
       "longest_run": 31,
       "flat_a_year": 11.4,
+      "misses": 1372,
+      "misses_under_5": 837,
+      "january": {
+       "days_pct": 36.56,
+       "missed": 19.7
+      },
+      "months_pct": {
+       "1": 36.56,
+       "2": 45.04,
+       "3": 68.46,
+       "4": 92.96,
+       "5": 99.28,
+       "6": 99.63,
+       "7": 98.39,
+       "8": 98.21,
+       "9": 99.63,
+       "10": 96.06,
+       "11": 69.07,
+       "12": 44.27
+      },
+      "weekdays_pct": {
+       "monday": 88.1,
+       "tuesday": 88.5,
+       "wednesday": 86.6,
+       "thursday": 85.0,
+       "friday": 71.5,
+       "saturday": 59.6,
+       "sunday": 74.4
+      },
+      "riders_under_97_a_year": 32.8,
+      "of_them_held": -0.0,
       "on_a_missed_day": {
        "within": 40.62,
-       "avg": 133.9
+       "avg": 133.9,
+       "longest": 278,
+       "longest_of_all": 1118
       },
       "under_5": {
        "visits": 1.33,
@@ -12055,9 +13069,42 @@ VALUES
      "within": 99.66,
      "longest_run": 4,
      "flat_a_year": 4.4,
+     "misses": 64,
+     "misses_under_5": 63,
+     "january": {
+      "days_pct": 93.73,
+      "missed": 1.9
+     },
+     "months_pct": {
+      "1": 93.73,
+      "2": 97.42,
+      "3": 99.82,
+      "4": 100.0,
+      "5": 100.0,
+      "6": 100.0,
+      "7": 100.0,
+      "8": 100.0,
+      "9": 100.0,
+      "10": 99.82,
+      "11": 99.44,
+      "12": 98.03
+     },
+     "weekdays_pct": {
+      "monday": 99.7,
+      "tuesday": 99.3,
+      "wednesday": 99.3,
+      "thursday": 99.5,
+      "friday": 98.8,
+      "saturday": 98.1,
+      "sunday": 98.6
+     },
+     "riders_under_97_a_year": 9.1,
+     "of_them_held": 7.3,
      "on_a_missed_day": {
       "within": 84.63,
-      "avg": 17.7
+      "avg": 17.7,
+      "longest": 122,
+      "longest_of_all": 335
      },
      "under_5": {
       "visits": 1.75,
@@ -12073,9 +13120,42 @@ VALUES
      "within": 98.2,
      "longest_run": 6,
      "flat_a_year": 10.7,
+     "misses": 304,
+     "misses_under_5": 253,
+     "january": {
+      "days_pct": 80.65,
+      "missed": 6.0
+     },
+     "months_pct": {
+      "1": 80.65,
+      "2": 88.1,
+      "3": 94.98,
+      "4": 100.0,
+      "5": 100.0,
+      "6": 100.0,
+      "7": 100.0,
+      "8": 100.0,
+      "9": 100.0,
+      "10": 100.0,
+      "11": 94.81,
+      "12": 85.66
+     },
+     "weekdays_pct": {
+      "monday": 99.0,
+      "tuesday": 98.8,
+      "wednesday": 98.4,
+      "thursday": 98.5,
+      "friday": 92.9,
+      "saturday": 84.5,
+      "sunday": 95.4
+     },
+     "riders_under_97_a_year": 8.4,
+     "of_them_held": 3.6,
      "on_a_missed_day": {
       "within": 77.54,
-      "avg": 25.4
+      "avg": 25.4,
+      "longest": 126,
+      "longest_of_all": 412
      },
      "under_5": {
       "visits": 1.83,
@@ -12091,9 +13171,42 @@ VALUES
      "within": 99.67,
      "longest_run": 4,
      "flat_a_year": 4.2,
+     "misses": 57,
+     "misses_under_5": 57,
+     "january": {
+      "days_pct": 93.37,
+      "missed": 2.1
+     },
+     "months_pct": {
+      "1": 93.37,
+      "2": 97.62,
+      "3": 99.82,
+      "4": 100.0,
+      "5": 100.0,
+      "6": 100.0,
+      "7": 100.0,
+      "8": 100.0,
+      "9": 100.0,
+      "10": 100.0,
+      "11": 100.0,
+      "12": 98.75
+     },
+     "weekdays_pct": {
+      "monday": 99.7,
+      "tuesday": 99.5,
+      "wednesday": 99.4,
+      "thursday": 99.4,
+      "friday": 98.8,
+      "saturday": 98.4,
+      "sunday": 98.8
+     },
+     "riders_under_97_a_year": 8.8,
+     "of_them_held": 7.0,
      "on_a_missed_day": {
       "within": 82.62,
-      "avg": 19.3
+      "avg": 19.3,
+      "longest": 136,
+      "longest_of_all": 326
      },
      "under_5": {
       "visits": 1.95,
@@ -12109,9 +13222,42 @@ VALUES
      "within": 98.95,
      "longest_run": 6,
      "flat_a_year": 10.0,
+     "misses": 133,
+     "misses_under_5": 131,
+     "january": {
+      "days_pct": 87.28,
+      "missed": 3.9
+     },
+     "months_pct": {
+      "1": 87.28,
+      "2": 94.25,
+      "3": 99.46,
+      "4": 100.0,
+      "5": 100.0,
+      "6": 100.0,
+      "7": 100.0,
+      "8": 100.0,
+      "9": 100.0,
+      "10": 99.82,
+      "11": 99.63,
+      "12": 95.16
+     },
+     "weekdays_pct": {
+      "monday": 99.0,
+      "tuesday": 98.6,
+      "wednesday": 98.9,
+      "thursday": 98.7,
+      "friday": 97.3,
+      "saturday": 95.8,
+      "sunday": 97.4
+     },
+     "riders_under_97_a_year": 13.5,
+     "of_them_held": 9.3,
      "on_a_missed_day": {
       "within": 74.28,
-      "avg": 34.3
+      "avg": 34.3,
+      "longest": 174,
+      "longest_of_all": 423
      },
      "under_5": {
       "visits": 2.07,
@@ -12129,9 +13275,42 @@ VALUES
      "within": 98.92,
      "longest_run": 9,
      "flat_a_year": 6.1,
+     "misses": 150,
+     "misses_under_5": 147,
+     "january": {
+      "days_pct": 84.23,
+      "missed": 4.9
+     },
+     "months_pct": {
+      "1": 84.23,
+      "2": 94.44,
+      "3": 99.1,
+      "4": 100.0,
+      "5": 100.0,
+      "6": 100.0,
+      "7": 100.0,
+      "8": 100.0,
+      "9": 100.0,
+      "10": 100.0,
+      "11": 99.26,
+      "12": 95.52
+     },
+     "weekdays_pct": {
+      "monday": 98.5,
+      "tuesday": 98.9,
+      "wednesday": 98.5,
+      "thursday": 98.7,
+      "friday": 97.6,
+      "saturday": 95.5,
+      "sunday": 96.2
+     },
+     "riders_under_97_a_year": 12.0,
+     "of_them_held": 7.8,
      "on_a_missed_day": {
       "within": 70.76,
-      "avg": 48.4
+      "avg": 48.4,
+      "longest": 225,
+      "longest_of_all": 552
      },
      "under_5": {
       "visits": 1.56,
@@ -12147,9 +13326,42 @@ VALUES
      "within": 96.31,
      "longest_run": 19,
      "flat_a_year": 10.6,
+     "misses": 424,
+     "misses_under_5": 381,
+     "january": {
+      "days_pct": 68.28,
+      "missed": 9.8
+     },
+     "months_pct": {
+      "1": 68.28,
+      "2": 79.96,
+      "3": 95.88,
+      "4": 99.81,
+      "5": 100.0,
+      "6": 100.0,
+      "7": 100.0,
+      "8": 100.0,
+      "9": 100.0,
+      "10": 99.82,
+      "11": 95.0,
+      "12": 83.15
+     },
+     "weekdays_pct": {
+      "monday": 96.6,
+      "tuesday": 96.8,
+      "wednesday": 96.5,
+      "thursday": 95.9,
+      "friday": 93.4,
+      "saturday": 86.6,
+      "sunday": 88.9
+     },
+     "riders_under_97_a_year": 14.6,
+     "of_them_held": 3.8,
      "on_a_missed_day": {
       "within": 59.72,
-      "avg": 76.3
+      "avg": 76.3,
+      "longest": 251,
+      "longest_of_all": 730
      },
      "under_5": {
       "visits": 1.59,
@@ -12165,9 +13377,42 @@ VALUES
      "within": 99.53,
      "longest_run": 4,
      "flat_a_year": 6.7,
+     "misses": 87,
+     "misses_under_5": 85,
+     "january": {
+      "days_pct": 91.4,
+      "missed": 2.7
+     },
+     "months_pct": {
+      "1": 91.4,
+      "2": 96.43,
+      "3": 99.28,
+      "4": 99.81,
+      "5": 100.0,
+      "6": 100.0,
+      "7": 100.0,
+      "8": 100.0,
+      "9": 100.0,
+      "10": 99.82,
+      "11": 99.63,
+      "12": 97.67
+     },
+     "weekdays_pct": {
+      "monday": 99.6,
+      "tuesday": 99.0,
+      "wednesday": 98.9,
+      "thursday": 99.1,
+      "friday": 98.0,
+      "saturday": 97.8,
+      "sunday": 98.3
+     },
+     "riders_under_97_a_year": 4.4,
+     "of_them_held": 2.4,
      "on_a_missed_day": {
       "within": 82.73,
-      "avg": 18.3
+      "avg": 18.3,
+      "longest": 105,
+      "longest_of_all": 306
      },
      "under_5": {
       "visits": 1.83,
@@ -12183,9 +13428,42 @@ VALUES
      "within": 98.23,
      "longest_run": 10,
      "flat_a_year": 12.3,
+     "misses": 262,
+     "misses_under_5": 215,
+     "january": {
+      "days_pct": 79.57,
+      "missed": 6.3
+     },
+     "months_pct": {
+      "1": 79.57,
+      "2": 88.49,
+      "3": 96.77,
+      "4": 100.0,
+      "5": 100.0,
+      "6": 100.0,
+      "7": 100.0,
+      "8": 100.0,
+      "9": 100.0,
+      "10": 99.82,
+      "11": 97.41,
+      "12": 89.78
+     },
+     "weekdays_pct": {
+      "monday": 98.7,
+      "tuesday": 98.0,
+      "wednesday": 97.5,
+      "thursday": 96.6,
+      "friday": 95.2,
+      "saturday": 89.3,
+      "sunday": 96.7
+     },
+     "riders_under_97_a_year": 5.8,
+     "of_them_held": 0.7,
      "on_a_missed_day": {
       "within": 75.74,
-      "avg": 27.1
+      "avg": 27.1,
+      "longest": 129,
+      "longest_of_all": 410
      },
      "under_5": {
       "visits": 1.89,
@@ -12206,6 +13484,7 @@ VALUES
       "one_in_ten_over": 40.0,
       "most": 55.5,
       "at_most_the_mark": 2,
+      "holds_95_of_100": 11,
       "moves": {
        "cabin": 0.67,
        "charge_minutes": 0.61,
@@ -12221,6 +13500,7 @@ VALUES
       "one_in_ten_over": 103.5,
       "most": 216.5,
       "at_most_the_mark": 0,
+      "holds_95_of_100": 1,
       "moves": {
        "charge_minutes": 0.72,
        "cabin": 0.53,
@@ -12236,6 +13516,7 @@ VALUES
       "one_in_ten_over": 19.5,
       "most": 37.0,
       "at_most_the_mark": 20,
+      "holds_95_of_100": 28,
       "moves": {
        "cabin": 0.69,
        "charge_minutes": 0.5,
@@ -12251,6 +13532,7 @@ VALUES
       "one_in_ten_over": 83.5,
       "most": 190.0,
       "at_most_the_mark": 0,
+      "holds_95_of_100": 9,
       "moves": {
        "cabin": 0.59,
        "charge_minutes": 0.58,
@@ -12264,7 +13546,25 @@ VALUES
     "places": 131,
     "most_a_night": 121,
     "one_night_in_20_over": 135,
-    "most": 140
+    "most": 140,
+    "nights": 168,
+    "by_fleet": {
+     "250": {
+      "most_a_night": 121,
+      "one_night_in_20_over": 135,
+      "most": 140
+     },
+     "300": {
+      "most_a_night": 156,
+      "one_night_in_20_over": 177,
+      "most": 178
+     },
+     "400": {
+      "most_a_night": 228,
+      "one_night_in_20_over": 265,
+      "most": 269
+     }
+    }
    },
    "personal": {
     "fleet": 250,
@@ -12276,9 +13576,42 @@ VALUES
       "within": 99.71,
       "longest_run": 5,
       "flat_a_year": 3.8,
+      "misses": 51,
+      "misses_under_5": 51,
+      "january": {
+       "days_pct": 95.16,
+       "missed": 1.5
+      },
+      "months_pct": {
+       "1": 95.16,
+       "2": 97.42,
+       "3": 99.82,
+       "4": 100.0,
+       "5": 100.0,
+       "6": 100.0,
+       "7": 100.0,
+       "8": 100.0,
+       "9": 100.0,
+       "10": 100.0,
+       "11": 100.0,
+       "12": 98.21
+      },
+      "weekdays_pct": {
+       "monday": 99.6,
+       "tuesday": 99.5,
+       "wednesday": 99.3,
+       "thursday": 99.4,
+       "friday": 99.1,
+       "saturday": 98.6,
+       "sunday": 99.1
+      },
+      "riders_under_97_a_year": 7.3,
+      "of_them_held": 5.8,
       "on_a_missed_day": {
        "within": 84.67,
-       "avg": 18.8
+       "avg": 18.8,
+       "longest": 133,
+       "longest_of_all": 316
       },
       "under_5": {
        "visits": 1.9,
@@ -12289,7 +13622,8 @@ VALUES
       "same_night_pct": 99.3,
       "most_nights_late": 4,
       "post_hours_a_night": 7.9,
-      "parked_away": 138
+      "parked_away": 138,
+      "parked_away_most": 158
      },
      {
       "cars": 50.0,
@@ -12298,9 +13632,42 @@ VALUES
       "within": 99.68,
       "longest_run": 4,
       "flat_a_year": 4.0,
+      "misses": 64,
+      "misses_under_5": 63,
+      "january": {
+       "days_pct": 93.91,
+       "missed": 1.9
+      },
+      "months_pct": {
+       "1": 93.91,
+       "2": 96.83,
+       "3": 99.82,
+       "4": 99.81,
+       "5": 100.0,
+       "6": 100.0,
+       "7": 100.0,
+       "8": 100.0,
+       "9": 100.0,
+       "10": 100.0,
+       "11": 99.81,
+       "12": 98.03
+      },
+      "weekdays_pct": {
+       "monday": 99.7,
+       "tuesday": 99.5,
+       "wednesday": 99.1,
+       "thursday": 99.5,
+       "friday": 98.4,
+       "saturday": 98.2,
+       "sunday": 98.8
+      },
+      "riders_under_97_a_year": 6.6,
+      "of_them_held": 4.6,
       "on_a_missed_day": {
        "within": 85.48,
-       "avg": 16.9
+       "avg": 16.9,
+       "longest": 127,
+       "longest_of_all": 340
       },
       "under_5": {
        "visits": 1.91,
@@ -12311,7 +13678,8 @@ VALUES
       "same_night_pct": 98.9,
       "most_nights_late": 4,
       "post_hours_a_night": 15.8,
-      "parked_away": 162
+      "parked_away": 162,
+      "parked_away_most": 183
      },
      {
       "cars": 75.0,
@@ -12320,9 +13688,42 @@ VALUES
       "within": 99.69,
       "longest_run": 4,
       "flat_a_year": 4.2,
+      "misses": 56,
+      "misses_under_5": 56,
+      "january": {
+       "days_pct": 93.91,
+       "missed": 1.9
+      },
+      "months_pct": {
+       "1": 93.91,
+       "2": 97.42,
+       "3": 100.0,
+       "4": 100.0,
+       "5": 100.0,
+       "6": 100.0,
+       "7": 100.0,
+       "8": 100.0,
+       "9": 100.0,
+       "10": 100.0,
+       "11": 100.0,
+       "12": 98.39
+      },
+      "weekdays_pct": {
+       "monday": 99.9,
+       "tuesday": 99.4,
+       "wednesday": 99.0,
+       "thursday": 99.5,
+       "friday": 98.8,
+       "saturday": 98.3,
+       "sunday": 99.1
+      },
+      "riders_under_97_a_year": 5.8,
+      "of_them_held": 4.1,
       "on_a_missed_day": {
        "within": 84.69,
-       "avg": 17.9
+       "avg": 17.9,
+       "longest": 135,
+       "longest_of_all": 319
       },
       "under_5": {
        "visits": 1.93,
@@ -12333,7 +13734,8 @@ VALUES
       "same_night_pct": 98.2,
       "most_nights_late": 4,
       "post_hours_a_night": 23.8,
-      "parked_away": 187
+      "parked_away": 187,
+      "parked_away_most": 209
      }
     ],
     "harder": {
@@ -13603,6 +15005,14 @@ VALUES
         ]
        }
       }
+     },
+     "just_misses": {
+      "kind": "mild week",
+      "day": "saturday",
+      "least": 300,
+      "most": 375,
+      "from_100": 91,
+      "to_100": 94
      }
     },
     {
@@ -13926,6 +15336,24 @@ VALUES
    "fleet": 275,
    "cases": 29,
    "of": 32
+  },
+  "kinds_of_car": {
+   "kind": "mild week",
+   "rows": [
+    {
+     "what": "each car is one model with 85 kWh that charges at up to 104 kW",
+     "largest": 175
+    },
+    {
+     "what": "half of the cars are that model, and half have 93 kWh and charge at up to 200 kW",
+     "largest": 225
+    },
+    {
+     "what": "each car is one other model of the fleet",
+     "least": 300,
+     "largest": 525
+    }
+   ]
   },
   "money": {
    "low": 16,
@@ -14263,7 +15691,10 @@ VALUES
   "margin": {
    "fleet": 375,
    "also_if": [
-    "each battery holds 4% less than a new one"
+    "each battery holds 4% less than a new one",
+    "a car drives 157 miles on a midweek day, not 143",
+    "a car uses 0.31 kWh to move one mile, not 0.28",
+    "a tenth of the energy is lost in charging"
    ],
    "checks": [
     {
@@ -19609,7 +21040,7 @@ VALUES
  }
 }'::jsonb,
    'otto-q-core lab/research/p4_max_throughput: capacity.md, scores.jsonl, surge.jsonl, outage.jsonl, both.json and, in sweeps/, weeks, limit, all_weeks, returns, year, edge, wear, cases, kind, policy, inputs (.json) and bays_alone.txt; run_p4.sh plays one day or one weekend',
-   ARRAY['10e335f4-14e8-4f11-a087-f0e8c717e3ff', '27e3b34f-b654-474c-b4b3-a3fa6727675b', '2eb37e8d-0b02-4b9d-9c75-51b9408cd04f', '37eb6f9b-df44-4a08-a151-acc3f194595d', '70f307fa-a46f-4c78-a9a2-22b8972563ce', '710d1b74-b2a8-47d4-8f62-07b30ffa716a', '79c0972d-1abf-4499-ba4c-0a851f521be5', '7f0eccb3-ef79-4fac-bc7d-41168e0f5196', '9e12ed37-84eb-4c58-a69b-ab9cfbdc6314', 'a124b13d-34a4-4bf6-bb89-02a126f63cda', 'b011e609-4633-45df-be5a-0daa53bc8c6e', 'd58351dd-71ed-4159-82ad-88b3899db63e', 'd5c75533-a4b4-4096-b434-bb1bae71260a', 'db5120f0-495f-4ed5-a6b0-8374ae9837b0']::text[], '2027-01-02T06:52:55+00:00')
+   ARRAY['10e335f4-14e8-4f11-a087-f0e8c717e3ff', '27e3b34f-b654-474c-b4b3-a3fa6727675b', '2eb37e8d-0b02-4b9d-9c75-51b9408cd04f', '37eb6f9b-df44-4a08-a151-acc3f194595d', '70f307fa-a46f-4c78-a9a2-22b8972563ce', '710d1b74-b2a8-47d4-8f62-07b30ffa716a', '79c0972d-1abf-4499-ba4c-0a851f521be5', '7f0eccb3-ef79-4fac-bc7d-41168e0f5196', '9e12ed37-84eb-4c58-a69b-ab9cfbdc6314', 'a124b13d-34a4-4bf6-bb89-02a126f63cda', 'b011e609-4633-45df-be5a-0daa53bc8c6e', 'd58351dd-71ed-4159-82ad-88b3899db63e', 'd5c75533-a4b4-4096-b434-bb1bae71260a', 'db5120f0-495f-4ed5-a6b0-8374ae9837b0']::text[], '2027-01-02T09:07:09+00:00')
 ON CONFLICT (depot_id, slug) DO UPDATE SET
   phase = EXCLUDED.phase, item = EXCLUDED.item, kind = EXCLUDED.kind, status = EXCLUDED.status,
   title = EXCLUDED.title, summary = EXCLUDED.summary, metrics = EXCLUDED.metrics, evidence = EXCLUDED.evidence,
