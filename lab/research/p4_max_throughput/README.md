@@ -266,7 +266,8 @@ one pass. Checked by playing one copy twice, with and without it. The engine is 
 | `continue_day.py`, `surge_now.sql`, `surge_read.py`, `surge.jsonl` | many cars at once in the full twin |
 | `transformer_out.sql`, `outage.jsonl` | the day that lost a transformer, and the same day without the failure |
 | `battery_day.sql` | a test day with many battery and power faults, and the I-PACEs held to 90% charge as Jaguar's recall of 2026 asks. No size is read from it |
-| `first_step_check.sql` | for the live twin: whether the two rules of 2026-12-30 held in a run, nine questions with what each answer should be (`TO_PRODUCTION.md`, "The first step that is ready"). It only reads |
+| `first_step_check.sql` | for the live twin: whether the rules of 2026-12-30 and 2026-12-31 held in a run, twelve questions with what each answer should be (`TO_PRODUCTION.md`, "The first step that is ready"). It only reads |
+| `first_step_on.sql`, `first_step_off.sql` | for the live twin: turn those rules on, all of them or none, and the way back |
 | `record_day.py` | every minute of a day, for the cockpit's recorded-day page |
 | `jobs_*.txt`, `results.jsonl` | the days as queued, and one row a run from the harness |
 

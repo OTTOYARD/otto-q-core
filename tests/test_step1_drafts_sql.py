@@ -2,7 +2,7 @@
 
 WHY THIS EXISTS. The 28 files carry the rules that the capacity lab played (lab/research/p4_max_throughput) and the rules of
 2026-12-30 and 2026-12-31 (CLAUDE.md, rule 9: no car works or leaves with an open fault, a scheduled wash waits, a car known to be
-dirty comes home, a car comes home for a charge between 15 and 20% battery) into the engine, each behind a switch that is off. They change 39 live functions, some of them in several files, so an edit in
+dirty comes home, a car comes home for a charge between 15 and 20% battery) into the engine, each behind a switch that is off. They change 40 live functions, some of them in several files, so an edit in
 one file can break the file after it, and a switch that is not off would change the live twin at the apply. Their own self-tests
 need a played run and run at the apply. What can be checked without one is checked here, on a scratch PostgreSQL with
 tests/fixtures/step1_live_engine.sql (stand-in tables with the real columns, and the live bodies, whose md5 the files check):
@@ -183,7 +183,7 @@ def test_the_snapshots_give_the_live_bodies_back(built, db):
     before = built[1]
     now = db.json("SELECT jsonb_object_agg(k, m) FROM (" + BODIES + ") x")
     changed = [k for k in before if now[k] != before[k]]
-    assert len(changed) == 39, sorted(changed)
+    assert len(changed) == 40, sorted(changed)
     db.val("""SET check_function_bodies = off;
               DO $x$ DECLARE r record; BEGIN
                 FOR r IN SELECT definition FROM public.ottoq_schema_snapshots WHERE label ~ '^08(7[1-9]|8[0-9]|9[0-578])_pre$' AND object_kind = 'function' ORDER BY label DESC LOOP EXECUTE r.definition; END LOOP;
@@ -467,6 +467,22 @@ def test_a_fault_the_car_had_before_the_run_counts(db):
     db.val(f"UPDATE public.vehicle_need_profile SET open_fault_codes = ARRAY['AV-H0001', 'AV-W0010'] WHERE vehicle_id = '{CAR}'")
     f = db.json(f"SELECT to_jsonb(f) FROM public.ottoq_open_faults('{RUN}', '{CAR}') f")
     assert f == {"faults": 1, "needs_a_bay": True, "codes": ["AV-H0001"]}, "the fault counts, the message does not"
+
+
+def test_a_technician_signs_for_a_repair_that_came_onto_the_visit_at_the_depot(db):
+    # the door waits for a signature when the job on the visit asks for one (0753). Two functions put such a job on a visit that is already open: one for a
+    # code from the road or the needs card, one for a car that broke down. Until 2026-12-31 neither asked, and on a practice day a car left without one
+    db.val(f"""UPDATE public.vehicles SET config = '{{"exception": {{"fault_class": "test", "severity": "major"}}}}' WHERE id = '{CAR}'""")
+    # what the card owes is answered here by a stand-in: the real one reads parts of the card that this small engine does not hold
+    db.val("CREATE OR REPLACE FUNCTION public.ottoq_card_work_owed(p_vehicle_id uuid, p_sim_run_id uuid, p_clock timestamptz) RETURNS text[] LANGUAGE sql AS $f$ SELECT ARRAY['fault_repair'] $f$")
+    def asks(call, on):
+        _dial(db, "no_car_works_with_an_open_fault", on)
+        db.val(f"DELETE FROM public.ottoq_visit_needs; INSERT INTO public.ottoq_visit_needs (visit_id, visit_key, vehicle_id, sim_run_id, status, created_at, atoms) VALUES (gen_random_uuid(), 'k', '{CAR}', '{RUN}', 'open', '{T}', '[]')")
+        db.val(f"SELECT {call}")
+        return db.json(f"SELECT jsonb_agg(a->'requires_tech_greenlight') FROM public.ottoq_visit_needs n, jsonb_array_elements(n.atoms) a WHERE n.vehicle_id = '{CAR}' AND a->>'svc' = 'fault_repair'")
+    for call in (f"ottoq.ottoq_add_fault_repair('{RUN}', '{DEPOT}', '{CAR}', '{T}')", f"public.ottoq_card_work_mark('{RUN}', '{DEPOT}', '{CAR}', '{T}', true)"):
+        assert asks(call, 1) == [True], f"{call}: one repair, and a technician signs for it"
+        assert asks(call, 0) == [None], f"{call}: with the switch off the job is today's"
 
 
 def test_how_long_the_work_in_a_service_bay_takes(db):

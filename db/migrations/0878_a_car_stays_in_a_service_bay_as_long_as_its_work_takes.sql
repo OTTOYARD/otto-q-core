@@ -302,7 +302,10 @@ BEGIN
       -- nobody else is in a service bay or asks for one
       UPDATE public.ottoq_stall_bookings b SET state = 'released', released_at = GREATEST(v_clock, b.booked_at_sim) FROM public.stalls s WHERE s.id = b.stall_id AND s.stall_type::text = 'service_bay' AND b.sim_run_id = v_run AND b.state IN ('held', 'active');
       UPDATE public.ottoq_visit_needs SET status = 'superseded' WHERE sim_run_id = v_run AND status IN ('open', 'in_progress');
-      UPDATE public.vehicle_need_profile SET brake_wear_pct = 0 WHERE vehicle_id = ANY (v_cars);
+      -- and none of the three owes anything but what this test gives it, whatever the last demo left on its card
+      UPDATE public.vehicle_need_profile SET brake_wear_pct = 0, exterior_soil_level = 0, cabin_condition = 'clean', last_wash_at = v_clock, last_deep_clean_at = v_clock, last_calibration_at = v_clock, software_version = sw_target_version, item_retrieval_pending = false, rider_flag_pending = false, km_at_last_pm = odometer_km, last_tire_rotation_at = v_clock, open_fault_codes = '{}', worst_fault_severity = 99 WHERE vehicle_id = ANY (v_cars);
+      UPDATE public.ottoq_vehicle_wear SET soil_index = 0, km_at_last_pm = drive_km_total, hours_at_last_calibration = drive_hours_total, open_dtc_count = 0, worst_open_dtc_rank = 99 WHERE sim_run_id = v_run AND vehicle_id = ANY (v_cars);
+      DELETE FROM public.ottoq_rider_cleaning_flags WHERE sim_run_id = v_run AND vehicle_id = ANY (v_cars);
       UPDATE public.ottoq_itinerary_legs SET status = 'skipped' WHERE sim_run_id = v_run AND vehicle_id = ANY (v_cars) AND status IN ('planned', 'active');
       -- the first car has just taken the bay, for 40 minutes, with 100 minutes of work
       UPDATE public.ottoq_visit_needs n SET status = 'in_progress', atoms = c_long

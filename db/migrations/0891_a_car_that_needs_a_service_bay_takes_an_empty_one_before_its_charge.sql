@@ -268,7 +268,10 @@ BEGIN
         UPDATE public.ottoq_stall_bookings b SET state = 'released', released_at = GREATEST(v_clock, b.booked_at_sim) FROM public.stalls s WHERE s.id = b.stall_id AND (s.stall_type::text IN ('service_bay', 'wash_bay') OR s.id = v_post) AND b.sim_run_id = v_run AND b.state IN ('held', 'active');
         UPDATE public.ottoq_visit_needs SET status = 'superseded' WHERE sim_run_id = v_run AND status IN ('open', 'in_progress');
         UPDATE public.vehicles SET current_state = 'staged_for_departure' WHERE home_depot_id = v_depot AND category = 'autonomous' AND current_state::text IN ('staged_awaiting_service', 'arrived_at_gate');
-        UPDATE public.vehicle_need_profile SET brake_wear_pct = 0, last_wash_at = v_clock WHERE vehicle_id = v_car;
+        -- the car owes nothing but what this test gives it, whatever the last demo left on its card (a seat cleaning that is due would take it to a post with a cleaning arm, 0817)
+        UPDATE public.vehicle_need_profile SET brake_wear_pct = 0, exterior_soil_level = 0, cabin_condition = 'clean', last_wash_at = v_clock, last_deep_clean_at = v_clock, last_calibration_at = v_clock, software_version = sw_target_version, item_retrieval_pending = false, rider_flag_pending = false, km_at_last_pm = odometer_km, last_tire_rotation_at = v_clock, open_fault_codes = '{}', worst_fault_severity = 99 WHERE vehicle_id = v_car;
+        UPDATE public.ottoq_vehicle_wear SET soil_index = 0, km_at_last_pm = drive_km_total, hours_at_last_calibration = drive_hours_total, open_dtc_count = 0, worst_open_dtc_rank = 99 WHERE sim_run_id = v_run AND vehicle_id = v_car;
+        DELETE FROM public.ottoq_rider_cleaning_flags WHERE sim_run_id = v_run AND vehicle_id = v_car;
         UPDATE public.ottoq_itinerary_legs SET status = 'skipped' WHERE sim_run_id = v_run AND vehicle_id = v_car AND status IN ('planned', 'active');
         UPDATE public.ottoq_visit_needs n SET status = 'in_progress', atoms = CASE v_kind WHEN 'charged_owes_a_wash' THEN c_full ELSE c_low END
          WHERE n.visit_id = (SELECT m.visit_id FROM public.ottoq_visit_needs m WHERE m.vehicle_id = v_car AND m.sim_run_id = v_run ORDER BY m.created_at DESC, m.visit_key DESC LIMIT 1);

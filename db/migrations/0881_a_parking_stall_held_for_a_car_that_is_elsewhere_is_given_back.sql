@@ -176,7 +176,9 @@ BEGIN
       -- nobody else asks for a stall
       UPDATE public.vehicles SET current_state = 'deployed' WHERE home_depot_id = v_depot AND category = 'autonomous' AND current_stall_id IS NULL;
       UPDATE public.vehicles SET current_state = 'staged_for_departure', current_stall_id = v_its_stall WHERE id = v_parked;
-      UPDATE public.ottoq_stall_bookings SET state = 'released', released_at = v_clock WHERE sim_run_id = v_run AND state IN ('held', 'active') AND (stall_id = ANY (v_stalls || v_its_stall) OR vehicle_id = ANY (v_cars || v_parked));
+      -- also the stays that have ended: the table lets no two of a stall overlap, and the holds below begin ten minutes back
+      UPDATE public.ottoq_stall_bookings SET state = 'released', released_at = GREATEST(v_clock, booked_at_sim)
+       WHERE sim_run_id = v_run AND (state IN ('held', 'active') AND vehicle_id = ANY (v_cars || v_parked) OR state IN ('held', 'active', 'done', 'interrupted') AND stall_id = ANY (v_stalls || v_its_stall));
       INSERT INTO public.ottoq_stall_bookings (sim_run_id, stall_id, vehicle_id, during, state, purpose, booked_at_sim, why)
       VALUES (v_run, v_stalls[1], v_cars[1], tstzrange(v_clock - interval '10 minutes', v_clock + interval '50 minutes', '[)'), 'held', 'temp_hold', v_clock - interval '20 minutes', '0881 self-test 1'),
              (v_run, v_stalls[2], v_cars[2], tstzrange(v_clock - interval '10 minutes', v_clock + interval '50 minutes', '[)'), 'active', 'temp_hold', v_clock - interval '20 minutes', '0881 self-test 2'),

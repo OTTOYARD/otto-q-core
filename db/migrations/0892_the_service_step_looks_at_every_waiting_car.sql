@@ -155,8 +155,9 @@ BEGIN
       UPDATE public.vehicles x SET current_stall_id = place.id FROM car JOIN place USING (n) WHERE x.id = car.id;
       UPDATE public.vehicles SET last_state_change = v_clock - interval '1 hour', current_soc = 100, config = (config - 'exception' - 'flagged_issue' - 'flagged_issue_type') || '{"svc_step": "ready"}'
        WHERE home_depot_id = v_depot AND category = 'autonomous' AND current_state::text = 'staged_awaiting_service' AND id <> v_car;
-      UPDATE public.vehicle_need_profile p SET open_fault_codes = '{}', worst_fault_severity = 99, last_wash_at = v_clock, last_deep_clean_at = v_clock FROM public.vehicles x WHERE x.id = p.vehicle_id AND x.home_depot_id = v_depot AND x.id <> v_car;
-      UPDATE public.ottoq_vehicle_wear SET soil_index = 0, km_at_last_pm = drive_km_total, hours_at_last_calibration = drive_hours_total, open_dtc_count = 0, worst_open_dtc_rank = 99 WHERE sim_run_id = v_run AND vehicle_id <> v_car;
+      -- no car owes anything of its own, whatever the last demo left on its card
+      UPDATE public.vehicle_need_profile p SET brake_wear_pct = 0, exterior_soil_level = 0, cabin_condition = 'clean', last_wash_at = v_clock, last_deep_clean_at = v_clock, last_calibration_at = v_clock, software_version = sw_target_version, item_retrieval_pending = false, rider_flag_pending = false, km_at_last_pm = odometer_km, last_tire_rotation_at = v_clock, open_fault_codes = '{}', worst_fault_severity = 99 FROM public.vehicles x WHERE x.id = p.vehicle_id AND x.home_depot_id = v_depot;
+      UPDATE public.ottoq_vehicle_wear SET soil_index = 0, km_at_last_pm = drive_km_total, hours_at_last_calibration = drive_hours_total, open_dtc_count = 0, worst_open_dtc_rank = 99 WHERE sim_run_id = v_run;
       DELETE FROM public.ottoq_rider_cleaning_flags WHERE sim_run_id = v_run;
       -- the car of the test broke down in the depot five minutes ago
       UPDATE public.ottoq_visit_needs n SET status = 'in_progress', atoms = c_broken

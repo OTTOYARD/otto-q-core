@@ -148,7 +148,7 @@ BEGIN
     RAISE EXCEPTION '0895 P1: public.ottoq_vehicle_fault_open(jsonb) is not the body this file was written against';
   END IF;
   IF (SELECT md5(p.prosrc) FROM pg_proc p WHERE p.oid = to_regprocedure('ottoq.ottoq_add_fault_repair(uuid,uuid,uuid,timestamptz)'))
-     IS DISTINCT FROM '5afa406f350096aeea5e3ea88a7a456b' THEN
+     IS DISTINCT FROM 'a4194f34b218a09a46cfd03760e21a70' THEN
     RAISE EXCEPTION '0895 P1: ottoq.ottoq_add_fault_repair(uuid,uuid,uuid,timestamptz) is not the body this file was written against';
   END IF;
   IF (SELECT md5(p.prosrc) FROM pg_proc p WHERE p.oid = to_regprocedure('ottoq.ottoq_route_faulted_cars_to_repair(uuid,uuid,timestamptz)'))
@@ -419,7 +419,10 @@ BEGIN
            WHERE id = (SELECT s.id FROM public.stalls s WHERE s.depot_id = v_depot AND s.stall_type::text = 'service_bay' ORDER BY s.stall_code LIMIT 1);
         END IF;
         UPDATE public.ottoq_stall_bookings b SET state = 'released', released_at = GREATEST(v_clock, b.booked_at_sim) WHERE (b.stall_id = v_post OR b.vehicle_id = v_car) AND b.sim_run_id = v_run AND b.state IN ('held', 'active');
-        UPDATE public.vehicle_need_profile SET brake_wear_pct = 0, last_wash_at = v_clock, open_fault_codes = CASE v_kind WHEN 'before_the_run' THEN ARRAY['P0AA6'] ELSE '{}'::text[] END,
+        -- the car owes nothing but what this test gives it, whatever the last demo left on its card
+        UPDATE public.ottoq_vehicle_wear SET soil_index = 0, km_at_last_pm = drive_km_total, hours_at_last_calibration = drive_hours_total, open_dtc_count = 0, worst_open_dtc_rank = 99 WHERE sim_run_id = v_run AND vehicle_id = v_car;
+        DELETE FROM public.ottoq_rider_cleaning_flags WHERE sim_run_id = v_run AND vehicle_id = v_car;
+        UPDATE public.vehicle_need_profile SET brake_wear_pct = 0, exterior_soil_level = 0, cabin_condition = 'clean', last_wash_at = v_clock, last_deep_clean_at = v_clock, last_calibration_at = v_clock, software_version = sw_target_version, item_retrieval_pending = false, rider_flag_pending = false, km_at_last_pm = odometer_km, last_tire_rotation_at = v_clock, open_fault_codes = CASE v_kind WHEN 'before_the_run' THEN ARRAY['P0AA6'] ELSE '{}'::text[] END,
                worst_fault_severity = CASE v_kind WHEN 'before_the_run' THEN 1 ELSE 99 END WHERE vehicle_id = v_car;
         UPDATE public.ottoq_itinerary_legs SET status = 'skipped' WHERE sim_run_id = v_run AND vehicle_id = v_car AND status IN ('planned', 'active');
         UPDATE public.ottoq_vehicle_itineraries SET status = 'completed' WHERE sim_run_id = v_run AND vehicle_id = v_car AND status = 'active';

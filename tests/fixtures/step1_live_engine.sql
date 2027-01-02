@@ -9430,3 +9430,143 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION twin.ottoq_sim_departure_recheck(p_sim_run_id uuid, p_sim_clock_now timestamp with time zone, p_depot_id uuid)
+ RETURNS integer
+ LANGUAGE plpgsql
+ SET search_path TO 'twin', 'ottoq', 'public', 'extensions'
+AS $function$
+DECLARE v_rec record; v_remedy text; v_n int := 0; v_back int := 0;
+        v_rec0 record; v_card text[]; v_card_n int := 0; v_early int := 0; v_card_cars jsonb := '[]'::jsonb;   -- 0866
+        v_moved jsonb := '[]'::jsonb; v_back_cars jsonb := '[]'::jsonb;
+BEGIN
+  -- 0866 (CLAUDE.md rule 9, G554). (0) Once a visit, when its car is charging, the needs card's must-do work that the
+  -- visit does not carry goes on it (public.ottoq_card_work_mark, opening no visit), so a software update or an item
+  -- retrieval runs during the charge, as the visit's own digital and cabin work does, and the visit holds the car until
+  -- it is done. A visit read is stamped in meta.card_work and not read here again. The departure test reads the card as
+  -- well, so a must-do the card raises later in the visit, or for a car with no visit, still holds the car, and (1) below
+  -- puts that work on a visit.
+  FOR v_rec0 IN
+    SELECT v.id
+      FROM vehicles v
+      JOIN LATERAL (SELECT n.meta FROM ottoq_visit_needs n
+                     WHERE n.vehicle_id = v.id AND n.sim_run_id = p_sim_run_id AND n.status IN ('open', 'in_progress')
+                     ORDER BY n.created_at DESC, n.visit_key DESC LIMIT 1) vn ON true
+     WHERE v.home_depot_id = p_depot_id AND v.category = 'autonomous'
+       AND v.current_state IN ('charging_dcfc', 'charging_l2')
+       AND NOT (COALESCE(vn.meta, '{}'::jsonb) ? 'card_work')
+     ORDER BY v.id
+  LOOP
+    v_card := public.ottoq_card_work_mark(p_sim_run_id, p_depot_id, v_rec0.id, p_sim_clock_now, false);
+    IF cardinality(v_card) > 0 THEN
+      v_early := v_early + 1;
+      v_card_cars := v_card_cars || jsonb_build_array(jsonb_build_object('vehicle_id', v_rec0.id,
+                       'svcs', to_jsonb(v_card), 'when', 'charging'));
+    END IF;
+  END LOOP;
+
+  -- 0543 (CLAUDE.md rule 9). (1) A car in staged_for_departure (or staged and 'ready') that is not departure-clear
+  -- was staged to leave too early. It goes back to what it needs. Below its charge target - 1: need_charge, and the
+  -- charge cursor takes it to the next free charger. Service-bay work: need_service. Wash or detail work: need_deploy,
+  -- where the readiness gate holds it and the bay admission takes it from staging. Until then it stays where it is
+  -- parked, which is the temporary parking. In-place work (cabin, exterior, digital) is left to finish where the car
+  -- is, and a charge step at target - 1 is the flow contract's to close; the dispatchers wait for both.
+  FOR v_rec IN
+    SELECT v.id, v.current_soc, v.config, public.ottoq_effective_target_soc_at(v.id, p_sim_clock_now) AS tgt,
+           o.open_svcs, o.open_svc_bay, o.open_wash_detail
+      FROM vehicles v
+      CROSS JOIN LATERAL (
+        SELECT COALESCE(array_agg(DISTINCT a->>'svc' ORDER BY a->>'svc'), ARRAY[]::text[]) AS open_svcs,
+               COALESCE(bool_or(cp.lane = 'service_bay'), false)           AS open_svc_bay,
+               COALESCE(bool_or(cp.lane IN ('wash_bay', 'detail')), false) AS open_wash_detail
+          FROM ottoq_visit_needs vn
+          CROSS JOIN LATERAL jsonb_array_elements(vn.atoms) a
+          LEFT JOIN service_cadence_policy cp ON cp.svc = a->>'svc' AND cp.is_active
+         WHERE vn.vehicle_id = v.id AND vn.sim_run_id = p_sim_run_id AND vn.status IN ('open', 'in_progress')
+           AND COALESCE(a->>'status', 'pending') NOT IN ('done', 'cancelled')
+           AND a->>'svc' <> 'readiness_check') o
+     WHERE v.home_depot_id = p_depot_id AND v.category = 'autonomous'
+       AND (v.current_state = 'staged_for_departure'
+            OR (v.current_state = 'staged_awaiting_service' AND COALESCE(v.config->>'svc_step', 'ready') = 'ready'))
+       AND NOT public.ottoq_departure_clear(v.id, p_sim_run_id, p_sim_clock_now, false)
+     ORDER BY v.id
+  LOOP
+    -- 0866 (rule 9, G554): the needs card's must-do work that no open visit carries goes on the visit first (a visit is
+    -- opened for a car with none), so the visit machinery does it and the visit holds the car: in-place work (a software
+    -- update, an item retrieval) where the car stands, as below; bay work through the remedies below.
+    v_card := public.ottoq_card_work_mark(p_sim_run_id, p_depot_id, v_rec.id, p_sim_clock_now, true);
+    IF cardinality(v_card) > 0 THEN
+      v_card_n := v_card_n + 1;
+      v_card_cars := v_card_cars || jsonb_build_array(jsonb_build_object('vehicle_id', v_rec.id,
+                       'svcs', to_jsonb(v_card), 'when', 'staged'));
+    END IF;
+    v_remedy := CASE
+                  -- 0555 (G290): an open vehicle fault first. The repair comes before the charge.
+                  WHEN public.ottoq_vehicle_fault_open(v_rec.config)                 THEN 'need_service'
+                  WHEN v_rec.current_soc IS NULL OR v_rec.current_soc < v_rec.tgt - 1 THEN 'need_charge'
+                  WHEN v_rec.open_svc_bay                                           THEN 'need_service'
+                  WHEN v_rec.open_wash_detail                                       THEN 'need_deploy'
+                  -- 0845 (rule 9): a tire job owed that no visit carries, only the needs card. The card's seat, section (4b)
+                  -- of the decide tick, takes a car only from staged_awaiting_service: without this the car stood
+                  -- here, refused at departure and never seated.
+                  WHEN public.ottoq_tire_job_owed(v_rec.id, p_sim_clock_now)        THEN 'need_service'
+                  -- 0866 (G554): the needs card's bay work just put on the visit, as the visit's own bay work above
+                  WHEN EXISTS (SELECT 1 FROM service_cadence_policy cp
+                                WHERE cp.svc = ANY (v_card) AND cp.is_active AND cp.lane = 'service_bay')
+                                                                                    THEN 'need_service'
+                  WHEN EXISTS (SELECT 1 FROM service_cadence_policy cp
+                                WHERE cp.svc = ANY (v_card) AND cp.is_active AND cp.lane IN ('wash_bay', 'detail'))
+                                                                                    THEN 'need_deploy'
+                  ELSE NULL END;
+    CONTINUE WHEN v_remedy IS NULL;
+    -- 0555 (G290): the repair goes on the card before the car is staged for the service bay, so the bay has the work to
+    -- do and to credit.
+    IF public.ottoq_vehicle_fault_open(v_rec.config) THEN
+      PERFORM ottoq.ottoq_add_fault_repair(p_sim_run_id, p_depot_id, v_rec.id, p_sim_clock_now);
+    END IF;
+    UPDATE vehicles
+       SET current_state = 'staged_awaiting_service'::vehicle_state, last_state_change = p_sim_clock_now,
+           config = jsonb_set(COALESCE(config, '{}'::jsonb), '{svc_step}', to_jsonb(v_remedy))
+                    || jsonb_build_object('departure_hold', jsonb_build_object(
+                         'at', p_sim_clock_now, 'run', p_sim_run_id, 'remedy', v_remedy,
+                         'card_work', to_jsonb(v_card),
+                         'soc', v_rec.current_soc, 'target_soc', v_rec.tgt, 'open', to_jsonb(v_rec.open_svcs)))
+     WHERE id = v_rec.id;
+    v_n := v_n + 1;
+    v_moved := v_moved || jsonb_build_array(jsonb_build_object('vehicle_id', v_rec.id, 'remedy', v_remedy,
+                 'card_work', to_jsonb(v_card),
+                 'soc', v_rec.current_soc, 'target_soc', v_rec.tgt, 'open', to_jsonb(v_rec.open_svcs)));
+  END LOOP;
+
+  -- (2) A car waiting for a charger it no longer needs (at its target - 1, no charge step open) goes back to the
+  -- readiness gate, which routes it to what it needs next or releases it. The charge cursor takes a car only below
+  -- its target - 1, and nothing else takes a car off need_charge.
+  WITH back AS (
+    UPDATE vehicles v
+       SET config = jsonb_set(COALESCE(v.config, '{}'::jsonb), '{svc_step}', to_jsonb('need_deploy'::text))
+     WHERE v.home_depot_id = p_depot_id AND v.category = 'autonomous'
+       AND v.current_state = 'staged_awaiting_service' AND v.config->>'svc_step' = 'need_charge'
+       AND COALESCE(v.current_soc >= public.ottoq_effective_target_soc_at(v.id, p_sim_clock_now) - 1, false)
+       AND NOT EXISTS (SELECT 1 FROM ottoq_visit_needs vn
+                         CROSS JOIN LATERAL jsonb_array_elements(vn.atoms) a
+                        WHERE vn.vehicle_id = v.id AND vn.sim_run_id = p_sim_run_id
+                          AND vn.status IN ('open', 'in_progress')
+                          AND a->>'svc' = 'charge' AND COALESCE(a->>'status', 'pending') NOT IN ('done', 'cancelled'))
+    RETURNING v.id, v.current_soc)
+  SELECT count(*), COALESCE(jsonb_agg(jsonb_build_object('vehicle_id', b.id, 'soc', b.current_soc) ORDER BY b.id), '[]'::jsonb)
+    INTO v_back, v_back_cars FROM back b;
+
+  IF v_n + v_back + v_card_n + v_early > 0 THEN
+    PERFORM ottoq_record_event(p_actor_type := 'ottoq_engine', p_actor_id := 'departure_recheck',
+      p_event_type := 'twin.departure_recheck', p_entity_type := 'depot', p_entity_id := p_depot_id,
+      p_payload := jsonb_build_object('rerouted', v_n, 'cars', v_moved,
+        'card_work_staged', v_card_n, 'card_work_charging', v_early, 'card_work_cars', v_card_cars,
+        'back_to_gate', v_back, 'back_cars', v_back_cars,
+        'note', 'a car staged to leave that is not finished goes back to its charge or bay; a car that no longer needs '
+                || 'a charge goes back to the gate (CLAUDE.md rule 9)'),
+      p_severity := CASE WHEN v_n > 0 THEN 'warning' ELSE 'info' END,
+      p_ingest_source := 'twin', p_data_source := 'twin', p_sim_run_id := p_sim_run_id);
+  END IF;
+  RETURN v_n + v_back;
+END;
+$function$;
+
